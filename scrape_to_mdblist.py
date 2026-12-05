@@ -55,7 +55,8 @@ FIXES_BACKUP = "__fixes_backup__"
 SYNCED = "__synced__"
 SYNCED_BD = "__synced_bd__"
 SYNCED_ARCHIVE = "__synced_archive__"
-ARCHIVE_EVER = "__archive_ever__"     # every title the all-time list has held (to tell new titles from re-added ones)
+ARCHIVE_EVER = "__archive_ever__"
+HIST4K = "__4k_history__"            # every title the 12-month 4K list has held, so it moves to the all-time list later     # every title the all-time list has held (to tell new titles from re-added ones)
 VERIFIED = "__verified__"
 REPORT = {"attention": [], "notes": []}   # shown on the run's summary page
 LAST_RUN = "__last_run__"   # changes every run, so every run commits and GitHub keeps the schedule on
@@ -1363,8 +1364,9 @@ def main():
     desired.sort(key=lambda e: e["date"], reverse=True)  # newest first; box-set order kept within a day
     desired_bd.sort(key=lambda e: e["date"], reverse=True)
 
-    # ---- the all-time 4K list: everything in the 4K list above, plus older 4K releases (blu-ray.com's calendar
-    # back to 2016) under the same rules: English, popular (1,000+ votes), no anime. JoBlo is only read for the window.
+    # ---- the all-time 4K list: 4K releases from before the 12-month window only (no overlap with the 4K list):
+    # titles that dropped off the end of the 4K list, plus older 4K releases from blu-ray.com's calendar back to 2016
+    # under the same rules (English, 700+ votes, no anime). JoBlo is only read for the window.
     archive_wanted, arch_raws = [], set()
     if ARCHIVE_LIST_NAME:
         older = sorted(((dt.date.fromisoformat(dd), raw) for raw, dd in cache.get(FOURK, {}).get("titles", {}).items()
@@ -1374,8 +1376,14 @@ def main():
         if older:
             print(f"All-time 4K list: checking {len(older)} older 4K releases (saved lookups make this quick after the first run)...")
             prefetch(older, cache, overrides, today)
-        archive_wanted = list(desired)
-        seen_arch = {e["imdb"] for e in desired}
+        # every title the 12-month 4K list has held is remembered; once it drops off the end of the window it moves
+        # into the all-time list. The all-time list never holds what the 12-month list holds right now.
+        hist = cache.setdefault(HIST4K, {})
+        for e in desired:
+            hist[e["imdb"]] = {"type": e["type"], "imdb": e["imdb"], "date": e["date"], "title": e["title"]}
+        aged = sorted((h for h in hist.values() if h["date"] < start.isoformat()), key=lambda h: h["date"], reverse=True)
+        archive_wanted = list(aged)
+        seen_arch = {e["imdb"] for e in desired} | {e["imdb"] for e in aged}
         ARCHIVE_PASS[0] = True
         for dd, raw in older:
             entry = resolve(dd, raw)

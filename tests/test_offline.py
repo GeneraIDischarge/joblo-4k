@@ -447,12 +447,12 @@ def test_all_time_list_adds_older_4k_from_bluray_com_and_never_removes(w):
                  "Obscure Thing": movie("tt9", votes=50, year=2001), "Foreign Hit": movie("ttF", lang="fr", year=2010)}
     w.run()
     assert w.ids("1") == ["tt1"]                       # the 12-month list is unchanged
-    assert w.ids("3") == ["tt1", "tt2", "tt3"]         # + older 4K: popular, English only, newest first
+    assert w.ids("3") == ["tt2", "tt3"]                # older 4K only (popular, English, newest first): not Alien yet
     w.run()
     assert w.calls == 0                                # nothing new: no MDBList calls
     w.run(today="2027-12-20")                          # a year on: Alien left the 12-month window...
     assert "tt1" not in w.ids("1")
-    assert set(w.ids("3")) >= {"tt1", "tt2", "tt3"}    # ...but the all-time list keeps it
+    assert set(w.ids("3")) == {"tt1", "tt2", "tt3"}    # ...so it moved into the all-time list
 
 
 def test_all_time_list_new_titles_go_to_the_bottom_then_monthly_rebuild_puts_newest_first(w):
@@ -463,13 +463,13 @@ def test_all_time_list_new_titles_go_to_the_bottom_then_monthly_rebuild_puts_new
                  "Alien": movie("tt1", year=1979), "Shows Up": show("ttS"), "Base": movie("ttB")}
     w.joblo["2026-12"] = [(d(1), "Base (4K)")]
     w.run()
-    assert w.ids("3") == ["ttB", "tt2", "tt3", "ttX"]                     # first fill: newest first
-    w.joblo["2026-12"] += [(d(10), "Alien (4K)"), (d(9), "Shows Up: The Complete Series (4K)")]
+    assert w.ids("3") == ["tt2", "tt3", "ttX"]                            # first fill: newest first (Base is in the 4K list)
+    w.calendar += [("Alien 4K", "1979", "2025-12-10"), ("Shows Up: The Complete Series 4K", "2019", "2025-12-09")]
     w.tmdb_db["Faded"]["votes"] = 50                                      # Faded no longer qualifies
-    w.run(today="2026-12-12")
-    assert w.ids("3") == ["ttB", "tt2", "tt3", "ttX", "tt1", "ttS"]       # same month: new ones added at the bottom
+    w.run(today="2026-12-12")                                             # blu-ray.com history now knows two more
+    assert w.ids("3") == ["tt2", "tt3", "ttX", "tt1", "ttS"]              # same month: new ones added at the bottom
     w.run(today="2027-01-02")                                             # a new month: rebuilt in order
-    assert w.ids("3") == ["tt1", "ttS", "ttB", "tt2", "tt3", "ttX"]       # newest 4K first; Faded kept in its place
+    assert w.ids("3") == ["tt1", "ttS", "tt2", "tt3", "ttX"]              # newest 4K first; Faded kept in its place
     assert "All-time" in w.summary and "Added (" not in w.summary.split("All-time")[-1]   # re-adding isn't "new"
     w.run(today="2027-01-03")
     assert w.calls == 0                                                   # rebuilt once a month only
@@ -483,14 +483,14 @@ def test_all_time_monthly_rebuild_survives_running_out_of_calls(w):
     w.joblo["2026-12"] = [(d(1), "Base (4K)")]
     w.run()
     w.mp.setenv("ADD_BATCH", "5")
-    w.calendar.append(("Newest 4K", "2000", "2026-12-03"))
+    w.calendar.append(("Newest 4K", "2000", "2025-06-03"))
     w.tmdb_db["Newest"] = movie("ttN", year=2000)
     w.limit = 4                                                           # runs out part way through the rebuild
     w.run(today="2027-01-02")
-    assert len(w.ids("3")) < 14                                           # really did stop part way
+    assert len(w.ids("3")) < 13                                           # really did stop part way
     w.limit = 10 ** 9
     w.run(today="2027-01-03")
-    assert w.ids("3") == ["ttN", "ttB"] + [f"tt{i:02d}" for i in range(12, 0, -1)]   # finished next day, in order
+    assert w.ids("3") == ["ttN"] + [f"tt{i:02d}" for i in range(12, 0, -1)]   # finished next day, in order
 
 
 def test_all_time_list_older_box_sets_use_tmdb_only_never_set_pages(w):

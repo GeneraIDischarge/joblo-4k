@@ -6,7 +6,7 @@ Automatically keeps two [MDBList](https://mdblist.com) lists, newest release fir
 
 - **Latest 4K Blu-ray Releases**: the latest 4K Ultra HD Blu-ray releases.
 - **Latest Blu-ray Releases (No 4K)**: popular shows and movies that only got a regular Blu-ray (optional).
-- **All 4K Blu-ray Releases (2016-)**: every 4K release since 4K discs began, kept for good (optional). It gets everything in the 4K list, plus older 4K releases from blu-ray.com's calendar under the same rules (English, 700+ TMDB votes). JoBlo is only read for the last 12 months. Titles are never removed. Day to day, new titles are added at the bottom (about one MDBList call a day); on the first run of each month the whole list is rebuilt newest 4K release first (about 130 calls, once a month), with titles that no longer qualify kept in their place by date. If the calls run out part way, the next run finishes it.
+- **All 4K Blu-ray Releases (2016-)**: every 4K release from **before** the 12-month window, kept for good (optional). It never overlaps the 4K list: when a title drops off the end of the 4K list, it moves in here. It also holds older 4K releases back to 2016 from blu-ray.com's calendar, under the same rules (English, 700+ TMDB votes). JoBlo is only read for the last 12 months. Titles are never removed. Day to day, new titles are added at the bottom (about one MDBList call a day); on the first run of each month the whole list is rebuilt newest 4K release first (about 130 calls, once a month), with titles that no longer qualify kept in their place by date. If the calls run out part way, the next run finishes it.
 
 All dates are US release dates.
 
