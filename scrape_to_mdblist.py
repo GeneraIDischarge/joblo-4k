@@ -55,6 +55,7 @@ FIXES_BACKUP = "__fixes_backup__"
 SYNCED = "__synced__"
 SYNCED_BD = "__synced_bd__"
 SYNCED_ARCHIVE = "__synced_archive__"
+ARCHIVE_EVER = "__archive_ever__"     # every title the all-time list has held (to tell new titles from re-added ones)
 VERIFIED = "__verified__"
 REPORT = {"attention": [], "notes": []}   # shown on the run's summary page
 LAST_RUN = "__last_run__"   # changes every run, so every run commits and GitHub keeps the schedule on
@@ -1561,15 +1562,25 @@ def sync_list(cache, today, label, name, fixed_id, desired, key, required):
 
 
 def sync_archive(cache, today, name, fixed_id, wanted):
-    """The all-time list: only ever ADDS what isn't in it yet, never removes (so it costs about one
-    MDBList call a day). Once a week it checks the real list and re-adds anything that went missing.
+    """The all-time list: never loses a title. Each day it only ADDS what's new (at the bottom, about one MDBList
+    call). Once a month it is rebuilt newest 4K release first (about 130 calls), keeping titles that no longer
+    qualify in their place by date. Once a week it checks the real list and re-adds anything that went missing.
     Returns (status, added entries)."""
     synced = cache.get(SYNCED_ARCHIVE, [])
     have = {e["imdb"] for e in synced}
     checked = cache.setdefault(VERIFIED, {})
     due = checked.get(SYNCED_ARCHIVE, "") < (today - dt.timedelta(days=LIST_CHECK_DAYS)).isoformat()
-    todo = [e for e in wanted if e["imdb"] not in have]
-    if not todo and not due:
+    month = today.strftime("%Y-%m")
+    rebuilding = checked.get(SYNCED_ARCHIVE + "_rebuilding")
+    reorder = bool(synced) and not rebuilding and checked.get(SYNCED_ARCHIVE + "_order", "") < month
+    # the order the list should have: everything wanted plus everything already in it, newest 4K release first
+    dates = {e["imdb"]: e.get("date", "") for e in synced}
+    target = list(wanted) + [e for e in synced if e["imdb"] not in {w["imdb"] for w in wanted}]
+    for e in target:
+        e.setdefault("date", dates.get(e["imdb"], ""))
+    target.sort(key=lambda e: e.get("date") or "", reverse=True)          # stable: same-day order is kept
+    todo = [e for e in target if e["imdb"] not in have]
+    if not todo and not due and not reorder and not rebuilding:
         return "same", []
     missing = checked.get(SYNCED_ARCHIVE + "_missing", "")
     if missing and missing > (today - dt.timedelta(days=LIST_CHECK_DAYS)).isoformat() and not synced:
@@ -1580,31 +1591,51 @@ def sync_archive(cache, today, name, fixed_id, wanted):
         save(cache)
         return "missing", []
     checked.pop(SYNCED_ARCHIVE + "_missing", None)
-    if due:
+    if due and not reorder:
         live = mdb_list_items(list_id)
         if live is not None:
             live_ids = {e["imdb"] for e in live}
             synced = [e for e in synced if e["imdb"] in live_ids]                 # removed by hand: add again
             synced += [e for e in live if e["imdb"] not in {x["imdb"] for x in synced}]
             have = {e["imdb"] for e in synced}
-            todo = [e for e in wanted if e["imdb"] not in have]
+            todo = [e for e in target if e["imdb"] not in have]
+    if not synced and not rebuilding:
+        checked[SYNCED_ARCHIVE + "_order"] = month     # a first fill goes in newest first already
+    cache[ARCHIVE_EVER] = sorted(set(cache.get(ARCHIVE_EVER, [])) | {e["imdb"] for e in synced})
+    if reorder:                                      # the monthly rebuild: empty it, then add everything in order
+        live = mdb_list_items(list_id)
+        gone = live if live is not None else synced
+        print(f"--- All-time 4K list: monthly rebuild, newest first ({len(gone)} titles out, {len(target)} in)...")
+        for i in range(0, len(gone), ADD_BATCH):     # out of calls part way: the next run empties the rest
+            if not mdb_items_call(list_id, "remove", gone[i:i + ADD_BATCH]):
+                return "limit", []
+            time.sleep(ADD_DELAY)
+        synced, have = [], set()
+        cache[SYNCED_ARCHIVE] = synced
+        checked[SYNCED_ARCHIVE + "_rebuilding"] = month   # emptied: later runs carry on adding, in order
+        save(cache)
+        todo = list(target)
     if todo:
-        print(f"--- All-time 4K list: adding {len(todo)} titles in {-(-len(todo) // ADD_BATCH)} MDBList calls...")
+        print(f"--- All-time 4K list: adding {len(todo)} titles in {len(list(batches(todo, ADD_BATCH)))} MDBList calls...")
     added = []
-    for i in range(0, len(todo), ADD_BATCH):         # order doesn't matter here, so films and shows share calls
-        group = todo[i:i + ADD_BATCH]
+    ever = set(cache.get(ARCHIVE_EVER, [])) | {e["imdb"] for e in synced}   # every title it has ever held
+    for group in batches(todo, ADD_BATCH):           # films and shows in separate calls, so the order holds
         if not mdb_items_call(list_id, "add", group):
             cache[SYNCED_ARCHIVE] = synced
             save(cache)
             return "limit", added
-        synced += [{"type": e["type"], "imdb": e["imdb"]} for e in group]
-        added += group
+        synced += [{"type": e["type"], "imdb": e["imdb"], "date": e.get("date", "")} for e in group]
+        added += [e for e in group if e["imdb"] not in ever]     # really new, not put back by the monthly rebuild
+        ever |= {e["imdb"] for e in group}
+        cache[ARCHIVE_EVER] = sorted(ever)
         cache[SYNCED_ARCHIVE] = synced
         save(cache)
         time.sleep(ADD_DELAY)
+    if checked.pop(SYNCED_ARCHIVE + "_rebuilding", None) or reorder:
+        checked[SYNCED_ARCHIVE + "_order"] = month
     checked[SYNCED_ARCHIVE] = today.isoformat()
     save(cache)
-    return ("changed" if added else "same"), added
+    return ("changed" if added or reorder else "same"), added
 
 
 def write_summary(today, start, cutoff, results, skipped, archive=None):

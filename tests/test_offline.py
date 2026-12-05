@@ -455,6 +455,44 @@ def test_all_time_list_adds_older_4k_from_bluray_com_and_never_removes(w):
     assert set(w.ids("3")) >= {"tt1", "tt2", "tt3"}    # ...but the all-time list keeps it
 
 
+def test_all_time_list_new_titles_go_to_the_bottom_then_monthly_rebuild_puts_newest_first(w):
+    w.have = {"1", "2", "3"}
+    w.calendar = [("Heat 4K", "1995", "2019-05-14"), ("Ran 4K", "1985", "2018-03-06"),
+                  ("Faded 4K", "1990", "2017-01-10")]
+    w.tmdb_db = {"Heat": movie("tt2", year=1995), "Ran": movie("tt3", year=1985), "Faded": movie("ttX", year=1990),
+                 "Alien": movie("tt1", year=1979), "Shows Up": show("ttS"), "Base": movie("ttB")}
+    w.joblo["2026-12"] = [(d(1), "Base (4K)")]
+    w.run()
+    assert w.ids("3") == ["ttB", "tt2", "tt3", "ttX"]                     # first fill: newest first
+    w.joblo["2026-12"] += [(d(10), "Alien (4K)"), (d(9), "Shows Up: The Complete Series (4K)")]
+    w.tmdb_db["Faded"]["votes"] = 50                                      # Faded no longer qualifies
+    w.run(today="2026-12-12")
+    assert w.ids("3") == ["ttB", "tt2", "tt3", "ttX", "tt1", "ttS"]       # same month: new ones added at the bottom
+    w.run(today="2027-01-02")                                             # a new month: rebuilt in order
+    assert w.ids("3") == ["tt1", "ttS", "ttB", "tt2", "tt3", "ttX"]       # newest 4K first; Faded kept in its place
+    assert "All-time" in w.summary and "Added (" not in w.summary.split("All-time")[-1]   # re-adding isn't "new"
+    w.run(today="2027-01-03")
+    assert w.calls == 0                                                   # rebuilt once a month only
+
+
+def test_all_time_monthly_rebuild_survives_running_out_of_calls(w):
+    w.have = {"1", "2", "3"}
+    w.calendar = [(f"Film {i} 4K", "2000", f"2018-{i:02d}-01") for i in range(1, 13)]
+    w.tmdb_db = {f"Film {i}": movie(f"tt{i:02d}", year=2000) for i in range(1, 13)}
+    w.tmdb_db["Base"] = movie("ttB")
+    w.joblo["2026-12"] = [(d(1), "Base (4K)")]
+    w.run()
+    w.mp.setenv("ADD_BATCH", "5")
+    w.calendar.append(("Newest 4K", "2000", "2026-12-03"))
+    w.tmdb_db["Newest"] = movie("ttN", year=2000)
+    w.limit = 4                                                           # runs out part way through the rebuild
+    w.run(today="2027-01-02")
+    assert len(w.ids("3")) < 14                                           # really did stop part way
+    w.limit = 10 ** 9
+    w.run(today="2027-01-03")
+    assert w.ids("3") == ["ttN", "ttB"] + [f"tt{i:02d}" for i in range(12, 0, -1)]   # finished next day, in order
+
+
 def test_all_time_list_older_box_sets_use_tmdb_only_never_set_pages(w):
     w.calendar = [("Obscure Films 5-Movie Collection 4K", "", "2019-05-14"),   # an old set TMDB doesn't know
                   ("Heat", "1995", "2026-12-04")]
