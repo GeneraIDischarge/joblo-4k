@@ -327,6 +327,16 @@ def test_latest_4k_is_first_time_4k_releases_only(w):
     assert ("Heat (4K) (Steelbook)", "2019-05-14") in w.s.REPORT["reissue"]   # named in the simulation report
 
 
+def test_uk_series_and_final_season_are_tv(w):
+    w.calendar = [("Midsomer Murders: Series 25", "2025", "2026-12-02"),
+                  ("Tom Clancy's Jack Ryan: The Final Season 4K", "2023", "2026-12-03")]
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1"), "Midsomer Murders": show("ttMM", year=1997, votes=900),
+                 "Tom Clancy's Jack Ryan": show("ttJR", year=2018)}
+    w.run()
+    assert "ttJR" in w.ids("1") and "ttMM" in w.ids("2")      # the shows themselves, despite the wording
+
+
 def test_every_source_empty_leaves_lists_alone(w):
     w.lists["1"] = [("movie", "ttKEEP")]
     w.run()

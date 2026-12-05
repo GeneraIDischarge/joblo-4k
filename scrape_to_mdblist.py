@@ -241,9 +241,11 @@ def clean(raw, split=True):
         year = int(m.group(1))
     t = re.sub(r"\([^)]*\)", " ", raw)
     num = r"(?:\d+|One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten)"
-    is_tv = bool(re.search(r"complete (series|(\w+ )?season)|\bseasons?\s+" + num + r"\b|tv series", t, re.I))
+    is_tv = bool(re.search(r"complete (series|(\w+ )?season)|\bseasons?\s+" + num + r"\b|tv series"
+                           r"|:\s*series\s+" + num + r"\b|\bfinal season\b", t, re.I))   # UK 'Series 25', 'The Final Season'
     t = re.sub(r"[:\-–]?\s*(The )?Complete (Series|(\w+ )?Season).*$", "", t, flags=re.I)
     t = re.sub(r"\s*[:\-–,]?\s*Seasons?\s+" + num + r"(?:\s*(?:-|&|and|to)\s*" + num + r")?\b.*$", "", t, flags=re.I)
+    t = re.sub(r"\s*:\s*Series\s+" + num + r"\b.*$|\s*[:\-–]?\s*(The )?Final Season\b.*$", "", t, flags=re.I)
     if split and " - " in t:
         t = t.split(" - ")[0]
     t = re.sub(r"\b\d+(st|nd|rd|th)\s+Anniversary\b.*$", "", t, flags=re.I)
@@ -287,7 +289,7 @@ def tmdb_fetch(path, **params):
         return r.json()
 
 
-MATCH_VERSION = 13
+MATCH_VERSION = 14
 
 
 def norm(t):
