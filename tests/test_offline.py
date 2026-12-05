@@ -403,6 +403,26 @@ def test_bad_fix_entry_and_manual_add(w):
     assert "isn't in a form I understand" in w.summary and "needs a" in w.summary
 
 
+def test_summary_shows_added_removed_with_reasons_and_full_list(w):
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)"), (d(2), "Heat (4K)"), (d(3), "Ran (4K)")]
+    w.joblo["2026-01"] = [(d(2, 1), "Old Film (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1"), "Heat": movie("tt2"), "Ran": movie("tt3"), "Old Film": movie("tt4")}
+    w.run()
+    assert "**Added (4):**" in w.summary                       # the first run lists what it added
+    assert "<details><summary>Full 4K list — 4 titles" in w.summary
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)"), (d(2), "Heat (4K)")]     # Ran no longer listed
+    w.joblo["2027-01"] = [(d(3, 1, 2027), "Brand New (4K)")]
+    w.tmdb_db["Brand New"] = movie("tt5")
+    w.fixes = {"fixes": {"Heat (4K)": {"skip": True}}, "manual_adds": []}
+    w.run(today="2027-01-04")                                  # January 2026 has left the 12-month window
+    assert "**Removed (3):**" in w.summary
+    assert "Old Film (4K) — *older than the 12-month window*" in w.summary
+    assert "Heat (4K) — *skipped in fixes.json*" in w.summary
+    assert "Ran (4K) — *no longer listed by its source*" in w.summary
+    assert "2027-01-03 — Brand New (4K)" in w.summary
+    assert w.ids("1") == ["tt5", "tt1"]
+
+
 # ---------------------------------------------------------------- parsers and dates
 def test_parsers(w):
     import scrape_to_mdblist as s

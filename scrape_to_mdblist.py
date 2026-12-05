@@ -1018,6 +1018,13 @@ def main():
     print(len(found), "releases dated up to", cutoff)
     errors = {"tmdb": 0}
     prefetch(found, cache, overrides, today)
+    was = {}                                           # imdb -> (raw title, date, film name) before this run
+    for k, v in cache.items():
+        if not k.startswith("__") and isinstance(v, dict):
+            for f in v.get("films") or [v]:
+                if f.get("imdb"):
+                    shown = f"{k} -> {f.get('matched')}" if v.get("films") else k   # as it was listed
+                    was.setdefault(f["imdb"], (k, str(v.get("date", "")), shown))
 
     def resolve(d, raw):
         """Look a title up (saved matches first). Returns its entry with date d, or None if unusable."""
@@ -1158,8 +1165,38 @@ def main():
     desired.sort(key=lambda e: e["date"], reverse=True)  # newest first; box-set order kept within a day
     desired_bd.sort(key=lambda e: e["date"], reverse=True)
 
-    current = {raw for _, raw in found}               # forget titles that left the window
-    for k in [k for k in cache if k not in current and not k.startswith("__")]:
+    current = {raw for _, raw in found}
+    wanted = {"4K": {e["imdb"] for e in desired}, "Blu-ray (no 4K)": {e["imdb"] for e in desired_bd}}
+
+    def why_removed(imdb, label):
+        """Why a title that was in a list isn't any more."""
+        other = "Blu-ray (no 4K)" if label == "4K" else "4K"
+        if imdb in wanted[other]:
+            return f"moved to the {other} list"
+        if imdb not in was:
+            return "no longer listed by any source"
+        raw, date, _ = was[imdb]
+        if raw not in current:
+            if date and date < start.isoformat():
+                return f"older than the {MONTHS_BACK}-month window"
+            if date and date > cutoff.isoformat():
+                return f"release date moved more than {LOOKAHEAD_DAYS} days ahead"
+            return "no longer listed by its source"
+        if isinstance(overrides.get(raw), dict) and overrides[raw].get("skip"):
+            return "skipped in fixes.json"
+        now = cache.get(raw)
+        if isinstance(now, dict) and now.get("unused"):
+            return now["unused"]
+        if isinstance(now, dict) and imdb not in {f.get("imdb") for f in now.get("films") or [now]}:
+            return "now matched to a different title (fixed match)"
+        return "listed by another source or under another title"
+
+    removed = {}
+    for label, key in (("4K", SYNCED), ("Blu-ray (no 4K)", SYNCED_BD)):
+        removed[label] = [(was.get(e["imdb"], ("", "", e["imdb"]))[1], was.get(e["imdb"], ("", "", e["imdb"]))[2],
+                           why_removed(e["imdb"], label))
+                          for e in cache.get(key, []) if e["imdb"] not in wanted[label]]
+    for k in [k for k in cache if k not in current and not k.startswith("__")]:   # forget titles that left the window
         del cache[k]
     cache[LAST_RUN] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     save(cache)
@@ -1188,7 +1225,7 @@ def main():
             status = "stopped: MDBList daily limit reached (the next run carries on)"
         if status == "missing":
             status = f"skipped: create a static list named '{name}' on mdblist.com to use it"
-        results.append((label, name, status, want, before))
+        results.append((label, name, status, want, before, removed[label]))
     write_summary(today, start, cutoff, results, skipped)
     if stopped:
         sys.exit("MDBList add/remove failed - see the MDBList lines above. " + LIMIT_HELP)
@@ -1271,16 +1308,25 @@ def write_summary(today, start, cutoff, results, skipped):
     """A short report for the run's page on GitHub (Actions -> the run -> Summary), also printed to the log."""
     out = [f"## MDBList update — {today}", "",
            f"Releases from **{start}** to **{cutoff}**.", ""]
-    for label, name, status, want, before in results:
+    for label, name, status, want, before, gone in results:
         new = [e for e in want if e["imdb"] not in before]
-        gone = len(before - {e["imdb"] for e in want})
+        done = status in ("changed", "same")
         out += [f"### {label} list — {name}", "",
-                f"**{len(want)}** titles · {len(new)} new · {gone} removed · status: {status}", ""]
-        if new and before:
+                f"**{len(want)}** titles · {len(new)} new · {len(gone)} removed · status: {status}", ""]
+        if new:
+            out += [f"**{'Added' if done else 'To add'} ({len(new)}):**", ""]
             out += [f"- {e['date']} — {e['title']}" for e in new[:40]]
             if len(new) > 40:
-                out.append(f"- …and {len(new) - 40} more")
+                out.append(f"- …and {len(new) - 40} more (all in the full list below)")
             out.append("")
+        if gone:
+            out += [f"**{'Removed' if done else 'To remove'} ({len(gone)}):**", ""]
+            out += [f"- {d or '?'} — {t} — *{r}*" for d, t, r in gone] + [""]
+        if want:
+            out += [f"<details><summary>Full {label} list — {len(want)} titles, newest first</summary>", "",
+                    "| # | Date | Title | IMDb |", "|---|---|---|---|"]
+            out += [f"| {n} | {e['date']} | {e['title'].replace('|', '/')} | {e['imdb']} |" for n, e in enumerate(want, 1)]
+            out += ["", "</details>", ""]
     for k in REPORT:
         REPORT[k] = list(dict.fromkeys(REPORT[k]))
     if REPORT["attention"]:
