@@ -65,58 +65,114 @@ def dedupe(pairs):
     return out
 
 
+STOP_HEADINGS = ("popular news", "win joblo swag", "shop merch", "top 10 movies", "breaking news")
+
+
 def parse_html(html, year):
     soup = BeautifulSoup(html, "html.parser")
     cur, out = None, []
     for h in soup.find_all("h2"):
         a = h.find("a", href=True)
         text = h.get_text(" ", strip=True)
-        if a and "amazon.com" in a["href"]:
-            if cur:
+        if a:
+            if cur and text:
                 out.append((cur, text))
         else:
+            if text.lower() in STOP_HEADINGS:
+                cur = None
+                continue
             d = to_date(year, text)
             if d:
                 cur = d
     return dedupe(out)
 
 
+SKIP_TEXT = ("prev", "next", "quick links", "search")
+
+
 def parse_markdown(md, year):
+    """Reads the reader-proxy text. A date heading ('## Dec 8') starts a day; any link
+    after it (heading or plain line) is a release until a non-listing section starts."""
     cur, out = None, []
     for line in md.splitlines():
         s = line.strip()
-        t = re.match(r"^#+\s*\[([^\]]+)\]\(https?://www\.amazon\.com/exec/obidos[^)]*\)", s)
-        if t:
-            if cur:
-                out.append((cur, t.group(1).strip()))
+        if not s or s.startswith("!") or s.startswith("[!"):
             continue
         h = re.match(r"^#+\s*(.+)$", s)
-        if h:
-            d = to_date(year, h.group(1))
-            if d:
-                cur = d
+        body = h.group(1).strip() if h else s
+        body = re.sub(r"^[*\-]\s+", "", body)
+        t = re.match(r"^\[([^\]]+)\]\((https?://[^)\s]*)[^)]*\)\s*$", body)
+        if t:
+            text = t.group(1).strip()
+            if cur and not text.lower().startswith("http") and text.lower() not in SKIP_TEXT:
+                out.append((cur, text))
+            continue
+        plain = body.strip("*_ ").lower()
+        if plain in STOP_HEADINGS:
+            cur = None
+            continue
+        d = to_date(year, body.strip("*_ "))
+        if d:
+            cur = d
     return dedupe(out)
 
 
-def scrape_month(year, url):
+def debug_sample(md):
+    """Print the lines around the release listing so a 0-title page can be diagnosed."""
+    lines = [l.strip() for l in md.splitlines() if l.strip()]
+    start = 0
+    for i, l in enumerate(lines):
+        if l.lower().startswith("sort") or "by release date" in l.lower():
+            start = i
+            break
+    print("  --- sample of what the reader returned ---")
+    for l in lines[start:start + 20]:
+        print("   |", l[:140])
+    print("  --- end sample ---")
+
+
+def fetch(url, headers=None, timeout=60):
     try:
-        r = requests.get(url, headers=BROWSER, timeout=30)
-        if r.status_code == 200:
-            return parse_html(r.text, year)
-        print("  direct fetch status:", r.status_code, "- trying reader proxy")
+        r = requests.get(url, headers=headers or {}, timeout=timeout)
+        return r.status_code, r.text
     except Exception as e:
-        print("  direct error:", e, "- trying reader proxy")
-    for attempt in range(3):
-        time.sleep(4)
-        try:
-            p = requests.get("https://r.jina.ai/" + url, timeout=90)
-        except Exception as e:
-            print("  proxy error:", e)
-            continue
-        if p.status_code == 200:
-            return parse_markdown(p.text, year)
-        print("  proxy status:", p.status_code)
-        time.sleep(10)
+        return None, str(e)
+
+
+def scrape_month(year, url):
+    """Tries several ways to read the page and uses the first one that finds releases."""
+    from urllib.parse import quote
+    ways = [
+        ("direct", url, BROWSER, "html"),
+        ("reader-html", "https://r.jina.ai/" + url,
+         {"X-Return-Format": "html", "X-No-Cache": "true"}, "html"),
+        ("reader-text", "https://r.jina.ai/" + url, {"X-No-Cache": "true"}, "md"),
+        ("allorigins", "https://api.allorigins.win/raw?url=" + quote(url, safe=""), BROWSER, "html"),
+        ("codetabs", "https://api.codetabs.com/v1/proxy/?quest=" + url, BROWSER, "html"),
+    ]
+    last_text = ""
+    for rnd in range(2):
+        for name, u, hdr, kind in ways:
+            if name == "direct" and rnd > 0:
+                continue
+            code, text = fetch(u, hdr)
+            if code != 200:
+                print(f"  {name}: status {code}")
+                time.sleep(2)
+                continue
+            items = parse_html(text, year) if kind == "html" else parse_markdown(text, year)
+            if not items and kind == "html":
+                items = parse_markdown(text, year)
+            if items:
+                print(f"  {name}: {len(items)} titles")
+                return items
+            print(f"  {name}: page read but 0 titles (length {len(text)})")
+            last_text = text if len(text) > len(last_text) else last_text
+            time.sleep(3)
+        if rnd == 0:
+            time.sleep(20)
+    if last_text:
+        debug_sample(last_text)
     return []
 
 
@@ -125,13 +181,16 @@ def clean(raw):
     m = re.search(r"\((\d{4})\)", raw)
     if m:
         year = int(m.group(1))
-    t = re.sub(r"\([^)]*\)", "", raw)
+    t = re.sub(r"\([^)]*\)", " ", raw)
     is_tv = bool(re.search(r"complete (series|\w+ season)|season", t, re.I))
-    t = re.sub(r"[:\-–]?\s*The Complete (Series|\w+ Season).*$", "", t, flags=re.I)
+    t = re.sub(r"[:\-–]?\s*(The )?Complete (Series|\w+ Season).*$", "", t, flags=re.I)
     if " - " in t:
         t = t.split(" - ")[0]
-    t = re.sub(r"\b(4K|UHD|Steelbook)\b", "", t, flags=re.I)
-    return re.sub(r"\s+", " ", t).strip(" :-"), year, is_tv
+    t = re.sub(r"\b\d+(st|nd|rd|th)\s+Anniversary\b.*$", "", t, flags=re.I)
+    t = re.sub(r"\b(Collector.?s Edition|Limited Edition|Special Edition|Ultimate Edition|"
+               r"Unrated|Repackage|Steelbook|UHD|4K)\b", " ", t, flags=re.I)
+    t = re.sub(r"\s+", " ", t).strip(" :-–,")
+    return t, year, is_tv
 
 
 def tmdb(path, **params):
@@ -141,15 +200,16 @@ def tmdb(path, **params):
     return r.json()
 
 
-def match(raw):
-    q, year, is_tv = clean(raw)
-    if not q:
-        return None
+def search_kinds(q, year, is_tv):
     for kind in (["tv", "movie"] if is_tv else ["movie", "tv"]):
         params = {"query": q}
         if year:
             params["year" if kind == "movie" else "first_air_date_year"] = year
         res = tmdb(f"search/{kind}", **params).get("results", [])
+        if not res and year:
+            params.pop("year", None)
+            params.pop("first_air_date_year", None)
+            res = tmdb(f"search/{kind}", **params).get("results", [])
         if res:
             hit = res[0]
             imdb = tmdb(f"{kind}/{hit['id']}/external_ids").get("imdb_id")
@@ -157,6 +217,16 @@ def match(raw):
                 return {"type": "movie" if kind == "movie" else "show", "imdb": imdb,
                         "matched": hit.get("title") or hit.get("name")}
     return None
+
+
+def match(raw):
+    q, year, is_tv = clean(raw)
+    if not q:
+        return None
+    found = search_kinds(q, year, is_tv)
+    if not found and ":" in q:
+        found = search_kinds(q.split(":")[0].strip(), year, is_tv)
+    return found
 
 
 def find_list_id():
@@ -193,6 +263,14 @@ def main():
     for year, month, url in month_urls(cutoff):
         print(url)
         items = scrape_month(year, url)
+        if not items:
+            prefix = f"{year}-{month:02d}"
+            old = [(dt.date.fromisoformat(v["date"]), k) for k, v in cache.items()
+                   if k != SYNCED and isinstance(v, dict) and str(v.get("date", "")).startswith(prefix)]
+            old.sort(key=lambda x: x[0])
+            if old:
+                print("  0 titles this time - keeping", len(old), "items already saved for this month")
+                items = old
         total += len(items)
         print("  ->", len(items), "titles | running total:", total)
         found += items
