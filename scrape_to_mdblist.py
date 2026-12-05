@@ -39,6 +39,7 @@ BD_TAGS = (PMN_BD_TAG, BD_TAG)   # regular Blu-ray sources (the "no 4K" list)
 # priority order when sources disagree; JoBlo always comes first
 EXTRA_TAGS = [PMN_TAG, BLURAY_TAG, RELEASES_TAG, HDREPORT_TAG, PMN_BD_TAG, BD_TAG]
 PMN_SEEN = "__physicalmedia_seen__"   # physicalmedia.news only lists upcoming releases: remember what it listed
+PAST_SEEN = "__past_releases_seen__"  # other backups: releases already out, so a half-loaded page can't drop them
 # Regular Blu-rays are only added when the title has NO 4K release, and only for very popular
 # TV shows and very popular new movies (so old catalog reissues stay out).
 BD_SHOW_MIN_VOTES = int(os.environ.get("BD_SHOW_MIN_VOTES", "1000"))
@@ -1177,8 +1178,20 @@ def main():
             if kept:
                 print(f"  physicalmedia.news: {len(kept)} releases remembered from earlier runs")
             got = got + kept
+        else:                                    # a release already out can't un-happen: keep each one this site
+            past = cache.setdefault(PAST_SEEN, {}).setdefault(name, {})   # has listed, so a page that loads
+            for d, raw in got:                                            # only partly doesn't drop it
+                if d <= today:
+                    past[raw] = d.isoformat()
+            for raw in [r for r, d in past.items() if d < start.isoformat()]:
+                del past[raw]
+            have = {raw for _, raw in got}
+            kept = [(dt.date.fromisoformat(d), raw) for raw, d in past.items() if raw not in have]
+            if kept and got:
+                print(f"  {name}: {len(kept)} past releases it listed before but not this time - kept")
+            got = got + kept if got else got
         zero = cache.setdefault(SOURCE_ZERO, {})
-        fresh = [x for x in got if name != "physicalmedia.news" or x[1] in have]
+        fresh = [x for x in got if x[1] in have]
         old_zero = zero.get(name) if isinstance(zero.get(name), dict) else {}
         zero[name] = {} if fresh else {"runs": old_zero.get("runs", 0) + 1, "since": old_zero.get("since", today.isoformat())}
         if zero[name].get("runs", 0) >= SOURCE_ALERT_RUNS:     # same wording every day, so the alert isn't re-sent daily

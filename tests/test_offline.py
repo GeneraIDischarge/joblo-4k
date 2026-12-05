@@ -951,3 +951,16 @@ def test_releases_show_up_a_week_ahead(w):
     assert w.ids("1") == ["ttSoon"]
     w.run(today="2026-12-06")                          # a day later, the next one comes in
     assert w.ids("1") == ["ttLater", "ttSoon"]
+
+
+def test_a_half_loaded_page_never_drops_a_release_that_is_already_out(w):
+    w.calendar = [("Out Already 4K", "2026", "2026-10-27"), ("Also Out 4K", "2026", "2026-11-03"),
+                  ("Coming Soon 4K", "2026", "2026-12-08")]
+    w.tmdb_db = {"Out Already": movie("ttOA", year=2026), "Also Out": movie("ttAO", year=2026),
+                 "Coming Soon": movie("ttCS", year=2026)}
+    w.run()
+    assert set(w.ids("1")) == {"ttOA", "ttAO", "ttCS"}
+    w.calendar = [("Also Out 4K", "2026", "2026-11-03")]      # October's page loads only partly, December's not at all
+    w.run(today="2026-12-06")
+    assert "ttOA" in w.ids("1")                               # already out: kept
+    assert "ttCS" not in w.ids("1")                           # not out yet: its date may really have moved
