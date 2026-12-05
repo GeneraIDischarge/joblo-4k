@@ -5,6 +5,7 @@ import requests
 
 # Add any site you want tested to this list: ("name", "address")
 CANDIDATES = [
+    ("JoBlo - 4K Blu-ray Dec 2026 (main source)", "https://www.joblo.com/new-movies/2026/12/4k-blu-ray/date/"),
     ("blu-ray.com mobile - coming soon 4K", "https://m.blu-ray.com/movies/movies.php?show=comingsoon&ultrahd=1"),
     ("blu-ray.com mobile - new 4K releases", "https://m.blu-ray.com/movies/movies.php?show=newreleases&ultrahd=1"),
     ("blu-ray.com mobile - news", "https://m.blu-ray.com/news/index.php"),
@@ -77,6 +78,13 @@ def main():
                 best = f"OK via {way} ({dates} dates{', has ' + CHECK_TITLE if has_check else ''})"
                 print("    sample:")
                 show(text)
+            elif code == 200 and not blocked and has_check and best == "FAILED":
+                best = f"READABLE via {way} (has {CHECK_TITLE}, dates in another format)"
+                print(f"    sample around {CHECK_TITLE}:")
+                lines = [l.strip() for l in text.splitlines() if l.strip()]
+                i = next(n for n, l in enumerate(lines) if CHECK_TITLE.lower() in l.lower())
+                for l in lines[max(0, i - 12):i + 12]:
+                    print("      |", l[:200])
             time.sleep(3)
         summary.append((name, best))
     print("=" * 70)
