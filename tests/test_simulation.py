@@ -34,7 +34,7 @@ def test_simulation_shows_every_title_and_never_touches_real_files(tmp_path, mon
     titles = [e["title"] for e in wanted["4K"]]
     assert [t for t in titles if t != "Jerry Maguire (1996)"] == [    # your manual add (fixes.json) also appears
         "[blu-ray.com] Obscure Thing (2001)", "Heat (4K)", "Alien (4K)"]   # newest first, every candidate
-    assert [e["title"] for e in wanted["Blu-ray (no 4K)"]] == ["Euphoria: Season Three"]
+    assert [e["title"] for e in wanted["Blu-ray (no 4K)"]] == ["[blu-ray.com BD] Euphoria: Season Three"]
     report = out.read_text()
     assert "MDBList was never contacted" in report and "Heat (4K)" in report and "Euphoria" in report
     assert not any("mdblist" in u for u in calls)

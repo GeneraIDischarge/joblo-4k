@@ -223,8 +223,8 @@ def clean(raw):
         year = int(m.group(1))
     t = re.sub(r"\([^)]*\)", " ", raw)
     num = r"(?:\d+|One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten)"
-    is_tv = bool(re.search(r"complete (series|\w+ season)|\bseasons?\s+" + num + r"\b|tv series", t, re.I))
-    t = re.sub(r"[:\-–]?\s*(The )?Complete (Series|\w+ Season).*$", "", t, flags=re.I)
+    is_tv = bool(re.search(r"complete (series|(\w+ )?season)|\bseasons?\s+" + num + r"\b|tv series", t, re.I))
+    t = re.sub(r"[:\-–]?\s*(The )?Complete (Series|(\w+ )?Season).*$", "", t, flags=re.I)
     t = re.sub(r"\s*[:\-–,]?\s*Seasons?\s+" + num + r"(?:\s*(?:-|&|and|to)\s*" + num + r")?\b.*$", "", t, flags=re.I)
     if " - " in t:
         t = t.split(" - ")[0]
@@ -1056,7 +1056,7 @@ def main():
         elif raw.startswith(BD_TAG):                   # regular Blu-ray, no 4K: separate list
             if entry["imdb"] not in seen_bd:
                 seen_bd.add(entry["imdb"])
-                desired_bd.append({"type": entry["type"], "imdb": entry["imdb"], "title": extra_title(raw),
+                desired_bd.append({"type": entry["type"], "imdb": entry["imdb"], "title": raw,
                                    "date": entry["date"]})
         else:
             seen.add(entry["imdb"])

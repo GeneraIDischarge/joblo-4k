@@ -344,6 +344,8 @@ def test_parsers(w):
     assert s.parse_markdown(md, 2026) == [(d(1), "Alien (4K)")]
     assert s.clean("The Sopranos: The Complete Series 4K") == ("The Sopranos", None, True)
     assert s.clean("The Evil Dead (1981) 45th Anniversary (4K)") == ("The Evil Dead", 1981, False)
+    assert s.clean("Campfire Cooking in Another World: The Complete Season (2025)") == ("Campfire Cooking in Another World", 2025, True)
+    assert s.clean("Fallout: Complete Second Season") == ("Fallout", None, True)
     page = ("<li><strong>Preorder</strong></li>\n<h3>Dec. 1, 2026</h3>\n<li><strong>Alien (1979)</strong></li>\n"
             "<li><strong>Late (2025)</strong> (pushed to 12/8/26)</li>")
     assert sorted(s.parse_hdreport(page, d(1), d(31))) == [(d(1), "[hd-report] Alien (1979)"), (d(8), "[hd-report] Late (2025)")]
