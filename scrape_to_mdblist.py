@@ -365,7 +365,7 @@ def fuzzy_match(q, year, is_tv):
 
 
 SET_RE = re.compile(r"\b(\d+)[- ](?:film|movie)s?\b|\bk?collection\b|\btrilogy\b|\btriple feature\b"
-                    r"|\bdouble feature\b|\b(?:I|1) ?& ?(?:II|2)\b|\bbox ?set\b", re.I)
+                    r"|\bdouble feature\b|\b(?:I|1) ?& ?(?:II|2)\b|\bbox ?set\b|\btetralogy\b|\bquadrilogy\b", re.I)
 
 
 def box_info(raw):
@@ -381,8 +381,14 @@ def box_info(raw):
         count = 3
     elif "double" in word or "&" in word:
         count = 2
+    elif "tetralogy" in word or "quadrilogy" in word:
+        count = 4
     base = re.sub(r"\s+", " ", SET_RE.sub(" ", t)).strip(" :-–,")
-    base = re.sub(r"^(the )?(complete|essential|ultimate)\s+", "", base, flags=re.I)
+    # drop edition words ("Ultimate", "The Original Motion Picture", "Parts" ...) so the franchise name is left
+    base = re.sub(r"\b(complete|essential|ultimate|masterpiece|legacy|original motion pictures?)\b", " ", base, flags=re.I)
+    base = re.sub(r"\s+", " ", base).strip(" :-–,")
+    base = re.sub(r"(\s+(the|parts?))+$", "", base, flags=re.I).strip(" :-–,")
+    base = re.sub(r"^the\s+(?=\S+$)", "", base, flags=re.I) if base.lower().startswith("the ") and len(base.split()) == 2 else base
     return base, count
 
 
@@ -429,16 +435,17 @@ def order_set(films, d):
 
 def tmdb_collection_films(base, count, d):
     res = tmdb("search/collection", query=base).get("results", [])
-    col = next((r for r in res if norm(base) and norm(base) in norm(r.get("name"))), None)
-    if not col:
+    parts = None
+    for col in (r for r in res if norm(base) and norm(base) in norm(r.get("name"))):
+        found = tmdb(f"collection/{col['id']}").get("parts", [])
+        found = [p for p in found if p.get("release_date") and p["release_date"] <= d.isoformat()]
+        found.sort(key=lambda p: p["release_date"])
+        if count and len(found) < count:     # e.g. "Star Trek" 6 films: not the 3-film or 4-film collection
+            continue
+        parts = found[:count] if count else found
+        break
+    if not parts:
         return None
-    parts = tmdb(f"collection/{col['id']}").get("parts", [])
-    parts = [p for p in parts if p.get("release_date") and p["release_date"] <= d.isoformat()]
-    parts.sort(key=lambda p: p["release_date"])
-    if count:
-        if len(parts) < count:
-            return None
-        parts = parts[:count]
     films = []
     for p in parts:
         imdb = tmdb(f"movie/{p['id']}/external_ids").get("imdb_id")
@@ -749,6 +756,10 @@ def auto_set(raw, d):
     if not films:
         films = bluray_set_films(re.sub(r"\([^)]*\)", " ", raw).replace("4K", " ").strip())
         source = "blu-ray.com"
+    if not films and not count and re.search(r"complete (collection|series)", raw, re.I):
+        show = match(base)                   # "Game of Thrones: The Complete Collection" is the show itself
+        if show and show.get("type") == "show":
+            return show
     if not films:
         return None
     films = order_set(films, d)

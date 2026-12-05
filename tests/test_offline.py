@@ -51,7 +51,7 @@ class World:
             raise RuntimeError("TMDB 503")
         q = k.get("query", "")
         if path == "search/collection":
-            return {"results": [{"id": n, "name": n + " Collection"} for n in getattr(self, "collections", {}) if n.lower() in q.lower()]}
+            return {"results": [{"id": n, "name": n + " Collection"} for n in getattr(self, "collections", {}) if n.lower() in q.lower() or q.lower() in n.lower()]}
         if path.startswith("search/"):
             kind = path.split("/")[1]
             hit = self.tmdb_db.get(q)
@@ -279,6 +279,19 @@ def test_backup_source_box_set_adds_its_popular_films_newest_4k_first(w):
                                        ("Kung Fu Panda 3", "2016-01-23", "ttK3", 300)]}   # 3 isn't popular
     w.run()
     assert w.ids("1") == ["ttK2", "ttK1", "tt1"]   # set films (newest film first, popular only), then Alien
+
+
+def test_box_set_names_and_film_counts_pick_the_right_collection(w):
+    w.calendar = [("Star Trek: The Original Motion Picture 6-Movie Collection 4K", "", "2026-12-09"),
+                  ("Avatar: Ultimate 3-Movie Collection 4K", "", "2026-12-08")]
+    w.collections = {"Star Trek Kelvin": [(f"Kelvin {i}", f"20{i}0-01-01", f"ttKV{i}", 9000) for i in (0, 1)],
+                     "Star Trek Original": [(f"Trek {i}", f"198{i}-01-01", f"ttST{i}", 9000) for i in range(6)],
+                     "Avatar": [("Avatar", "2009-12-18", "ttA1", 9000), ("Avatar 2", "2022-12-16", "ttA2", 9000),
+                                ("Avatar 3", "2025-12-19", "ttA3", 9000), ("Avatar 4", "2029-12-21", "ttA4", 9000)]}
+    w.run()
+    ids = w.ids("1")
+    assert ids[:6] == [f"ttST{i}" for i in (5, 4, 3, 2, 1, 0)]   # the 6-film collection, not the 2-film one
+    assert ids[6:] == ["ttA3", "ttA2", "ttA1"]                     # "Ultimate" ignored; unreleased Avatar 4 left out
 
 
 def test_typo_is_fixed_but_sequel_numbers_must_match(w):
