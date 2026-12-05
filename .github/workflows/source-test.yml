@@ -7,8 +7,17 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Save full pages
+        run: |
+          mkdir pages
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+          curl -sL -A "$UA" "https://www.blu-ray.com/movies/releasedates.php?year=2026&month=12" -o pages/bluray-2026-12.html
+          sleep 3
+          curl -sL -A "$UA" "https://www.blu-ray.com/movies/releasedates.php?year=2026&month=1" -o pages/bluray-2026-01.html
+          sleep 3
+          curl -sL -A "$UA" "https://hd-report.com/?p=89423" -o pages/hdreport-4k-2026.html
+          ls -l pages
+      - uses: actions/upload-artifact@v4
         with:
-          python-version: "3.12"
-      - run: pip install requests
-      - run: python -u source_test.py
+          name: pages
+          path: pages/
