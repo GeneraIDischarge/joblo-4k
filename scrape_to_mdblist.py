@@ -774,7 +774,7 @@ def auto_set(raw, d):
         films = bluray_set_films(re.sub(r"\([^)]*\)", " ", raw).replace("4K", " ").strip())
         source = "blu-ray.com"
     if not films and not count and re.search(r"complete (collection|series)", raw, re.I):
-        show = match(base)                   # "Game of Thrones: The Complete Collection" is the show itself
+        show = match(base + ": The Complete Series")                   # "Game of Thrones: The Complete Collection" is the show itself
         if show and show.get("type") == "show":
             return show
     if not films:
