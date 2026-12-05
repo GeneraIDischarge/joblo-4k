@@ -71,6 +71,9 @@ def real_sources():
     cal = s.bluray_calendar(first, cutoff, today.year)
     print("  blu-ray.com sample:", [t for _, t in cal[:8]])
     out.append(("blu-ray.com calendar", len(cal)))
+    rel = s.releases_calendar(first, cutoff)
+    print("  releases.com sample:", [t for _, t in rel[:10]])
+    out.append(("releases.com", len(rel)))
     hd = s.hdreport(first, cutoff)
     print("  hd-report sample:", [t for _, t in hd[:8]])
     out.append(("HD Report", len(hd)))
@@ -100,7 +103,6 @@ def dump_pages():
 
 
 def main():
-    dump_pages()
     try:
         real = real_sources()
     except Exception as e:
