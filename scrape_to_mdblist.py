@@ -2,7 +2,10 @@
 Covers the last MONTHS_BACK months (rolling, default 12) up to LOOKAHEAD_DAYS days ahead of today. When anything changes,
 the list is cleared and re-added newest -> oldest so the order is stored in the list itself."""
 import os, re, io, json, sys, time, html, copy, threading, contextlib, datetime as dt
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from difflib import SequenceMatcher
+from urllib.parse import quote
 import requests
 from bs4 import BeautifulSoup
 
@@ -18,14 +21,13 @@ ADD_DELAY = float(os.environ.get("ADD_DELAY", "1.1"))
 # How many titles go into ONE MDBList call. Each call counts once against your daily
 # API limit however many titles it carries, so big batches save a lot of the limit.
 # Set to 1 to go back to one title per call.
+ADD_BATCH = max(1, int(os.environ.get("ADD_BATCH", "100")))
 MAX_SHRINK = float(os.environ.get("MAX_SHRINK", "0.5"))   # a list may not lose more than this share in one run
 MAX_TMDB_ERRORS = int(os.environ.get("MAX_TMDB_ERRORS", "10"))   # more failed lookups than this: don't touch the list
-ADD_BATCH = max(1, int(os.environ.get("ADD_BATCH", "100")))
-EXTRA_MIN_VOTES = int(os.environ.get("EXTRA_MIN_VOTES", "1000"))   # how popular a title from a backup source must be
-NEW_4K_MIN_VOTES = int(os.environ.get("NEW_4K_MIN_VOTES", "300"))   # any 4K title from this year or last (new films are
-                                                                    # still collecting votes); older ones: EXTRA_MIN_VOTES
-ENGLISH_ONLY = os.environ.get("ENGLISH_ONLY", "1") != "0"           # backup-source titles must be English-language
-JOBLO_GAPS = set()                                                  # months ("2026-11") JoBlo gave nothing for
+EXTRA_MIN_VOTES = int(os.environ.get("EXTRA_MIN_VOTES", "1000"))   # an older 4K title, any source (less VOTE_GRACE)
+NEW_4K_MIN_VOTES = int(os.environ.get("NEW_4K_MIN_VOTES", "300"))   # a 4K title from this year or last (new films are
+                                                                    # still collecting votes)
+ENGLISH_ONLY = os.environ.get("ENGLISH_ONLY", "1") != "0"           # every title must be English-language (not manual adds)
 BLURAY_TAG = "[blu-ray.com] "   # backup source 1: blu-ray.com release calendar (US)
 HDREPORT_TAG = "[hd-report] "   # backup source 2: HD Report 4K release dates
 HDREPORT_URL = "https://hd-report.com/?p=89423"
@@ -63,7 +65,7 @@ SOURCE_ZERO = "__source_zero__"       # backup source -> runs in a row it gave n
 JOBLO_ALERT_DAYS = int(os.environ.get("JOBLO_ALERT_DAYS", "14"))   # alert only when JoBlo is unreadable this long
 SOURCE_ALERT_RUNS = int(os.environ.get("SOURCE_ALERT_RUNS", "3"))  # alert when a backup gives nothing this many runs
 FIRST_4K_ONLY = os.environ.get("FIRST_4K_ONLY", "1") == "1"   # Latest 4K: first-time 4K releases only, no re-issues
-REISSUE_GRACE_DAYS = int(os.environ.get("REISSUE_GRACE_DAYS", "60"))   # sources' dates may differ by this much            # every title the 12-month 4K list has held, so it moves to the all-time list later     # every title the all-time list has held (to tell new titles from re-added ones)
+REISSUE_GRACE_DAYS = int(os.environ.get("REISSUE_GRACE_DAYS", "60"))   # sources' dates may differ by this much
 VERIFIED = "__verified__"
 REPORT = {"attention": [], "notes": []}   # shown on the run's summary page
 LAST_RUN = "__last_run__"   # changes every run, so every run commits and GitHub keeps the schedule on
@@ -100,13 +102,17 @@ def start_date(today):
     return dt.date(n // 12, n % 12 + 1, 1)
 
 
-def month_urls(start, cutoff):
+def each_month(start, last):
+    """(year, month) for every month from start's to last's, both included."""
     y, m = start.year, start.month
-    while (y, m) <= (cutoff.year, cutoff.month):
+    while (y, m) <= (last.year, last.month):
+        yield y, m
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+
+
+def month_urls(start, cutoff):
+    for y, m in each_month(start, cutoff):
         yield y, m, f"https://www.joblo.com/new-movies/{y}/{m:02d}/4k-blu-ray/date/"
-        m += 1
-        if m > 12:
-            m, y = 1, y + 1
 
 
 def to_date(year, text):
@@ -341,15 +347,21 @@ def search_kinds(q, year, is_tv, kinds=None, years=None):
                 params.pop("first_air_date_year", None)
                 res = [r for r in tmdb(f"search/{kind}", **params).get("results", []) if near(r)]
         if res:
-            hit = pick(res, q, kind)
-            imdb = tmdb(f"{kind}/{hit['id']}/external_ids").get("imdb_id")
-            if imdb:
-                return {"type": "movie" if kind == "movie" else "show", "imdb": imdb, "tmdb": hit["id"],
-                        "matched": hit.get("title") or hit.get("name"), "v": MATCH_VERSION,
-                        "year": (hit.get("release_date") or hit.get("first_air_date") or "")[:4],
-                        "votes": hit.get("vote_count", 0), "anime": is_anime(hit),
-                        "lang": hit.get("original_language")}
+            found = tmdb_entry(pick(res, q, kind), kind)
+            if found:
+                return found
     return None
+
+
+def tmdb_entry(hit, kind):
+    """A TMDB search result as a saved match, or None if TMDB has no IMDb id for it."""
+    imdb = tmdb(f"{kind}/{hit['id']}/external_ids").get("imdb_id")
+    if not imdb:
+        return None
+    return {"type": "movie" if kind == "movie" else "show", "imdb": imdb, "tmdb": hit["id"],
+            "matched": hit.get("title") or hit.get("name"), "v": MATCH_VERSION,
+            "year": (hit.get("release_date") or hit.get("first_air_date") or "")[:4],
+            "votes": hit.get("vote_count", 0), "anime": is_anime(hit), "lang": hit.get("original_language")}
 
 
 def match(raw):
@@ -392,7 +404,6 @@ def numbers(title):
 def fuzzy_match(q, year, is_tv):
     """For a misspelt title: search again leaving out one word at a time, then accept a result only if
     its title is almost the same as the searched one (and, if a year is known, from within a year of it)."""
-    from difflib import SequenceMatcher
     words = q.split()
     variants = [" ".join(words[:i] + words[i + 1:]) for i, w in enumerate(words) if len(w) >= 3 and len(words) > 1]
     variants = [v for v in variants if len(norm(v)) >= 4][:5]
@@ -410,14 +421,10 @@ def fuzzy_match(q, year, is_tv):
                 best, best_score = r, score
     if not best or best_score < FUZZY_MIN:
         return None
-    imdb = tmdb(f"{kind}/{best['id']}/external_ids").get("imdb_id")
-    if not imdb:
-        return None
-    return {"type": "movie" if kind == "movie" else "show", "imdb": imdb, "tmdb": best["id"],
-            "matched": best.get("title") or best.get("name"), "v": MATCH_VERSION, "fuzzy": True,
-            "year": (best.get("release_date") or best.get("first_air_date") or "")[:4],
-            "votes": best.get("vote_count", 0), "anime": is_anime(best),
-            "lang": best.get("original_language")}
+    found = tmdb_entry(best, kind)
+    if found:
+        found["fuzzy"] = True
+    return found
 
 
 SET_RE = re.compile(r"\b(\d+)[- ](?:film|movie)s?\b|\bk?collection\b|\btrilogy\b|\btriple feature\b"
@@ -461,31 +468,30 @@ def box_info(raw):
 def reader(url):
     """Fetch a page as text through the reader proxy (JoBlo and blu-ray.com block GitHub directly)."""
     for attempt in range(2):
+        if attempt:
+            time.sleep(8)
         code, text = fetch("https://r.jina.ai/" + url, {"X-No-Cache": "true"}, timeout=90)
         if code == 200 and text:
             return text
-        time.sleep(8)
     return ""
 
 
-def latest_4k_date(film, set_date):
-    """Newest 4K disc release of a film, from TMDB's physical release notes.
-    If TMDB has no 4K note, the film's 4K debut is taken to be this box set."""
-    best = None
+def disc_4k_dates(film):
+    """The dates of a movie's 4K / UHD disc releases anywhere, from TMDB's physical release notes
+    ("" for one with no date). Empty if there are none or TMDB can't be asked."""
     try:
-        data = tmdb(f"movie/{film['tmdb']}/release_dates").get("results", [])
-        for country in data:
-            for r in country.get("release_dates", []):
-                note = (r.get("note") or "").lower()
-                if r.get("type") == 5 and re.search(r"4k|uhd|ultra hd", note):
-                    day = (r.get("release_date") or "")[:10]
-                    if day and (best is None or day > best):
-                        best = day
+        return [(r.get("release_date") or "")[:10]
+                for country in tmdb(f"movie/{film['tmdb']}/release_dates").get("results", [])
+                for r in country.get("release_dates", [])
+                if r.get("type") == 5 and re.search(r"4k|uhd|ultra hd", (r.get("note") or "").lower())]
     except Exception:
-        pass
-    if not best or best > set_date:
-        best = set_date
-    return best
+        return []
+
+
+def latest_4k_date(film, set_date):
+    """Newest 4K disc release of a film. If TMDB has no 4K note, the film's 4K debut is taken to be this box set."""
+    best = max((d for d in disc_4k_dates(film) if d), default=None)
+    return set_date if not best or best > set_date else best
 
 
 def order_set(films, d):
@@ -548,7 +554,6 @@ def bluray_titles(page):
 
 def bluray_set_films(name):
     """Find the box set on blu-ray.com and look up every film listed in it."""
-    from urllib.parse import quote
     found = reader("https://www.blu-ray.com/search/?quicksearch=1&quicksearch_country=all&section=4k"
                    "&quicksearch_keyword=" + quote(name))
     links = re.findall(r"\[([^\]]+)\]\((https?://(?:www|m)\.blu-ray\.com/movies/[^)\s]+/\d+/?)\)", found)
@@ -623,14 +628,8 @@ def remember_4k(cache, today, start, found, all_entries):
     if "titles" not in known:                   # older memory without dated titles: read the months again
         known["titles"], known["done"] = {}, []
     keys, imdbs, done, titles = set(known["keys"]), set(known["imdb"]), set(known["done"]), dict(known["titles"])
-    y, m = FIRST_4K_MONTH
-    todo = []
-    while (y, m) < (start.year, start.month):             # months before the window: read once, keep forever
-        if f"{y}-{m:02d}" not in done:
-            todo.append((y, m))
-        m += 1
-        if m > 12:
-            m, y = 1, y + 1
+    todo = [(y, m) for y, m in each_month(dt.date(*FIRST_4K_MONTH, 1), start - dt.timedelta(days=1))
+            if f"{y}-{m:02d}" not in done]                # months before the window: read once, keep forever
     if todo:
         print(f"Reading {len(todo)} past months of blu-ray.com's calendar once, to remember every 4K release...")
     for y, m in todo:
@@ -672,14 +671,13 @@ def known_4k(raw, f, keys, imdbs):
     return bool(names & keys)
 
 
-def bluray_calendar(start, cutoff, this_year=None):
+def bluray_calendar(start, cutoff):
     """Backup source 1: blu-ray.com's monthly release calendar. Each release on the page is a line like
     movies[61] = {... title: 'Jerry Maguire 4K', ... year: '1996', ... releasedate: 'December 08, 2026', ...};
     Titles marked 4K are tagged BLURAY_TAG. Regular Blu-rays are tagged BD_TAG (the popularity and
     no-4K checks happen later)."""
     out = []
-    y, m = start.year, start.month
-    while (y, m) <= (cutoff.year, cutoff.month):
+    for y, m in each_month(start, cutoff):
         code, page = fetch(f"https://www.blu-ray.com/movies/releasedates.php?year={y}&month={m}", BROWSER)
         n = nbd = total = 0
         for day, title, yr in bluray_month(page if code == 200 else ""):
@@ -699,9 +697,6 @@ def bluray_calendar(start, cutoff, this_year=None):
                 out.append((day, BD_TAG + title.strip() + (f" ({yr})" if yr.isdigit() else "")))
                 nbd += 1
         print(f"  blu-ray.com {y}-{m:02d}: status {code}, {total} releases, {n} 4K + {nbd} Blu-ray in range")
-        m += 1
-        if m > 12:
-            m, y = 1, y + 1
         time.sleep(3)
     out.sort(key=lambda x: x[0], reverse=True)
     return out
@@ -736,15 +731,11 @@ def parse_releases(text, year, month):
 def releases_calendar(start, cutoff):
     """Backup source 4: releases.com's 4K Blu-ray calendar, one month per page (exact days only)."""
     out = []
-    y, m = start.year, start.month
-    while (y, m) <= (cutoff.year, cutoff.month):
+    for y, m in each_month(start, cutoff):
         url = f"https://www.releases.com/calendar/tv-series_movies_4k-blu-ray/{y}-{MONTH_ABBR[m - 1]}"
         got = [x for x in parse_releases(reader(url), y, m) if start <= x[0] <= cutoff]
         print(f"  releases.com {y}-{m:02d}: {len(got)} 4K releases with an exact day")
         out += got
-        m += 1
-        if m > 12:
-            m, y = 1, y + 1
         time.sleep(3)
     out.sort(key=lambda x: x[0], reverse=True)
     return out
@@ -901,14 +892,7 @@ def is_bd(raw):
 
 def has_4k(film):
     """True if TMDB's disc release notes show a 4K / UHD release of this movie anywhere."""
-    try:
-        for country in tmdb(f"movie/{film['tmdb']}/release_dates").get("results", []):
-            for r in country.get("release_dates", []):
-                if r.get("type") == 5 and re.search(r"4k|uhd|ultra hd", (r.get("note") or "").lower()):
-                    return True
-    except Exception:
-        pass
-    return False
+    return bool(disc_4k_dates(film))
 
 
 def recheck(entry, today):
@@ -916,7 +900,7 @@ def recheck(entry, today):
     return bool(entry.get("unused")) and entry.get("checked", "") < (today - dt.timedelta(days=9)).isoformat()
 
 
-def min_votes(raw, entry, day=None):
+def min_votes(raw, entry):
     """How many TMDB votes a title needs before it is added (every source, JoBlo included; not your manual adds).
     New titles (this year or last) need fewer, because they're still collecting votes."""
     near = lambda bar: max(bar - VOTE_GRACE, 0)       # 1000 with a 400 grace: 600+ gets in
@@ -1117,15 +1101,13 @@ def prefetch(found, cache, overrides, today):
 
     print(f"Looking up {len(todo)} titles on TMDB, {TMDB_WORKERS} at a time...")
     report = copy.deepcopy(REPORT)
-    with contextlib.redirect_stdout(io.StringIO()):     # the normal pass prints everything, in order
-        with ThreadPoolExecutor(TMDB_WORKERS) as pool:
-            list(pool.map(ask, todo))
+    with contextlib.redirect_stdout(io.StringIO()), ThreadPoolExecutor(TMDB_WORKERS) as pool:
+        list(pool.map(ask, todo))         # quietly: the normal pass prints everything, in order
     REPORT.clear()
     REPORT.update(report)
 
 
 def main():
-    JOBLO_GAPS.clear()
     today = dt.date.fromisoformat(os.environ["TODAY"]) if os.environ.get("TODAY") else dt.date.today()
     THIS_YEAR[0] = today.year
     cutoff = today + dt.timedelta(days=LOOKAHEAD_DAYS - 1)   # 10-day window incl. today
@@ -1138,14 +1120,14 @@ def main():
     found, total, unread = [], 0, []
     manual_titles = {t for _, t in manual_adds}
     months = list(reversed(list(month_urls(start, cutoff))))   # newest month first
-    got = {}
-    for year, month, url in months:                    # JoBlo is the main source: every month is always tried
+    joblo = {}
+    for year, _, url in months:                        # JoBlo is the main source: every month is always tried
         print(url)
-        got[url] = scrape_month(year, url)
-        print("  ->", len(got[url]), "titles")
+        joblo[url] = scrape_month(year, url)
+        print("  ->", len(joblo[url]), "titles")
         time.sleep(1)
     for year, month, url in months:
-        items = got[url]
+        items = joblo[url]
         if not items:
             prefix = f"{year}-{month:02d}"
             old = [(dt.date.fromisoformat(v["date"]), k) for k, v in cache.items()
@@ -1157,7 +1139,6 @@ def main():
                 REPORT["notes"].append(f"JoBlo {prefix} couldn't be read today, so the titles saved last time were used.")
                 items = old
             else:
-                JOBLO_GAPS.add(prefix)                     # backups stand in for JoBlo this month
                 if (year, month) <= (today.year, today.month):     # an empty future month is normal
                     unread.append(prefix)
         total += len(items)
@@ -1182,7 +1163,7 @@ def main():
 
     print("Checking physicalmedia.news, blu-ray.com, releases.com and HD Report for popular releases JoBlo missed (4K, plus shows and big movies on regular Blu-ray)...")
     for name, fn, tags in (("physicalmedia.news", lambda: physicalmedia(start, cutoff), (PMN_TAG, PMN_BD_TAG)),
-                           ("blu-ray.com", lambda: bluray_calendar(start, cutoff, today.year), (BLURAY_TAG, BD_TAG)),
+                           ("blu-ray.com", lambda: bluray_calendar(start, cutoff), (BLURAY_TAG, BD_TAG)),
                            ("releases.com", lambda: releases_calendar(start, cutoff), (RELEASES_TAG,)),
                            ("hd-report", lambda: hdreport(start, cutoff), (HDREPORT_TAG,))):
         try:
@@ -1266,8 +1247,12 @@ def main():
             else:
                 entry = cache.get(raw)
                 if is_extra(raw):                    # backup-source title: must be popular, no box sets
-                    stale = (isinstance(entry, dict) and str(entry.get("unused", "")).startswith(("not popular", "no match", "box set whose", "box set with no"))
-                             and entry.get("checked", "") < (today - dt.timedelta(days=9)).isoformat())
+                    stale = isinstance(entry, dict) and (
+                        (str(entry.get("unused", "")).startswith(("not popular", "no match", "box set whose", "box set with no"))
+                         and entry.get("checked", "") < (today - dt.timedelta(days=9)).isoformat())
+                        # left out for too few votes, but the bar has changed since (a setting, or a new year): look again
+                        or (str(entry.get("unused", "")).startswith("not popular") and "type" in entry
+                            and entry.get("votes", 0) >= min_votes(raw, entry)))
                     if not isinstance(entry, dict) or entry.get("v") != MATCH_VERSION or stale:
                         title = extra_title(raw)
                         is_set = bool(box_info(title))
@@ -1295,7 +1280,8 @@ def main():
                                      "checked": today.isoformat()}
                         elif entry.get("votes", 0) < min_votes(raw, entry):
                             entry = {"v": MATCH_VERSION, "unused": f"not popular ({entry.get('votes', 0)} votes)",
-                                     "checked": today.isoformat()}
+                                     "checked": today.isoformat(), "votes": entry.get("votes", 0),
+                                     "year": entry.get("year"), "type": entry.get("type")}
                         elif is_bd(raw) and entry["type"] == "movie" and has_4k(entry):
                             entry = {"v": MATCH_VERSION, "unused": "already has a 4K release"}
                         else:
@@ -1358,19 +1344,18 @@ def main():
             if f.get("anime"):
                 print("  skipped anime:", f.get("matched"))
                 continue
-            shown = raw if len(films) == 1 else f"{raw} -> {f['matched']}"
+            title = raw if len(films) == 1 else f"{raw} -> {f['matched']}"
             if raw not in manual_titles and not_english(f):        # JoBlo too: English only...
                 joblo_out[f["imdb"]] = f"not English ({f.get('lang')})"
-                REPORT.setdefault("joblo_out", []).append((shown, joblo_out[f["imdb"]]))
+                REPORT.setdefault("joblo_out", []).append((title, joblo_out[f["imdb"]]))
                 continue
             need = min_votes(raw, f)
             if raw not in manual_titles and (f.get("votes") or 0) < need:   # ...and popular (300 new, 600 older)
                 joblo_out[f["imdb"]] = f"not popular ({f.get('votes') or 0} votes, needs {need})"
-                REPORT.setdefault("joblo_out", []).append((shown, joblo_out[f["imdb"]]))
+                REPORT.setdefault("joblo_out", []).append((title, joblo_out[f["imdb"]]))
                 continue
             if f["imdb"] not in seen:
                 seen.add(f["imdb"])
-                title = raw if len(films) == 1 else f"{raw} -> {f['matched']}"
                 desired.append({"type": f["type"], "imdb": f["imdb"], "title": title, "date": entry["date"],
                                 "votes": f.get("votes")})
     held.sort(key=lambda h: next((i for i, t in enumerate(EXTRA_TAGS) if h[0].startswith(t)), 0))   # source priority
@@ -1383,10 +1368,9 @@ def main():
                 print("  skipped anime:", f.get("matched"))
             elif f["imdb"] in seen:
                 print("  already listed in 4K, ignoring copy from", raw.split("]")[0][1:] + ":", f.get("matched"))
-            elif (f.get("votes") or 0) < min_votes(raw, f, entry["date"]):     # 300 new, 600 older
+            elif (f.get("votes") or 0) < min_votes(raw, f):     # 300 new, 600 older
                 low[raw] = f["imdb"]
-                REPORT.setdefault("low", []).append((raw if len(films) == 1 else title, f.get("votes") or 0,
-                                                     min_votes(raw, f, entry["date"])))
+                REPORT.setdefault("low", []).append((title, f.get("votes") or 0, min_votes(raw, f)))
             elif is_bd(raw) and known_4k(raw, f, keys4k, imdbs4k):
                 print("  has a 4K release, so not in the Blu-ray list:", f.get("matched"))
                 had4k[raw] = f["imdb"]
@@ -1435,11 +1419,11 @@ def main():
         def note(imdb, date, title):
             if imdb and (imdb not in first or date < first[imdb][0]):
                 first[imdb] = (date, title)
-        for dd, raw, entry in older_entries:
+        for _, raw, entry in older_entries:
             for f in entry.get("films") or [entry]:
                 if f.get("type") == "movie":
                     note(f.get("imdb"), entry["date"], raw)
-        for d, raw in found:
+        for _, raw in found:
             entry = cache.get(raw)
             if is_bd(raw) or not isinstance(entry, dict) or entry.get("unused") or not entry.get("date"):
                 continue
@@ -1480,11 +1464,11 @@ def main():
         aged = sorted((h for h in hist.values() if h["date"] < start.isoformat()), key=lambda h: h["date"], reverse=True)
         archive_wanted = list(aged)
         seen_arch = {e["imdb"] for e in desired} | {e["imdb"] for e in aged}
-        for dd, raw, entry in older_entries:
+        for _, raw, entry in older_entries:
             films = entry.get("films") or [entry]
             for f in films:
                 if (f.get("anime") or f["imdb"] in seen_arch or not_english(f)
-                        or (f.get("votes") or 0) < min_votes(raw, f, entry["date"])):
+                        or (f.get("votes") or 0) < min_votes(raw, f)):
                     continue
                 seen_arch.add(f["imdb"])
                 archive_wanted.append({"type": f["type"], "imdb": f["imdb"], "date": entry["date"], "votes": f.get("votes"),
@@ -1530,26 +1514,18 @@ def main():
 
     removed = {}
     for label, key in (("4K", SYNCED), ("Blu-ray (no 4K)", SYNCED_BD)):
-        removed[label] = [(was.get(e["imdb"], ("", "", e["imdb"]))[1], was.get(e["imdb"], ("", "", e["imdb"]))[2],
-                           why_removed(e["imdb"], label))
+        removed[label] = [(*was.get(e["imdb"], ("", "", e["imdb"]))[1:], why_removed(e["imdb"], label))
                           for e in cache.get(key, []) if e["imdb"] not in wanted[label]]
     for k in [k for k in cache if k not in current and k not in arch_raws and not k.startswith("__")]:   # forget titles that left the window (the all-time list keeps its own)
         del cache[k]
-    cache[LAST_RUN] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    cache[LAST_RUN] = dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
     save(cache)
-    skipped = {}
-    for raw in current:
-        v = cache.get(raw)
-        if is_extra(raw) and isinstance(v, dict) and v.get("unused"):
-            reason = re.sub(r" \(.*", "", v["unused"])
-            skipped[reason] = skipped.get(reason, 0) + 1
-    for raw in low:
-        skipped["not popular"] = skipped.get("not popular", 0) + 1
-    for raw in had4k:
-        skipped["already has a 4K release"] = skipped.get("already has a 4K release", 0) + 1
-    for why in joblo_out.values():
-        key = "JoBlo title " + re.sub(r" \(.*", "", why)
-        skipped[key] = skipped.get(key, 0) + 1
+    skipped = Counter(re.sub(r" \(.*", "", cache[raw]["unused"]) for raw in current
+                      if is_extra(raw) and isinstance(cache.get(raw), dict) and cache[raw].get("unused"))
+    skipped["not popular"] += len(low)
+    skipped["already has a 4K release"] += len(had4k)
+    skipped.update("JoBlo title " + re.sub(r" \(.*", "", why) for why in joblo_out.values())
+    skipped = {k: n for k, n in skipped.items() if n}
     if reissue:
         skipped["re-issue of an earlier 4K release (Latest 4K is first-time 4K only)"] = len(reissue)
 
@@ -1676,7 +1652,8 @@ def sync_archive(cache, today, name, fixed_id, wanted):
     reorder = bool(synced) and not rebuilding and checked.get(SYNCED_ARCHIVE + "_order", "") < month
     # the order the list should have: everything wanted plus everything already in it, newest 4K release first
     dates = {e["imdb"]: e.get("date", "") for e in synced}
-    target = list(wanted) + [e for e in synced if e["imdb"] not in {w["imdb"] for w in wanted}]
+    wanted_ids = {w["imdb"] for w in wanted}
+    target = list(wanted) + [e for e in synced if e["imdb"] not in wanted_ids]
     for e in target:
         e.setdefault("date", dates.get(e["imdb"], ""))
     target.sort(key=lambda e: e.get("date") or "", reverse=True)          # stable: same-day order is kept
@@ -1697,7 +1674,8 @@ def sync_archive(cache, today, name, fixed_id, wanted):
         if live is not None:
             live_ids = {e["imdb"] for e in live}
             synced = [e for e in synced if e["imdb"] in live_ids]                 # removed by hand: add again
-            synced += [e for e in live if e["imdb"] not in {x["imdb"] for x in synced}]
+            kept = {e["imdb"] for e in synced}
+            synced += [e for e in live if e["imdb"] not in kept]
             have = {e["imdb"] for e in synced}
             todo = [e for e in target if e["imdb"] not in have]
     if not synced and not rebuilding:

@@ -38,6 +38,11 @@ def fake_tmdb(path, **params):
     return {"results": []}       # collections, release dates: nothing known
 
 
+def read_json(path):
+    with open(path) as f:
+        return json.load(f)
+
+
 def simulate(out_path="simulation.md"):
     work = tempfile.mkdtemp(prefix="simulation-")
     here = os.path.dirname(os.path.abspath(__file__))
@@ -49,9 +54,9 @@ def simulate(out_path="simulation.md"):
     lookups = os.environ.get("SIM_LOOKUPS") if REAL_TMDB else None
     if lookups and os.path.exists(lookups):
         cache_path = os.path.join(work, "cache.json")
-        cache = json.load(open(cache_path)) if os.path.exists(cache_path) else {}
+        cache = read_json(cache_path) if os.path.exists(cache_path) else {}
         try:
-            saved = json.load(open(lookups))
+            saved = read_json(lookups)
         except ValueError:
             saved = {}
         added = 0
@@ -59,7 +64,8 @@ def simulate(out_path="simulation.md"):
             if (not k.startswith("__") or k == "__4k_known__") and k not in cache:
                 cache[k] = v
                 added += 1
-        json.dump(cache, open(cache_path, "w"))
+        with open(cache_path, "w") as f:
+            json.dump(cache, f)
         print(f"Reusing {added} TMDB lookups from the last Simulation")
     os.chdir(work)
     os.environ.setdefault("TMDB_API_KEY", "simulated")

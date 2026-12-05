@@ -487,6 +487,15 @@ def test_4k_votes_300_for_new_films_600_for_older_from_every_source(w):
     assert set(w.ids("1")) == {"tt1", "ttSN", "ttMN", "ttKO"}   # new: 300+; older: 600+; JoBlo and backups alike
     assert "not English" in w.summary
 
+def test_title_left_out_for_votes_comes_back_as_soon_as_the_bar_is_lowered(w):
+    w.calendar = [("Cult Film 4K", "1983", "2026-11-17")]
+    w.tmdb_db = {"Cult Film": movie("ttCF", votes=650, year=1983)}
+    w.run(VOTE_GRACE="300")                             # bar 700: left out
+    assert "ttCF" not in w.ids("1")
+    w.run(VOTE_GRACE="400")                             # bar 600 the next day: in, without waiting 9 days
+    assert "ttCF" in w.ids("1")
+
+
 def test_regular_bluray_movies_300_votes_if_new_3000_if_older_never_if_4k(w):
     w.pmn = """<h3>Dec 08, 2026</h3><ul>
 <li>Buddy (2026) – Well Go USA</li>
