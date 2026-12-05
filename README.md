@@ -128,7 +128,7 @@ GitHub also emails you if a run fails. The full log (**Actions → the run → r
 - **`BOX SET needs adding to fixes.json`**: a box set whose films couldn't be worked out automatically. List its films in `fixes.json`.
 - **`0 titles` for a month**: that month's JoBlo page couldn't be read this time. The run keeps that month's titles from the last run that read it, if it has any.
 - **`TMDB failed for N titles`**: TMDB was down, or the `TMDB_API_KEY` secret is wrong or expired. The list is left untouched, and the next run tries again. If it keeps happening, renew the key.
-- **`would drop from N to M titles in one go`**: a source probably failed, so the list was left as it is. If the drop is real, run once with `MAX_SHRINK` set to `1`.
+- **`would drop from N to M titles in one go`**: a source probably failed, so the list was left as it is. If the drop is real, open **Actions → Update MDBList → Run workflow**, tick **Let a list shrink by more than half**, and run it once.
 - **`JoBlo hasn't been readable for 14 days in a row`**: JoBlo blocking GitHub on some days is normal (the backups stand in, and it's only a note on the run's Summary). This alert only comes when it has given nothing at all for two weeks straight (`JOBLO_ALERT_DAYS`).
 - **`<site> has given no releases for 3 runs in a row`**: one of the backup sites (physicalmedia.news, blu-ray.com, releases.com, HD Report) returned nothing three runs running (`SOURCE_ALERT_RUNS`). Its page has probably changed and its reader needs fixing; the other sources cover meanwhile.
 - **Daily API limit exceeded**: nothing to do. The next run carries on where this one stopped.

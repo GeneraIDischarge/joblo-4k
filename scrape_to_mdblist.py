@@ -1338,7 +1338,7 @@ def main():
                 entry = old
             else:
                 print("  TMDB error for", repr(raw), e)
-                REPORT["attention"].append(f"TMDB lookup failed for **{raw}** ({e}). It will be tried again next run.")
+                REPORT["notes"].append(f"TMDB lookup failed for **{raw}** ({e}). It will be tried again next run.")
                 return None
         if not isinstance(entry, dict) or entry.get("unused"):
             return None
@@ -1597,8 +1597,8 @@ def sync_list(cache, today, label, name, fixed_id, desired, key, required):
         return "same"
     if len(synced) >= 20 and len(desired) < len(synced) * (1 - MAX_SHRINK):
         msg = (f"The {label} list would drop from {len(synced)} to {len(desired)} titles in one go, which looks like "
-               "a source failing rather than real changes, so it was left as it is. If this is expected, "
-               "run again with MAX_SHRINK set to 1.")
+               "a source failing rather than real changes, so it was left as it is. If the drop is real, run "
+               "Actions → Update MDBList → Run workflow with \"Let a list shrink by more than half\" ticked.")
         print(msg)
         REPORT["attention"].append(msg)
         return "held back (sudden big drop)"
