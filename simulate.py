@@ -75,8 +75,8 @@ def simulate(out_path="simulation.md"):
 
     # stand-in MDBList: both lists exist and start empty; every call is counted
     real_get, real_post = s.requests.get, s.requests.post
-    lists = {"1": [], "2": []}
-    names = {"1": s.LIST_NAME, "2": s.BD_LIST_NAME}
+    lists = {"1": [], "2": [], "3": []}
+    names = {"1": s.LIST_NAME, "2": s.BD_LIST_NAME, "3": s.ARCHIVE_LIST_NAME}
     calls = {"n": 0}
 
     class Resp:
@@ -122,6 +122,13 @@ def simulate(out_path="simulation.md"):
         return real_sync(cache, today, label, name, fixed_id, desired, key, required)
 
     s.sync_list = sync
+    real_archive = s.sync_archive
+
+    def archive(cache, today, name, fixed_id, desired):
+        wanted["All-time 4K (2016-)"] = list(desired)
+        return real_archive(cache, today, name, fixed_id, desired)
+
+    s.sync_archive = archive
 
     exit_msg = None
     try:

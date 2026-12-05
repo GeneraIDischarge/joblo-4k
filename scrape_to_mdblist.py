@@ -38,13 +38,14 @@ EXTRA_TAGS = [PMN_TAG, BLURAY_TAG, RELEASES_TAG, HDREPORT_TAG, PMN_BD_TAG, BD_TA
 PMN_SEEN = "__physicalmedia_seen__"   # physicalmedia.news only lists upcoming releases: remember what it listed
 # Regular Blu-rays are only added when the title has NO 4K release, and only for very popular
 # TV shows and very popular movies from this year or last year (so old catalog reissues stay out).
-BD_SHOW_MIN_VOTES = int(os.environ.get("BD_SHOW_MIN_VOTES", "3000"))
+BD_SHOW_MIN_VOTES = int(os.environ.get("BD_SHOW_MIN_VOTES", "1000"))
 BD_MOVIE_MIN_VOTES = int(os.environ.get("BD_MOVIE_MIN_VOTES", "300"))
 BD_OLD_MOVIE_MIN_VOTES = int(os.environ.get("BD_OLD_MOVIE_MIN_VOTES", "3000"))   # ...an older movie (before last year)
 THIS_YEAR = [dt.date.today().year]                                  # set by main() (tests can change "today")
 
 # Regular Blu-rays (no 4K) go into their own list. Create a STATIC list with this name to use it.
 BD_LIST_NAME = os.environ.get("MDBLIST_BD_LIST_NAME", "Latest Blu-ray Releases (No 4K)")
+ARCHIVE_LIST_NAME = os.environ.get("MDBLIST_ARCHIVE_LIST_NAME", "All 4K Blu-ray Releases (2016-)")   # optional
 LIST_CHECK_DAYS = int(os.environ.get("LIST_CHECK_DAYS", "7"))   # look at the real lists this often
 
 CACHE_FILE, OVERRIDE_FILE = "cache.json", "overrides.json"
@@ -52,6 +53,7 @@ FIXES_FILE = os.environ.get("FIXES_FILE", "fixes.json")   # your title fixes and
 FIXES_BACKUP = "__fixes_backup__"
 SYNCED = "__synced__"
 SYNCED_BD = "__synced_bd__"
+SYNCED_ARCHIVE = "__synced_archive__"
 VERIFIED = "__verified__"
 REPORT = {"attention": [], "notes": []}   # shown on the run's summary page
 LAST_RUN = "__last_run__"   # changes every run, so every run commits and GitHub keeps the schedule on
@@ -575,7 +577,9 @@ def remember_4k(cache, today, start, found, all_entries):
     blu-ray.com's calendar for every month since 2016 (each past month read once and kept),
     plus every title any source lists on 4K now, plus the IMDb id of every 4K title ever matched."""
     known = cache.setdefault(FOURK, {"done": [], "keys": [], "imdb": []})
-    keys, imdbs, done = set(known["keys"]), set(known["imdb"]), set(known["done"])
+    if "titles" not in known:                   # older memory without dated titles: read the months again
+        known["titles"], known["done"] = {}, []
+    keys, imdbs, done, titles = set(known["keys"]), set(known["imdb"]), set(known["done"]), dict(known["titles"])
     y, m = FIRST_4K_MONTH
     todo = []
     while (y, m) < (start.year, start.month):             # months before the window: read once, keep forever
@@ -590,7 +594,12 @@ def remember_4k(cache, today, start, found, all_entries):
         code, page = fetch(f"https://www.blu-ray.com/movies/releasedates.php?year={y}&month={m}", BROWSER)
         rows = bluray_month(page if code == 200 else "")
         if rows:
-            keys.update(key4k(t, yr) for _, t, yr in rows if re.search(r"\b4K\b", t))
+            for day, t, yr in rows:
+                if re.search(r"\b4K\b", t):
+                    keys.add(key4k(t, yr))
+                    name = re.sub(r"\s*\b4K\b.*$", "", t).strip() + (f" ({yr})" if yr.isdigit() else "")
+                    if day and name:
+                        titles.setdefault(BLURAY_TAG + name, day.isoformat())
             done.add(f"{y}-{m:02d}")
         time.sleep(1)
     for _, raw in found:                                  # every 4K title from every source this run
@@ -604,7 +613,7 @@ def remember_4k(cache, today, start, found, all_entries):
                     if f.get("matched"):
                         keys.add(key4k(f["matched"], f.get("year")))
     keys.discard("")
-    cache[FOURK] = {"done": sorted(done), "keys": sorted(keys), "imdb": sorted(imdbs)}
+    cache[FOURK] = {"done": sorted(done), "keys": sorted(keys), "imdb": sorted(imdbs), "titles": titles}
     if todo:
         print(f"  4K memory: {len(keys)} titles, {len(done)} months read")
     return keys, imdbs
@@ -1308,6 +1317,39 @@ def main():
     desired.sort(key=lambda e: e["date"], reverse=True)  # newest first; box-set order kept within a day
     desired_bd.sort(key=lambda e: e["date"], reverse=True)
 
+    # ---- the all-time 4K list: everything in the 4K list above, plus older 4K releases (blu-ray.com's calendar
+    # back to 2016) under the same rules: English, popular (1,000+ votes), no anime. JoBlo is only read for the window.
+    archive_wanted, arch_raws = [], set()
+    if ARCHIVE_LIST_NAME:
+        older = sorted(((dt.date.fromisoformat(dd), raw) for raw, dd in cache.get(FOURK, {}).get("titles", {}).items()
+                        if dd < start.isoformat()), key=lambda x: -x[0].toordinal())
+        arch_raws = {raw for _, raw in older}
+        report, errs = copy.deepcopy(REPORT), errors["tmdb"]
+        if older:
+            print(f"All-time 4K list: checking {len(older)} older 4K releases (saved lookups make this quick after the first run)...")
+            prefetch(older, cache, overrides, today)
+        archive_wanted = list(desired)
+        seen_arch = {e["imdb"] for e in desired}
+        for dd, raw in older:
+            entry = resolve(dd, raw)
+            if not entry:
+                continue
+            films = entry.get("films") or [entry]
+            for f in films:
+                if (f.get("anime") or f["imdb"] in seen_arch or not_english(f)
+                        or (f.get("votes") or 0) < min_votes(raw, f, entry["date"])):
+                    continue
+                seen_arch.add(f["imdb"])
+                archive_wanted.append({"type": f["type"], "imdb": f["imdb"], "date": entry["date"],
+                                       "title": raw if len(films) == 1 else f"{raw} -> {f['matched']}"})
+        failed = errors["tmdb"] - errs
+        errors["tmdb"] = errs                          # older titles never hold back the 12-month lists
+        REPORT.clear()
+        REPORT.update(report)
+        if failed:
+            REPORT["notes"].append(f"TMDB lookups failed for {failed} older titles of the all-time list; "
+                                   "they are tried again next run.")
+
     current = {raw for _, raw in found}
     try:
         remember_4k(cache, today, dt.date(*FIRST_4K_MONTH, 1), [], [(k, cache.get(k)) for k in current])
@@ -1347,7 +1389,7 @@ def main():
         removed[label] = [(was.get(e["imdb"], ("", "", e["imdb"]))[1], was.get(e["imdb"], ("", "", e["imdb"]))[2],
                            why_removed(e["imdb"], label))
                           for e in cache.get(key, []) if e["imdb"] not in wanted[label]]
-    for k in [k for k in cache if k not in current and not k.startswith("__")]:   # forget titles that left the window
+    for k in [k for k in cache if k not in current and k not in arch_raws and not k.startswith("__")]:   # forget titles that left the window (the all-time list keeps its own)
         del cache[k]
     cache[LAST_RUN] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     save(cache)
@@ -1381,7 +1423,19 @@ def main():
         if status == "missing":
             status = f"skipped: create a static list named '{name}' on mdblist.com to use it"
         results.append((label, name, status, want, before, removed[label]))
-    write_summary(today, start, cutoff, results, skipped)
+    archive = None
+    if ARCHIVE_LIST_NAME:
+        if stopped:
+            archive = ("not run (stopped earlier)", [], len(cache.get(SYNCED_ARCHIVE, [])))
+        else:
+            status, added = sync_archive(cache, today, ARCHIVE_LIST_NAME, None, archive_wanted)
+            if status == "limit":
+                stopped = True
+                status = "stopped: MDBList daily limit reached (the next run carries on)"
+            if status == "missing":
+                status = f"skipped: create a static list named '{ARCHIVE_LIST_NAME}' on mdblist.com to use it"
+            archive = (status, added, len(cache.get(SYNCED_ARCHIVE, [])))
+    write_summary(today, start, cutoff, results, skipped, archive)
     if stopped:
         sys.exit("MDBList add/remove failed - see the MDBList lines above. " + LIMIT_HELP)
     print("DONE")
@@ -1459,7 +1513,54 @@ def sync_list(cache, today, label, name, fixed_id, desired, key, required):
     return "changed"
 
 
-def write_summary(today, start, cutoff, results, skipped):
+def sync_archive(cache, today, name, fixed_id, wanted):
+    """The all-time list: only ever ADDS what isn't in it yet, never removes (so it costs about one
+    MDBList call a day). Once a week it checks the real list and re-adds anything that went missing.
+    Returns (status, added entries)."""
+    synced = cache.get(SYNCED_ARCHIVE, [])
+    have = {e["imdb"] for e in synced}
+    checked = cache.setdefault(VERIFIED, {})
+    due = checked.get(SYNCED_ARCHIVE, "") < (today - dt.timedelta(days=LIST_CHECK_DAYS)).isoformat()
+    todo = [e for e in wanted if e["imdb"] not in have]
+    if not todo and not due:
+        return "same", []
+    missing = checked.get(SYNCED_ARCHIVE + "_missing", "")
+    if missing and missing > (today - dt.timedelta(days=LIST_CHECK_DAYS)).isoformat() and not synced:
+        return "missing", []                       # not created yet: look again once a week, not every day
+    list_id = find_list_id(name, os.environ.get("MDBLIST_ARCHIVE_LIST_ID"), required=False)
+    if not list_id:
+        checked[SYNCED_ARCHIVE + "_missing"] = today.isoformat()
+        save(cache)
+        return "missing", []
+    checked.pop(SYNCED_ARCHIVE + "_missing", None)
+    if due:
+        live = mdb_list_items(list_id)
+        if live is not None:
+            live_ids = {e["imdb"] for e in live}
+            synced = [e for e in synced if e["imdb"] in live_ids]                 # removed by hand: add again
+            synced += [e for e in live if e["imdb"] not in {x["imdb"] for x in synced}]
+            have = {e["imdb"] for e in synced}
+            todo = [e for e in wanted if e["imdb"] not in have]
+    if todo:
+        print(f"--- All-time 4K list: adding {len(todo)} titles in {-(-len(todo) // ADD_BATCH)} MDBList calls...")
+    added = []
+    for i in range(0, len(todo), ADD_BATCH):         # order doesn't matter here, so films and shows share calls
+        group = todo[i:i + ADD_BATCH]
+        if not mdb_items_call(list_id, "add", group):
+            cache[SYNCED_ARCHIVE] = synced
+            save(cache)
+            return "limit", added
+        synced += [{"type": e["type"], "imdb": e["imdb"]} for e in group]
+        added += group
+        cache[SYNCED_ARCHIVE] = synced
+        save(cache)
+        time.sleep(ADD_DELAY)
+    checked[SYNCED_ARCHIVE] = today.isoformat()
+    save(cache)
+    return ("changed" if added else "same"), added
+
+
+def write_summary(today, start, cutoff, results, skipped, archive=None):
     """A short report for the run's page on GitHub (Actions -> the run -> Summary), also printed to the log."""
     out = [f"## MDBList update — {today}", "",
            f"Releases from **{start}** to **{cutoff}**.", ""]
@@ -1482,6 +1583,15 @@ def write_summary(today, start, cutoff, results, skipped):
                     "| # | Date | Title | IMDb |", "|---|---|---|---|"]
             out += [f"| {n} | {e['date']} | {e['title'].replace('|', '/')} | {e['imdb']} |" for n, e in enumerate(want, 1)]
             out += ["", "</details>", ""]
+    if archive:
+        status, added, total = archive
+        out += [f"### All-time 4K list — {ARCHIVE_LIST_NAME}", "",
+                f"**{total}** titles · {len(added)} added · never removed · status: {status}", ""]
+        if added:
+            out += [f"**Added ({len(added)}):**", ""] + [f"- {e['date']} — {e['title']}" for e in added[:40]]
+            if len(added) > 40:
+                out.append(f"- …and {len(added) - 40} more")
+            out.append("")
     for k in REPORT:
         REPORT[k] = list(dict.fromkeys(REPORT[k]))
     if REPORT["attention"]:

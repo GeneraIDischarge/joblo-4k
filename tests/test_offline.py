@@ -37,8 +37,8 @@ class World:
         self.hdreport = ""         # HD Report page html
         self.tmdb_db = {}          # search title -> dict(kind, imdb, votes, year, lang, anime)
         self.tmdb_down = False
-        self.lists = {"1": [], "2": []}
-        self.names = {"1": None, "2": None}   # filled in run()
+        self.lists = {"1": [], "2": [], "3": []}
+        self.names = {"1": None, "2": None, "3": None}   # filled in run()
         self.have = {"1", "2"}
         self.limit = 10 ** 9
         self.calls = 0
@@ -136,7 +136,7 @@ class World:
         import scrape_to_mdblist as s
         s = importlib.reload(s)
         self.s = s
-        self.names = {"1": s.LIST_NAME, "2": s.BD_LIST_NAME}
+        self.names = {"1": s.LIST_NAME, "2": s.BD_LIST_NAME, "3": s.ARCHIVE_LIST_NAME}
         self.calls = 0
         self.mp.setattr(s.time, "sleep", lambda *_: None)
         self.mp.setattr(s, "tmdb", self._tmdb)
@@ -400,6 +400,32 @@ def test_bluray_list_never_takes_a_title_any_source_ever_listed_on_4k(w):
     assert w.ids("2") == [] and "ttH" in w.ids("1")
     assert "Heat (1995) — *moved to the 4K list*" in w.summary
     assert not any("year=2019&month=5" in u for u in asked)              # a past month is read only once
+
+
+def test_all_time_list_adds_older_4k_from_bluray_com_and_never_removes(w):
+    w.have = {"1", "2", "3"}
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.calendar = [("Heat 4K", "1995", "2019-05-14"), ("Ran 4K", "1985", "2018-03-06"),
+                  ("Obscure Thing 4K", "2001", "2017-02-07"), ("Foreign Hit 4K", "2010", "2020-01-14")]
+    w.tmdb_db = {"Alien": movie("tt1"), "Heat": movie("tt2"), "Ran": movie("tt3"),
+                 "Obscure Thing": movie("tt9", votes=50), "Foreign Hit": movie("ttF", lang="fr")}
+    w.run()
+    assert w.ids("1") == ["tt1"]                       # the 12-month list is unchanged
+    assert w.ids("3") == ["tt1", "tt2", "tt3"]         # + older 4K: popular, English only, newest first
+    w.run()
+    assert w.calls == 0                                # nothing new: no MDBList calls
+    w.run(today="2027-12-20")                          # a year on: Alien left the 12-month window...
+    assert "tt1" not in w.ids("1")
+    assert set(w.ids("3")) >= {"tt1", "tt2", "tt3"}    # ...but the all-time list keeps it
+
+
+def test_all_time_list_missing_is_only_looked_for_weekly(w):
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1")}
+    w.run()
+    assert "create a static list named 'All 4K Blu-ray Releases (2016-)'" in w.summary
+    w.run()
+    assert w.calls == 0
 
 
 def test_typo_is_fixed_but_sequel_numbers_must_match(w):

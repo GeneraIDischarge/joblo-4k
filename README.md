@@ -6,6 +6,7 @@ Automatically keeps two [MDBList](https://mdblist.com) lists, newest release fir
 
 - **Latest 4K Blu-ray Releases**: the latest 4K Ultra HD Blu-ray releases.
 - **Latest Blu-ray Releases (No 4K)**: popular shows and movies that only got a regular Blu-ray (optional).
+- **All 4K Blu-ray Releases (2016-)**: every 4K release since 4K discs began, kept for good (optional). It gets everything in the 4K list, plus older 4K releases from blu-ray.com's calendar under the same rules (English, 1,000+ TMDB votes). JoBlo is only read for the last 12 months. Titles are only ever added, never removed, so it costs about one MDBList call a day. Its order isn't strictly newest first (new titles are added at the end); most apps can sort a list by release date.
 
 All dates are US release dates.
 
@@ -17,7 +18,7 @@ It runs on its own every day using GitHub Actions. Nothing needs to be changed f
 |---|---|---|---|
 | 4K Blu-ray releases | 4K | **JoBlo** 4K Blu-ray release pages (main source) | Everything JoBlo lists |
 | 4K releases JoBlo missed | 4K | In this order: **physicalmedia.news** (main backup; it only shows upcoming releases, so each run remembers what it listed), blu-ray.com release calendar, releases.com 4K calendar (exact days only), HD Report 4K release dates | English-language only. Popular titles (1,000+ TMDB votes); in a month JoBlo couldn't be read, 300+ votes, so the backups stand in for JoBlo's fuller list |
-| Regular Blu-rays with **no 4K** | Blu-ray (No 4K) | physicalmedia.news, then the blu-ray.com release calendar | English-language only. Only popular TV shows (3,000+ votes), movies from this year or last year with 300+ votes (new films haven't had time to collect many), and older movies with 3,000+ votes. Never a title that has a 4K release (see *4K memory* below) |
+| Regular Blu-rays with **no 4K** | Blu-ray (No 4K) | physicalmedia.news, then the blu-ray.com release calendar | English-language only. TV shows with 1,000+ votes, movies from this year or last year with 300+ votes (new films haven't had time to collect many), and older movies with 3,000+ votes. Never a title that has a 4K release (see *4K memory* below) |
 | Your own additions | 4K | `manual_adds` in `fixes.json` | Always added |
 
 - **Time window:** the last 12 months, up to 10 days ahead of today. It rolls forward by itself, so the oldest month drops off when a new month starts.
@@ -47,7 +48,7 @@ If TMDB is down or the TMDB key stops working, the lists are left untouched.
 ## Setup
 
 1. On mdblist.com, create a **static** list named exactly `Latest 4K Blu-ray Releases`. Only one list should have that name.
-   Optionally, also create a static list named exactly `Latest Blu-ray Releases (No 4K)`. If you skip it, the 4K list still works, and the run report reminds you.
+   Optionally, also create static lists named exactly `Latest Blu-ray Releases (No 4K)` and `All 4K Blu-ray Releases (2016-)`. If you skip them, the 4K list still works, and the run report reminds you.
 2. In the GitHub repository, go to **Settings → Secrets and variables → Actions** and add:
    - `TMDB_API_KEY`: your TMDB API key
    - `MDBLIST_API_KEY`: your MDBList API key
@@ -91,6 +92,8 @@ These are optional. Add any of them under `env:` in `.github/workflows/update.ym
 | `MDBLIST_LIST_NAME` | `Latest 4K Blu-ray Releases` | Name of the MDBList list to fill |
 | `MDBLIST_LIST_ID` | *(none)* | Use this list ID instead of looking the list up by name |
 | `MDBLIST_BD_LIST_NAME` | `Latest Blu-ray Releases (No 4K)` | Name of the regular Blu-ray list |
+| `MDBLIST_ARCHIVE_LIST_NAME` | `All 4K Blu-ray Releases (2016-)` | Name of the all-time 4K list |
+| `MDBLIST_ARCHIVE_LIST_ID` | *(none)* | Use this list ID for the all-time 4K list |
 | `MDBLIST_BD_LIST_ID` | *(none)* | Use this list ID for the regular Blu-ray list |
 | `LIST_CHECK_DAYS` | `7` | How often (in days) the real lists on MDBList are checked |
 | `FUZZY_MIN` | `0.85` | How similar (0 to 1) a title must be for a typo to be fixed automatically |
@@ -100,7 +103,7 @@ These are optional. Add any of them under `env:` in `.github/workflows/update.ym
 | `EXTRA_MIN_VOTES` | `1000` | TMDB votes a 4K title from a backup source needs |
 | `EXTRA_NO_JOBLO_MIN_VOTES` | `300` | TMDB votes a 4K title from a backup source needs in a month JoBlo couldn't be read |
 | `ENGLISH_ONLY` | `1` | Backup-source titles must be English-language. Set to `0` to allow any language |
-| `BD_SHOW_MIN_VOTES` | `3000` | TMDB votes a TV show on regular Blu-ray needs |
+| `BD_SHOW_MIN_VOTES` | `1000` | TMDB votes a TV show on regular Blu-ray needs |
 | `BD_MOVIE_MIN_VOTES` | `300` | TMDB votes a movie from this year or last year on regular Blu-ray needs |
 | `BD_OLD_MOVIE_MIN_VOTES` | `3000` | TMDB votes an older movie on regular Blu-ray needs |
 | `MAX_SHRINK` | `0.5` | A list that would lose more than this share of its titles in one run is left alone (a sign a source failed) |
