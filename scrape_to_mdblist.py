@@ -17,6 +17,7 @@ ADD_DELAY = float(os.environ.get("ADD_DELAY", "1.1"))
 # How many titles go into ONE MDBList call. Each call counts once against your daily
 # API limit however many titles it carries, so big batches save a lot of the limit.
 # Set to 1 to go back to one title per call.
+MAX_SHRINK = float(os.environ.get("MAX_SHRINK", "0.5"))   # a list may not lose more than this share in one run
 MAX_TMDB_ERRORS = int(os.environ.get("MAX_TMDB_ERRORS", "10"))   # more failed lookups than this: don't touch the list
 ADD_BATCH = max(1, int(os.environ.get("ADD_BATCH", "100")))
 EXTRA_MIN_VOTES = int(os.environ.get("EXTRA_MIN_VOTES", "1000"))   # how popular a title from a backup source must be
@@ -836,14 +837,21 @@ def main():
     cache = load(CACHE_FILE, {})
     fixes, manual_adds = load_fixes(cache)
     overrides = {**fixes, **load(OVERRIDE_FILE, {})}
-    found, total = [], 0
-    for year, month, url in month_urls(start, cutoff):
+    found, total, misses = [], 0, 0
+    manual_titles = {t for _, t in manual_adds}
+    for year, month, url in reversed(list(month_urls(start, cutoff))):   # newest month first
         print(url)
-        items = scrape_month(year, url)
+        if misses >= 2:                                # JoBlo is refusing us today: don't keep asking
+            print("  skipped - JoBlo gave nothing for the two newest months, using saved titles")
+            items = []
+        else:
+            items = scrape_month(year, url)
+            misses = 0 if items else misses + 1
         if not items:
             prefix = f"{year}-{month:02d}"
             old = [(dt.date.fromisoformat(v["date"]), k) for k, v in cache.items()
-                   if k != SYNCED and isinstance(v, dict) and str(v.get("date", "")).startswith(prefix)]
+                   if not k.startswith("__") and not is_extra(k) and k not in manual_titles
+                   and isinstance(v, dict) and str(v.get("date", "")).startswith(prefix)]
             old.sort(key=lambda x: x[0])
             if old:
                 print("  0 titles this time - keeping", len(old), "items already saved for this month")
@@ -877,11 +885,10 @@ def main():
                 print(f"  {name}: nothing this time - keeping {len(got)} titles from the last run")
                 REPORT["notes"].append(f"{name} couldn't be read today, so its titles from last time were used.")
         found += got
-    found += manual_adds
-    if not [x for x in found if not x[1] in {t for _, t in manual_adds}]:
-        sys.exit("Found 0 releases from every source - the lists were NOT changed. The next run tries again.")
-
     found = [(d, t) for d, t in found if start <= d <= cutoff]
+    if not found:
+        sys.exit("Found 0 releases from every source - the lists were NOT changed. The next run tries again.")
+    found += [(d, t) for d, t in manual_adds if start <= d <= cutoff]
     found.sort(key=lambda x: -x[0].toordinal())          # NEWEST FIRST (stable within a day)
     print(len(found), "releases dated up to", cutoff)
     errors = {"tmdb": 0}
@@ -1057,6 +1064,13 @@ def sync_list(cache, today, label, name, fixed_id, desired, key, required):
     if keys(desired) == keys(synced) and not due:
         print(f"{label} list is already up to date. Nothing to change.")
         return "same"
+    if len(synced) >= 20 and len(desired) < len(synced) * (1 - MAX_SHRINK):
+        msg = (f"The {label} list would drop from {len(synced)} to {len(desired)} titles in one go, which looks like "
+               "a source failing rather than real changes, so it was left as it is. If this is expected, "
+               "run again with MAX_SHRINK set to 1.")
+        print(msg)
+        REPORT["attention"].append(msg)
+        return "held back (sudden big drop)"
     print(f"--- {label} list: {name!r}")
     list_id = find_list_id(name, fixed_id, required)
     if not list_id:

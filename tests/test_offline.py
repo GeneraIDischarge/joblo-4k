@@ -136,6 +136,8 @@ class World:
         self.mp.setattr(s, "scrape_month", lambda y, u: self.joblo.get(u.split("new-movies/")[1][:7].replace("/", "-"), []))
         self.mp.setattr(s.requests, "get", self._get)
         self.mp.setattr(s.requests, "post", self._post)
+        if getattr(self, "run_hook", None):
+            self.run_hook(s)
         self.exit = None
         try:
             s.main()
@@ -226,6 +228,32 @@ def test_every_source_empty_leaves_lists_alone(w):
     w.lists["1"] = [("movie", "ttKEEP")]
     w.run()
     assert "Found 0 releases" in w.exit and w.ids("1") == ["ttKEEP"]
+
+
+def test_joblo_refusing_is_not_asked_again_and_cached_titles_are_kept(w):
+    w.joblo["2026-12"] = [(d(1 + i % 4), f"Film {i} (4K)") for i in range(30)]
+    w.tmdb_db = {f"Film {i}": movie(f"tt{i:03d}") for i in range(30)}
+    w.run()
+    assert len(w.ids("1")) == 30
+    w.joblo = {}
+    asked = []
+    w.run_hook = lambda s: w.mp.setattr(s, "scrape_month", lambda y, u: asked.append(u) or [])
+    w.run()
+    assert len(asked) == 2                # Dec and Nov refused -> older months aren't asked
+    assert len(w.ids("1")) == 30          # December's titles kept from the last run
+
+
+def test_sudden_big_drop_is_held_back(w):
+    w.joblo["2026-12"] = [(d(1 + i % 4), f"Film {i} (4K)") for i in range(30)]
+    w.tmdb_db = {f"Film {i}": movie(f"tt{i:03d}") for i in range(30)}
+    w.run()
+    c = w.cache
+    for k in [k for k in c if k.startswith("Film")]:
+        del c[k]                          # pretend nothing was saved, so only 5 titles come through
+    (w.tmp / "cache.json").write_text(json.dumps(c))
+    w.joblo["2026-12"] = w.joblo["2026-12"][:5]
+    w.run()
+    assert len(w.ids("1")) == 30 and "would drop from 30 to 5" in w.summary
 
 
 def test_box_set_from_fixes_adds_every_film(w):
