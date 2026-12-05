@@ -981,3 +981,23 @@ def test_bluray_list_keeps_titles_past_12_months_until_a_4k_comes_out(w):
     assert w.ids("2") == ["ttOT"]                              # gone from the Blu-ray list...
     assert "ttOF" in w.ids("1")                                # ...and in Latest 4K instead
     assert "moved to the 4K list" in w.summary
+
+
+def test_day_by_day_bluray_list_grows_and_never_overlaps_a_4k_list(w):
+    w.have = {"1", "2", "3"}
+    bd = {"ttB1": "2026-01-06", "ttB2": "2026-02-10", "ttB3": "2026-06-16", "ttB4": "2026-12-01", "ttB5": "2027-01-12"}
+    for i, (imdb, day) in enumerate(bd.items()):
+        w.calendar.append((f"Disc {i}", "2020", day))
+        w.tmdb_db[f"Disc {i}"] = movie(imdb, year=2020)
+    w.tmdb_db["Base"] = movie("ttBase", year=2026)
+    w.calendar.append(("Base 4K", "2026", "2026-12-02"))
+    for today in ["2026-12-05", "2027-01-01", "2027-01-20", "2027-02-03", "2027-03-01"]:
+        if today == "2027-02-03":                                   # Disc 1 comes out on 4K
+            w.calendar.append(("Disc 1 4K", "2020", "2027-02-02"))
+        w.run(today=today)
+        cutoff = (dt.date.fromisoformat(today) + dt.timedelta(days=6)).isoformat()
+        want = {k for k, v in bd.items() if v <= cutoff} - ({"ttB2"} if today >= "2027-02-03" else set())
+        blu = w.ids("2")
+        assert set(blu) == want, today                              # grows; leaves only when a 4K comes out
+        assert blu == sorted(blu, key=lambda k: bd[k], reverse=True), today
+        assert not set(blu) & (set(w.ids("1")) | set(w.ids("3"))), today
