@@ -85,6 +85,7 @@ If you make a mistake (a missing comma, say), the run doesn't break. It keeps us
 | `source_test.py` and `.github/workflows/source-test.yml` | A manual test that checks which release sites GitHub can reach, including candidate new sources. Changes nothing. |
 | `simulate.py` and `.github/workflows/simulation.yml` | The Simulation (see above) |
 | `requirements.txt` | Python packages the script needs |
+| `HANDOVER.md` | Every decision made, what to expect from a run, and where to look if something goes wrong |
 
 ## Settings
 

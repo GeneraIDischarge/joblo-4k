@@ -1,0 +1,67 @@
+# Handover: where this project stands
+
+A record of every decision and what to expect, so any later session (or you) can pick up from here.
+If something goes wrong, open a new Claude Code session on this repo and say: **"read HANDOVER.md, then look at the last Update MDBList run"**.
+
+## Standing rules (decided by the owner)
+
+- **JoBlo is the main source.** Every month in the window is always tried. Its block on GitHub is **never** worked around: a refused month gets a retry a few seconds later and one more at the end of the run (the same request), then the backup sites cover it.
+- Backup sites, in priority order: physicalmedia.news, blu-ray.com, releases.com, HD Report.
+- Push straight to `main`, no pull requests. The repo stays private; keep Actions minutes low.
+- English-language titles only. TV goes in as the whole show. US release dates.
+- Daily run: **00:17 UTC** (just after the MDBList limit resets at UK midnight).
+
+## The three MDBList lists (all STATIC, exact names)
+
+| List | Holds |
+|---|---|
+| Latest 4K Blu-ray Releases | First-time 4K releases from the last 12 months (by calendar month), up to 10 days ahead. Re-issues/Steelbooks of films already on 4K are left out; a film is listed at its **first** 4K date. TV shows and manual adds are exempt from the first-time rule. |
+| Latest Blu-ray Releases (No 4K) | Regular Blu-rays of titles that have **no** 4K release. |
+| All 4K Blu-ray Releases (2016-) | 4K releases from **before** the 12-month window, back to 2016. Never overlaps Latest 4K. On the 1st of each month the oldest month leaves Latest 4K and moves in here (only titles still listed then). Rebuilt newest-first on the first run of each month; new titles otherwise go at the bottom. Titles are never removed, except one now back in Latest 4K. |
+
+## Popularity rules (TMDB votes)
+
+- **New film** (made the year of its disc release or the year before): **300+** votes.
+- **Older film**: **600+** (a 1,000 bar with a 400 grace: `VOTE_GRACE=400`).
+- TV on the Blu-ray list: 600+. 4K TV: 300+ if new, 600+ if older.
+- "New" is judged by the **release date**, not today, so nothing drops out on New Year's Day.
+- Same rules for JoBlo and the backups. Manual adds skip all filters.
+- Manual adds right now: **The Crippled Masters (1979)** on 2026-05-26 (cult film, 34 votes, Chinese-language on TMDB) and **Jerry Maguire (1996)** on 2026-12-08 (was already there).
+
+## What to expect from the first real run (night of 5→6 Dec 2026)
+
+`cache.json` was deleted on 5 Dec, so the first run starts from nothing. The lists were empty on mdblist.com.
+The last simulations gave:
+
+| List | Titles |
+|---|---|
+| Latest 4K | about 276 |
+| Blu-ray (no 4K) | about 95 |
+| All-time 4K | about 1,793 |
+
+- About **120 MDBList calls**. Every list newest-first, no overlap between Latest 4K and All-time.
+- 20–40 minutes (every TMDB lookup is new; blu-ray.com history back to 2016 is read once).
+- JoBlo usually refuses a few months; the backups cover them. That's normal.
+- Later nights: only the changes, a handful of calls. Weekly: each list is checked against mdblist.com. First run of each month: All-time rebuild (about 130 calls).
+
+## If it doesn't work: where to look
+
+1. **Actions → Update MDBList → the run → Summary**: each list's titles, what was added or removed and why, notes.
+2. A GitHub issue **"MDBList update needs attention"** opens for anything that needs you, and says what to do.
+3. Common cases:
+   - *List skipped / "create a static list named …"*: a list is missing or its name differs on mdblist.com.
+   - *Daily API limit*: nothing to do, the next run carries on.
+   - *TMDB failed for N titles*: TMDB down, or the `TMDB_API_KEY` secret is wrong. Lists are left untouched.
+   - *"would drop from N to M titles"*: a big drop was held back. If it's real: Actions → Update MDBList → Run workflow → tick **Let a list shrink by more than half**.
+   - *A title not found / box set*: add it to `fixes.json`.
+   - *A wrong match or a missing cult film*: add a fix or a manual add to `fixes.json`.
+4. To preview without touching MDBList: **Actions → Simulation → Run workflow** (tick *use TMDB*; tick *fresh* to start from nothing).
+
+## Secrets (GitHub repo settings → Secrets → Actions)
+
+`TMDB_API_KEY` and `MDBLIST_API_KEY` only. No other keys are needed. Never put a key in the code or in chat.
+
+## Checks in place
+
+56 offline tests run before every nightly update (the lists only change if they pass). They cover the vote rules, first-time 4K, the all-time list (aging out, monthly rebuild, resuming after running out of calls, cache reset), many runs across month ends, sites being down, JoBlo retries, and the tools.
+Python 3.13 and library versions are pinned so an upstream release can't break the nightly run.
