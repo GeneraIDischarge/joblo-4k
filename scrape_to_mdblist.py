@@ -27,8 +27,8 @@ BD_TAG = "[blu-ray.com BD] "   # backup source 3: regular (non-4K) Blu-rays from
 EXTRA_TAGS = [BLURAY_TAG, HDREPORT_TAG, BD_TAG]   # priority order; JoBlo always comes first
 # Regular Blu-rays are only added when the title has NO 4K release, and only for very popular
 # TV shows and very popular movies from this year or last year (so old catalog reissues stay out).
-BD_SHOW_MIN_VOTES = int(os.environ.get("BD_SHOW_MIN_VOTES", "5000"))
-BD_MOVIE_MIN_VOTES = int(os.environ.get("BD_MOVIE_MIN_VOTES", "5000"))
+BD_SHOW_MIN_VOTES = int(os.environ.get("BD_SHOW_MIN_VOTES", "3000"))
+BD_MOVIE_MIN_VOTES = int(os.environ.get("BD_MOVIE_MIN_VOTES", "3000"))
 # Releases you add yourself: ("YYYY-MM-DD", "Title (year)"). Treated exactly like a JoBlo listing.
 MANUAL_ADDS = [
     ("2026-12-08", "Jerry Maguire (1996)"),

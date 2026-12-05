@@ -5,7 +5,7 @@
 Automatically keeps two [MDBList](https://mdblist.com) lists, newest release first, for apps that read MDBList (Stremio, Kodi, Plex tools, Radarr/Sonarr and so on):
 
 - **Latest 4K Blu-ray Releases**: the latest 4K Ultra HD Blu-ray releases.
-- **Latest Blu-ray Releases (No 4K)**: very popular shows and movies that only got a regular Blu-ray (optional).
+- **Latest Blu-ray Releases (No 4K)**: popular shows and movies that only got a regular Blu-ray (optional).
 
 It runs on its own every day using GitHub Actions. Nothing needs to be changed for a new month or a new year.
 
@@ -15,7 +15,7 @@ It runs on its own every day using GitHub Actions. Nothing needs to be changed f
 |---|---|---|---|
 | 4K Blu-ray releases | 4K | **JoBlo** 4K Blu-ray release pages (main source) | Everything JoBlo lists |
 | 4K releases JoBlo missed | 4K | blu-ray.com release calendar, HD Report 4K release dates | Only popular titles (1,000+ TMDB votes) |
-| Regular Blu-rays with **no 4K** | Blu-ray (No 4K) | blu-ray.com release calendar | Only very popular TV shows (5,000+ votes), and very popular movies from this year or last year (5,000+ votes) |
+| Regular Blu-rays with **no 4K** | Blu-ray (No 4K) | blu-ray.com release calendar | Only popular TV shows (3,000+ votes), and popular movies from this year or last year (3,000+ votes) |
 | Your own additions | 4K | `MANUAL_ADDS` in the script | Always added |
 
 - **Time window:** the last 12 months, up to 10 days ahead of today. It rolls forward by itself, so the oldest month drops off when a new month starts.
@@ -75,8 +75,8 @@ These are optional. Add any of them under `env:` in `.github/workflows/update.ym
 | `START_MONTH` | *(none)* | A fixed start month such as `2026-01`, instead of the rolling window |
 | `LOOKAHEAD_DAYS` | `10` | How many days ahead of today to include, counting today |
 | `EXTRA_MIN_VOTES` | `1000` | TMDB votes a 4K title from a backup source needs |
-| `BD_SHOW_MIN_VOTES` | `5000` | TMDB votes a TV show on regular Blu-ray needs |
-| `BD_MOVIE_MIN_VOTES` | `5000` | TMDB votes a recent movie on regular Blu-ray needs |
+| `BD_SHOW_MIN_VOTES` | `3000` | TMDB votes a TV show on regular Blu-ray needs |
+| `BD_MOVIE_MIN_VOTES` | `3000` | TMDB votes a recent movie on regular Blu-ray needs |
 | `MAX_TMDB_ERRORS` | `10` | If more TMDB lookups than this fail in one run, the list is left untouched |
 | `ADD_BATCH` | `100` | Titles per MDBList call. Set to `1` for one call per title. |
 | `ADD_DELAY` | `1.1` | Seconds to wait between MDBList calls |
