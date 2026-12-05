@@ -351,6 +351,23 @@ def test_complete_collection_of_a_tv_show_is_the_show(w):
     assert "TMDB lookup failed" not in w.summary
 
 
+def test_backups_stand_in_for_unread_joblo_months_english_only(w):
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]                       # December read; November not
+    w.calendar = [("Mid Film 4K", "", "2026-12-03"), ("Mid Film Two 4K", "", "2026-11-17"),
+                  ("Foreign Film 4K", "", "2026-11-10"), ("Tiny Film 4K", "", "2026-11-03")]
+    w.tmdb_db = {"Alien": movie("tt1"), "Mid Film": movie("ttM1", votes=500), "Mid Film Two": movie("ttM2", votes=500),
+                 "Foreign Film": movie("ttF", votes=50000, lang="ko"), "Tiny Film": movie("ttT", votes=40)}
+    w.run()
+    # Nov: JoBlo unread -> 300 votes is enough; Dec: JoBlo read -> 1000 needed; non-English and obscure never
+    assert w.ids("1") == ["tt1", "ttM2"]
+    assert "not English" in w.summary
+    w.joblo["2026-11"] = [(d(20, 11), "Heat (4K)")]                  # JoBlo can now read November
+    w.tmdb_db["Heat"] = movie("tt2")
+    w.run()
+    assert w.ids("1") == ["tt1", "tt2"]
+    assert "[blu-ray.com] Mid Film Two — *under 1000 TMDB votes, and JoBlo can now be read for this month*" in w.summary
+
+
 def test_typo_is_fixed_but_sequel_numbers_must_match(w):
     w.joblo["2026-12"] = [(d(2), "Memoris of a Geisha (4K)"), (d(3), "Toy Stroy 3 (4K)")]
     w.tmdb_db = {"of a Geisha": {**movie("ttG"), "title": "Memoirs of a Geisha"},

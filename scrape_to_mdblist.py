@@ -22,6 +22,9 @@ MAX_SHRINK = float(os.environ.get("MAX_SHRINK", "0.5"))   # a list may not lose 
 MAX_TMDB_ERRORS = int(os.environ.get("MAX_TMDB_ERRORS", "10"))   # more failed lookups than this: don't touch the list
 ADD_BATCH = max(1, int(os.environ.get("ADD_BATCH", "100")))
 EXTRA_MIN_VOTES = int(os.environ.get("EXTRA_MIN_VOTES", "1000"))   # how popular a title from a backup source must be
+EXTRA_NO_JOBLO_MIN_VOTES = int(os.environ.get("EXTRA_NO_JOBLO_MIN_VOTES", "300"))   # ...in a month JoBlo couldn't be read
+ENGLISH_ONLY = os.environ.get("ENGLISH_ONLY", "1") != "0"           # backup-source titles must be English-language
+JOBLO_GAPS = set()                                                  # months ("2026-11") JoBlo gave nothing for
 BLURAY_TAG = "[blu-ray.com] "   # backup source 1: blu-ray.com release calendar (US)
 HDREPORT_TAG = "[hd-report] "   # backup source 2: HD Report 4K release dates
 HDREPORT_URL = "https://hd-report.com/?p=89423"
@@ -264,7 +267,7 @@ def tmdb_fetch(path, **params):
         return r.json()
 
 
-MATCH_VERSION = 7
+MATCH_VERSION = 8
 
 
 def norm(t):
@@ -745,11 +748,18 @@ def recheck(entry, today):
     return bool(entry.get("unused")) and entry.get("checked", "") < (today - dt.timedelta(days=9)).isoformat()
 
 
-def min_votes(raw, entry):
-    """How many TMDB votes a backup-source title needs before it is added."""
+def min_votes(raw, entry, day=None):
+    """How many TMDB votes a backup-source title needs before it is added. A 4K release in a month JoBlo
+    couldn't be read needs fewer, so the backups stand in for JoBlo's full list. Without a day: the lowest bar."""
     if raw.startswith(BD_TAG):
         return BD_SHOW_MIN_VOTES if entry.get("type") == "show" else BD_MOVIE_MIN_VOTES
-    return EXTRA_MIN_VOTES
+    if day is None:
+        return min(EXTRA_MIN_VOTES, EXTRA_NO_JOBLO_MIN_VOTES)
+    return EXTRA_NO_JOBLO_MIN_VOTES if str(day)[:7] in JOBLO_GAPS else EXTRA_MIN_VOTES
+
+
+def not_english(entry):
+    return ENGLISH_ONLY and entry.get("lang") not in (None, "", "en")
 
 
 def extra_title(raw):
@@ -935,6 +945,7 @@ def prefetch(found, cache, overrides, today):
 
 
 def main():
+    JOBLO_GAPS.clear()
     today = dt.date.fromisoformat(os.environ["TODAY"]) if os.environ.get("TODAY") else dt.date.today()
     cutoff = today + dt.timedelta(days=LOOKAHEAD_DAYS - 1)   # 10-day window incl. today
     start = start_date(today)
@@ -964,8 +975,10 @@ def main():
                 print("  0 titles this time - keeping", len(old), "items already saved for this month")
                 REPORT["notes"].append(f"JoBlo {prefix} couldn't be read today, so the titles saved last time were used.")
                 items = old
-            elif (year, month) <= (today.year, today.month):     # an empty future month is normal
-                unread.append(prefix)
+            else:
+                JOBLO_GAPS.add(prefix)                     # backups stand in for JoBlo this month
+                if (year, month) <= (today.year, today.month):     # an empty future month is normal
+                    unread.append(prefix)
         total += len(items)
         found += items
     print("JoBlo:", total, "titles")
@@ -1047,7 +1060,8 @@ def main():
                             if entry and not entry.get("films"):
                                 is_set = False       # "The Complete Collection" of a TV show: it's the show itself
                             elif entry:
-                                entry["films"] = [f for f in entry["films"] if (f.get("votes") or 0) >= min_votes(raw, f)]
+                                entry["films"] = [f for f in entry["films"]
+                                                  if (f.get("votes") or 0) >= min_votes(raw, f) and not not_english(f)]
                         else:
                             entry = match(title)
                         if is_set and not entry:
@@ -1060,6 +1074,9 @@ def main():
                             print("  box set from", raw.split("]")[0][1:] + ":", repr(title), "->", entry["matched"])
                         elif not entry:
                             entry = {"v": MATCH_VERSION, "unused": "no match", "checked": today.isoformat()}
+                        elif not_english(entry):
+                            entry = {"v": MATCH_VERSION, "unused": f"not English ({entry.get('lang')})",
+                                     "checked": today.isoformat()}
                         elif entry.get("votes", 0) < min_votes(raw, entry):
                             entry = {"v": MATCH_VERSION, "unused": f"not popular ({entry.get('votes', 0)} votes)",
                                      "checked": today.isoformat()}
@@ -1133,7 +1150,7 @@ def main():
                 title = raw if len(films) == 1 else f"{raw} -> {f['matched']}"
                 desired.append({"type": f["type"], "imdb": f["imdb"], "title": title, "date": entry["date"]})
     held.sort(key=lambda h: next((i for i, t in enumerate(EXTRA_TAGS) if h[0].startswith(t)), 0))   # source priority
-    desired_bd, seen_bd = [], set()
+    desired_bd, seen_bd, low = [], set(), {}
     for raw, entry in held:                            # backup-source titles JoBlo doesn't have
         films = entry.get("films") or [entry]          # a box set adds each of its (popular) films
         for f in films:
@@ -1142,6 +1159,8 @@ def main():
                 print("  skipped anime:", f.get("matched"))
             elif f["imdb"] in seen:
                 print("  already listed in 4K, ignoring copy from", raw.split("]")[0][1:] + ":", f.get("matched"))
+            elif (f.get("votes") or 0) < min_votes(raw, f, entry["date"]):     # JoBlo has this month: the full bar
+                low[raw] = f["imdb"]
             elif raw.startswith(BD_TAG):               # regular Blu-ray, no 4K: separate list
                 if f["imdb"] not in seen_bd:
                     seen_bd.add(f["imdb"])
@@ -1160,6 +1179,8 @@ def main():
         other = "Blu-ray (no 4K)" if label == "4K" else "4K"
         if imdb in wanted[other]:
             return f"moved to the {other} list"
+        if imdb in low.values():
+            return f"under {EXTRA_MIN_VOTES} TMDB votes, and JoBlo can now be read for this month"
         if imdb not in was:
             return "no longer listed by any source"
         raw, date, _ = was[imdb]
@@ -1193,6 +1214,8 @@ def main():
         if is_extra(raw) and isinstance(v, dict) and v.get("unused"):
             reason = re.sub(r" \(.*", "", v["unused"])
             skipped[reason] = skipped.get(reason, 0) + 1
+    for raw in low:
+        skipped["not popular"] = skipped.get("not popular", 0) + 1
 
     if errors["tmdb"] > MAX_TMDB_ERRORS:
         msg = (f"TMDB failed for {errors['tmdb']} titles (TMDB down, or the TMDB_API_KEY secret is wrong/expired). "
