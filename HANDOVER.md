@@ -15,7 +15,7 @@ If something goes wrong, open a new Claude Code session on this repo and say: **
 
 | List | Holds |
 |---|---|
-| Latest 4K Blu-ray Releases | First-time 4K releases from the last 12 months (by calendar month), up to 10 days ahead. Re-issues/Steelbooks of films already on 4K are left out; a film is listed at its **first** 4K date. TV shows and manual adds are exempt from the first-time rule. |
+| Latest 4K Blu-ray Releases | First-time 4K releases from the last 12 months (by calendar month), up to a week ahead (today and the next 6 days). Re-issues/Steelbooks of films already on 4K are left out; a film is listed at its **first** 4K date. TV shows and manual adds are exempt from the first-time rule. |
 | Latest Blu-ray Releases (No 4K) | Regular Blu-rays of titles that have **no** 4K release. |
 | All 4K Blu-ray Releases (2016-) | 4K releases from **before** the 12-month window, back to 2016. Never overlaps Latest 4K. On the 1st of each month the oldest month leaves Latest 4K and moves in here (only titles still listed then). Rebuilt newest-first on the first run of each month; new titles otherwise go at the bottom. Titles are never removed, except one now back in Latest 4K. |
 

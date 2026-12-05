@@ -23,7 +23,7 @@ It runs on its own every day using GitHub Actions. Nothing needs to be changed f
 
 **First-time 4K only:** the Latest 4K list holds films coming to 4K for the **first** time. A new Steelbook, limited, collector's or anniversary edition of a film that was already on 4K is left out (it's in the all-time list at its first 4K date). If a film's first 4K release is inside the 12 months, it's listed at that date even when a later edition comes out. TV shows are exempt (a new season is new), and so are your manual adds. Set `FIRST_4K_ONLY` to `0` to list re-issues too.
 
-- **Time window:** the last 12 months, up to 10 days ahead of today. It rolls forward by itself, so the oldest month drops off when a new month starts.
+- **Time window:** the last 12 months, up to a week ahead (today and the next 6 days). It rolls forward by itself, so the oldest month drops off when a new month starts.
 - **Order:** newest release at the top.
 - **Box sets** (trilogies, collections and so on) are split into the individual films, newest 4K release first. This works for box sets from every source; from the backup sources only the set's popular films are added. Titles joined by " / " ("Gremlins / Gremlins 2") are a box set too.
 - **A title's year is trusted**: if a source gives a film's year, a TMDB match more than 2 years away from it is refused (so "Frankenstein (1981)" can never become Young Frankenstein).
@@ -103,7 +103,7 @@ These are optional. Add any of them under `env:` in `.github/workflows/update.ym
 | `FUZZY_MIN` | `0.85` | How similar (0 to 1) a title must be for a typo to be fixed automatically |
 | `MONTHS_BACK` | `12` | How many months the list covers |
 | `START_MONTH` | *(none)* | A fixed start month such as `2026-01`, instead of the rolling window |
-| `LOOKAHEAD_DAYS` | `10` | How many days ahead of today to include, counting today |
+| `LOOKAHEAD_DAYS` | `7` | How many days ahead of today to include, counting today |
 | `NEW_4K_MIN_VOTES` | `300` | TMDB votes a new 4K film (made the year of its release or the year before) needs (any source) |
 | `EXTRA_MIN_VOTES` | `1000` | TMDB votes an older 4K title needs (any source; with `VOTE_GRACE` that's 600+) |
 | `ENGLISH_ONLY` | `1` | Backup-source titles must be English-language. Set to `0` to allow any language |

@@ -16,7 +16,7 @@ LIST_NAME = os.environ.get("MDBLIST_LIST_NAME", "Latest 4K Blu-ray Releases")
 # needs changing for a new year. Set START_MONTH (e.g. "2026-01") only to force a fixed start.
 MONTHS_BACK = max(1, int(os.environ.get("MONTHS_BACK", "12")))
 START = os.environ.get("START_MONTH", "")
-LOOKAHEAD_DAYS = int(os.environ.get("LOOKAHEAD_DAYS", "10"))
+LOOKAHEAD_DAYS = int(os.environ.get("LOOKAHEAD_DAYS", "7"))
 ADD_DELAY = float(os.environ.get("ADD_DELAY", "1.1"))
 # How many titles go into ONE MDBList call. Each call counts once against your daily
 # API limit however many titles it carries, so big batches save a lot of the limit.
@@ -1139,7 +1139,7 @@ def prefetch(found, cache, overrides, today):
 def main():
     today = dt.date.fromisoformat(os.environ["TODAY"]) if os.environ.get("TODAY") else dt.date.today()
     THIS_YEAR[0] = today.year
-    cutoff = today + dt.timedelta(days=LOOKAHEAD_DAYS - 1)   # 10-day window incl. today
+    cutoff = today + dt.timedelta(days=LOOKAHEAD_DAYS - 1)   # 7-day window incl. today
     start = start_date(today)
     print("Today:", today, "| showing releases from", start, "up to:", cutoff)
 

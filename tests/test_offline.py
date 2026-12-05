@@ -201,7 +201,7 @@ def test_first_run_fills_list_newest_first_and_second_run_is_free(w):
 
 
 def test_many_titles_use_few_calls_and_resume_after_limit(w):
-    w.joblo["2026-12"] = [(d(1 + i % 14), f"Film {i} (4K)") for i in range(300)]
+    w.joblo["2026-12"] = [(d(1 + i % 11), f"Film {i} (4K)") for i in range(300)]
     w.tmdb_db = {f"Film {i}": movie(f"tt{i:05d}") for i in range(300)}
     w.limit = 4
     w.run()
@@ -832,10 +832,10 @@ def test_physicalmedia_titles_are_remembered_after_they_leave_its_upcoming_page(
     w.pmn = PMN_PAGE
     w.tmdb_db = {"Jerry Maguire": movie("ttJ", year=1996), "The Host": movie("ttH", lang="ko", year=2006),
                  "Avatar: Fire and Ash": movie("ttA")}
-    w.run(today="2026-12-07")
+    w.run(today="2026-12-09")
     assert w.ids("1") == ["ttA", "ttJ"]          # Korean film left out (English only)
     w.pmn = PMN_PAGE.split("<h3>Dec 15")[0].replace("Dec 08", "Dec 22")   # page moved on: Dec 8 gone
-    w.run(today="2026-12-09")
+    w.run(today="2026-12-11")
     assert "ttJ" in w.ids("1")                   # still listed from what the page showed earlier
 
 
@@ -942,3 +942,12 @@ def test_same_film_twice_from_one_site_keeps_its_first_4k_date_and_ages_out_on_t
     assert "2026-01-06 — [blu-ray.com] Film R (2026)" in w.summary     # listed at its first 4K release
     w.run(today="2027-02-03")                                          # January 2026 has left the window
     assert "ttR" not in w.ids("1") and "ttR" in w.ids("3")
+
+
+def test_releases_show_up_a_week_ahead(w):
+    w.calendar = [("Soon 4K", "2026", "2026-12-11"), ("Later 4K", "2026", "2026-12-12")]
+    w.tmdb_db = {"Soon": movie("ttSoon", year=2026), "Later": movie("ttLater", year=2026)}
+    w.run()                                            # 5 December: today and the next 6 days
+    assert w.ids("1") == ["ttSoon"]
+    w.run(today="2026-12-06")                          # a day later, the next one comes in
+    assert w.ids("1") == ["ttLater", "ttSoon"]
