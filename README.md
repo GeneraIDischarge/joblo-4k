@@ -1,3 +1,5 @@
+![Latest 4K Blu-ray Releases](assets/banner.png)
+
 # JoBlo 4K → MDBList
 
 Automatically keeps an [MDBList](https://mdblist.com) list of the **latest 4K Ultra HD Blu-ray releases**, newest first, so it can be used in apps that read MDBList (Stremio, Kodi, Plex tools, Radarr/Sonarr and so on).
