@@ -52,7 +52,37 @@ def show(text):
         print("      |", l[:150])
 
 
+def real_sources():
+    """Run the main script's own readers, exactly as the daily update does, and count what they find."""
+    import os, datetime as dt
+    os.environ.setdefault("TMDB_API_KEY", "not-needed")
+    os.environ.setdefault("MDBLIST_API_KEY", "not-needed")
+    import scrape_to_mdblist as s
+    today = dt.date.today()
+    first = today.replace(day=1)
+    cutoff = today + dt.timedelta(days=s.LOOKAHEAD_DAYS - 1)
+    out = []
+    print("=" * 70)
+    print("THE SOURCES THE DAILY UPDATE USES (its own readers)")
+    for y, m, url in s.month_urls(first, cutoff):
+        items = s.scrape_month(y, url)
+        print(f"  JoBlo {y}-{m:02d}: {len(items)} titles", [t for _, t in items[:8]])
+        out.append((f"JoBlo {y}-{m:02d}", len(items)))
+    cal = s.bluray_calendar(first, cutoff, today.year)
+    print("  blu-ray.com sample:", [t for _, t in cal[:8]])
+    out.append(("blu-ray.com calendar", len(cal)))
+    hd = s.hdreport(first, cutoff)
+    print("  hd-report sample:", [t for _, t in hd[:8]])
+    out.append(("HD Report", len(hd)))
+    return out
+
+
 def main():
+    try:
+        real = real_sources()
+    except Exception as e:
+        print("  real-source check failed:", e)
+        real = [("real-source check", f"error: {e}")]
     summary = []
     for name, url in CANDIDATES:
         print("=" * 70)
@@ -88,7 +118,10 @@ def main():
             time.sleep(3)
         summary.append((name, best))
     print("=" * 70)
-    print("SUMMARY")
+    print("SUMMARY - sources the daily update uses (titles found this month)")
+    for name, n in real:
+        print(f"  {('OK' if isinstance(n, int) and n > 0 else 'PROBLEM'):8} {n!s:>6}  {name}")
+    print("SUMMARY - all candidate sites")
     for name, best in summary:
         print(f"  {best:45} {name}")
 
