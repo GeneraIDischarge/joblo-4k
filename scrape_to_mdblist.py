@@ -19,11 +19,15 @@ BROWSER = {
 
 
 def load(path, default):
-    return json.load(open(path)) if os.path.exists(path) else default
+    if os.path.exists(path):
+        with open(path) as f:
+            return json.load(f)
+    return default
 
 
 def save(cache):
-    json.dump(cache, open(CACHE_FILE, "w"), indent=2, ensure_ascii=False)
+    with open(CACHE_FILE, "w") as f:
+        json.dump(cache, f, indent=2, ensure_ascii=False)
 
 
 def month_urls():
@@ -40,32 +44,54 @@ def month_urls():
             m, y = 1, y + 1
 
 
-def scrape_month(url):
+def dedupe(items):
+    out = []
+    for t in items:
+        if t and t not in out:
+            out.append(t)
+    return out
+
+
+def scrape_direct(url):
     r = requests.get(url, headers=BROWSER, timeout=30)
-    if r.status_code == 200:
-        soup = BeautifulSoup(r.text, "html.parser")
-        out = []
-        for h in soup.find_all("h2"):
-            a = h.find("a", href=True)
-            if a and "amazon.com" in a["href"]:
-                t = h.get_text(" ", strip=True)
-                if t not in out:
-                    out.append(t)
-        return out
-    print("direct fetch blocked:", r.status_code, "- trying reader proxy")
+    if r.status_code != 200:
+        print("  direct fetch status:", r.status_code)
+        return None
+    soup = BeautifulSoup(r.text, "html.parser")
+    found = []
+    for h in soup.find_all("h2"):
+        a = h.find("a", href=True)
+        if a and "amazon.com" in a["href"]:
+            found.append(h.get_text(" ", strip=True))
+    return dedupe(found)
+
+
+def scrape_proxy(url):
     for attempt in range(3):
         time.sleep(4)
-        p = requests.get("https://r.jina.ai/" + url, timeout=90)
+        try:
+            p = requests.get("https://r.jina.ai/" + url, timeout=90)
+        except Exception as e:
+            print("  proxy error:", e)
+            continue
         if p.status_code == 200:
-            found = re.findall(r"^## \[(.+?)\]\(https://www\.amazon\.com/exec/obidos", p.text, re.M)
-            out = []
-            for t in found:
-                if t not in out:
-                    out.append(t)
-            return out
-        print("proxy status:", p.status_code)
+            found = re.findall(r"^#+\s*\[([^\]]+)\]\(https?://www\.amazon\.com/exec/obidos[^)]*\)", p.text, re.M)
+            return dedupe([f.strip() for f in found])
+        print("  proxy status:", p.status_code)
         time.sleep(10)
     return []
+
+
+def scrape_month(url):
+    got = None
+    try:
+        got = scrape_direct(url)
+    except Exception as e:
+        print("  direct error:", e)
+    if got is None:
+        print("  trying reader proxy")
+        got = scrape_proxy(url)
+    return got
 
 
 def clean(raw):
@@ -109,12 +135,15 @@ def match(raw):
 
 def find_list_id():
     r = requests.get(f"{MDB}/lists/user", params={"apikey": MDB_KEY}, timeout=30)
+    print("MDBList lists lookup:", r.status_code)
     r.raise_for_status()
-    lists = r.json()
-    for l in lists:
+    data = r.json()
+    if isinstance(data, dict):
+        data = data.get("lists") or data.get("data") or []
+    for l in data:
         if l.get("name") == LIST_NAME:
             return l["id"]
-    names = [l.get("name") for l in lists]
+    names = [l.get("name") for l in data]
     sys.exit(f"List {LIST_NAME!r} not found. Create a STATIC list with that exact name on mdblist.com. Your lists: {names}")
 
 
@@ -125,7 +154,7 @@ def post_items(list_id, items):
                 "shows": [{"imdb": v["imdb"]} for v in chunk if v["type"] == "show"]}
         r = requests.post(f"{MDB}/lists/{list_id}/items/add", params={"apikey": MDB_KEY},
                           json=body, timeout=60)
-        print("MDBList:", r.status_code, r.text[:300])
+        print("MDBList add:", r.status_code, r.text[:300])
         if r.status_code not in (200, 201):
             return False
         for v in chunk:
@@ -135,7 +164,52 @@ def post_items(list_id, items):
 
 
 def main():
-    cache
+    cache = load(CACHE_FILE, {})
+    overrides = load(OVERRIDE_FILE, {})
+    order = list(cache.keys())
+    total = 0
+    count = 0
+    for url in month_urls():
+        print(url)
+        titles = scrape_month(url)
+        total += len(titles)
+        print("  ->", len(titles), "titles | running total:", total)
+        for raw in titles:
+            if raw in cache:
+                continue
+            if raw in overrides:
+                cache[raw] = {**overrides[raw], "matched": "(override)", "posted": False}
+            else:
+                try:
+                    m = match(raw)
+                except Exception as e:
+                    print("  TMDB error for", repr(raw), e)
+                    continue
+                if not m:
+                    print("  UNMATCHED:", repr(raw), "(add to overrides.json)")
+                    continue
+                cache[raw] = m
+                print("  matched:", repr(raw), "->", m["matched"], m["imdb"])
+            order.append(raw)
+            count += 1
+            if count % 50 == 0:
+                save(cache)
+        time.sleep(1)
+    save(cache)
+    print("TOTAL releases found on JoBlo:", total, "| matched:", len(cache))
+    if total == 0:
+        sys.exit("Found 0 releases - JoBlo and the proxy both failed. Send this log to Claude.")
+
+    todo = [cache[k] for k in order if not cache[k].get("posted")]
+    print(len(todo), "items to add")
+    if todo:
+        ok = post_items(find_list_id(), todo)
+        if not ok:
+            save(cache)
+            sys.exit("MDBList add failed - see MDBList add line above.")
+    save(cache)
+    print("DONE")
+
 
 if __name__ == "__main__":
     main()
