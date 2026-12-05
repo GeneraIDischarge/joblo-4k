@@ -22,7 +22,12 @@ EXTRA_MIN_VOTES = int(os.environ.get("EXTRA_MIN_VOTES", "1000"))   # how popular
 BLURAY_TAG = "[blu-ray.com] "   # backup source 1: blu-ray.com release calendar (US)
 HDREPORT_TAG = "[hd-report] "   # backup source 2: HD Report 4K release dates
 HDREPORT_URL = "https://hd-report.com/?p=89423"
-EXTRA_TAGS = [BLURAY_TAG, HDREPORT_TAG]   # priority order; JoBlo always comes first
+BD_TAG = "[blu-ray.com BD] "   # backup source 3: regular (non-4K) Blu-rays from the same calendar
+EXTRA_TAGS = [BLURAY_TAG, HDREPORT_TAG, BD_TAG]   # priority order; JoBlo always comes first
+# Regular Blu-rays (no 4K) are only added for TV shows that are reasonably well known and for
+# very popular movies from this year or last year (so old catalog reissues stay out).
+BD_SHOW_MIN_VOTES = int(os.environ.get("BD_SHOW_MIN_VOTES", "300"))
+BD_MOVIE_MIN_VOTES = int(os.environ.get("BD_MOVIE_MIN_VOTES", "5000"))
 # Releases you add yourself: ("YYYY-MM-DD", "Title (year)"). Treated exactly like a JoBlo listing.
 MANUAL_ADDS = [
     ("2026-12-08", "Jerry Maguire (1996)"),
@@ -538,12 +543,13 @@ def parse_day(text):
 def bluray_calendar(start, cutoff):
     """Backup source 1: blu-ray.com's monthly release calendar. Each release on the page is a line like
     movies[61] = {... title: 'Jerry Maguire 4K', ... year: '1996', ... releasedate: 'December 08, 2026', ...};
-    Only titles marked 4K are used (the calendar also lists normal Blu-rays)."""
+    Titles marked 4K are tagged BLURAY_TAG. Regular Blu-rays are tagged BD_TAG, but only TV shows and
+    movies from this year or last year are kept (the popularity check happens later)."""
     out = []
     y, m = start.year, start.month
     while (y, m) <= (cutoff.year, cutoff.month):
         code, page = fetch(f"https://www.blu-ray.com/movies/releasedates.php?year={y}&month={m}", BROWSER)
-        n = total = 0
+        n = nbd = total = 0
         for line in (page.splitlines() if code == 200 else []):
             line = line.strip()
             if not line.startswith("movies["):
@@ -551,14 +557,22 @@ def bluray_calendar(start, cutoff):
             total += 1
             f = dict((k, v.replace("\\'", "'")) for k, v in re.findall(r"(\w+): '((?:[^'\\]|\\.)*)'", line))
             title, day = html.unescape(f.get("title", "")), parse_day(f.get("releasedate", ""))
-            if not re.search(r"\b4K\b", title) or not day or not (start <= day <= cutoff):
+            if not day or not (start <= day <= cutoff):
                 continue
-            title = re.sub(r"\s*\b4K\b.*$", "", title).strip()
-            if f.get("year", "").isdigit():
-                title += f" ({f['year']})"
-            out.append((day, BLURAY_TAG + title))
-            n += 1
-        print(f"  blu-ray.com {y}-{m:02d}: status {code}, {total} releases, {n} 4K in range")
+            yr = f.get("year", "")
+            if re.search(r"\b4K\b", title):
+                title = re.sub(r"\s*\b4K\b.*$", "", title).strip()
+                if yr.isdigit():
+                    title += f" ({yr})"
+                out.append((day, BLURAY_TAG + title))
+                n += 1
+            elif clean(title)[2]:                             # a TV show on regular Blu-ray
+                out.append((day, BD_TAG + title.strip()))   # no year: it's the season's year, not the show's
+                nbd += 1
+            elif yr.isdigit() and int(yr) >= cutoff.year - 1:  # a recent movie on regular Blu-ray
+                out.append((day, BD_TAG + f"{title.strip()} ({yr})"))
+                nbd += 1
+        print(f"  blu-ray.com {y}-{m:02d}: status {code}, {total} releases, {n} 4K + {nbd} Blu-ray in range")
         m += 1
         if m > 12:
             m, y = 1, y + 1
@@ -642,6 +656,13 @@ def parse_hdreport(page, start, cutoff):
 
 def is_extra(raw):
     return any(raw.startswith(t) for t in EXTRA_TAGS)
+
+
+def min_votes(raw, entry):
+    """How many TMDB votes a backup-source title needs before it is added."""
+    if raw.startswith(BD_TAG):
+        return BD_SHOW_MIN_VOTES if entry.get("type") == "show" else BD_MOVIE_MIN_VOTES
+    return EXTRA_MIN_VOTES
 
 
 def extra_title(raw):
@@ -805,7 +826,7 @@ def main():
     if total == 0:
         sys.exit("Found 0 releases - JoBlo and the proxy both failed. Send this log to Claude.")
 
-    print("Checking blu-ray.com and HD Report for popular 4K releases JoBlo missed...")
+    print("Checking blu-ray.com and HD Report for popular releases JoBlo missed (4K, plus shows and big movies on regular Blu-ray)...")
     for name, fn in (("blu-ray.com", bluray_calendar), ("hd-report", hdreport)):
         try:
             found += fn(start, cutoff)
@@ -852,9 +873,12 @@ def main():
                         entry = None if box_info(title) else match(title)
                         if not entry:
                             entry = {"v": MATCH_VERSION, "unused": "no match or box set"}
-                        elif entry.get("votes", 0) < EXTRA_MIN_VOTES:
+                        elif entry.get("votes", 0) < min_votes(raw, entry):
                             entry = {"v": MATCH_VERSION, "unused": f"not popular ({entry.get('votes', 0)} votes)",
                                      "checked": today.isoformat()}
+                        elif (raw.startswith(BD_TAG) and entry["type"] == "movie"
+                              and int(entry.get("year") or 0) < today.year - 1):
+                            entry = {"v": MATCH_VERSION, "unused": "older movie on regular Blu-ray"}
                         else:
                             print("  extra from", raw.split("]")[0][1:] + ":", repr(title), "->", entry["matched"], entry["imdb"])
                         cache[raw] = entry
