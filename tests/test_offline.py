@@ -370,16 +370,17 @@ def test_backups_stand_in_for_unread_joblo_months_english_only(w):
     assert "[blu-ray.com] Mid Film Two — *under 1000 TMDB votes, and JoBlo can now be read for this month*" in w.summary
 
 
-def test_new_movies_on_regular_bluray_need_300_votes_unless_they_have_4k(w):
+def test_regular_bluray_movies_300_votes_if_new_3000_if_older_never_if_4k(w):
     w.pmn = """<h3>Dec 08, 2026</h3><ul>
 <li>Buddy (2026) – Well Go USA</li>
 <li>Tiny Film (2026) – Nobody</li>
 <li>Has Both (2026) – Studio</li><li>Has Both 4K (2026) – Studio</li>
-<li>Old Film (1999) – Studio</li></ul>"""
+<li>Old Film (1999) – Studio</li><li>Obscure Old (1999) – Studio</li></ul>"""
     w.tmdb_db = {"Buddy": movie("ttBUD", votes=341, year=2026), "Tiny Film": movie("ttTF", votes=40, year=2026),
-                 "Has Both": movie("ttHB", votes=5000, year=2026), "Old Film": movie("ttOF", votes=90000, year=1999)}
+                 "Has Both": movie("ttHB", votes=5000, year=2026), "Old Film": movie("ttOF", votes=90000, year=1999),
+                 "Obscure Old": movie("ttOO", votes=1500, year=1999)}
     w.run(today="2026-12-07")
-    assert w.ids("2") == ["ttBUD"]          # 341 votes is enough; obscure, old or 4K titles aren't
+    assert w.ids("2") == ["ttBUD", "ttOF"]  # new film: 341 votes is enough; old film: needs 3000; never 4K titles
     assert "ttHB" in w.ids("1") and "ttHB" not in w.ids("2")    # it has a 4K release: 4K list only
 
 
@@ -417,7 +418,7 @@ def test_bluray_list_only_popular_titles_without_4k(w):
                  "_has4k_ttBig": True}
     w.run()
     assert w.ids("1") == ["tt1"]
-    assert w.ids("2") == ["ttE", "ttSin"]
+    assert w.ids("2") == ["ttE", "ttC", "ttSin"]   # old Casablanca too (popular, no 4K); Alien has 4K
 
 
 def test_missing_optional_lists_dont_break_the_4k_list(w):
@@ -498,7 +499,7 @@ def test_physicalmedia_is_the_main_backup_and_feeds_the_bluray_list(w):
     w.tmdb_db = {"Jerry Maguire": movie("ttJ"), "Avatar: Fire and Ash": movie("ttA"), "Bullitt": movie("ttB", year=1968),
                  "Euphoria": show("ttE", votes=9000)}
     w.run(today="2026-12-07")
-    assert w.ids("2") == ["ttE"]                                       # the show's Blu-ray; old Bullitt isn't
+    assert w.ids("2") == ["ttB", "ttE"]                    # the show's Blu-ray, and popular old Bullitt (no 4K)
     assert "2026-12-08 — [physicalmedia] Jerry Maguire (1996)" in w.summary   # physicalmedia.news wins
 
 

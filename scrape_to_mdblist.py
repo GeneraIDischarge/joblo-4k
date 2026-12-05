@@ -40,6 +40,8 @@ PMN_SEEN = "__physicalmedia_seen__"   # physicalmedia.news only lists upcoming r
 # TV shows and very popular movies from this year or last year (so old catalog reissues stay out).
 BD_SHOW_MIN_VOTES = int(os.environ.get("BD_SHOW_MIN_VOTES", "3000"))
 BD_MOVIE_MIN_VOTES = int(os.environ.get("BD_MOVIE_MIN_VOTES", "300"))
+BD_OLD_MOVIE_MIN_VOTES = int(os.environ.get("BD_OLD_MOVIE_MIN_VOTES", "3000"))   # ...an older movie (before last year)
+THIS_YEAR = [dt.date.today().year]                                  # set by main() (tests can change "today")
 
 # Regular Blu-rays (no 4K) go into their own list. Create a STATIC list with this name to use it.
 BD_LIST_NAME = os.environ.get("MDBLIST_BD_LIST_NAME", "Latest Blu-ray Releases (No 4K)")
@@ -272,7 +274,7 @@ def tmdb_fetch(path, **params):
         return r.json()
 
 
-MATCH_VERSION = 8
+MATCH_VERSION = 9
 
 
 def norm(t):
@@ -547,8 +549,8 @@ def parse_day(text):
 def bluray_calendar(start, cutoff, this_year=None):
     """Backup source 1: blu-ray.com's monthly release calendar. Each release on the page is a line like
     movies[61] = {... title: 'Jerry Maguire 4K', ... year: '1996', ... releasedate: 'December 08, 2026', ...};
-    Titles marked 4K are tagged BLURAY_TAG. Regular Blu-rays are tagged BD_TAG, but only TV shows and
-    movies from this year or last year are kept (the popularity check happens later)."""
+    Titles marked 4K are tagged BLURAY_TAG. Regular Blu-rays are tagged BD_TAG (the popularity and
+    no-4K checks happen later)."""
     out = []
     y, m = start.year, start.month
     while (y, m) <= (cutoff.year, cutoff.month):
@@ -573,8 +575,8 @@ def bluray_calendar(start, cutoff, this_year=None):
             elif clean(title)[2]:                             # a TV show on regular Blu-ray
                 out.append((day, BD_TAG + title.strip()))   # no year: it's the season's year, not the show's
                 nbd += 1
-            elif yr.isdigit() and int(yr) >= (this_year or cutoff.year) - 1:  # a recent movie on regular Blu-ray
-                out.append((day, BD_TAG + f"{title.strip()} ({yr})"))
+            else:                                             # a movie on regular Blu-ray
+                out.append((day, BD_TAG + title.strip() + (f" ({yr})" if yr.isdigit() else "")))
                 nbd += 1
         print(f"  blu-ray.com {y}-{m:02d}: status {code}, {total} releases, {n} 4K + {nbd} Blu-ray in range")
         m += 1
@@ -798,7 +800,10 @@ def min_votes(raw, entry, day=None):
     """How many TMDB votes a backup-source title needs before it is added. A 4K release in a month JoBlo
     couldn't be read needs fewer, so the backups stand in for JoBlo's full list. Without a day: the lowest bar."""
     if is_bd(raw):
-        return BD_SHOW_MIN_VOTES if entry.get("type") == "show" else BD_MOVIE_MIN_VOTES
+        if entry.get("type") == "show":
+            return BD_SHOW_MIN_VOTES
+        recent = int(entry.get("year") or 0) >= THIS_YEAR[0] - 1
+        return BD_MOVIE_MIN_VOTES if recent else BD_OLD_MOVIE_MIN_VOTES
     if day is None:
         return min(EXTRA_MIN_VOTES, EXTRA_NO_JOBLO_MIN_VOTES)
     return EXTRA_NO_JOBLO_MIN_VOTES if str(day)[:7] in JOBLO_GAPS else EXTRA_MIN_VOTES
@@ -993,6 +998,7 @@ def prefetch(found, cache, overrides, today):
 def main():
     JOBLO_GAPS.clear()
     today = dt.date.fromisoformat(os.environ["TODAY"]) if os.environ.get("TODAY") else dt.date.today()
+    THIS_YEAR[0] = today.year
     cutoff = today + dt.timedelta(days=LOOKAHEAD_DAYS - 1)   # 10-day window incl. today
     start = start_date(today)
     print("Today:", today, "| showing releases from", start, "up to:", cutoff)
@@ -1138,9 +1144,6 @@ def main():
                         elif entry.get("votes", 0) < min_votes(raw, entry):
                             entry = {"v": MATCH_VERSION, "unused": f"not popular ({entry.get('votes', 0)} votes)",
                                      "checked": today.isoformat()}
-                        elif (is_bd(raw) and entry["type"] == "movie"
-                              and int(entry.get("year") or 0) < today.year - 1):
-                            entry = {"v": MATCH_VERSION, "unused": "older movie on regular Blu-ray"}
                         elif is_bd(raw) and entry["type"] == "movie" and has_4k(entry):
                             entry = {"v": MATCH_VERSION, "unused": "already has a 4K release"}
                         else:

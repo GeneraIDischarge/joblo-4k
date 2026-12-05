@@ -17,7 +17,7 @@ It runs on its own every day using GitHub Actions. Nothing needs to be changed f
 |---|---|---|---|
 | 4K Blu-ray releases | 4K | **JoBlo** 4K Blu-ray release pages (main source) | Everything JoBlo lists |
 | 4K releases JoBlo missed | 4K | In this order: **physicalmedia.news** (main backup; it only shows upcoming releases, so each run remembers what it listed), blu-ray.com release calendar, releases.com 4K calendar (exact days only), HD Report 4K release dates | English-language only. Popular titles (1,000+ TMDB votes); in a month JoBlo couldn't be read, 300+ votes, so the backups stand in for JoBlo's fuller list |
-| Regular Blu-rays with **no 4K** | Blu-ray (No 4K) | physicalmedia.news, then the blu-ray.com release calendar | English-language only. Only popular TV shows (3,000+ votes), and movies from this year or last year with 300+ votes (new films haven't had time to collect many). Never a title that has a 4K release |
+| Regular Blu-rays with **no 4K** | Blu-ray (No 4K) | physicalmedia.news, then the blu-ray.com release calendar | English-language only. Only popular TV shows (3,000+ votes), movies from this year or last year with 300+ votes (new films haven't had time to collect many), and older movies with 3,000+ votes. Never a title that has a 4K release |
 | Your own additions | 4K | `manual_adds` in `fixes.json` | Always added |
 
 - **Time window:** the last 12 months, up to 10 days ahead of today. It rolls forward by itself, so the oldest month drops off when a new month starts.
@@ -100,7 +100,8 @@ These are optional. Add any of them under `env:` in `.github/workflows/update.ym
 | `EXTRA_NO_JOBLO_MIN_VOTES` | `300` | TMDB votes a 4K title from a backup source needs in a month JoBlo couldn't be read |
 | `ENGLISH_ONLY` | `1` | Backup-source titles must be English-language. Set to `0` to allow any language |
 | `BD_SHOW_MIN_VOTES` | `3000` | TMDB votes a TV show on regular Blu-ray needs |
-| `BD_MOVIE_MIN_VOTES` | `300` | TMDB votes a recent movie on regular Blu-ray needs |
+| `BD_MOVIE_MIN_VOTES` | `300` | TMDB votes a movie from this year or last year on regular Blu-ray needs |
+| `BD_OLD_MOVIE_MIN_VOTES` | `3000` | TMDB votes an older movie on regular Blu-ray needs |
 | `MAX_SHRINK` | `0.5` | A list that would lose more than this share of its titles in one run is left alone (a sign a source failed) |
 | `MAX_TMDB_ERRORS` | `10` | If more TMDB lookups than this fail in one run, the list is left untouched |
 | `ADD_BATCH` | `100` | Titles per MDBList call. Set to `1` for one call per title. |
