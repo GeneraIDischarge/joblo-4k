@@ -31,16 +31,16 @@ If something goes wrong, open a new Claude Code session on this repo and say: **
 ## What to expect from the first real run (night of 5→6 Dec 2026)
 
 `cache.json` was deleted on 5 Dec, so the first run starts from nothing. The lists were empty on mdblist.com.
-The last simulations gave:
+A fresh simulation (starting from nothing, like the real run) on 5 Dec gave:
 
 | List | Titles |
 |---|---|
 | Latest 4K | about 276 |
-| Blu-ray (no 4K) | about 95 |
+| Blu-ray (no 4K) | about 101 |
 | All-time 4K | about 1,793 |
 
-- About **120 MDBList calls**. Every list newest-first, no overlap between Latest 4K and All-time.
-- 20–40 minutes (every TMDB lookup is new; blu-ray.com history back to 2016 is read once).
+- About **121 MDBList calls**. Every list newest-first, no overlap between Latest 4K and All-time.
+- About 17–25 minutes (a fresh simulation took 17; every TMDB lookup is new and blu-ray.com history back to 2016 is read once).
 - JoBlo usually refuses a few months; the backups cover them. That's normal.
 - Later nights: only the changes, a handful of calls. Weekly: each list is checked against mdblist.com. First run of each month: All-time rebuild (about 130 calls).
 
