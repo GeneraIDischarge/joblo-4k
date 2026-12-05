@@ -1678,9 +1678,11 @@ def write_digest(cache, today, results, archive):
     """Collect every title added to a list; once a week write digest.md (the workflow posts it to the
     'Weekly new releases' issue, which notifies you). An empty digest.md means nothing to post today."""
     dg = cache.setdefault(DIGEST, {"since": today.isoformat(), "items": []})
+    keys = {"4K": SYNCED, "Blu-ray (no 4K)": SYNCED_BD}
     for label, name, status, want, before, gone in results:
-        if status == "changed":
-            dg["items"] += [[label, e["date"], e["title"]] for e in want if e["imdb"] not in before]
+        now_in = {e["imdb"] for e in cache.get(keys.get(label, ""), [])}     # really in the list now (also after
+        dg["items"] += [[label, e["date"], e["title"]] for e in want         # a run that ran out of calls part way)
+                        if e["imdb"] in now_in and e["imdb"] not in before]
     if archive and archive[1]:
         dg["items"] += [["All-time 4K", e["date"], e["title"]] for e in archive[1]]
     text = ""

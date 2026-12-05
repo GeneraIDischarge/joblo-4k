@@ -289,6 +289,20 @@ def test_weekly_digest_lists_what_was_added(w):
     assert digest() == ""                                      # posted once, then starts collecting again
 
 
+def test_digest_keeps_titles_added_by_a_run_that_ran_out_of_calls(w):
+    w.joblo["2026-12"] = [(d(i), f"Film {i} (4K)") for i in range(1, 6)]
+    w.tmdb_db = {f"Film {i}": movie(f"tt{i}") for i in range(1, 6)}
+    w.mp.setenv("ADD_BATCH", "2")
+    w.limit = 3                                                # the first run stops part way
+    w.run(today="2026-12-05")
+    assert 0 < len(w.ids("1")) < 5
+    w.limit = 10 ** 9
+    w.run(today="2026-12-06")
+    w.run(today="2026-12-12")
+    text = (w.tmp / "digest.md").read_text()
+    assert all(f"Film {i} (4K)" in text for i in range(1, 6))  # every title, including those from the cut-short run
+
+
 def test_every_source_empty_leaves_lists_alone(w):
     w.lists["1"] = [("movie", "ttKEEP")]
     w.run()
