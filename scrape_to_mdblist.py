@@ -1,5 +1,6 @@
-"""JoBlo 4K Blu-ray pages -> TMDB match -> MDBList static list, in release-date order.
-Shows everything from START_MONTH up to LOOKAHEAD_DAYS days ahead of today."""
+"""JoBlo 4K Blu-ray pages -> TMDB match -> MDBList static list, NEWEST FIRST.
+Covers START_MONTH up to LOOKAHEAD_DAYS days ahead of today. When anything changes,
+the list is cleared and re-added newest -> oldest so the order is stored in the list itself."""
 import os, re, json, sys, time, datetime as dt
 import requests
 from bs4 import BeautifulSoup
@@ -9,8 +10,10 @@ MDB_KEY = os.environ["MDBLIST_API_KEY"]
 LIST_NAME = os.environ.get("MDBLIST_LIST_NAME", "Latest 4K Blu-ray Releases")
 START = os.environ.get("START_MONTH", "2026-01")
 LOOKAHEAD_DAYS = int(os.environ.get("LOOKAHEAD_DAYS", "10"))
+ADD_DELAY = float(os.environ.get("ADD_DELAY", "1.1"))
 
 CACHE_FILE, OVERRIDE_FILE = "cache.json", "overrides.json"
+SYNCED = "__synced__"
 MDB = "https://api.mdblist.com"
 BROWSER = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
@@ -44,7 +47,6 @@ def month_urls(cutoff):
 
 
 def to_date(year, text):
-    """'Dec 8' -> date(year, 12, 8), or None if the text is not a date heading."""
     m = DATE_RE.match(text.strip())
     if not m or m.group(1).lower() not in MONTHS:
         return None
@@ -153,7 +155,7 @@ def match(raw):
             imdb = tmdb(f"{kind}/{hit['id']}/external_ids").get("imdb_id")
             if imdb:
                 return {"type": "movie" if kind == "movie" else "show", "imdb": imdb,
-                        "matched": hit.get("title") or hit.get("name"), "posted": False}
+                        "matched": hit.get("title") or hit.get("name")}
     return None
 
 
@@ -171,11 +173,12 @@ def find_list_id():
     sys.exit(f"List {LIST_NAME!r} not found. Create a STATIC list with that exact name on mdblist.com. Your lists: {names}")
 
 
-def post_one(list_id, entry):
-    key = "movies" if entry["type"] == "movie" else "shows"
-    r = requests.post(f"{MDB}/lists/{list_id}/items/add", params={"apikey": MDB_KEY},
-                      json={key: [{"imdb": entry["imdb"]}]}, timeout=60)
-    print("   MDBList add:", r.status_code, r.text[:120])
+def mdb_items_call(list_id, action, entries):
+    body = {"movies": [{"imdb": e["imdb"]} for e in entries if e["type"] == "movie"],
+            "shows": [{"imdb": e["imdb"]} for e in entries if e["type"] == "show"]}
+    r = requests.post(f"{MDB}/lists/{list_id}/items/{action}", params={"apikey": MDB_KEY},
+                      json=body, timeout=60)
+    print(f"   MDBList {action}:", r.status_code, r.text[:120])
     return r.status_code in (200, 201)
 
 
@@ -186,8 +189,7 @@ def main():
 
     cache = load(CACHE_FILE, {})
     overrides = load(OVERRIDE_FILE, {})
-    found = []          # (date, title) in page order
-    total = 0
+    found, total = [], 0
     for year, month, url in month_urls(cutoff):
         print(url)
         items = scrape_month(year, url)
@@ -199,15 +201,15 @@ def main():
         sys.exit("Found 0 releases - JoBlo and the proxy both failed. Send this log to Claude.")
 
     found = [(d, t) for d, t in found if d <= cutoff]
-    found.sort(key=lambda x: x[0])              # stable: keeps page order within a day
+    found.sort(key=lambda x: -x[0].toordinal())          # NEWEST FIRST (stable within a day)
     print(len(found), "releases dated up to", cutoff)
 
-    order = []
+    desired, seen = [], set()
     for d, raw in found:
         entry = cache.get(raw)
         if entry is None:
             if raw in overrides:
-                entry = {**overrides[raw], "matched": "(override)", "posted": False}
+                entry = {**overrides[raw], "matched": "(override)"}
             else:
                 try:
                     entry = match(raw)
@@ -220,22 +222,40 @@ def main():
                 print("  matched:", repr(raw), "->", entry["matched"], entry["imdb"])
         entry["date"] = d.isoformat()
         cache[raw] = entry
-        order.append(raw)
+        if entry["imdb"] not in seen:
+            seen.add(entry["imdb"])
+            desired.append({"type": entry["type"], "imdb": entry["imdb"], "title": raw, "date": entry["date"]})
     save(cache)
 
-    todo = [k for k in order if not cache[k].get("posted")]
-    print(len(todo), "new items to add, in date order")
-    if todo:
-        list_id = find_list_id()
-        for k in todo:
-            print(" ", cache[k]["date"], k)
-            if not post_one(list_id, cache[k]):
-                save(cache)
-                sys.exit("MDBList add failed - see the MDBList add line above.")
-            cache[k]["posted"] = True
+    keys = lambda L: [(e["type"], e["imdb"]) for e in L]
+    synced = cache.get(SYNCED, [])
+    if keys(desired) == keys(synced):
+        print("List is already up to date. Nothing to change.")
+        print("DONE")
+        return
+
+    list_id = find_list_id()
+    if synced:
+        print("Clearing", len(synced), "old items so the order can be rebuilt...")
+        for i in range(0, len(synced), 100):
+            if not mdb_items_call(list_id, "remove", synced[i:i + 100]):
+                sys.exit("Could not clear the old items - see the MDBList remove line above.")
+            time.sleep(1)
+        cache[SYNCED] = []
+        save(cache)
+
+    print("Adding", len(desired), "items, newest first...")
+    added = []
+    for e in desired:
+        print(" ", e["date"], e["title"])
+        if not mdb_items_call(list_id, "add", [e]):
+            cache[SYNCED] = added
             save(cache)
-            time.sleep(1.1)       # one item per second so 'date added' keeps the order
-    save(cache)
+            sys.exit("MDBList add failed - see the MDBList add line above. Next run will retry.")
+        added.append({"type": e["type"], "imdb": e["imdb"]})
+        cache[SYNCED] = added
+        save(cache)
+        time.sleep(ADD_DELAY)
     print("DONE")
 
 
