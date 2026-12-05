@@ -17,6 +17,7 @@ ADD_DELAY = float(os.environ.get("ADD_DELAY", "1.1"))
 # How many titles go into ONE MDBList call. Each call counts once against your daily
 # API limit however many titles it carries, so big batches save a lot of the limit.
 # Set to 1 to go back to one title per call.
+MAX_TMDB_ERRORS = int(os.environ.get("MAX_TMDB_ERRORS", "10"))   # more failed lookups than this: don't touch the list
 ADD_BATCH = max(1, int(os.environ.get("ADD_BATCH", "100")))
 EXTRA_MIN_VOTES = int(os.environ.get("EXTRA_MIN_VOTES", "1000"))   # how popular a title from a backup source must be
 BLURAY_TAG = "[blu-ray.com] "   # backup source 1: blu-ray.com release calendar (US)
@@ -839,11 +840,21 @@ def main():
         sys.exit("Found 0 releases - JoBlo and the proxy both failed. Send this log to Claude.")
 
     print("Checking blu-ray.com and HD Report for popular releases JoBlo missed (4K, plus shows and big movies on regular Blu-ray)...")
-    for name, fn in (("blu-ray.com", bluray_calendar), ("hd-report", hdreport)):
+    for name, fn, tags in (("blu-ray.com", bluray_calendar, (BLURAY_TAG, BD_TAG)),
+                           ("hd-report", hdreport, (HDREPORT_TAG,))):
         try:
-            found += fn(start, cutoff)
+            got = fn(start, cutoff)
         except Exception as e:
             print(f"  {name} failed:", e)
+            got = []
+        if not got:                                    # site down today: keep what it gave last time
+            got = [(dt.date.fromisoformat(v["date"]), k) for k, v in cache.items()
+                   if k.startswith(tags) and isinstance(v, dict) and v.get("date")]
+            got += [(today, k) for k, v in cache.items()   # titles it gave that weren't used (no date)
+                    if k.startswith(tags) and isinstance(v, dict) and not v.get("date")]
+            if got:
+                print(f"  {name}: nothing this time - keeping {len(got)} titles from the last run")
+        found += got
     found += [(dt.date.fromisoformat(d), t) for d, t in MANUAL_ADDS]
 
     found = [(d, t) for d, t in found if start <= d <= cutoff]
@@ -851,6 +862,7 @@ def main():
     print(len(found), "releases dated up to", cutoff)
 
     desired, seen, done, held = [], set(), set(), []
+    tmdb_errors = 0
     for d, raw in found:
         if raw in done:            # JoBlo listed this title twice: keep the newest date
             continue
@@ -878,13 +890,13 @@ def main():
             else:
                 entry = cache.get(raw)
                 if is_extra(raw):                    # backup-source title: must be popular, no box sets
-                    stale = (isinstance(entry, dict) and str(entry.get("unused", "")).startswith("not popular")
+                    stale = (isinstance(entry, dict) and str(entry.get("unused", "")).startswith(("not popular", "no match"))
                              and entry.get("checked", "") < (today - dt.timedelta(days=9)).isoformat())
                     if not isinstance(entry, dict) or entry.get("v") != MATCH_VERSION or stale:
                         title = extra_title(raw)
                         entry = None if box_info(title) else match(title)
                         if not entry:
-                            entry = {"v": MATCH_VERSION, "unused": "no match or box set"}
+                            entry = {"v": MATCH_VERSION, "unused": "no match or box set", "checked": today.isoformat()}
                         elif entry.get("votes", 0) < min_votes(raw, entry):
                             entry = {"v": MATCH_VERSION, "unused": f"not popular ({entry.get('votes', 0)} votes)",
                                      "checked": today.isoformat()}
@@ -912,7 +924,15 @@ def main():
                             continue
                         print("  matched:", repr(raw), "->", entry["matched"], entry["imdb"])
         except Exception as e:
-            print("  TMDB error for", repr(raw), e)
+            tmdb_errors += 1
+            old = cache.get(raw)
+            if isinstance(old, dict) and (old.get("imdb") or old.get("films")):
+                print("  TMDB error for", repr(raw), e, "- using the match saved last time")
+                entry = old
+            else:
+                print("  TMDB error for", repr(raw), e)
+                continue
+        if isinstance(entry, dict) and entry.get("unused"):
             continue
         entry["date"] = d.isoformat()
         cache[raw] = entry
@@ -943,6 +963,10 @@ def main():
         del cache[k]
     cache[LAST_RUN] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     save(cache)
+
+    if tmdb_errors > MAX_TMDB_ERRORS:
+        sys.exit(f"TMDB failed for {tmdb_errors} titles (TMDB down, or the TMDB_API_KEY secret is wrong/expired). "
+                 "The MDBList list was NOT changed, so nothing is lost. The next run tries again.")
 
     keys = lambda L: [(e["type"], e["imdb"]) for e in L]
     synced = cache.get(SYNCED, [])
