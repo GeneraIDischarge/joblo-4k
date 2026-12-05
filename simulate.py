@@ -1,0 +1,156 @@
+"""Simulation: a full run of the daily update that never touches MDBList.
+
+- JoBlo, blu-ray.com, HD Report and releases.com are read for real, with fixes.json and the same rules.
+- MDBList is replaced by stand-in lists, so your real lists and your daily API limit are untouched.
+- TMDB is simulated too, unless SIM_REAL_TMDB=1 and TMDB_API_KEY are given (read-only, no daily limit):
+  simulated TMDB counts every title as found and popular, so you see every candidate the sources give;
+  real TMDB gives an exact preview, with obscure titles filtered out as in the real run.
+- Nothing is saved or committed. At the end every title in each list, and every title left out, is shown.
+"""
+import os
+import re
+import sys
+import json
+import shutil
+import tempfile
+
+REAL_TMDB = os.environ.get("SIM_REAL_TMDB") == "1" and bool(os.environ.get("TMDB_API_KEY"))
+
+
+def slug(text):
+    return re.sub(r"[^a-z0-9]+", "-", (text or "").lower()).strip("-")
+
+
+def fake_tmdb(path, **params):
+    """Stand-in TMDB: every search finds exactly what was searched, as a popular English title."""
+    q = params.get("query", "")
+    if path in ("search/movie", "search/tv"):
+        if not q:
+            return {"results": []}
+        kind = path.split("/")[1]
+        year = params.get("year") or params.get("first_air_date_year") or ""
+        day = f"{year}-01-01" if year else ""
+        hit = {"id": f"{kind}-{slug(q)}", "vote_count": 999999, "original_language": "en", "genre_ids": []}
+        hit.update({"name": q, "first_air_date": day} if kind == "tv" else {"title": q, "release_date": day})
+        return {"results": [hit]}
+    if path.endswith("/external_ids"):
+        return {"imdb_id": "sim:" + path.split("/")[1]}
+    return {"results": []}       # collections, release dates: nothing known
+
+
+def simulate(out_path="simulation.md"):
+    work = tempfile.mkdtemp(prefix="simulation-")
+    here = os.path.dirname(os.path.abspath(__file__))
+    for name in ("fixes.json", "cache.json"):            # a copy: the real files are never changed
+        if os.path.exists(os.path.join(here, name)):
+            shutil.copy(os.path.join(here, name), work)
+    os.chdir(work)
+    os.environ.setdefault("TMDB_API_KEY", "simulated")
+    os.environ["MDBLIST_API_KEY"] = "simulated"
+    os.environ["ADD_DELAY"] = "0"
+    os.environ["ATTENTION_FILE"] = os.path.join(work, "attention.md")
+    summary_file = os.environ.pop("GITHUB_STEP_SUMMARY", None)   # we write our own, fuller page
+    sys.path.insert(0, here)
+    import scrape_to_mdblist as s
+
+    if not REAL_TMDB:
+        s.tmdb = fake_tmdb
+
+    # stand-in MDBList: both lists exist and start empty; every call is counted
+    real_get, real_post = s.requests.get, s.requests.post
+    lists = {"1": [], "2": []}
+    names = {"1": s.LIST_NAME, "2": s.BD_LIST_NAME}
+    calls = {"n": 0}
+
+    class Resp:
+        def __init__(self, body):
+            self.status_code, self._b, self.text = 200, body, "ok (simulated)"
+
+        def json(self):
+            return self._b
+
+        def raise_for_status(self):
+            pass
+
+    def get(url, *a, **k):
+        if not url.startswith(s.MDB):
+            return real_get(url, *a, **k)
+        calls["n"] += 1
+        if url.endswith("/lists/user"):
+            return Resp([{"id": int(i), "name": n} for i, n in names.items()])
+        items = lists[url.split("/lists/")[1].split("/")[0]]
+        return Resp({"movies": [{"imdb_id": x} for t, x in items if t == "movie"],
+                     "shows": [{"imdb_id": x} for t, x in items if t == "show"]})
+
+    def post(url, *a, json=None, **k):
+        if not url.startswith(s.MDB):
+            return real_post(url, *a, json=json, **k)
+        calls["n"] += 1
+        lid = url.split("/lists/")[1].split("/")[0]
+        items = [("movie", m["imdb"]) for m in json["movies"]] + [("show", m["imdb"]) for m in json["shows"]]
+        if url.endswith("/add"):
+            lists[lid] += [x for x in items if x not in lists[lid]]
+        else:
+            lists[lid] = [x for x in lists[lid] if x not in items]
+        return Resp({"ok": True})
+
+    s.requests.get, s.requests.post = get, post
+
+    # remember the full list each sync is asked to build (with titles and dates)
+    wanted = {}
+    real_sync = s.sync_list
+
+    def sync(cache, today, label, name, fixed_id, desired, key, required):
+        wanted[label] = list(desired)
+        return real_sync(cache, today, label, name, fixed_id, desired, key, required)
+
+    s.sync_list = sync
+
+    exit_msg = None
+    try:
+        s.main()
+    except SystemExit as e:
+        exit_msg = str(e)
+
+    # ---- the report
+    cache = s.load(os.path.join(work, "cache.json"), {})
+    out = ["# Simulation", "",
+           "A full run of the daily update. **MDBList was never contacted** (stand-in lists were used), "
+           "and nothing was saved.", "",
+           ("**TMDB: real** (read-only), so this is an exact preview of your lists."
+            if REAL_TMDB else
+            "**TMDB: simulated**, so every title counts as found and popular. This shows **every candidate** "
+            "the sources gave; the real run will drop obscure titles. Turn on *use the TMDB key* for an exact preview."),
+           ""]
+    if exit_msg:
+        out += [f"**The run stopped:** {exit_msg}", ""]
+    out.append(f"Simulated MDBList calls this run would use: **{calls['n']}**.")
+    out.append("")
+    for label, rows in wanted.items():
+        out += [f"## {label} list — {len(rows)} titles", "", "| # | Date | Title | Source | IMDb |", "|---|---|---|---|---|"]
+        for n, e in enumerate(rows, 1):
+            src = e["title"].split("]")[0][1:] if e["title"].startswith("[") else "JoBlo / your fixes"
+            name = e["title"].split("] ", 1)[1] if e["title"].startswith("[") else e["title"]
+            imdb = e["imdb"] if e["imdb"].startswith("sim:") else f"[{e['imdb']}](https://www.imdb.com/title/{e['imdb']}/)"
+            out.append(f"| {n} | {e['date']} | {name.replace('|', '/')} | {src} | {imdb} |")
+        out.append("")
+    left = sorted(((v.get("unused"), k) for k, v in cache.items()
+                   if not k.startswith("__") and isinstance(v, dict) and v.get("unused")), key=lambda x: (x[0], x[1]))
+    out += [f"## Left out — {len(left)} titles", "", "| Reason | Title |", "|---|---|"]
+    out += [f"| {r} | {t.replace('|', '/')} |" for r, t in left]
+    out.append("")
+    attention = s.REPORT["attention"]
+    if attention:
+        out += ["## Would need attention", ""] + [f"- {x}" for x in dict.fromkeys(attention)] + [""]
+    text = "\n".join(out)
+    with open(os.path.join(here, out_path) if not os.path.isabs(out_path) else out_path, "w", encoding="utf-8") as f:
+        f.write(text)
+    if summary_file:
+        with open(summary_file, "a", encoding="utf-8") as f:
+            f.write(text + "\n")
+    print(text)
+    return wanted, left, exit_msg
+
+
+if __name__ == "__main__":
+    simulate()

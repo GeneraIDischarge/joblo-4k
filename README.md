@@ -52,6 +52,13 @@ If TMDB is down or the TMDB key stops working, the lists are left untouched.
    - `MDBLIST_API_KEY`: your MDBList API key
 3. Go to **Actions → Update MDBList → Run workflow** to start the first run. After that it runs every day by itself at 04:17 UTC, overnight in the US and UK, so apps rarely catch a list mid-update.
 
+## Simulation (a safe trial run)
+
+**Actions → Simulation → Run workflow** runs the whole update for real against JoBlo, blu-ray.com, HD Report and releases.com, but **never contacts MDBList**: it uses stand-in lists, so your lists and your daily limit are untouched. Nothing is saved. At the end, the run's **Summary** page lists every title each list would get, in order, plus every title left out and why. It's also kept as a download called `simulation-report`.
+
+- **Default (no keys at all):** TMDB is simulated too, so every title counts as found and popular. You see every candidate the sources give.
+- **Tick "use the TMDB key":** an exact preview, with obscure titles filtered out as in the real run. It only reads from TMDB, which has no daily limit.
+
 ## Fixing titles and adding releases yourself
 
 Everything you might want to edit is in **`fixes.json`**. You never need to touch the script.
@@ -71,6 +78,7 @@ If you make a mistake (a missing comma, say), the run doesn't break. It keeps us
 | `.github/workflows/update.yml` | Runs the script every day and saves `cache.json` |
 | `cache.json` | Created by the script: TMDB matches and what is already in the list. Safe to delete; the next run rebuilds the list from scratch. |
 | `source_test.py` and `.github/workflows/source-test.yml` | A manual test that checks which release sites GitHub can reach, including candidate new sources. Changes nothing. |
+| `simulate.py` and `.github/workflows/simulation.yml` | The Simulation (see above) |
 | `requirements.txt` | Python packages the script needs |
 
 ## Settings

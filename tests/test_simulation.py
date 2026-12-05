@@ -1,0 +1,42 @@
+"""The Simulation workflow: real code path, stand-in TMDB and MDBList, nothing saved."""
+import importlib
+import json
+import os
+import sys
+import datetime as dt
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+
+def test_simulation_shows_every_title_and_never_touches_real_files(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("TODAY", "2026-12-05")
+    monkeypatch.setenv("TMDB_API_KEY", "simulated")
+    monkeypatch.setenv("MDBLIST_API_KEY", "simulated")
+    monkeypatch.delenv("SIM_REAL_TMDB", raising=False)
+    import scrape_to_mdblist as s
+    s = importlib.reload(s)
+    import simulate
+    simulate = importlib.reload(simulate)
+    calls = []
+    monkeypatch.setattr(s.time, "sleep", lambda *_: None)
+    monkeypatch.setattr(s, "scrape_month", lambda y, u: [(dt.date(2026, 12, 1), "Alien (4K)"),
+                                                         (dt.date(2026, 12, 3), "Heat (4K)")] if "2026/12" in u else [])
+    cal = ("movies[1] = {title: 'Euphoria: Season Three', year: '2026', releasedate: 'December 09, 2026'};\n"
+           "movies[2] = {title: 'Obscure Thing 4K', year: '2001', releasedate: 'December 04, 2026'};")
+    monkeypatch.setattr(s, "fetch", lambda u, h=None, timeout=60: (200, cal) if "blu-ray.com/movies/releasedates" in u
+                        else (calls.append(u) or (None, "offline")))
+    fixes_before = open(os.path.join(ROOT, "fixes.json")).read()
+    out = tmp_path / "sim.md"
+    wanted, left, exit_msg = simulate.simulate(out_path=str(out))
+    assert exit_msg is None
+    titles = [e["title"] for e in wanted["4K"]]
+    assert [t for t in titles if t != "Jerry Maguire (1996)"] == [    # your manual add (fixes.json) also appears
+        "[blu-ray.com] Obscure Thing (2001)", "Heat (4K)", "Alien (4K)"]   # newest first, every candidate
+    assert [e["title"] for e in wanted["Blu-ray (no 4K)"]] == ["Euphoria: Season Three"]
+    report = out.read_text()
+    assert "MDBList was never contacted" in report and "Heat (4K)" in report and "Euphoria" in report
+    assert not any("mdblist" in u for u in calls)
+    assert open(os.path.join(ROOT, "fixes.json")).read() == fixes_before
+    assert not os.path.exists(os.path.join(ROOT, "cache.json"))

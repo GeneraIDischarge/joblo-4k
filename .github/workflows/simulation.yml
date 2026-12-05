@@ -1,0 +1,32 @@
+name: Simulation
+on:
+  workflow_dispatch:
+    inputs:
+      use_tmdb:
+        description: "Use the TMDB key for an exact preview (read-only, no limits). Off = no keys at all, every candidate shown."
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+      - run: pip install -r requirements.txt
+      - name: Run the simulation (MDBList is never contacted, nothing is saved)
+        run: python -u simulate.py
+        env:
+          SIM_REAL_TMDB: ${{ inputs.use_tmdb && '1' || '0' }}
+          TMDB_API_KEY: ${{ inputs.use_tmdb && secrets.TMDB_API_KEY || '' }}
+      - name: Keep the full report as a download
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: simulation-report
+          path: simulation.md
+          if-no-files-found: ignore
