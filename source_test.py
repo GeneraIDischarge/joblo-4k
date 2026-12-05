@@ -25,6 +25,9 @@ CANDIDATES = [
     ("HighDefDiscNews - upcoming 4K list (by date)", "https://highdefdiscnews.com/upcoming-4k-uhd-blu-ray-releases"),
     ("blu-ray.com - This Week on Blu-ray (news)", "https://m.blu-ray.com/news/newsitem.php?id=37443"),
     ("High-Def Digest - news (weekly 4K shopping guides)", "https://www.highdefdigest.com/news/"),
+    ("HD Movie Source - 4K (movies + TV)", "https://www.hdmoviesource.com/4K-Ultra-HD-Blu-ray-s/637.htm"),
+    ("Arrow Films - new 4K", "https://www.arrowfilms.com/c/new-in/4k-ultra-hd/"),
+    ("Physical Media News - upcoming", "https://physicalmedia.news/upcoming/"),
     ("HMV - 4K pre-orders", "https://hmv.com/store/film-tv/blu-ray-4k-ultra-hd-pre-orders?sort=ReleasedDateOrder%20asc"),
 ]
 # A title we know is out on Dec 8, 2026 - a good source should mention it.
