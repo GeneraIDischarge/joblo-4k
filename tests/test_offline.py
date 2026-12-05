@@ -36,11 +36,10 @@ class World:
         self.calendar = []         # blu-ray.com lines: (title, year, date)
         self.hdreport = ""         # HD Report page html
         self.tmdb_db = {}          # search title -> dict(kind, imdb, votes, year, lang, anime)
-        self.tmdb_upcoming = []    # (title, year, us_4k_date) for discover
         self.tmdb_down = False
-        self.lists = {"1": [], "2": [], "3": []}
-        self.names = {"1": None, "2": None, "3": None}   # filled in run()
-        self.have = {"1", "2", "3"}
+        self.lists = {"1": [], "2": []}
+        self.names = {"1": None, "2": None}   # filled in run()
+        self.have = {"1", "2"}
         self.limit = 10 ** 9
         self.calls = 0
         self.fixes = {"fixes": {}, "manual_adds": []}
@@ -69,14 +68,8 @@ class World:
             return {"results": [r]}
         if path.endswith("external_ids"):
             return {"imdb_id": path.split("/")[1]}
-        if path == "discover/movie":
-            return {"total_pages": 1, "results": [
-                {"id": f"up{i}", "title": t, "release_date": f"{y}-06-01"} for i, (t, y, d) in enumerate(self.tmdb_upcoming)]}
         if path.endswith("release_dates"):
             mid = path.split("/")[1]
-            if mid.startswith("up"):
-                t, y, d = self.tmdb_upcoming[int(mid[2:])]
-                return {"results": [{"iso_3166_1": "US", "release_dates": [{"type": 5, "note": "4K UHD", "release_date": d + "T00:00:00"}]}]}
             note = "4K Ultra HD" if self.tmdb_db.get("_has4k_" + mid) else "Blu-ray"
             return {"results": [{"iso_3166_1": "US", "release_dates": [{"type": 5, "note": note}]}]}
         return {}
@@ -135,7 +128,7 @@ class World:
         import scrape_to_mdblist as s
         s = importlib.reload(s)
         self.s = s
-        self.names = {"1": s.LIST_NAME, "2": s.BD_LIST_NAME, "3": s.COMING_LIST_NAME}
+        self.names = {"1": s.LIST_NAME, "2": s.BD_LIST_NAME}
         self.calls = 0
         self.mp.setattr(s.time, "sleep", lambda *_: None)
         self.mp.setattr(s, "tmdb", self._tmdb)
@@ -274,31 +267,6 @@ def test_missing_optional_lists_dont_break_the_4k_list(w):
     w.run()
     assert w.exit is None and w.ids("1") == ["tt1"]
     assert "create a static list" in w.summary
-
-
-# ---------------------------------------------------------------- coming soon
-def test_coming_soon_popular_english_soonest_first(w):
-    w.joblo["2027-01"] = [(d(20, 1, 2027), "Big Movie (4K)"), (d(10, 1, 2027), "French Film (4K)"),
-                          (d(15, 1, 2027), "Tiny Film (4K)"), (d(12, 1, 2027), "Anime Film (4K)")]
-    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
-    w.calendar = [("Popular Show: Season Two", "2027", "2027-02-02")]
-    w.tmdb_upcoming = [("Studio Hit", "2026", "2027-01-05")]
-    w.tmdb_db = {"Big Movie": movie("ttBig"), "French Film": movie("ttFr", lang="fr"),
-                 "Tiny Film": movie("ttTiny", votes=50), "Anime Film": movie("ttAn", anime=True),
-                 "Alien": movie("tt1"), "Popular Show": show("ttShow"), "Studio Hit": movie("ttHit", year=2026)}
-    w.run()
-    assert w.ids("3") == ["ttHit", "ttBig", "ttShow"]
-    assert w.ids("1") == ["tt1"]          # future releases stay out of the 4K list
-    assert "ttHit" not in w.ids("1")
-
-
-def test_coming_soon_stops_at_three_months(w):
-    w.joblo["2027-02"] = [(d(20, 2, 2027), "Soon Film (4K)")]
-    w.joblo["2027-03"] = [(d(20, 3, 2027), "Later Film (4K)")]
-    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
-    w.tmdb_db = {"Soon Film": movie("ttSoon"), "Later Film": movie("ttLate"), "Alien": movie("tt1")}
-    w.run()
-    assert w.ids("3") == ["ttSoon"]
 
 
 # ---------------------------------------------------------------- fixes.json

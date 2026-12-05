@@ -1,4 +1,4 @@
-"""JoBlo 4K Blu-ray pages -> TMDB match -> MDBList static lists (4K, regular Blu-ray, coming soon).
+"""JoBlo 4K Blu-ray pages -> TMDB match -> MDBList static lists (4K and regular Blu-ray).
 Covers the last MONTHS_BACK months (rolling, default 12) up to LOOKAHEAD_DAYS days ahead of today. When anything changes,
 the list is cleared and re-added newest -> oldest so the order is stored in the list itself."""
 import os, re, json, sys, time, html, datetime as dt
@@ -24,8 +24,7 @@ BLURAY_TAG = "[blu-ray.com] "   # backup source 1: blu-ray.com release calendar 
 HDREPORT_TAG = "[hd-report] "   # backup source 2: HD Report 4K release dates
 HDREPORT_URL = "https://hd-report.com/?p=89423"
 BD_TAG = "[blu-ray.com BD] "   # backup source 3: regular (non-4K) Blu-rays from the same calendar
-TMDB_TAG = "[tmdb US] "        # coming-soon source: TMDB films with a US 4K disc release date
-EXTRA_TAGS = [BLURAY_TAG, HDREPORT_TAG, TMDB_TAG, BD_TAG]   # priority order; JoBlo always comes first
+EXTRA_TAGS = [BLURAY_TAG, HDREPORT_TAG, BD_TAG]   # priority order; JoBlo always comes first
 # Regular Blu-rays are only added when the title has NO 4K release, and only for very popular
 # TV shows and very popular movies from this year or last year (so old catalog reissues stay out).
 BD_SHOW_MIN_VOTES = int(os.environ.get("BD_SHOW_MIN_VOTES", "3000"))
@@ -33,13 +32,6 @@ BD_MOVIE_MIN_VOTES = int(os.environ.get("BD_MOVIE_MIN_VOTES", "3000"))
 
 # Regular Blu-rays (no 4K) go into their own list. Create a STATIC list with this name to use it.
 BD_LIST_NAME = os.environ.get("MDBLIST_BD_LIST_NAME", "Latest Blu-ray Releases (No 4K)")
-# Coming soon: popular, English-language films and TV shows getting a disc in the next COMING_DAYS
-# days, soonest first. Create a STATIC list with this name to use it.
-COMING_LIST_NAME = os.environ.get("MDBLIST_COMING_LIST_NAME", "Coming Soon on 4K & Blu-ray")
-COMING_DAYS = int(os.environ.get("COMING_DAYS", "90"))
-COMING_MIN_VOTES = int(os.environ.get("COMING_MIN_VOTES", "1000"))
-COMING_SHOW_MIN_VOTES = int(os.environ.get("COMING_SHOW_MIN_VOTES", "3000"))
-COMING_LANGUAGE = os.environ.get("COMING_LANGUAGE", "en")
 LIST_CHECK_DAYS = int(os.environ.get("LIST_CHECK_DAYS", "7"))   # look at the real lists this often
 
 CACHE_FILE, OVERRIDE_FILE = "cache.json", "overrides.json"
@@ -47,7 +39,6 @@ FIXES_FILE = os.environ.get("FIXES_FILE", "fixes.json")   # your title fixes and
 FIXES_BACKUP = "__fixes_backup__"
 SYNCED = "__synced__"
 SYNCED_BD = "__synced_bd__"
-SYNCED_SOON = "__synced_soon__"
 VERIFIED = "__verified__"
 REPORT = {"attention": [], "notes": []}   # shown on the run's summary page
 LAST_RUN = "__last_run__"   # changes every run, so every run commits and GitHub keeps the schedule on
@@ -639,35 +630,6 @@ def parse_hdreport(page, start, cutoff):
     return dedupe(out)
 
 
-def tmdb_coming(start, end):
-    """Coming-soon source: popular English films whose US release dates on TMDB include a disc
-    release noted as 4K / UHD, dated inside the window. (TMDB has no disc dates for TV.)"""
-    out, page, pages = [], 1, 1
-    while page <= min(pages, 5):
-        data = tmdb("discover/movie", region="US", with_release_type=5, sort_by="popularity.desc", page=page,
-                    with_original_language=COMING_LANGUAGE,
-                    **{"release_date.gte": start.isoformat(), "release_date.lte": end.isoformat(),
-                       "vote_count.gte": COMING_MIN_VOTES})
-        pages = data.get("total_pages", 1)
-        for r in data.get("results", []):
-            try:
-                countries = tmdb(f"movie/{r['id']}/release_dates").get("results", [])
-            except Exception:
-                continue
-            for country in countries:
-                if country.get("iso_3166_1") != "US":
-                    continue
-                for x in country.get("release_dates", []):
-                    day = (x.get("release_date") or "")[:10]
-                    if (x.get("type") == 5 and re.search(r"4k|uhd|ultra hd", (x.get("note") or "").lower())
-                            and day and start.isoformat() <= day <= end.isoformat()):
-                        y = (r.get("release_date") or "")[:4]
-                        out.append((dt.date.fromisoformat(day), TMDB_TAG + f"{r['title']} ({y})"))
-        page += 1
-    print(f"  tmdb: {len(out)} US 4K disc releases coming up")
-    return list(dict.fromkeys(out))
-
-
 def load_fixes(cache):
     """Read fixes.json. A broken file never stops the run: the last good copy is used instead."""
     try:
@@ -699,16 +661,6 @@ def load_fixes(cache):
     return fixes, adds
 
 
-def coming_ok(f):
-    """Coming soon only takes popular, English-language titles (and never anime)."""
-    if f.get("anime"):
-        return False
-    if f.get("lang") and f["lang"] != COMING_LANGUAGE:
-        return False
-    need = COMING_SHOW_MIN_VOTES if f.get("type") == "show" else COMING_MIN_VOTES
-    return f.get("votes") is None or f.get("votes", 0) >= need     # unknown (your own fixes): allowed
-
-
 def is_extra(raw):
     return any(raw.startswith(t) for t in EXTRA_TAGS)
 
@@ -732,8 +684,6 @@ def recheck(entry, today):
 
 def min_votes(raw, entry):
     """How many TMDB votes a backup-source title needs before it is added."""
-    if raw.startswith(TMDB_TAG):
-        return COMING_MIN_VOTES
     if raw.startswith(BD_TAG):
         return BD_SHOW_MIN_VOTES if entry.get("type") == "show" else BD_MOVIE_MIN_VOTES
     return EXTRA_MIN_VOTES
@@ -881,15 +831,13 @@ def main():
     today = dt.date.fromisoformat(os.environ["TODAY"]) if os.environ.get("TODAY") else dt.date.today()
     cutoff = today + dt.timedelta(days=LOOKAHEAD_DAYS - 1)   # 10-day window incl. today
     start = start_date(today)
-    soon_end = today + dt.timedelta(days=COMING_DAYS)
-    far = max(cutoff, soon_end)
-    print("Today:", today, "| showing releases from", start, "up to:", cutoff, "| coming soon up to:", soon_end)
+    print("Today:", today, "| showing releases from", start, "up to:", cutoff)
 
     cache = load(CACHE_FILE, {})
     fixes, manual_adds = load_fixes(cache)
     overrides = {**fixes, **load(OVERRIDE_FILE, {})}
     found, total = [], 0
-    for year, month, url in month_urls(start, far):
+    for year, month, url in month_urls(start, cutoff):
         print(url)
         items = scrape_month(year, url)
         if not items:
@@ -911,9 +859,8 @@ def main():
         sys.exit("Found 0 releases - JoBlo and the proxy both failed. Send this log to Claude.")
 
     print("Checking blu-ray.com and HD Report for popular releases JoBlo missed (4K, plus shows and big movies on regular Blu-ray)...")
-    for name, fn, tags in (("blu-ray.com", lambda: bluray_calendar(start, far, today.year), (BLURAY_TAG, BD_TAG)),
-                           ("hd-report", lambda: hdreport(start, far), (HDREPORT_TAG,)),
-                           ("tmdb", lambda: tmdb_coming(today + dt.timedelta(days=1), soon_end), (TMDB_TAG,))):
+    for name, fn, tags in (("blu-ray.com", lambda: bluray_calendar(start, cutoff, today.year), (BLURAY_TAG, BD_TAG)),
+                           ("hd-report", lambda: hdreport(start, cutoff), (HDREPORT_TAG,))):
         try:
             got = fn()
         except Exception as e:
@@ -930,14 +877,12 @@ def main():
         found += got
     found += manual_adds
 
-    found = [(d, t) for d, t in found if start <= d <= far]
+    found = [(d, t) for d, t in found if start <= d <= cutoff]
     found.sort(key=lambda x: -x[0].toordinal())          # NEWEST FIRST (stable within a day)
-    main_found = [(d, t) for d, t in found if d <= cutoff and not t.startswith(TMDB_TAG)]
-    soon_found = sorted([(d, t) for d, t in found if today < d <= soon_end], key=lambda x: x[0])
-    print(len(main_found), "releases dated up to", cutoff, "|", len(soon_found), "coming soon")
+    print(len(found), "releases dated up to", cutoff)
     errors = {"tmdb": 0}
 
-    def resolve(d, raw, main_list=True):
+    def resolve(d, raw):
         """Look a title up (saved matches first). Returns its entry with date d, or None if unusable."""
         entry = None
         try:
@@ -1018,15 +963,12 @@ def main():
                 return None
         if not isinstance(entry, dict) or entry.get("unused"):
             return None
-        if main_list:
-            entry["date"] = d.isoformat()
-        else:
-            entry.setdefault("date", d.isoformat())
+        entry["date"] = d.isoformat()
         cache[raw] = entry
-        return entry if main_list else {**entry, "date": d.isoformat()}
+        return entry
 
     desired, seen, done, held = [], set(), set(), []
-    for d, raw in main_found:
+    for d, raw in found:
         if raw in done:            # listed twice: keep the newest date
             continue
         done.add(raw)
@@ -1063,20 +1005,6 @@ def main():
     desired.sort(key=lambda e: e["date"], reverse=True)  # newest first; box-set order kept within a day
     desired_bd.sort(key=lambda e: e["date"], reverse=True)
 
-    desired_soon, seen_soon, done_soon = [], set(), set()   # coming soon: soonest first
-    for d, raw in soon_found:
-        if raw in done_soon:
-            continue
-        done_soon.add(raw)
-        entry = resolve(d, raw, main_list=False)
-        if not entry:
-            continue
-        films = entry.get("films") or [entry]
-        for f in films:
-            if coming_ok(f) and f["imdb"] not in seen_soon:
-                seen_soon.add(f["imdb"])
-                title = raw if len(films) == 1 else f"{raw} -> {f['matched']}"
-                desired_soon.append({"type": f["type"], "imdb": f["imdb"], "title": title, "date": d.isoformat()})
     current = {raw for _, raw in found}               # forget titles that left the window
     for k in [k for k in cache if k not in current and not k.startswith("__")]:
         del cache[k]
@@ -1099,8 +1027,7 @@ def main():
     results, stopped = [], False
     for label, name, fixed_id, want, key, required in (
             ("4K", LIST_NAME, os.environ.get("MDBLIST_LIST_ID"), desired, SYNCED, True),
-            ("Blu-ray (no 4K)", BD_LIST_NAME, os.environ.get("MDBLIST_BD_LIST_ID"), desired_bd, SYNCED_BD, False),
-            ("Coming soon", COMING_LIST_NAME, os.environ.get("MDBLIST_COMING_LIST_ID"), desired_soon, SYNCED_SOON, False)):
+            ("Blu-ray (no 4K)", BD_LIST_NAME, os.environ.get("MDBLIST_BD_LIST_ID"), desired_bd, SYNCED_BD, False)):
         before = {e["imdb"] for e in cache.get(key, [])}
         status = "not run (stopped earlier)" if stopped else sync_list(cache, today, label, name, fixed_id, want, key, required)
         if status == "limit":

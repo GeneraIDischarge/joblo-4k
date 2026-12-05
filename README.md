@@ -2,11 +2,10 @@
 
 # JoBlo 4K → MDBList
 
-Automatically keeps three [MDBList](https://mdblist.com) lists for apps that read MDBList (Stremio, Kodi, Plex tools, Radarr/Sonarr and so on):
+Automatically keeps two [MDBList](https://mdblist.com) lists, newest release first, for apps that read MDBList (Stremio, Kodi, Plex tools, Radarr/Sonarr and so on):
 
 - **Latest 4K Blu-ray Releases**: the latest 4K Ultra HD Blu-ray releases.
 - **Latest Blu-ray Releases (No 4K)**: popular shows and movies that only got a regular Blu-ray (optional).
-- **Coming Soon on 4K & Blu-ray**: popular, English-language films and TV shows getting a disc in the next 3 months, soonest first (optional).
 
 All dates are US release dates.
 
@@ -19,12 +18,10 @@ It runs on its own every day using GitHub Actions. Nothing needs to be changed f
 | 4K Blu-ray releases | 4K | **JoBlo** 4K Blu-ray release pages (main source) | Everything JoBlo lists |
 | 4K releases JoBlo missed | 4K | blu-ray.com release calendar, HD Report 4K release dates | Only popular titles (1,000+ TMDB votes) |
 | Regular Blu-rays with **no 4K** | Blu-ray (No 4K) | blu-ray.com release calendar | Only popular TV shows (3,000+ votes), and popular movies from this year or last year (3,000+ votes) |
-| TMDB (US 4K disc dates) | Coming soon | TMDB's official API | Popular English films whose US disc release is marked 4K |
 | Your own additions | 4K | `manual_adds` in `fixes.json` | Always added |
 
-- **Coming soon:** releases from tomorrow up to 3 months ahead, soonest first. Only English-language titles, popular movies (1,000+ TMDB votes) and popular TV shows (3,000+ votes). It draws on JoBlo, blu-ray.com, HD Report and TMDB.
-- **Time window:** the 4K and Blu-ray lists cover the last 12 months, up to 10 days ahead of today. It rolls forward by itself, so the oldest month drops off when a new month starts.
-- **Order:** newest release at the top (coming soon: soonest at the top).
+- **Time window:** the last 12 months, up to 10 days ahead of today. It rolls forward by itself, so the oldest month drops off when a new month starts.
+- **Order:** newest release at the top.
 - **Box sets** (trilogies, collections and so on) are split into the individual films.
 - **TV seasons** are added as the show.
 - **Anime is skipped.**
@@ -49,7 +46,7 @@ If TMDB is down or the TMDB key stops working, the lists are left untouched.
 ## Setup
 
 1. On mdblist.com, create a **static** list named exactly `Latest 4K Blu-ray Releases`. Only one list should have that name.
-   Optionally, also create static lists named exactly `Latest Blu-ray Releases (No 4K)` and `Coming Soon on 4K & Blu-ray`. If you skip one, the other lists still work, and the run report reminds you.
+   Optionally, also create a static list named exactly `Latest Blu-ray Releases (No 4K)`. If you skip it, the 4K list still works, and the run report reminds you.
 2. In the GitHub repository, go to **Settings → Secrets and variables → Actions** and add:
    - `TMDB_API_KEY`: your TMDB API key
    - `MDBLIST_API_KEY`: your MDBList API key
@@ -86,12 +83,6 @@ These are optional. Add any of them under `env:` in `.github/workflows/update.ym
 | `MDBLIST_LIST_ID` | *(none)* | Use this list ID instead of looking the list up by name |
 | `MDBLIST_BD_LIST_NAME` | `Latest Blu-ray Releases (No 4K)` | Name of the regular Blu-ray list |
 | `MDBLIST_BD_LIST_ID` | *(none)* | Use this list ID for the regular Blu-ray list |
-| `MDBLIST_COMING_LIST_NAME` | `Coming Soon on 4K & Blu-ray` | Name of the coming-soon list |
-| `MDBLIST_COMING_LIST_ID` | *(none)* | Use this list ID for the coming-soon list |
-| `COMING_DAYS` | `90` | How many days ahead the coming-soon list looks |
-| `COMING_MIN_VOTES` | `1000` | TMDB votes a movie needs for the coming-soon list |
-| `COMING_SHOW_MIN_VOTES` | `3000` | TMDB votes a TV show needs for the coming-soon list |
-| `COMING_LANGUAGE` | `en` | Original language for the coming-soon list |
 | `LIST_CHECK_DAYS` | `7` | How often (in days) the real lists on MDBList are checked |
 | `FUZZY_MIN` | `0.85` | How similar (0 to 1) a title must be for a typo to be fixed automatically |
 | `MONTHS_BACK` | `12` | How many months the list covers |
