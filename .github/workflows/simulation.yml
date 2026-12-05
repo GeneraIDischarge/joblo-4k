@@ -6,6 +6,10 @@ on:
         description: "Use the TMDB key for an exact preview (read-only, no limits). Off = no keys at all, every candidate shown."
         type: boolean
         default: false
+      fresh:
+        description: "Start from nothing, like a first real run: no saved TMDB lookups, blu-ray.com history read again"
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -19,7 +23,7 @@ jobs:
           python-version: "3.13"
       - run: pip install -r requirements.txt
       - name: Reuse TMDB lookups from the last Simulation (fresh whenever the script or fixes.json change)
-        if: inputs.use_tmdb
+        if: inputs.use_tmdb && !inputs.fresh
         uses: actions/cache/restore@v4
         with:
           path: sim-lookups.json
