@@ -42,7 +42,7 @@ PMN_SEEN = "__physicalmedia_seen__"   # physicalmedia.news only lists upcoming r
 BD_SHOW_MIN_VOTES = int(os.environ.get("BD_SHOW_MIN_VOTES", "1000"))
 BD_MOVIE_MIN_VOTES = int(os.environ.get("BD_MOVIE_MIN_VOTES", "300"))
 BD_OLD_MOVIE_MIN_VOTES = int(os.environ.get("BD_OLD_MOVIE_MIN_VOTES", "1000"))   # ...an older movie (before last year)
-VOTE_GRACE = int(os.environ.get("VOTE_GRACE", "300"))   # the 1000-vote bars let in titles this close to them (700+)
+VOTE_GRACE = int(os.environ.get("VOTE_GRACE", "400"))   # the 1000-vote bars let in titles this close to them (600+)
 THIS_YEAR = [dt.date.today().year]                                  # set by main() (tests can change "today")
 
 # Regular Blu-rays (no 4K) go into their own list. Create a STATIC list with this name to use it.
@@ -919,7 +919,7 @@ def recheck(entry, today):
 def min_votes(raw, entry, day=None):
     """How many TMDB votes a title needs before it is added (every source, JoBlo included; not your manual adds).
     New titles (this year or last) need fewer, because they're still collecting votes."""
-    near = lambda bar: max(bar - VOTE_GRACE, 0)       # 1000 with a 300 grace: 700+ gets in
+    near = lambda bar: max(bar - VOTE_GRACE, 0)       # 1000 with a 400 grace: 600+ gets in
     recent = int(entry.get("year") or 0) >= THIS_YEAR[0] - 1
     if is_bd(raw):
         if entry.get("type") == "show":
@@ -1364,7 +1364,7 @@ def main():
                 REPORT.setdefault("joblo_out", []).append((shown, joblo_out[f["imdb"]]))
                 continue
             need = min_votes(raw, f)
-            if raw not in manual_titles and (f.get("votes") or 0) < need:   # ...and popular (300 new, 700 older)
+            if raw not in manual_titles and (f.get("votes") or 0) < need:   # ...and popular (300 new, 600 older)
                 joblo_out[f["imdb"]] = f"not popular ({f.get('votes') or 0} votes, needs {need})"
                 REPORT.setdefault("joblo_out", []).append((shown, joblo_out[f["imdb"]]))
                 continue
@@ -1383,7 +1383,7 @@ def main():
                 print("  skipped anime:", f.get("matched"))
             elif f["imdb"] in seen:
                 print("  already listed in 4K, ignoring copy from", raw.split("]")[0][1:] + ":", f.get("matched"))
-            elif (f.get("votes") or 0) < min_votes(raw, f, entry["date"]):     # 300 new, 700 older
+            elif (f.get("votes") or 0) < min_votes(raw, f, entry["date"]):     # 300 new, 600 older
                 low[raw] = f["imdb"]
                 REPORT.setdefault("low", []).append((raw if len(films) == 1 else title, f.get("votes") or 0,
                                                      min_votes(raw, f, entry["date"])))
@@ -1465,7 +1465,7 @@ def main():
 
     # ---- the all-time 4K list: 4K releases from before the 12-month window only (no overlap with the 4K list):
     # titles that dropped off the end of the 4K list, plus older 4K releases from blu-ray.com's calendar back to 2016
-    # under the same rules (English, 700+ votes, no anime). JoBlo is only read for the window.
+    # under the same rules (English, 600+ votes, no anime). JoBlo is only read for the window.
     archive_wanted = []
     if ARCHIVE_LIST_NAME:
         # every title the 12-month 4K list has held is remembered; once it drops off the end of the window it moves
@@ -1509,7 +1509,7 @@ def main():
         if label == "4K" and imdb in reissue:
             return f"re-issue: it was first on 4K {reissue[imdb]}"
         if imdb in low.values():
-            return "not enough TMDB votes (300 for this year's and last year's films, 700 for older ones)"
+            return "not enough TMDB votes (300 for this year's and last year's films, 600 for older ones)"
         if imdb not in was:
             return "no longer listed by any source"
         raw, date, _ = was[imdb]

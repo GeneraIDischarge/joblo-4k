@@ -474,7 +474,7 @@ def test_complete_collection_of_a_tv_show_is_the_show(w):
     assert "TMDB lookup failed" not in w.summary
 
 
-def test_4k_votes_300_for_new_films_700_for_older_from_every_source(w):
+def test_4k_votes_300_for_new_films_600_for_older_from_every_source(w):
     w.joblo["2026-12"] = [(d(1), "Alien (4K)"), (d(2), "Small New (4K)"), (d(3), "Small Old (4K)")]
     w.calendar = [("Mid New 4K", "2025", "2026-12-03"), ("Mid Old 4K", "1990", "2026-11-17"),
                   ("Known Old 4K", "1988", "2026-11-12"), ("Foreign Film 4K", "", "2026-11-10"),
@@ -484,7 +484,7 @@ def test_4k_votes_300_for_new_films_700_for_older_from_every_source(w):
                  "Mid Old": movie("ttMO", votes=500, year=1990), "Known Old": movie("ttKO", votes=750, year=1988),
                  "Foreign Film": movie("ttF", votes=50000, lang="ko"), "Tiny Film": movie("ttT", votes=40)}
     w.run()
-    assert set(w.ids("1")) == {"tt1", "ttSN", "ttMN", "ttKO"}   # new: 300+; older: 700+; JoBlo and backups alike
+    assert set(w.ids("1")) == {"tt1", "ttSN", "ttMN", "ttKO"}   # new: 300+; older: 600+; JoBlo and backups alike
     assert "not English" in w.summary
 
 def test_regular_bluray_movies_300_votes_if_new_3000_if_older_never_if_4k(w):
@@ -495,9 +495,9 @@ def test_regular_bluray_movies_300_votes_if_new_3000_if_older_never_if_4k(w):
 <li>Old Film (1999) – Studio</li><li>Obscure Old (1999) – Studio</li><li>Little Old (1999) – Studio</li></ul>"""
     w.tmdb_db = {"Buddy": movie("ttBUD", votes=341, year=2026), "Tiny Film": movie("ttTF", votes=40, year=2026),
                  "Has Both": movie("ttHB", votes=5000, year=2026), "Old Film": movie("ttOF", votes=90000, year=1999),
-                 "Obscure Old": movie("ttOO", votes=750, year=1999), "Little Old": movie("ttLO", votes=600, year=1999)}
+                 "Obscure Old": movie("ttOO", votes=750, year=1999), "Little Old": movie("ttLO", votes=550, year=1999)}
     w.run(today="2026-12-07")
-    assert w.ids("2") == ["ttBUD", "ttOF", "ttOO"]  # new film: 341 votes is enough; old: 700+ (1000 less the grace); never 4K titles
+    assert w.ids("2") == ["ttBUD", "ttOF", "ttOO"]  # new film: 341 votes is enough; old: 600+ (1000 less the grace); never 4K titles
     assert "ttHB" in w.ids("1") and "ttHB" not in w.ids("2")    # it has a 4K release: 4K list only
 
 
