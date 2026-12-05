@@ -88,27 +88,48 @@ def real_sources():
 
 # Pages to print in full (first 400 lines), to write or fix a reader for them.
 DUMP = [
-    ("releases.com Dec 2026 (reader)", "https://r.jina.ai/https://www.releases.com/calendar/tv-series_movies_4k-blu-ray/2026-dec"),
-    ("releases.com Jan 2027 (reader)", "https://r.jina.ai/https://www.releases.com/calendar/tv-series_movies_4k-blu-ray/2027-jan"),
+    ("Physical Media News - robots.txt", "https://physicalmedia.news/robots.txt"),
+    ("Physical Media News - upcoming", "https://physicalmedia.news/upcoming/"),
+    ("Physical Media News - home", "https://physicalmedia.news/"),
 ]
 
 
 def dump_pages():
+    """Print the structure of each page: headings, list entries and links that look like archives."""
     for name, url in DUMP:
         print("=" * 70)
         print("PAGE DUMP:", name)
         try:
-            r = requests.get(url, headers={"X-No-Cache": "true"}, timeout=90)
-            lines = [l.rstrip() for l in r.text.splitlines() if l.strip()]
-            print(f"  status {r.status_code}, {len(lines)} lines")
-            for l in lines[:400]:
-                print("  >", l[:230])
+            r = requests.get(url, headers=BROWSER, timeout=60)
+            text = r.text
+            print(f"  status {r.status_code}, {len(text)} bytes")
+            if url.endswith(".txt"):
+                for l in text.splitlines()[:60]:
+                    print("  >", l[:200])
+                continue
+            parts = re.findall(r"<h[1-6][^>]*>.*?</h[1-6]>|<li[^>]*>.*?</li>", text, re.S | re.I)
+            print(f"  {len(parts)} headings/list entries")
+            heads = [p for p in parts if p.lower().startswith("<h")]
+            print("  headings:", len(heads))
+            for p in heads[:80]:
+                print("  H>", re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", p)).strip()[:150])
+            print("  first 60 entries:")
+            for p in parts[:60]:
+                print("  >", re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", p)).strip()[:180])
+            for kw in ("archive", "released", "past", "previous", "older", "page/2", "calendar", "region", "(US)", "(UK)"):
+                hits = sorted(set(re.findall(r'href="([^"]*' + re.escape(kw.lower()) + r'[^"]*)"', text.lower())))[:8]
+                cnt = text.count(kw)
+                if hits or cnt:
+                    print(f"  '{kw}': {cnt} mentions, links {hits}")
         except Exception as e:
             print("  error", e)
-        time.sleep(5)
+        time.sleep(3)
 
 
 def main():
+    import os
+    if os.environ.get("DUMP_ONLY") == "1":
+        return dump_pages()
     try:
         real = real_sources()
     except Exception as e:

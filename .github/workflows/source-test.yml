@@ -1,6 +1,11 @@
 name: Test sources
 on:
   workflow_dispatch:
+    inputs:
+      dump_only:
+        description: "Only print the structure of the pages listed in DUMP (to write a reader for a new site)"
+        type: boolean
+        default: false
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -12,3 +17,5 @@ jobs:
           python-version: "3.x"
       - run: pip install -r requirements.txt
       - run: python -u source_test.py
+        env:
+          DUMP_ONLY: ${{ inputs.dump_only && '1' || '0' }}
