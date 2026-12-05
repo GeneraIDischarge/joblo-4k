@@ -1,3 +1,4 @@
+import json
 """The Simulation workflow: real code path, stand-in TMDB and MDBList, nothing saved."""
 import importlib
 import os
@@ -31,7 +32,8 @@ def test_simulation_shows_every_title_and_never_touches_real_files(tmp_path, mon
     wanted, left, exit_msg = simulate.simulate(out_path=str(out))
     assert exit_msg is None
     titles = [e["title"] for e in wanted["4K"]]
-    assert [t for t in titles if t != "Jerry Maguire (1996)"] == [    # your manual add (fixes.json) also appears
+    manual = {a["title"] for a in json.load(open(os.path.join(ROOT, "fixes.json")))["manual_adds"]}
+    assert [t for t in titles if t not in manual] == [    # your manual adds (fixes.json) also appear
         "[blu-ray.com] Obscure Thing (2001)", "Heat (4K)", "Alien (4K)"]   # newest first, every candidate
     assert [e["title"] for e in wanted["Blu-ray (no 4K)"]] == ["[blu-ray.com BD] Euphoria: Season Three"]
     report = out.read_text()
