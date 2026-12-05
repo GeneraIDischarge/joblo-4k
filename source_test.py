@@ -77,7 +77,30 @@ def real_sources():
     return out
 
 
+# Pages to print in full (first 400 lines), to write or fix a reader for them.
+DUMP = [
+    ("releases.com Dec 2026 (reader)", "https://r.jina.ai/https://www.releases.com/calendar/tv-series_movies_4k-blu-ray/2026-dec"),
+    ("releases.com Jan 2027 (reader)", "https://r.jina.ai/https://www.releases.com/calendar/tv-series_movies_4k-blu-ray/2027-jan"),
+]
+
+
+def dump_pages():
+    for name, url in DUMP:
+        print("=" * 70)
+        print("PAGE DUMP:", name)
+        try:
+            r = requests.get(url, headers={"X-No-Cache": "true"}, timeout=90)
+            lines = [l.rstrip() for l in r.text.splitlines() if l.strip()]
+            print(f"  status {r.status_code}, {len(lines)} lines")
+            for l in lines[:400]:
+                print("  >", l[:230])
+        except Exception as e:
+            print("  error", e)
+        time.sleep(5)
+
+
 def main():
+    dump_pages()
     try:
         real = real_sources()
     except Exception as e:
