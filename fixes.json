@@ -329,6 +329,18 @@
           "year": 2004
         }
       ]
+    },
+    "Kill Bill: The Whole Bloody Affair (4K)": {
+      "films": [
+        {
+          "search": "Kill Bill: Vol. 1",
+          "year": 2003
+        },
+        {
+          "search": "Kill Bill: Vol. 2",
+          "year": 2004
+        }
+      ]
     }
   },
   "manual_adds": [
