@@ -130,9 +130,9 @@ def simulate(out_path="simulation.md"):
     s.sync_list = sync
     real_archive = s.sync_archive
 
-    def archive(cache, today, name, fixed_id, desired):
+    def archive(cache, today, name, fixed_id, desired, latest=()):
         wanted["All-time 4K (2016-)"] = list(desired)
-        return real_archive(cache, today, name, fixed_id, desired)
+        return real_archive(cache, today, name, fixed_id, desired, latest)
 
     s.sync_archive = archive
 

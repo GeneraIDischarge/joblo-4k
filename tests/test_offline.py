@@ -41,6 +41,7 @@ class World:
         self.names = {"1": None, "2": None, "3": None}   # filled in run()
         self.have = {"1", "2"}
         self.limit = 10 ** 9
+        self.page = None           # set to N: list reads return N items at a time
         self.calls = 0
         self.fixes = {"fixes": {}, "manual_adds": []}
         self.fixes_raw = None      # set to a string to write a broken fixes.json
@@ -106,6 +107,9 @@ class World:
             return Resp(200, [{"id": int(i), "name": self.names[i]} for i in sorted(self.have)])
         lid = url.split("/lists/")[1].split("/")[0]
         items = self.lists[lid]
+        if self.page:                                  # MDBList giving a long list a page at a time
+            off = int((params or {}).get("offset") or 0)
+            items = items[off:off + self.page]
         return Resp(200, {"movies": [{"imdb_id": x} for t, x in items if t == "movie"],
                           "shows": [{"imdb_id": x} for t, x in items if t == "show"]})
 
@@ -549,9 +553,23 @@ def test_all_time_list_adds_older_4k_from_bluray_com_and_never_removes(w):
     assert w.ids("3") == ["tt2", "tt3"]                # older 4K only (popular, English, newest first): not Alien yet
     w.run()
     assert w.calls == 0                                # nothing new: no MDBList calls
+    w.joblo["2027-12"] = [(d(1, 12, 2027), "Base (4K)")]
+    w.tmdb_db["Base"] = movie("ttB", year=2027)
     w.run(today="2027-12-20")                          # a year on: Alien left the 12-month window...
-    assert "tt1" not in w.ids("1")
+    assert w.ids("1") == ["ttB"]
     assert set(w.ids("3")) == {"tt1", "tt2", "tt3"}    # ...so it moved into the all-time list
+
+
+def test_site_down_keeps_its_titles_at_their_own_dates_never_today(w):
+    w.calendar = [("Small Film 4K", "1990", "2026-03-10")]
+    w.tmdb_db = {"Small Film": movie("ttSF", votes=650, year=1990), "Base": movie("ttB")}
+    w.joblo["2026-12"] = [(d(1), "Base (4K)")]
+    w.run(VOTE_GRACE="300")                            # 650 votes, bar 700: left out
+    assert w.ids("1") == ["ttB"]
+    w.calendar = []                                    # blu-ray.com down the next day, and the bar is now 600
+    w.run(today="2026-12-10", VOTE_GRACE="400")
+    assert "ttSF" in w.ids("1")
+    assert "2026-03-10 — [blu-ray.com] Small Film (1990)" in w.summary   # at its real date, not "today"
 
 
 def test_only_titles_still_in_the_4k_list_when_they_age_out_move_to_all_time(w):
@@ -586,6 +604,40 @@ def test_all_time_list_new_titles_go_to_the_bottom_then_monthly_rebuild_puts_new
     assert "All-time" in w.summary and "Added (" not in w.summary.split("All-time")[-1]   # re-adding isn't "new"
     w.run(today="2027-01-03")
     assert w.calls == 0                                                   # rebuilt once a month only
+
+
+def test_all_time_list_with_no_saved_memory_is_replaced_in_order(w):
+    w.have = {"1", "2", "3"}
+    w.lists["3"] = [("movie", "ttOld"), ("movie", "ttB"), ("movie", "tt3")]   # left from before cache.json was reset
+    w.calendar = [("Heat 4K", "1995", "2019-05-14"), ("Ran 4K", "1985", "2018-03-06")]
+    w.tmdb_db = {"Heat": movie("tt2", year=1995), "Ran": movie("tt3", year=1985), "Base": movie("ttB")}
+    w.joblo["2026-12"] = [(d(1), "Base (4K)")]
+    w.run()
+    assert w.ids("3") == ["tt2", "tt3"]       # stray titles gone (ttB is in Latest 4K), newest first
+
+
+def test_all_time_rebuild_drops_a_title_now_in_the_latest_4k_list(w):
+    w.have = {"1", "2", "3"}
+    w.calendar = [("Heat 4K", "1995", "2019-05-14"), ("Some Show: Season 1 4K", "2019", "2020-03-03")]
+    w.tmdb_db = {"Heat": movie("tt2", year=1995), "Some Show": show("ttS"), "Base": movie("ttB")}
+    w.joblo["2026-12"] = [(d(1), "Base (4K)")]
+    w.run()
+    assert w.ids("3") == ["ttS", "tt2"]
+    w.joblo["2026-12"].append((d(2), "Some Show: Season 2 (4K)"))     # a new season: the show is in Latest 4K now
+    w.run(today="2027-01-02")                                         # the monthly rebuild
+    assert "ttS" in w.ids("1") and w.ids("3") == ["tt2"]              # never in both lists
+
+
+def test_a_long_list_read_a_page_at_a_time_is_read_in_full(w):
+    w.have = {"1", "2", "3"}
+    w.calendar = [(f"Film {i} 4K", "2000", f"2018-{i:02d}-01") for i in range(1, 13)]
+    w.tmdb_db = {f"Film {i}": movie(f"tt{i:02d}", year=2000) for i in range(1, 13)}
+    w.tmdb_db["Base"] = movie("ttB")
+    w.joblo["2026-12"] = [(d(1), "Base (4K)")]
+    w.lists["3"] = [("movie", "ttOld")] + [("movie", f"tt{i:02d}") for i in range(1, 13)]   # 13 titles, stray first
+    w.page = 5
+    w.run()
+    assert w.ids("3") == [f"tt{i:02d}" for i in range(12, 0, -1)]      # every page read: stray one gone, in order
 
 
 def test_all_time_monthly_rebuild_survives_running_out_of_calls(w):

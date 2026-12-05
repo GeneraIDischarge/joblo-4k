@@ -1028,28 +1028,35 @@ def mdb_items_call(list_id, action, entries):
 
 
 def mdb_list_items(list_id):
-    """What is really in the list right now (one call), or None if it can't be read."""
-    try:
-        r = requests.get(f"{MDB}/lists/{list_id}/items", params={"apikey": MDB_KEY, "limit": 5000},
-                         timeout=60)
-        print("MDBList read list:", r.status_code)
-        if r.status_code != 200:
+    """What is really in the list right now, or None if it can't be read. Read page by page (offset) until a
+    page brings nothing new, so a long list is read in full even if MDBList returns only part of it at a time."""
+    out, seen = [], set()
+    for _ in range(50):
+        try:
+            r = requests.get(f"{MDB}/lists/{list_id}/items",
+                             params={"apikey": MDB_KEY, "limit": 5000, "offset": len(out)}, timeout=60)
+            print("MDBList read list:", r.status_code)
+            if r.status_code != 200:
+                return None
+            data = r.json()
+        except Exception as e:
+            print("MDBList read list failed:", e)
             return None
-        data = r.json()
-    except Exception as e:
-        print("MDBList read list failed:", e)
-        return None
-    groups = ([("movie", data.get("movies") or []), ("show", data.get("shows") or [])]
-              if isinstance(data, dict) else [(None, data if isinstance(data, list) else [])])
-    out = []
-    for kind, rows in groups:
-        for it in rows:
-            if not isinstance(it, dict):
-                continue
-            imdb = it.get("imdb_id") or (it.get("ids") or {}).get("imdb")
-            t = kind or ("show" if str(it.get("mediatype", "")).lower() in ("show", "tv") else "movie")
-            if imdb:
-                out.append({"type": t, "imdb": imdb})
+        groups = ([("movie", data.get("movies") or []), ("show", data.get("shows") or [])]
+                  if isinstance(data, dict) else [(None, data if isinstance(data, list) else [])])
+        new = []
+        for kind, rows in groups:
+            for it in rows:
+                if not isinstance(it, dict):
+                    continue
+                imdb = it.get("imdb_id") or (it.get("ids") or {}).get("imdb")
+                t = kind or ("show" if str(it.get("mediatype", "")).lower() in ("show", "tv") else "movie")
+                if imdb and (t, imdb) not in seen:
+                    seen.add((t, imdb))
+                    new.append({"type": t, "imdb": imdb})
+        if not new:                  # an empty page, or the same page again (offset not supported): done
+            break
+        out += new
     return out
 
 
@@ -1194,10 +1201,8 @@ def main():
                                        f"({SOURCE_ALERT_RUNS}+ runs in a row). Its page may have changed or it may be "
                                        "blocking GitHub; the other sources are covering meanwhile.")
         if not got:                                    # site down today: keep what it gave last time
-            got = [(dt.date.fromisoformat(v["date"]), k) for k, v in cache.items()
+            got = [(dt.date.fromisoformat(v["date"]), k) for k, v in cache.items()   # used or not, at its own date
                    if k.startswith(tags) and isinstance(v, dict) and v.get("date")]
-            got += [(today, k) for k, v in cache.items()   # titles it gave that weren't used (no date)
-                    if k.startswith(tags) and isinstance(v, dict) and not v.get("date")]
             if got:
                 print(f"  {name}: nothing this time - keeping {len(got)} titles from the last run")
                 REPORT["notes"].append(f"{name} couldn't be read today, so its titles from last time were used.")
@@ -1290,6 +1295,7 @@ def main():
                             print("  extra from", raw.split("]")[0][1:] + ":", repr(title), "->", entry["matched"], entry["imdb"])
                         cache[raw] = entry
                     if entry.get("unused"):
+                        entry["date"] = d.isoformat()    # kept with its real date, for a day the site is down
                         return None
                 elif not isinstance(entry, dict) or entry.get("v") != MATCH_VERSION or recheck(entry, today):
                     if box_info(raw):                # a box set: never match it to a single film
@@ -1555,7 +1561,7 @@ def main():
         if stopped:
             archive = ("not run (stopped earlier)", [], len(cache.get(SYNCED_ARCHIVE, [])))
         else:
-            status, added = sync_archive(cache, today, ARCHIVE_LIST_NAME, None, archive_wanted)
+            status, added = sync_archive(cache, today, ARCHIVE_LIST_NAME, None, archive_wanted, wanted["4K"])
             if status == "limit":
                 stopped = True
                 status = "stopped: MDBList daily limit reached (the next run carries on)"
@@ -1640,11 +1646,15 @@ def sync_list(cache, today, label, name, fixed_id, desired, key, required):
     return "changed"
 
 
-def sync_archive(cache, today, name, fixed_id, wanted):
-    """The all-time list: never loses a title. Each day it only ADDS what's new (at the bottom, about one MDBList
+def sync_archive(cache, today, name, fixed_id, wanted, latest=()):
+    """The all-time list: never loses a title (except one now in the Latest 4K list). Each day it only ADDS what's new (at the bottom, about one MDBList
     call). Once a month it is rebuilt newest 4K release first (about 130 calls), keeping titles that no longer
     qualify in their place by date. Once a week it checks the real list and re-adds anything that went missing.
+    It never holds a title the Latest 4K list holds right now (`latest`): the monthly rebuild drops any such title.
+    With no memory of what was put in it (a new or reset cache.json), whatever is in it is replaced, newest first.
     Returns (status, added entries)."""
+    fresh = SYNCED_ARCHIVE not in cache and ARCHIVE_EVER not in cache
+    latest = set(latest)
     synced = cache.get(SYNCED_ARCHIVE, [])
     have = {e["imdb"] for e in synced}
     checked = cache.setdefault(VERIFIED, {})
@@ -1655,7 +1665,7 @@ def sync_archive(cache, today, name, fixed_id, wanted):
     # the order the list should have: everything wanted plus everything already in it, newest 4K release first
     dates = {e["imdb"]: e.get("date", "") for e in synced}
     wanted_ids = {w["imdb"] for w in wanted}
-    target = list(wanted) + [e for e in synced if e["imdb"] not in wanted_ids]
+    target = list(wanted) + [e for e in synced if e["imdb"] not in wanted_ids and e["imdb"] not in latest]
     for e in target:
         e.setdefault("date", dates.get(e["imdb"], ""))
     target.sort(key=lambda e: e.get("date") or "", reverse=True)          # stable: same-day order is kept
@@ -1671,6 +1681,8 @@ def sync_archive(cache, today, name, fixed_id, wanted):
         save(cache)
         return "missing", []
     checked.pop(SYNCED_ARCHIVE + "_missing", None)
+    if fresh:                                        # no memory of it: empty whatever is there, then fill it in order
+        reorder = True
     if due and not reorder:
         live = mdb_list_items(list_id)
         if live is not None:
@@ -1682,11 +1694,13 @@ def sync_archive(cache, today, name, fixed_id, wanted):
             todo = [e for e in target if e["imdb"] not in have]
     if not synced and not rebuilding:
         checked[SYNCED_ARCHIVE + "_order"] = month     # a first fill goes in newest first already
-    cache[ARCHIVE_EVER] = sorted(set(cache.get(ARCHIVE_EVER, [])) | {e["imdb"] for e in synced})
+    if not fresh:                                    # (a fresh list stays "fresh" until it has been emptied)
+        cache[ARCHIVE_EVER] = sorted(set(cache.get(ARCHIVE_EVER, [])) | {e["imdb"] for e in synced})
     if reorder:                                      # the monthly rebuild: empty it, then add everything in order
         live = mdb_list_items(list_id)
         gone = live if live is not None else synced
-        print(f"--- All-time 4K list: monthly rebuild, newest first ({len(gone)} titles out, {len(target)} in)...")
+        if gone or not fresh:
+            print(f"--- All-time 4K list: rebuild, newest first ({len(gone)} titles out, {len(target)} in)...")
         for i in range(0, len(gone), ADD_BATCH):     # out of calls part way: the next run empties the rest
             if not mdb_items_call(list_id, "remove", gone[i:i + ADD_BATCH]):
                 return "limit", []
