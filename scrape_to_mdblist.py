@@ -181,37 +181,31 @@ def fetch(url, headers=None, timeout=60):
 
 
 def scrape_month(year, url):
-    """Tries several ways to read the page and uses the first one that finds releases."""
-    from urllib.parse import quote
-    ways = [
-        ("direct", url, BROWSER, "html"),
-        ("reader-text", "https://r.jina.ai/" + url, {"X-No-Cache": "true"}, "md"),
-        ("reader-html", "https://r.jina.ai/" + url,
-         {"X-Return-Format": "html", "X-No-Cache": "true"}, "html"),
-        ("allorigins", "https://api.allorigins.win/raw?url=" + quote(url, safe=""), BROWSER, "html"),
-        ("codetabs", "https://api.codetabs.com/v1/proxy/?quest=" + url, BROWSER, "html"),
-    ]
+    """Reads one month of JoBlo. JoBlo refuses GitHub's servers directly (403), so after one quick direct
+    try it is read through the reader service, which is the only way that has ever worked. JoBlo lets some
+    requests through and blocks others, so a refused page gets one more try a little later; after that
+    the backup sources cover the month."""
+    code, text = fetch(url, BROWSER, timeout=20)
+    if code == 200:
+        items = parse_html(text, year) or parse_markdown(text, year)
+        if items:
+            print(f"  direct: {len(items)} titles")
+            return items
+    print(f"  direct: status {code}")
     last_text = ""
-    for rnd in range(2):
-        for name, u, hdr, kind in ways:
-            if name == "direct" and rnd > 0:
-                continue
-            code, text = fetch(u, hdr)
-            if code != 200:
-                print(f"  {name}: status {code}")
-                time.sleep(2)
-                continue
-            items = parse_html(text, year) if kind == "html" else parse_markdown(text, year)
-            if not items and kind == "html":
-                items = parse_markdown(text, year)
-            if items:
-                print(f"  {name}: {len(items)} titles")
-                return items
-            print(f"  {name}: page read but 0 titles (length {len(text)})")
-            last_text = text if len(text) > len(last_text) else last_text
-            time.sleep(3)
-        if rnd == 0:
+    for attempt in range(2):
+        if attempt:
             time.sleep(20)
+        code, text = fetch("https://r.jina.ai/" + url, {"X-No-Cache": "true"})
+        if code != 200:
+            print(f"  reader: status {code}")
+            continue
+        items = parse_markdown(text, year) or parse_html(text, year)
+        if items:
+            print(f"  reader: {len(items)} titles")
+            return items
+        print(f"  reader: page read but 0 titles (length {len(text)}) - JoBlo's security check")
+        last_text = text if len(text) > len(last_text) else last_text
     if last_text:
         debug_sample(last_text)
     return []
@@ -958,15 +952,6 @@ def main():
         got[url] = scrape_month(year, url)
         print("  ->", len(got[url]), "titles")
         time.sleep(1)
-    retry = [(y, m, u) for y, m, u in months if not got[u] and (y, m) <= (today.year, today.month)]
-    if retry:                                          # JoBlo's access comes and goes: a second try for the missed months
-        print("Trying JoBlo again for", len(retry), "month(s) it didn't give the first time...")
-        time.sleep(20)
-        for year, month, url in retry:
-            print(url)
-            got[url] = scrape_month(year, url)
-            print("  ->", len(got[url]), "titles")
-            time.sleep(1)
     for year, month, url in months:
         items = got[url]
         if not items:

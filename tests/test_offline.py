@@ -236,23 +236,32 @@ def test_every_source_empty_leaves_lists_alone(w):
     assert "Found 0 releases" in w.exit and w.ids("1") == ["ttKEEP"]
 
 
-def test_joblo_every_month_is_always_tried_and_missed_months_get_a_second_try(w):
+def test_joblo_every_month_is_always_tried_once(w):
     w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
     w.joblo["2026-06"] = [(dt.date(2026, 6, 9), "Heat (4K)")]
-    w.tmdb_db = {"Alien": movie("tt1"), "Heat": movie("tt2"), "Ran": movie("tt3")}
+    w.tmdb_db = {"Alien": movie("tt1"), "Heat": movie("tt2")}
     asked = []
 
-    def flaky(y, u):                       # Nov and Oct refused; Sep refused first, then works on the second try
+    def flaky(y, u):                       # every month but Dec and Jun refused
         m = u.split("new-movies/")[1][:7].replace("/", "-")
         asked.append(m)
-        if m == "2026-09" and asked.count(m) == 2:
-            return [(dt.date(2026, 9, 2), "Ran (4K)")]
         return w.joblo.get(m, [])
     w.run_hook = lambda s: w.mp.setattr(s, "scrape_month", flaky)
     w.run()
-    assert "2026-06" in asked and "2026-01" in asked      # never gives up after a couple of refused months
-    assert asked.count("2026-09") == 2
-    assert w.ids("1") == ["tt1", "tt3", "tt2"]
+    assert len(asked) == 12 and len(set(asked)) == 12      # never gives up early, never asks a month twice
+    assert w.ids("1") == ["tt1", "tt2"]
+
+
+def test_scrape_month_reader_retries_once_after_security_check(w):
+    import scrape_to_mdblist as s
+    page = "## Dec 1\n## [Alien (4K)](https://joblo.com/a)\n"
+    for replies, want in (([(403, ""), (200, "Security check"), (200, page)], 1),
+                          ([(403, ""), (200, "Security check"), (200, "Security check")], 0)):
+        got, it = [], iter(replies)
+        w.mp.setattr(s, "fetch", lambda u, h=None, timeout=60: got.append(u) or next(it))
+        w.mp.setattr(s.time, "sleep", lambda *_: None)
+        assert len(s.scrape_month(2026, "https://www.joblo.com/new-movies/2026/12/4k-blu-ray/date/")) == want
+        assert len(got) == 3                                   # direct once, reader twice, nothing else
 
 
 def test_joblo_refusing_keeps_cached_titles(w):
@@ -264,7 +273,7 @@ def test_joblo_refusing_keeps_cached_titles(w):
     asked = []
     w.run_hook = lambda s: w.mp.setattr(s, "scrape_month", lambda y, u: asked.append(u) or [])
     w.run()
-    assert len(set(asked)) == 12 and all(asked.count(m) == 2 for m in set(asked))   # every month, tried twice
+    assert len(set(asked)) == 12 and len(asked) == 12      # every month tried, each once
     assert len(w.ids("1")) == 30          # December's titles kept from the last run
 
 
