@@ -25,7 +25,7 @@ ADD_BATCH = max(1, int(os.environ.get("ADD_BATCH", "100")))
 MAX_SHRINK = float(os.environ.get("MAX_SHRINK", "0.5"))   # a list may not lose more than this share in one run
 MAX_TMDB_ERRORS = int(os.environ.get("MAX_TMDB_ERRORS", "10"))   # more failed lookups than this: don't touch the list
 EXTRA_MIN_VOTES = int(os.environ.get("EXTRA_MIN_VOTES", "1000"))   # an older 4K title, any source (less VOTE_GRACE)
-NEW_4K_MIN_VOTES = int(os.environ.get("NEW_4K_MIN_VOTES", "300"))   # a 4K title from this year or last (new films are
+NEW_4K_MIN_VOTES = int(os.environ.get("NEW_4K_MIN_VOTES", "300"))   # a new 4K film: made the year of its release or the year before (new films are
                                                                     # still collecting votes)
 ENGLISH_ONLY = os.environ.get("ENGLISH_ONLY", "1") != "0"           # every title must be English-language (not manual adds)
 BLURAY_TAG = "[blu-ray.com] "   # backup source 1: blu-ray.com release calendar (US)
@@ -40,7 +40,7 @@ BD_TAGS = (PMN_BD_TAG, BD_TAG)   # regular Blu-ray sources (the "no 4K" list)
 EXTRA_TAGS = [PMN_TAG, BLURAY_TAG, RELEASES_TAG, HDREPORT_TAG, PMN_BD_TAG, BD_TAG]
 PMN_SEEN = "__physicalmedia_seen__"   # physicalmedia.news only lists upcoming releases: remember what it listed
 # Regular Blu-rays are only added when the title has NO 4K release, and only for very popular
-# TV shows and very popular movies from this year or last year (so old catalog reissues stay out).
+# TV shows and very popular new movies (so old catalog reissues stay out).
 BD_SHOW_MIN_VOTES = int(os.environ.get("BD_SHOW_MIN_VOTES", "1000"))
 BD_MOVIE_MIN_VOTES = int(os.environ.get("BD_MOVIE_MIN_VOTES", "300"))
 BD_OLD_MOVIE_MIN_VOTES = int(os.environ.get("BD_OLD_MOVIE_MIN_VOTES", "1000"))   # ...an older movie (before last year)
@@ -900,11 +900,13 @@ def recheck(entry, today):
     return bool(entry.get("unused")) and entry.get("checked", "") < (today - dt.timedelta(days=9)).isoformat()
 
 
-def min_votes(raw, entry):
+def min_votes(raw, entry, day):
     """How many TMDB votes a title needs before it is added (every source, JoBlo included; not your manual adds).
-    New titles (this year or last) need fewer, because they're still collecting votes."""
+    A new film (made the year of its disc release or the year before) needs fewer: it's still collecting votes.
+    Judged by the release date `day`, not today, so a title doesn't drop out when the calendar year changes."""
     near = lambda bar: max(bar - VOTE_GRACE, 0)       # 1000 with a 400 grace: 600+ gets in
-    recent = int(entry.get("year") or 0) >= THIS_YEAR[0] - 1
+    released = int(str(day)[:4]) if str(day)[:4].isdigit() else THIS_YEAR[0]
+    recent = int(entry.get("year") or 0) >= released - 1
     if is_bd(raw):
         if entry.get("type") == "show":
             return near(BD_SHOW_MIN_VOTES)
@@ -1252,7 +1254,7 @@ def main():
                          and entry.get("checked", "") < (today - dt.timedelta(days=9)).isoformat())
                         # left out for too few votes, but the bar has changed since (a setting, or a new year): look again
                         or (str(entry.get("unused", "")).startswith("not popular") and "type" in entry
-                            and entry.get("votes", 0) >= min_votes(raw, entry)))
+                            and entry.get("votes", 0) >= min_votes(raw, entry, d)))
                     if not isinstance(entry, dict) or entry.get("v") != MATCH_VERSION or stale:
                         title = extra_title(raw)
                         is_set = bool(box_info(title))
@@ -1262,7 +1264,7 @@ def main():
                                 is_set = False       # "The Complete Collection" of a TV show: it's the show itself
                             elif entry:
                                 entry["films"] = [f for f in entry["films"]
-                                                  if (f.get("votes") or 0) >= min_votes(raw, f) and not not_english(f)]
+                                                  if (f.get("votes") or 0) >= min_votes(raw, f, d) and not not_english(f)]
                         else:
                             entry = match(title)
                         if is_set and not entry:
@@ -1278,7 +1280,7 @@ def main():
                         elif not_english(entry):
                             entry = {"v": MATCH_VERSION, "unused": f"not English ({entry.get('lang')})",
                                      "checked": today.isoformat()}
-                        elif entry.get("votes", 0) < min_votes(raw, entry):
+                        elif entry.get("votes", 0) < min_votes(raw, entry, d):
                             entry = {"v": MATCH_VERSION, "unused": f"not popular ({entry.get('votes', 0)} votes)",
                                      "checked": today.isoformat(), "votes": entry.get("votes", 0),
                                      "year": entry.get("year"), "type": entry.get("type")}
@@ -1349,7 +1351,7 @@ def main():
                 joblo_out[f["imdb"]] = f"not English ({f.get('lang')})"
                 REPORT.setdefault("joblo_out", []).append((title, joblo_out[f["imdb"]]))
                 continue
-            need = min_votes(raw, f)
+            need = min_votes(raw, f, entry["date"])
             if raw not in manual_titles and (f.get("votes") or 0) < need:   # ...and popular (300 new, 600 older)
                 joblo_out[f["imdb"]] = f"not popular ({f.get('votes') or 0} votes, needs {need})"
                 REPORT.setdefault("joblo_out", []).append((title, joblo_out[f["imdb"]]))
@@ -1368,9 +1370,9 @@ def main():
                 print("  skipped anime:", f.get("matched"))
             elif f["imdb"] in seen:
                 print("  already listed in 4K, ignoring copy from", raw.split("]")[0][1:] + ":", f.get("matched"))
-            elif (f.get("votes") or 0) < min_votes(raw, f):     # 300 new, 600 older
+            elif (f.get("votes") or 0) < min_votes(raw, f, entry["date"]):     # 300 new, 600 older
                 low[raw] = f["imdb"]
-                REPORT.setdefault("low", []).append((title, f.get("votes") or 0, min_votes(raw, f)))
+                REPORT.setdefault("low", []).append((title, f.get("votes") or 0, min_votes(raw, f, entry["date"])))
             elif is_bd(raw) and known_4k(raw, f, keys4k, imdbs4k):
                 print("  has a 4K release, so not in the Blu-ray list:", f.get("matched"))
                 had4k[raw] = f["imdb"]
@@ -1468,7 +1470,7 @@ def main():
             films = entry.get("films") or [entry]
             for f in films:
                 if (f.get("anime") or f["imdb"] in seen_arch or not_english(f)
-                        or (f.get("votes") or 0) < min_votes(raw, f)):
+                        or (f.get("votes") or 0) < min_votes(raw, f, entry["date"])):
                     continue
                 seen_arch.add(f["imdb"])
                 archive_wanted.append({"type": f["type"], "imdb": f["imdb"], "date": entry["date"], "votes": f.get("votes"),
@@ -1493,7 +1495,7 @@ def main():
         if label == "4K" and imdb in reissue:
             return f"re-issue: it was first on 4K {reissue[imdb]}"
         if imdb in low.values():
-            return "not enough TMDB votes (300 for this year's and last year's films, 600 for older ones)"
+            return "not enough TMDB votes (300 for new films, 600 for older ones)"
         if imdb not in was:
             return "no longer listed by any source"
         raw, date, _ = was[imdb]

@@ -487,6 +487,15 @@ def test_4k_votes_300_for_new_films_600_for_older_from_every_source(w):
     assert set(w.ids("1")) == {"tt1", "ttSN", "ttMN", "ttKO"}   # new: 300+; older: 600+; JoBlo and backups alike
     assert "not English" in w.summary
 
+def test_new_film_does_not_drop_out_on_new_years_day(w):
+    w.calendar = [("Late Film 4K", "2025", "2026-12-15"), ("Old Film 4K", "2020", "2026-12-14")]
+    w.tmdb_db = {"Late Film": movie("ttLF", votes=400, year=2025), "Old Film": movie("ttOL", votes=400, year=2020)}
+    w.run(today="2026-12-20")
+    assert w.ids("1") == ["ttLF"]                       # a 2025 film out on 4K in 2026: new, 300+ is enough
+    w.run(today="2027-01-03")
+    assert w.ids("1") == ["ttLF"]                       # still new on 3 January: judged by its release, not today
+
+
 def test_title_left_out_for_votes_comes_back_as_soon_as_the_bar_is_lowered(w):
     w.calendar = [("Cult Film 4K", "1983", "2026-11-17")]
     w.tmdb_db = {"Cult Film": movie("ttCF", votes=650, year=1983)}

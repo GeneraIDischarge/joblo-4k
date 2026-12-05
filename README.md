@@ -16,9 +16,9 @@ It runs on its own every day using GitHub Actions. Nothing needs to be changed f
 
 | What | List | Where it comes from | Rule |
 |---|---|---|---|
-| 4K Blu-ray releases | 4K | **JoBlo** 4K Blu-ray release pages (main source) | English-language, popular titles: 300+ TMDB votes for films from this year or last (still collecting votes), 600+ for older ones. Your manual adds are never filtered |
-| 4K releases JoBlo missed | 4K | In this order: **physicalmedia.news** (main backup; it only shows upcoming releases, so each run remembers what it listed), blu-ray.com release calendar, releases.com 4K calendar (exact days only), HD Report 4K release dates | The same rules as JoBlo: English only, 300+ TMDB votes for this year's and last year's films, 600+ for older ones |
-| Regular Blu-rays with **no 4K** | Blu-ray (No 4K) | physicalmedia.news, then the blu-ray.com release calendar | English-language only. TV shows with 600+ votes, movies from this year or last year with 300+ votes (new films haven't had time to collect many), and older movies with 600+ votes (the 1,000 bars let in titles within 400 of them). Never a title that has a 4K release (see *4K memory* below) |
+| 4K Blu-ray releases | 4K | **JoBlo** 4K Blu-ray release pages (main source) | English-language, popular titles: 300+ TMDB votes for new films (made the year of their release or the year before; still collecting votes), 600+ for older ones. Judged by the release date, so nothing drops out on New Year's Day. Your manual adds are never filtered |
+| 4K releases JoBlo missed | 4K | In this order: **physicalmedia.news** (main backup; it only shows upcoming releases, so each run remembers what it listed), blu-ray.com release calendar, releases.com 4K calendar (exact days only), HD Report 4K release dates | The same rules as JoBlo: English only, 300+ TMDB votes for new films, 600+ for older ones |
+| Regular Blu-rays with **no 4K** | Blu-ray (No 4K) | physicalmedia.news, then the blu-ray.com release calendar | English-language only. TV shows with 600+ votes, new movies (made the year of their release or the year before) with 300+ votes (new films haven't had time to collect many), and older movies with 600+ votes (the 1,000 bars let in titles within 400 of them). Never a title that has a 4K release (see *4K memory* below) |
 | Your own additions | 4K | `manual_adds` in `fixes.json` | Always added |
 
 **First-time 4K only:** the Latest 4K list holds films coming to 4K for the **first** time. A new Steelbook, limited, collector's or anniversary edition of a film that was already on 4K is left out (it's in the all-time list at its first 4K date). If a film's first 4K release is inside the 12 months, it's listed at that date even when a later edition comes out. TV shows are exempt (a new season is new), and so are your manual adds. Set `FIRST_4K_ONLY` to `0` to list re-issues too.
@@ -103,11 +103,11 @@ These are optional. Add any of them under `env:` in `.github/workflows/update.ym
 | `MONTHS_BACK` | `12` | How many months the list covers |
 | `START_MONTH` | *(none)* | A fixed start month such as `2026-01`, instead of the rolling window |
 | `LOOKAHEAD_DAYS` | `10` | How many days ahead of today to include, counting today |
-| `NEW_4K_MIN_VOTES` | `300` | TMDB votes a 4K title from this year or last needs (any source) |
+| `NEW_4K_MIN_VOTES` | `300` | TMDB votes a new 4K film (made the year of its release or the year before) needs (any source) |
 | `EXTRA_MIN_VOTES` | `1000` | TMDB votes an older 4K title needs (any source; with `VOTE_GRACE` that's 600+) |
 | `ENGLISH_ONLY` | `1` | Backup-source titles must be English-language. Set to `0` to allow any language |
 | `BD_SHOW_MIN_VOTES` | `1000` | TMDB votes a TV show on regular Blu-ray needs |
-| `BD_MOVIE_MIN_VOTES` | `300` | TMDB votes a movie from this year or last year on regular Blu-ray needs |
+| `BD_MOVIE_MIN_VOTES` | `300` | TMDB votes a new movie on regular Blu-ray needs |
 | `BD_OLD_MOVIE_MIN_VOTES` | `1000` | TMDB votes an older movie on regular Blu-ray needs |
 | `VOTE_GRACE` | `400` | The three 1000-vote bars above let in titles this close to them, so 600+ gets in. Set `0` for a strict 1000 |
 | `MAX_SHRINK` | `0.5` | A list that would lose more than this share of its titles in one run is left alone (a sign a source failed) |
