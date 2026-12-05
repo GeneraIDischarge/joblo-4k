@@ -276,7 +276,7 @@ def tmdb_fetch(path, **params):
         return r.json()
 
 
-MATCH_VERSION = 9
+MATCH_VERSION = 10
 
 
 def norm(t):
@@ -299,6 +299,9 @@ def is_anime(r):
         r.get("original_language") == "ja" or "JP" in (r.get("origin_country") or []))
 
 
+YEAR_SLACK = int(os.environ.get("YEAR_SLACK", "2"))   # a known film year may be off by this much, no more
+
+
 def search_kinds(q, year, is_tv, kinds=None, years=None):
     for kind in (kinds or (["tv", "movie"] if is_tv else ["movie", "tv"])):
         params = {"query": q}
@@ -313,6 +316,11 @@ def search_kinds(q, year, is_tv, kinds=None, years=None):
             inside = [r for r in res if (r.get("release_date") or r.get("first_air_date") or "0")[:4].isdigit()
                       and years[0] <= int((r.get("release_date") or r.get("first_air_date"))[:4]) <= years[1]]
             res = inside or res
+        if res and year and kind == "movie" and "year" not in params:
+            def near(r):
+                w = (r.get("release_date") or "")[:4]
+                return w.isdigit() and abs(int(w) - year) <= YEAR_SLACK
+            res = [r for r in res if near(r)]      # 'Frankenstein (1981)' is never Young Frankenstein (1974)
         if res:
             hit = pick(res, q, kind)
             imdb = tmdb(f"{kind}/{hit['id']}/external_ids").get("imdb_id")
@@ -391,13 +399,23 @@ SET_RE = re.compile(r"\b(\d+)[- ](?:film|movie)s?\b|\bk?collection\b|\btrilogy\b
                     r"|\bdouble feature\b|\b(?:I|1) ?& ?(?:II|2)\b|\bbox ?set\b|\btetralogy\b|\bquadrilogy\b", re.I)
 
 
+def slash_parts(raw):
+    """'Gremlins / Gremlins 2: The New Batch (1984)' -> ['Gremlins', 'Gremlins 2: The New Batch'] (several films on one disc)."""
+    t = re.sub(r"\([^)]*\)", " ", raw)
+    t = re.sub(r"\b(4K|UHD|Steelbook|Limited Edition|Library Case|Collector.?s Edition)\b", " ", t, flags=re.I)
+    parts = [re.sub(r"\s+", " ", x).strip(" :-–,") for x in t.split(" / ")]
+    parts = [x for x in parts if x]
+    return parts if len(parts) >= 2 else None
+
+
 def box_info(raw):
     """If the title looks like a box set, return (franchise name, number of films or None)."""
     t = re.sub(r"\([^)]*\)", " ", raw)
     t = re.sub(r"\b(4K|UHD|Steelbook|Limited Edition|Library Case|Collector.?s Edition)\b", " ", t, flags=re.I)
     m = SET_RE.search(t)
     if not m:
-        return None
+        parts = slash_parts(raw)
+        return (parts[0], len(parts)) if parts else None
     word = m.group(0).lower()
     count = int(m.group(1)) if m.group(1) else None
     if "trilogy" in word or "triple" in word:
@@ -900,8 +918,14 @@ def auto_set(raw, d):
     if not info or not info[0]:
         return None
     base, count = info
-    films = tmdb_collection_films(base, count, d)
-    source = "TMDB collection"
+    films, source = None, "TMDB collection"
+    parts = slash_parts(raw)
+    if parts and not SET_RE.search(raw):                               # "Film A / Film B": the films are named
+        films = [f for f in (search_kinds(x, None, False, ["movie"]) for x in parts) if f] or None
+        source = "its titles"
+    if not films:
+        films = tmdb_collection_films(base, count, d)
+        source = "TMDB collection"
     if not films:
         films = bluray_set_films(re.sub(r"\([^)]*\)", " ", raw).replace("4K", " ").strip())
         source = "blu-ray.com"

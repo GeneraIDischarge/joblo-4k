@@ -57,6 +57,8 @@ class World:
             hit = self.tmdb_db.get(q)
             if not hit or (hit["kind"] == "tv") != (kind == "tv"):
                 return {"results": []}
+            if getattr(self, "strict_years", False) and k.get("year") and int(k["year"]) != hit["year"]:
+                return {"results": []}          # like TMDB: a search with a year only finds films of that year
             r = {"id": hit["imdb"], "vote_count": hit["votes"], "original_language": hit.get("lang", "en"),
                  "genre_ids": [16] if hit.get("anime") else [],
                  "origin_country": ["JP"] if hit.get("anime") else ["US"]}
@@ -322,6 +324,25 @@ def test_box_set_names_and_film_counts_pick_the_right_collection(w):
     ids = w.ids("1")
     assert ids[:6] == [f"ttST{i}" for i in (5, 4, 3, 2, 1, 0)]   # the 6-film collection, not the 2-film one
     assert ids[6:] == ["ttA3", "ttA2", "ttA1"]                     # "Ultimate" ignored; unreleased Avatar 4 left out
+
+
+def test_titles_joined_by_slash_are_a_box_set(w):
+    w.calendar = [("Gremlins / Gremlins 2: The New Batch 4K", "1984", "2026-12-09")]
+    w.pmn = """<h3>Dec 08, 2026</h3><ul><li>Bloodsport / Kickboxer (1988) – Studio</li></ul>"""
+    w.tmdb_db = {"Gremlins": movie("ttG1", year=1984), "Gremlins 2: The New Batch": movie("ttG2", year=1990),
+                 "Bloodsport": movie("ttBS", year=1988), "Kickboxer": movie("ttKB", year=1989)}
+    w.run(today="2026-12-07")
+    assert set(w.ids("1")) == {"ttG1", "ttG2"}          # 4K: both films, not just Gremlins 2
+    assert w.ids("2") == []                               # regular Blu-ray box sets are never added
+
+
+def test_a_known_year_is_never_ignored_by_decades(w):
+    w.strict_years = True
+    w.pmn = """<h3>Dec 08, 2026</h3><ul><li>Frankenstein (1981) – Studio</li>
+<li>Heat (1996) – Studio</li></ul>"""
+    w.tmdb_db = {"Frankenstein": movie("ttYF", year=1974, votes=90000), "Heat": movie("ttHE", year=1995, votes=90000)}
+    w.run(today="2026-12-07")
+    assert w.ids("2") == ["ttHE"]       # Heat (1995) is a year off: fine. 1974 for a 1981 film: no match
 
 
 def test_parallel_tmdb_lookups_give_exactly_the_same_lists(tmp_path, monkeypatch):

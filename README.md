@@ -23,7 +23,8 @@ It runs on its own every day using GitHub Actions. Nothing needs to be changed f
 
 - **Time window:** the last 12 months, up to 10 days ahead of today. It rolls forward by itself, so the oldest month drops off when a new month starts.
 - **Order:** newest release at the top.
-- **Box sets** (trilogies, collections and so on) are split into the individual films, newest 4K release first. This works for box sets from every source; from the backup sources only the set's popular films are added.
+- **Box sets** (trilogies, collections and so on) are split into the individual films, newest 4K release first. This works for box sets from every source; from the backup sources only the set's popular films are added. Titles joined by " / " ("Gremlins / Gremlins 2") are a box set too.
+- **A title's year is trusted**: if a source gives a film's year, a TMDB match more than 2 years away from it is refused (so "Frankenstein (1981)" can never become Young Frankenstein).
 - **TV seasons** are added as the show.
 - **4K memory:** the script remembers every film and show any source has ever listed on 4K, including every month of blu-ray.com's calendar back to 2016 (read once, on the first run, which makes that run a few minutes longer). Anything in that memory never goes in the Blu-ray (no 4K) list, and if a 4K version turns up later, the title moves out of it by itself.
 - **Anime is skipped.**
