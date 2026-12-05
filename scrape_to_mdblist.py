@@ -62,7 +62,9 @@ SOURCE_ZERO = "__source_zero__"       # backup source -> runs in a row it gave n
 DIGEST = "__digest__"                 # titles added since the last weekly digest
 JOBLO_ALERT_DAYS = int(os.environ.get("JOBLO_ALERT_DAYS", "14"))   # alert only when JoBlo is unreadable this long
 SOURCE_ALERT_RUNS = int(os.environ.get("SOURCE_ALERT_RUNS", "3"))  # alert when a backup gives nothing this many runs
-DIGEST_DAYS = int(os.environ.get("DIGEST_DAYS", "7"))            # every title the 12-month 4K list has held, so it moves to the all-time list later     # every title the all-time list has held (to tell new titles from re-added ones)
+DIGEST_DAYS = int(os.environ.get("DIGEST_DAYS", "7"))
+FIRST_4K_ONLY = os.environ.get("FIRST_4K_ONLY", "1") == "1"   # Latest 4K: first-time 4K releases only, no re-issues
+REISSUE_GRACE_DAYS = int(os.environ.get("REISSUE_GRACE_DAYS", "60"))   # sources' dates may differ by this much            # every title the 12-month 4K list has held, so it moves to the all-time list later     # every title the all-time list has held (to tell new titles from re-added ones)
 VERIFIED = "__verified__"
 REPORT = {"attention": [], "notes": []}   # shown on the run's summary page
 LAST_RUN = "__last_run__"   # changes every run, so every run commits and GitHub keeps the schedule on
@@ -1360,7 +1362,8 @@ def main():
             if f["imdb"] not in seen:
                 seen.add(f["imdb"])
                 title = raw if len(films) == 1 else f"{raw} -> {f['matched']}"
-                desired.append({"type": f["type"], "imdb": f["imdb"], "title": title, "date": entry["date"]})
+                desired.append({"type": f["type"], "imdb": f["imdb"], "title": title, "date": entry["date"],
+                                "votes": f.get("votes")})
     held.sort(key=lambda h: next((i for i, t in enumerate(EXTRA_TAGS) if h[0].startswith(t)), 0))   # source priority
     desired_bd, seen_bd, low, had4k = [], set(), {}, {}
     for raw, entry in held:                            # backup-source titles JoBlo doesn't have
@@ -1381,25 +1384,82 @@ def main():
             elif is_bd(raw):               # regular Blu-ray, no 4K: separate list
                 if f["imdb"] not in seen_bd:
                     seen_bd.add(f["imdb"])
-                    desired_bd.append({"type": f["type"], "imdb": f["imdb"], "title": title, "date": entry["date"]})
+                    desired_bd.append({"type": f["type"], "imdb": f["imdb"], "title": title, "date": entry["date"],
+                                       "votes": f.get("votes")})
             else:
                 seen.add(f["imdb"])
-                desired.append({"type": f["type"], "imdb": f["imdb"], "title": title, "date": entry["date"]})
+                desired.append({"type": f["type"], "imdb": f["imdb"], "title": title, "date": entry["date"],
+                                "votes": f.get("votes")})
     desired.sort(key=lambda e: e["date"], reverse=True)  # newest first; box-set order kept within a day
     desired_bd.sort(key=lambda e: e["date"], reverse=True)
 
-    # ---- the all-time 4K list: 4K releases from before the 12-month window only (no overlap with the 4K list):
-    # titles that dropped off the end of the 4K list, plus older 4K releases from blu-ray.com's calendar back to 2016
-    # under the same rules (English, 700+ votes, no anime). JoBlo is only read for the window.
-    archive_wanted, arch_raws = [], set()
-    if ARCHIVE_LIST_NAME:
+    # ---- 4K releases from before the window (blu-ray.com's calendar back to 2016), matched once and then from
+    # saved lookups. Used by the first-time-only rule just below and by the all-time list.
+    older, older_entries, arch_raws = [], [], set()
+    if ARCHIVE_LIST_NAME or FIRST_4K_ONLY:
         older = sorted(((dt.date.fromisoformat(dd), raw) for raw, dd in cache.get(FOURK, {}).get("titles", {}).items()
                         if dd < start.isoformat()), key=lambda x: -x[0].toordinal())
         arch_raws = {raw for _, raw in older}
         report, errs = copy.deepcopy(REPORT), errors["tmdb"]
         if older:
-            print(f"All-time 4K list: checking {len(older)} older 4K releases (saved lookups make this quick after the first run)...")
+            print(f"Checking {len(older)} older 4K releases (saved lookups make this quick after the first run)...")
             prefetch(older, cache, overrides, today)
+        ARCHIVE_PASS[0] = True
+        for dd, raw in older:
+            entry = resolve(dd, raw)
+            if entry:
+                older_entries.append((dd, raw, entry))
+        ARCHIVE_PASS[0] = False
+        failed = errors["tmdb"] - errs
+        errors["tmdb"] = errs                          # older titles never hold back the 12-month lists
+        REPORT.clear()
+        REPORT.update(report)
+        if failed:
+            REPORT["notes"].append(f"TMDB lookups failed for {failed} older 4K titles; they are tried again next run.")
+
+    # ---- Latest 4K: first-time 4K releases only. A film that was already out on 4K (a new Steelbook, a limited or
+    # anniversary edition...) is left out; if its first 4K release is inside the window, it is listed at that date.
+    # TV shows are exempt (a new season is new), and so are your own manual adds.
+    reissue = {}
+    if FIRST_4K_ONLY:
+        first = {}
+
+        def note(imdb, date, title):
+            if imdb and (imdb not in first or date < first[imdb][0]):
+                first[imdb] = (date, title)
+        for dd, raw, entry in older_entries:
+            for f in entry.get("films") or [entry]:
+                if f.get("type") == "movie":
+                    note(f.get("imdb"), entry["date"], raw)
+        for d, raw in found:
+            entry = cache.get(raw)
+            if is_bd(raw) or not isinstance(entry, dict) or entry.get("unused") or not entry.get("date"):
+                continue
+            films = entry.get("films") or [entry]
+            for f in films:
+                if f.get("type") == "movie":
+                    note(f.get("imdb"), entry["date"], raw if len(films) == 1 else f"{raw} -> {f.get('matched')}")
+        keep = []
+        for e in desired:
+            fd = first.get(e["imdb"])
+            if e["type"] != "movie" or e["title"] in manual_titles or not fd or fd[0] >= e["date"]:
+                keep.append(e)
+            elif fd[0] >= start.isoformat():          # first 4K release is in the window: list it at that date
+                e["date"], e["title"] = fd
+                keep.append(e)
+            elif fd[0] < (dt.date.fromisoformat(e["date"]) - dt.timedelta(days=REISSUE_GRACE_DAYS)).isoformat():
+                reissue[e["imdb"]] = fd[0]
+                REPORT.setdefault("reissue", []).append((e["title"], fd[0]))
+            else:
+                keep.append(e)                          # dates a little apart: the same release, keep it
+        desired[:] = keep
+        desired.sort(key=lambda e: e["date"], reverse=True)
+
+    # ---- the all-time 4K list: 4K releases from before the 12-month window only (no overlap with the 4K list):
+    # titles that dropped off the end of the 4K list, plus older 4K releases from blu-ray.com's calendar back to 2016
+    # under the same rules (English, 700+ votes, no anime). JoBlo is only read for the window.
+    archive_wanted = []
+    if ARCHIVE_LIST_NAME:
         # every title the 12-month 4K list has held is remembered; once it drops off the end of the window it moves
         # into the all-time list. The all-time list never holds what the 12-month list holds right now.
         hist = cache.setdefault(HIST4K, {})
@@ -1407,31 +1467,20 @@ def main():
         for k in [k for k, h in hist.items() if h["date"] >= start.isoformat() and k not in now_in]:
             del hist[k]               # left the 4K list before its time (wrong match fixed, skipped...): never moves in
         for e in desired:
-            hist[e["imdb"]] = {"type": e["type"], "imdb": e["imdb"], "date": e["date"], "title": e["title"]}
+            hist[e["imdb"]] = {"type": e["type"], "imdb": e["imdb"], "date": e["date"], "title": e["title"],
+                               "votes": e.get("votes")}
         aged = sorted((h for h in hist.values() if h["date"] < start.isoformat()), key=lambda h: h["date"], reverse=True)
         archive_wanted = list(aged)
         seen_arch = {e["imdb"] for e in desired} | {e["imdb"] for e in aged}
-        ARCHIVE_PASS[0] = True
-        for dd, raw in older:
-            entry = resolve(dd, raw)
-            if not entry:
-                continue
+        for dd, raw, entry in older_entries:
             films = entry.get("films") or [entry]
             for f in films:
                 if (f.get("anime") or f["imdb"] in seen_arch or not_english(f)
                         or (f.get("votes") or 0) < min_votes(raw, f, entry["date"])):
                     continue
                 seen_arch.add(f["imdb"])
-                archive_wanted.append({"type": f["type"], "imdb": f["imdb"], "date": entry["date"],
+                archive_wanted.append({"type": f["type"], "imdb": f["imdb"], "date": entry["date"], "votes": f.get("votes"),
                                        "title": raw if len(films) == 1 else f"{raw} -> {f['matched']}"})
-        ARCHIVE_PASS[0] = False
-        failed = errors["tmdb"] - errs
-        errors["tmdb"] = errs                          # older titles never hold back the 12-month lists
-        REPORT.clear()
-        REPORT.update(report)
-        if failed:
-            REPORT["notes"].append(f"TMDB lookups failed for {failed} older titles of the all-time list; "
-                                   "they are tried again next run.")
 
     current = {raw for _, raw in found}
     try:
@@ -1447,6 +1496,8 @@ def main():
             return f"moved to the {other} list"
         if label != "4K" and imdb in had4k.values():
             return "has a 4K release"
+        if label == "4K" and imdb in reissue:
+            return f"re-issue: it was first on 4K {reissue[imdb]}"
         if imdb in low.values():
             return f"under {max(EXTRA_MIN_VOTES - VOTE_GRACE, 0)} TMDB votes, and JoBlo can now be read for this month"
         if imdb not in was:
@@ -1486,6 +1537,8 @@ def main():
         skipped["not popular"] = skipped.get("not popular", 0) + 1
     for raw in had4k:
         skipped["already has a 4K release"] = skipped.get("already has a 4K release", 0) + 1
+    if reissue:
+        skipped["re-issue of an earlier 4K release (Latest 4K is first-time 4K only)"] = len(reissue)
 
     if errors["tmdb"] > MAX_TMDB_ERRORS:
         msg = (f"TMDB failed for {errors['tmdb']} titles (TMDB down, or the TMDB_API_KEY secret is wrong/expired). "
@@ -1707,6 +1760,10 @@ def write_digest(cache, today, results, archive):
     save(cache)
 
 
+def votes_txt(e):
+    return f"{e['votes']:,}" if isinstance(e.get("votes"), int) else "—"
+
+
 def write_summary(today, start, cutoff, results, skipped, archive=None):
     """A short report for the run's page on GitHub (Actions -> the run -> Summary), also printed to the log."""
     out = [f"## MDBList update — {today}", "",
@@ -1727,8 +1784,9 @@ def write_summary(today, start, cutoff, results, skipped, archive=None):
             out += [f"- {d or '?'} — {t} — *{r}*" for d, t, r in gone] + [""]
         if want:
             out += [f"<details><summary>Full {label} list — {len(want)} titles, newest first</summary>", "",
-                    "| # | Date | Title | IMDb |", "|---|---|---|---|"]
-            out += [f"| {n} | {e['date']} | {e['title'].replace('|', '/')} | {e['imdb']} |" for n, e in enumerate(want, 1)]
+                    "| # | Date | Title | TMDB votes | IMDb |", "|---|---|---|---|---|"]
+            out += [f"| {n} | {e['date']} | {e['title'].replace('|', '/')} | {votes_txt(e)} | {e['imdb']} |"
+                    for n, e in enumerate(want, 1)]
             out += ["", "</details>", ""]
     if archive:
         status, added, total = archive

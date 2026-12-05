@@ -154,16 +154,17 @@ def simulate(out_path="simulation.md"):
     out.append(f"Simulated MDBList calls this run would use: **{calls['n']}**.")
     out.append("")
     for label, rows in wanted.items():
-        out += [f"## {label} list — {len(rows)} titles", "", "| # | Date | Title | Source | IMDb |", "|---|---|---|---|---|"]
+        out += [f"## {label} list — {len(rows)} titles", "", "| # | Date | Title | Source | TMDB votes | IMDb |", "|---|---|---|---|---|---|"]
         for n, e in enumerate(rows, 1):
             src = e["title"].split("]")[0][1:] if e["title"].startswith("[") else "JoBlo / your fixes"
             name = e["title"].split("] ", 1)[1] if e["title"].startswith("[") else e["title"]
             imdb = e["imdb"] if e["imdb"].startswith("sim:") else f"[{e['imdb']}](https://www.imdb.com/title/{e['imdb']}/)"
-            out.append(f"| {n} | {e['date']} | {name.replace('|', '/')} | {src} | {imdb} |")
+            out.append(f"| {n} | {e['date']} | {name.replace('|', '/')} | {src} | {s.votes_txt(e)} | {imdb} |")
         out.append("")
     left = [(v.get("unused"), k) for k, v in cache.items()
             if not k.startswith("__") and isinstance(v, dict) and v.get("unused")]
     left += [(f"not popular ({n} votes, needs {need})", t) for t, n, need in s.REPORT.get("low", [])]
+    left += [(f"re-issue: first on 4K {first}", t) for t, first in s.REPORT.get("reissue", [])]
     left = sorted(left, key=lambda x: (x[0], x[1]))
     out += [f"## Left out — {len(left)} titles", "", "| Reason | Title |", "|---|---|"]
     out += [f"| {r} | {t.replace('|', '/')} |" for r, t in left]

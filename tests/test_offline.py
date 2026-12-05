@@ -303,6 +303,30 @@ def test_digest_keeps_titles_added_by_a_run_that_ran_out_of_calls(w):
     assert all(f"Film {i} (4K)" in text for i in range(1, 6))  # every title, including those from the cut-short run
 
 
+def test_latest_4k_is_first_time_4k_releases_only(w):
+    w.have = {"1", "2", "3"}
+    w.calendar = [("Heat 4K", "1995", "2019-05-14"),                     # Heat was first on 4K in 2019
+                  ("Delayed 4K", "2001", "2025-12-20"),                  # announced for Dec 2025, slipped to Jan
+                  ("Euphoria: Season One 4K", "2019", "2023-03-07")]
+    w.joblo["2026-03"] = [(d(3, 3), "Alien (4K)")]
+    w.joblo["2026-01"] = [(d(10, 1), "Delayed (4K)")]
+    w.joblo["2026-12"] = [(d(1), "Heat (4K) (Steelbook)"), (d(2), "Alien (4K) (Steelbook)"),
+                          (d(3), "Euphoria: Season Two (4K)"), (d(4), "Brand New (4K)")]
+    w.tmdb_db = {"Heat": movie("ttH", year=1995), "Alien": movie("ttA", year=1979), "Delayed": movie("ttD", year=2001),
+                 "Euphoria": show("ttE"), "Brand New": movie("ttN", year=2026)}
+    w.run()
+    latest = w.ids("1")
+    assert "ttH" not in latest                       # a Steelbook re-issue of a 2019 4K: left out...
+    assert "ttH" in w.ids("3")                       # ...it belongs to the all-time list (first on 4K in 2019)
+    assert latest.count("ttA") == 1
+    assert "| 2026-03-03 | Alien (4K) |" in w.summary          # listed once, at its first 4K release (March)
+    assert "Alien (4K) (Steelbook)" not in w.summary.split("Full 4K list")[1].split("</details>")[0]
+    assert "ttE" in latest and "ttN" in latest and "ttD" in latest   # TV seasons, new films, a slipped date: kept
+    assert "1 × re-issue of an earlier 4K release" in w.summary
+    assert "| TMDB votes |" in w.summary and "| 50,000 |" in w.summary      # votes shown in the full lists
+    assert ("Heat (4K) (Steelbook)", "2019-05-14") in w.s.REPORT["reissue"]   # named in the simulation report
+
+
 def test_every_source_empty_leaves_lists_alone(w):
     w.lists["1"] = [("movie", "ttKEEP")]
     w.run()

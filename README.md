@@ -21,6 +21,8 @@ It runs on its own every day using GitHub Actions. Nothing needs to be changed f
 | Regular Blu-rays with **no 4K** | Blu-ray (No 4K) | physicalmedia.news, then the blu-ray.com release calendar | English-language only. TV shows with 700+ votes, movies from this year or last year with 300+ votes (new films haven't had time to collect many), and older movies with 700+ votes (the 1,000 bars let in titles within 300 of them). Never a title that has a 4K release (see *4K memory* below) |
 | Your own additions | 4K | `manual_adds` in `fixes.json` | Always added |
 
+**First-time 4K only:** the Latest 4K list holds films coming to 4K for the **first** time. A new Steelbook, limited, collector's or anniversary edition of a film that was already on 4K is left out (it's in the all-time list at its first 4K date). If a film's first 4K release is inside the 12 months, it's listed at that date even when a later edition comes out. TV shows are exempt (a new season is new), and so are your manual adds. Set `FIRST_4K_ONLY` to `0` to list re-issues too.
+
 - **Time window:** the last 12 months, up to 10 days ahead of today. It rolls forward by itself, so the oldest month drops off when a new month starts.
 - **Order:** newest release at the top.
 - **Box sets** (trilogies, collections and so on) are split into the individual films, newest 4K release first. This works for box sets from every source; from the backup sources only the set's popular films are added. Titles joined by " / " ("Gremlins / Gremlins 2") are a box set too.
@@ -119,7 +121,7 @@ These are optional. Add any of them under `env:` in `.github/workflows/update.ym
 
 **Weekly digest:** once a week the update posts a comment on the GitHub issue **"Weekly new releases"** listing every title it added to each list that week (it mentions you, so you get a notification). Set `DIGEST_DAYS` to `0` to turn it off.
 
-Every run also writes a short report: open **Actions**, click the run, and read its **Summary**. It shows, for each list, every title **added**, every title **removed and why** (for example *older than the 12-month window*, *no longer listed by its source*, *skipped in fixes.json*, *moved to the 4K list*), and the **full list** in a section you click to open. It also shows anything that **needs attention**, typos that were fixed automatically, and why some backup-source titles weren't added.
+Every run also writes a short report: open **Actions**, click the run, and read its **Summary**. It shows, for each list, every title **added**, every title **removed and why** (for example *older than the 12-month window*, *no longer listed by its source*, *skipped in fixes.json*, *moved to the 4K list*), and the **full list** (with each title's TMDB votes) in a section you click to open. It also shows anything that **needs attention**, typos that were fixed automatically, and why some backup-source titles weren't added.
 
 GitHub also emails you if a run fails. The full log (**Actions → the run → run**) explains what happened:
 
