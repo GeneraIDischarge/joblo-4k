@@ -16,7 +16,7 @@ It runs on its own every day using GitHub Actions. Nothing needs to be changed f
 | What | List | Where it comes from | Rule |
 |---|---|---|---|
 | 4K Blu-ray releases | 4K | **JoBlo** 4K Blu-ray release pages (main source) | Everything JoBlo lists |
-| 4K releases JoBlo missed | 4K | blu-ray.com release calendar, HD Report 4K release dates | Only popular titles (1,000+ TMDB votes) |
+| 4K releases JoBlo missed | 4K | blu-ray.com release calendar, HD Report 4K release dates, releases.com 4K calendar (exact days only) | Only popular titles (1,000+ TMDB votes) |
 | Regular Blu-rays with **no 4K** | Blu-ray (No 4K) | blu-ray.com release calendar | Only popular TV shows (3,000+ votes), and popular movies from this year or last year (3,000+ votes) |
 | Your own additions | 4K | `manual_adds` in `fixes.json` | Always added |
 
@@ -30,7 +30,7 @@ It runs on its own every day using GitHub Actions. Nothing needs to be changed f
 ## How it works
 
 1. Reads JoBlo's 4K Blu-ray release pages for each month in the window. If JoBlo blocks GitHub, it tries backup reader services.
-2. Checks blu-ray.com and HD Report for popular releases JoBlo missed. If HD Report starts a new release-dates page (for example for a new year), the script finds it through the site's search.
+2. Checks blu-ray.com, HD Report and releases.com for popular releases JoBlo missed. JoBlo always stays the main source. releases.com titles listed with only a year, a quarter or "Estimated" are left out. If HD Report starts a new release-dates page (for example for a new year), the script finds it through the site's search.
 3. Matches every title to TMDB to get its IMDb ID. A one-word typo is fixed automatically: it only accepts an almost identical title with the same sequel number, from within a year of the given year if one is known. Anything else is corrected in `fixes.json`.
 4. Updates the MDBList lists, but only if something changed. A day with nothing new uses **no** MDBList API calls. Once a week it also checks the real lists on MDBList (about 2 calls each) and rebuilds one if it was emptied or edited by hand.
 5. Writes a short report on the run's page on GitHub (see below).
@@ -98,7 +98,9 @@ These are optional. Add any of them under `env:` in `.github/workflows/update.ym
 
 ## When something needs attention
 
-Every run writes a short report: open **Actions**, click the run, and read its **Summary**. It shows the new titles in each list, anything that **needs attention**, typos that were fixed automatically, and why some backup-source titles weren't added.
+**Alerts:** when a run finds something that needs you, it opens a GitHub issue called **"MDBList update needs attention"**. You'll get it as a notification (turn on notifications in the GitHub app to see it on your phone). If the problems change, the issue is updated, and you get a comment. Once a run has nothing to report, the issue closes itself.
+
+Every run also writes a short report: open **Actions**, click the run, and read its **Summary**. It shows the new titles in each list, anything that **needs attention**, typos that were fixed automatically, and why some backup-source titles weren't added.
 
 GitHub also emails you if a run fails. The full log (**Actions → the run → run**) explains what happened:
 

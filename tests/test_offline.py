@@ -354,3 +354,43 @@ def test_rolling_window(w):
     import scrape_to_mdblist as s
     assert s.start_date(d(5)) == dt.date(2026, 1, 1)
     assert s.start_date(dt.date(2027, 3, 10)) == dt.date(2026, 4, 1)
+
+
+def test_releases_com_reader_exact_days_only(w):
+    import scrape_to_mdblist as s
+    page = """Title: Upcoming 4K Blu-ray TV series & movies January  2027 - Release Calendar
+Markdown Content:
+# Upcoming 4K Blu-ray TV series & movies January 2027- Next month
+## 11th 11th In 37 days
+[![Image 1](https://cdn.releases.com/img/a.jpg/200)](https://www.releases.com/p/the-social-reckoning)[The Social Reckoning](https://www.releases.com/p/the-social-reckoning)
+4K Blu-ray
+17
+## 26th 26th In 52 days
+[Anticipated![Image 6](https://cdn.releases.com/img/b.jpg/200)](https://www.releases.com/p/clayface)[Clayface](https://www.releases.com/p/clayface)
+4K Blu-ray
+61
+[![Image 7](https://cdn.releases.com/img/c.jpg/200)](https://www.releases.com/p/house-of-the-dragon-season-3)[House of the Dragon Season 3](https://www.releases.com/p/house-of-the-dragon-season-3)
+4K Blu-ray
+## Estimated January 2027 Estimated January 2027 Next month
+[![Image 12](https://cdn.releases.com/img/d.jpg/200)](https://www.releases.com/p/tony)[Tony](https://www.releases.com/p/tony)
+4K Blu-ray
+5
+[Dec •](https://www.releases.com/calendar/x)[Feb 2027](https://www.releases.com/calendar/y)"""
+    got = s.parse_releases(page, 2027, 1)
+    assert got == [(dt.date(2027, 1, 11), "[releases.com] The Social Reckoning"),
+                   (dt.date(2027, 1, 26), "[releases.com] Clayface"),
+                   (dt.date(2027, 1, 26), "[releases.com] House of the Dragon Season 3")]   # 'Tony' (estimated) left out
+
+
+def test_attention_file_for_issue_alerts(w):
+    w.joblo = {f"2026-{m:02d}": [(d(1, m), f"Film {m} (4K)")] for m in range(1, 12)}
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)"), (d(2), "Unknown Thing (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1"), **{f"Film {m}": movie(f"ttM{m}") for m in range(1, 12)}}
+    w.run()
+    assert "Unknown Thing" in (w.tmp / "attention.md").read_text()
+    w.tmdb_db["Unknown Thing"] = movie("tt2")
+    c = w.cache
+    c["Unknown Thing (4K)"]["checked"] = "2026-01-01"     # due for a recheck
+    (w.tmp / "cache.json").write_text(json.dumps(c))
+    w.run()
+    assert (w.tmp / "attention.md").read_text() == ""     # all fine -> the alert issue gets closed

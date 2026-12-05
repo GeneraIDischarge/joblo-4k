@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  issues: write
 concurrency:
   group: update-mdblist
   cancel-in-progress: false
@@ -35,3 +36,25 @@ jobs:
           git commit -m "update cache"
           for i in 1 2 3; do git pull --rebase -X theirs && git push && exit 0; sleep 10; done
           exit 1
+      - name: Open, update or close the "needs attention" issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          TITLE="MDBList update needs attention"
+          if [ ! -f attention.md ]; then echo "This run made no report - issue left as it is"; exit 0; fi
+          num=$(gh issue list --state open --limit 100 --json number,title --jq ".[] | select(.title==\"$TITLE\") | .number" | head -1)
+          if [ -s attention.md ]; then
+            body="$(printf 'The daily update found things that need you. Full report: %s\n\n%s\n\nThis issue closes by itself once a run has nothing to report.' "$RUN_URL" "$(cat attention.md)")"
+            if [ -z "$num" ]; then
+              gh issue create --title "$TITLE" --body "$body"
+            elif [ "$(gh issue view "$num" --json body --jq .body | grep '^- ')" != "$(grep '^- ' attention.md)" ]; then
+              gh issue edit "$num" --body "$body"
+              gh issue comment "$num" --body "The list of problems changed - see the updated description. Run: $RUN_URL"
+            else
+              echo "Same problems as before - issue #$num left as it is"
+            fi
+          elif [ -n "$num" ]; then
+            gh issue close "$num" --comment "All clear on the latest run: $RUN_URL"
+          fi

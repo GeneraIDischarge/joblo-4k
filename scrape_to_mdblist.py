@@ -25,7 +25,8 @@ BLURAY_TAG = "[blu-ray.com] "   # backup source 1: blu-ray.com release calendar 
 HDREPORT_TAG = "[hd-report] "   # backup source 2: HD Report 4K release dates
 HDREPORT_URL = "https://hd-report.com/?p=89423"
 BD_TAG = "[blu-ray.com BD] "   # backup source 3: regular (non-4K) Blu-rays from the same calendar
-EXTRA_TAGS = [BLURAY_TAG, HDREPORT_TAG, BD_TAG]   # priority order; JoBlo always comes first
+RELEASES_TAG = "[releases.com] "   # backup source 4: releases.com 4K calendar (TV series and movies)
+EXTRA_TAGS = [BLURAY_TAG, HDREPORT_TAG, RELEASES_TAG, BD_TAG]   # priority order; JoBlo always comes first
 # Regular Blu-rays are only added when the title has NO 4K release, and only for very popular
 # TV shows and very popular movies from this year or last year (so old catalog reissues stay out).
 BD_SHOW_MIN_VOTES = int(os.environ.get("BD_SHOW_MIN_VOTES", "3000"))
@@ -558,6 +559,49 @@ def bluray_calendar(start, cutoff, this_year=None):
     return out
 
 
+RELEASES_DAY_RE = re.compile(r"^#+\s*(\d{1,2})(?:st|nd|rd|th)\b", re.I)
+RELEASES_TITLE_RE = re.compile(r"\]\(https?://www\.releases\.com/p/[^)\s]*\)\[([^\]]+)\]")
+MONTH_ABBR = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+
+
+def parse_releases(text, year, month):
+    """releases.com month calendar (as text): '## 8th 8th In 3 days' starts a day, then each release is
+    '[image](link)[Title](link)' followed by a '4K Blu-ray' line. Releases under any other heading
+    ('## Estimated January 2027', a bare year or quarter) have no exact day and are left out."""
+    out, day = [], None
+    lines = [l.strip() for l in text.splitlines() if l.strip()]
+    for i, line in enumerate(lines):
+        if line.startswith("#"):
+            m = RELEASES_DAY_RE.match(line)
+            day = int(m.group(1)) if m else None
+            continue
+        t = RELEASES_TITLE_RE.search(line)
+        if not t or not day or i + 1 >= len(lines) or lines[i + 1].lower() != "4k blu-ray":
+            continue
+        try:
+            out.append((dt.date(year, month, day), RELEASES_TAG + html.unescape(t.group(1)).strip()))
+        except ValueError:
+            pass
+    return out
+
+
+def releases_calendar(start, cutoff):
+    """Backup source 4: releases.com's 4K Blu-ray calendar, one month per page (exact days only)."""
+    out = []
+    y, m = start.year, start.month
+    while (y, m) <= (cutoff.year, cutoff.month):
+        url = f"https://www.releases.com/calendar/tv-series_movies_4k-blu-ray/{y}-{MONTH_ABBR[m - 1]}"
+        got = [x for x in parse_releases(reader(url), y, m) if start <= x[0] <= cutoff]
+        print(f"  releases.com {y}-{m:02d}: {len(got)} 4K releases with an exact day")
+        out += got
+        m += 1
+        if m > 12:
+            m, y = 1, y + 1
+        time.sleep(3)
+    out.sort(key=lambda x: x[0], reverse=True)
+    return out
+
+
 def hdreport_pages():
     """HD Report addresses to try: the known page first, then the newest posts their own search
     finds for '4K release dates' (so a new page for a new year is picked up automatically)."""
@@ -837,7 +881,7 @@ def main():
     cache = load(CACHE_FILE, {})
     fixes, manual_adds = load_fixes(cache)
     overrides = {**fixes, **load(OVERRIDE_FILE, {})}
-    found, total, misses = [], 0, 0
+    found, total, misses, unread = [], 0, 0, []
     manual_titles = {t for _, t in manual_adds}
     for year, month, url in reversed(list(month_urls(start, cutoff))):   # newest month first
         print(url)
@@ -858,19 +902,23 @@ def main():
                 REPORT["notes"].append(f"JoBlo {prefix} couldn't be read today, so the titles saved last time were used.")
                 items = old
             elif (year, month) <= (today.year, today.month):     # an empty future month is normal
-                REPORT["attention"].append(f"JoBlo {prefix} couldn't be read and nothing was saved for it yet.")
+                unread.append(prefix)
         total += len(items)
         print("  ->", len(items), "titles | running total:", total)
         found += items
         time.sleep(1)
+    if unread and total:
+        REPORT["attention"].append("JoBlo couldn't be read for " + ", ".join(sorted(unread)) +
+                                   " and nothing was saved for those months yet.")
     if total == 0:
         print("JoBlo gave nothing this time - carrying on with the backup sources.")
-        REPORT["attention"].append("JoBlo couldn't be read at all, so only blu-ray.com and HD Report were used "
+        REPORT["attention"].append("JoBlo couldn't be read at all, so only the backup sources (blu-ray.com, HD Report, releases.com) were used "
                                    "(popular titles only). JoBlo-only titles will come back when JoBlo can be read.")
 
-    print("Checking blu-ray.com and HD Report for popular releases JoBlo missed (4K, plus shows and big movies on regular Blu-ray)...")
+    print("Checking blu-ray.com, HD Report and releases.com for popular releases JoBlo missed (4K, plus shows and big movies on regular Blu-ray)...")
     for name, fn, tags in (("blu-ray.com", lambda: bluray_calendar(start, cutoff, today.year), (BLURAY_TAG, BD_TAG)),
-                           ("hd-report", lambda: hdreport(start, cutoff), (HDREPORT_TAG,))):
+                           ("hd-report", lambda: hdreport(start, cutoff), (HDREPORT_TAG,)),
+                           ("releases.com", lambda: releases_calendar(start, cutoff), (RELEASES_TAG,))):
         try:
             got = fn()
         except Exception as e:
@@ -1150,6 +1198,8 @@ def write_summary(today, start, cutoff, results, skipped):
         out += [f"- {n} × {reason}" for reason, n in sorted(skipped.items(), key=lambda x: -x[1])] + [""]
     text = "\n".join(out)
     print("\n" + text)
+    with open(os.environ.get("ATTENTION_FILE", "attention.md"), "w", encoding="utf-8") as f:
+        f.write("".join(f"- {x}\n" for x in REPORT["attention"]))   # empty file = all fine
     path = os.environ.get("GITHUB_STEP_SUMMARY")
     if path:
         with open(path, "a", encoding="utf-8") as f:
