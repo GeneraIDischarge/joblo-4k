@@ -24,9 +24,9 @@ HDREPORT_TAG = "[hd-report] "   # backup source 2: HD Report 4K release dates
 HDREPORT_URL = "https://hd-report.com/?p=89423"
 BD_TAG = "[blu-ray.com BD] "   # backup source 3: regular (non-4K) Blu-rays from the same calendar
 EXTRA_TAGS = [BLURAY_TAG, HDREPORT_TAG, BD_TAG]   # priority order; JoBlo always comes first
-# Regular Blu-rays (no 4K) are only added for TV shows that are reasonably well known and for
-# very popular movies from this year or last year (so old catalog reissues stay out).
-BD_SHOW_MIN_VOTES = int(os.environ.get("BD_SHOW_MIN_VOTES", "300"))
+# Regular Blu-rays are only added when the title has NO 4K release, and only for very popular
+# TV shows and very popular movies from this year or last year (so old catalog reissues stay out).
+BD_SHOW_MIN_VOTES = int(os.environ.get("BD_SHOW_MIN_VOTES", "5000"))
 BD_MOVIE_MIN_VOTES = int(os.environ.get("BD_MOVIE_MIN_VOTES", "5000"))
 # Releases you add yourself: ("YYYY-MM-DD", "Title (year)"). Treated exactly like a JoBlo listing.
 MANUAL_ADDS = [
@@ -658,6 +658,18 @@ def is_extra(raw):
     return any(raw.startswith(t) for t in EXTRA_TAGS)
 
 
+def has_4k(film):
+    """True if TMDB's disc release notes show a 4K / UHD release of this movie anywhere."""
+    try:
+        for country in tmdb(f"movie/{film['tmdb']}/release_dates").get("results", []):
+            for r in country.get("release_dates", []):
+                if r.get("type") == 5 and re.search(r"4k|uhd|ultra hd", (r.get("note") or "").lower()):
+                    return True
+    except Exception:
+        pass
+    return False
+
+
 def min_votes(raw, entry):
     """How many TMDB votes a backup-source title needs before it is added."""
     if raw.startswith(BD_TAG):
@@ -879,6 +891,8 @@ def main():
                         elif (raw.startswith(BD_TAG) and entry["type"] == "movie"
                               and int(entry.get("year") or 0) < today.year - 1):
                             entry = {"v": MATCH_VERSION, "unused": "older movie on regular Blu-ray"}
+                        elif raw.startswith(BD_TAG) and entry["type"] == "movie" and has_4k(entry):
+                            entry = {"v": MATCH_VERSION, "unused": "already has a 4K release"}
                         else:
                             print("  extra from", raw.split("]")[0][1:] + ":", repr(title), "->", entry["matched"], entry["imdb"])
                         cache[raw] = entry
