@@ -1135,41 +1135,6 @@ def main():
         joblo[url] = scrape_month(year, url)
         print("  ->", len(joblo[url]), "titles")
         time.sleep(1)
-    for year, month, url in months:
-        items = joblo[url]
-        if not items:
-            prefix = f"{year}-{month:02d}"
-            old = [(dt.date.fromisoformat(v["date"]), k) for k, v in cache.items()
-                   if not k.startswith("__") and not is_extra(k) and k not in manual_titles
-                   and isinstance(v, dict) and str(v.get("date", "")).startswith(prefix)]
-            old.sort(key=lambda x: x[0])
-            if old:
-                print("  0 titles this time - keeping", len(old), "items already saved for this month")
-                REPORT["notes"].append(f"JoBlo {prefix} couldn't be read today, so the titles saved last time were used.")
-                items = old
-            else:
-                if (year, month) <= (today.year, today.month):     # an empty future month is normal
-                    unread.append(prefix)
-        total += len(items)
-        found += items
-    print("JoBlo:", total, "titles")
-    if unread and total:          # JoBlo blocks GitHub much of the time: normal, the backups stand in
-        REPORT["notes"].append("JoBlo couldn't be read for " + ", ".join(sorted(unread)) +
-                               ", so the backup sources stood in for those months.")
-    if total == 0:
-        print("JoBlo gave nothing this time - carrying on with the backup sources.")
-        since = cache.setdefault(JOBLO_DOWN, today.isoformat())
-        days = (today - dt.date.fromisoformat(since)).days + 1
-        msg = (f"JoBlo couldn't be read at all (day {days} in a row), so only the backup sources (physicalmedia.news, "
-               "blu-ray.com, releases.com, HD Report) were used. JoBlo-only titles come back when JoBlo can be read.")
-        if days >= JOBLO_ALERT_DAYS:
-            REPORT["attention"].append(f"JoBlo hasn't been readable at all since {since} ({JOBLO_ALERT_DAYS}+ days). The "
-                                       "backups are covering, but it may have changed its pages or blocked GitHub for good.")
-        else:
-            REPORT["notes"].append(msg)
-    else:
-        cache.pop(JOBLO_DOWN, None)
-
     print("Checking physicalmedia.news, blu-ray.com, releases.com and HD Report for popular releases JoBlo missed (4K, plus shows and big movies on regular Blu-ray)...")
     for name, fn, tags in (("physicalmedia.news", lambda: physicalmedia(start, cutoff), (PMN_TAG, PMN_BD_TAG)),
                            ("blu-ray.com", lambda: bluray_calendar(start, cutoff), (BLURAY_TAG, BD_TAG)),
@@ -1207,6 +1172,51 @@ def main():
                 print(f"  {name}: nothing this time - keeping {len(got)} titles from the last run")
                 REPORT["notes"].append(f"{name} couldn't be read today, so its titles from last time were used.")
         found += got
+    # JoBlo lets some requests through and refuses others, so the months it refused get one more try now,
+    # a few minutes later (the backups took that long). Same request, nothing else: its block isn't worked around.
+    again = [(y, m, u) for y, m, u in months if not joblo[u] and (y, m) <= (today.year, today.month)]
+    if again:
+        print(f"JoBlo: trying the {len(again)} unread months once more...")
+    for year, _, url in again:
+        print(url)
+        joblo[url] = scrape_month(year, url)
+        print("  ->", len(joblo[url]), "titles")
+        time.sleep(1)
+    for year, month, url in months:
+        items = joblo[url]
+        if not items:
+            prefix = f"{year}-{month:02d}"
+            old = [(dt.date.fromisoformat(v["date"]), k) for k, v in cache.items()
+                   if not k.startswith("__") and not is_extra(k) and k not in manual_titles
+                   and isinstance(v, dict) and str(v.get("date", "")).startswith(prefix)]
+            old.sort(key=lambda x: x[0])
+            if old:
+                print("  0 titles this time - keeping", len(old), "items already saved for this month")
+                REPORT["notes"].append(f"JoBlo {prefix} couldn't be read today, so the titles saved last time were used.")
+                items = old
+            else:
+                if (year, month) <= (today.year, today.month):     # an empty future month is normal
+                    unread.append(prefix)
+        total += len(items)
+        found += items
+    print("JoBlo:", total, "titles")
+    if unread and total:          # JoBlo blocks GitHub much of the time: normal, the backups stand in
+        REPORT["notes"].append("JoBlo couldn't be read for " + ", ".join(sorted(unread)) +
+                               ", so the backup sources stood in for those months.")
+    if total == 0:
+        print("JoBlo gave nothing this time - carrying on with the backup sources.")
+        since = cache.setdefault(JOBLO_DOWN, today.isoformat())
+        days = (today - dt.date.fromisoformat(since)).days + 1
+        msg = (f"JoBlo couldn't be read at all (day {days} in a row), so only the backup sources (physicalmedia.news, "
+               "blu-ray.com, releases.com, HD Report) were used. JoBlo-only titles come back when JoBlo can be read.")
+        if days >= JOBLO_ALERT_DAYS:
+            REPORT["attention"].append(f"JoBlo hasn't been readable at all since {since} ({JOBLO_ALERT_DAYS}+ days). The "
+                                       "backups are covering, but it may have changed its pages or blocked GitHub for good.")
+        else:
+            REPORT["notes"].append(msg)
+    else:
+        cache.pop(JOBLO_DOWN, None)
+
     found = [(d, t) for d, t in found if start <= d <= cutoff]
     if not found:
         sys.exit("Found 0 releases from every source - the lists were NOT changed. The next run tries again.")

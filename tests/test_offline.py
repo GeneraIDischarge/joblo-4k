@@ -329,20 +329,24 @@ def test_every_source_empty_leaves_lists_alone(w):
     assert "Found 0 releases" in w.exit and w.ids("1") == ["ttKEEP"]
 
 
-def test_joblo_every_month_is_always_tried_once(w):
+def test_joblo_every_month_is_tried_and_refused_months_once_more_later(w):
     w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
     w.joblo["2026-06"] = [(dt.date(2026, 6, 9), "Heat (4K)")]
-    w.tmdb_db = {"Alien": movie("tt1"), "Heat": movie("tt2")}
+    w.tmdb_db = {"Alien": movie("tt1"), "Heat": movie("tt2"), "Ran": movie("tt3")}
     asked = []
 
-    def flaky(y, u):                       # every month but Dec and Jun refused
+    def flaky(y, u):                       # Dec and Jun read; March only on the second try; the rest refused
         m = u.split("new-movies/")[1][:7].replace("/", "-")
         asked.append(m)
+        if m == "2026-03" and asked.count(m) == 2:
+            return [(dt.date(2026, 3, 3), "Ran (4K)")]
         return w.joblo.get(m, [])
     w.run_hook = lambda s: w.mp.setattr(s, "scrape_month", flaky)
     w.run()
-    assert len(asked) == 12 and len(set(asked)) == 12      # never gives up early, never asks a month twice
-    assert w.ids("1") == ["tt1", "tt2"]
+    assert len(set(asked)) == 12                           # never gives up early
+    assert asked.count("2026-12") == 1 and asked.count("2026-06") == 1   # a month that was read: asked once
+    assert all(asked.count(m) == 2 for m in set(asked) - {"2026-12", "2026-06"})   # refused: one more try, no more
+    assert w.ids("1") == ["tt1", "tt2", "tt3"]             # March came through on its second try
 
 
 def test_scrape_month_reader_retries_once_after_security_check(w):
@@ -366,7 +370,7 @@ def test_joblo_refusing_keeps_cached_titles(w):
     asked = []
     w.run_hook = lambda s: w.mp.setattr(s, "scrape_month", lambda y, u: asked.append(u) or [])
     w.run()
-    assert len(set(asked)) == 12 and len(asked) == 12      # every month tried, each once
+    assert len(set(asked)) == 12 and len(asked) == 24      # every month tried, refused ones once more
     assert len(w.ids("1")) == 30          # December's titles kept from the last run
 
 
