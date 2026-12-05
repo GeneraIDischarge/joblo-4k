@@ -949,16 +949,26 @@ def main():
     cache = load(CACHE_FILE, {})
     fixes, manual_adds = load_fixes(cache)
     overrides = {**fixes, **load(OVERRIDE_FILE, {})}
-    found, total, misses, unread = [], 0, 0, []
+    found, total, unread = [], 0, []
     manual_titles = {t for _, t in manual_adds}
-    for year, month, url in reversed(list(month_urls(start, cutoff))):   # newest month first
+    months = list(reversed(list(month_urls(start, cutoff))))   # newest month first
+    got = {}
+    for year, month, url in months:                    # JoBlo is the main source: every month is always tried
         print(url)
-        if misses >= 2:                                # JoBlo is refusing us today: don't keep asking
-            print("  skipped - JoBlo gave nothing for the two newest months, using saved titles")
-            items = []
-        else:
-            items = scrape_month(year, url)
-            misses = 0 if items else misses + 1
+        got[url] = scrape_month(year, url)
+        print("  ->", len(got[url]), "titles")
+        time.sleep(1)
+    retry = [(y, m, u) for y, m, u in months if not got[u] and (y, m) <= (today.year, today.month)]
+    if retry:                                          # JoBlo's access comes and goes: a second try for the missed months
+        print("Trying JoBlo again for", len(retry), "month(s) it didn't give the first time...")
+        time.sleep(20)
+        for year, month, url in retry:
+            print(url)
+            got[url] = scrape_month(year, url)
+            print("  ->", len(got[url]), "titles")
+            time.sleep(1)
+    for year, month, url in months:
+        items = got[url]
         if not items:
             prefix = f"{year}-{month:02d}"
             old = [(dt.date.fromisoformat(v["date"]), k) for k, v in cache.items()
@@ -972,9 +982,8 @@ def main():
             elif (year, month) <= (today.year, today.month):     # an empty future month is normal
                 unread.append(prefix)
         total += len(items)
-        print("  ->", len(items), "titles | running total:", total)
         found += items
-        time.sleep(1)
+    print("JoBlo:", total, "titles")
     if unread and total:
         REPORT["attention"].append("JoBlo couldn't be read for " + ", ".join(sorted(unread)) +
                                    " and nothing was saved for those months yet.")

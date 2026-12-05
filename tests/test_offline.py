@@ -236,7 +236,26 @@ def test_every_source_empty_leaves_lists_alone(w):
     assert "Found 0 releases" in w.exit and w.ids("1") == ["ttKEEP"]
 
 
-def test_joblo_refusing_is_not_asked_again_and_cached_titles_are_kept(w):
+def test_joblo_every_month_is_always_tried_and_missed_months_get_a_second_try(w):
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.joblo["2026-06"] = [(dt.date(2026, 6, 9), "Heat (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1"), "Heat": movie("tt2"), "Ran": movie("tt3")}
+    asked = []
+
+    def flaky(y, u):                       # Nov and Oct refused; Sep refused first, then works on the second try
+        m = u.split("new-movies/")[1][:7].replace("/", "-")
+        asked.append(m)
+        if m == "2026-09" and asked.count(m) == 2:
+            return [(dt.date(2026, 9, 2), "Ran (4K)")]
+        return w.joblo.get(m, [])
+    w.run_hook = lambda s: w.mp.setattr(s, "scrape_month", flaky)
+    w.run()
+    assert "2026-06" in asked and "2026-01" in asked      # never gives up after a couple of refused months
+    assert asked.count("2026-09") == 2
+    assert w.ids("1") == ["tt1", "tt3", "tt2"]
+
+
+def test_joblo_refusing_keeps_cached_titles(w):
     w.joblo["2026-12"] = [(d(1 + i % 4), f"Film {i} (4K)") for i in range(30)]
     w.tmdb_db = {f"Film {i}": movie(f"tt{i:03d}") for i in range(30)}
     w.run()
@@ -245,7 +264,7 @@ def test_joblo_refusing_is_not_asked_again_and_cached_titles_are_kept(w):
     asked = []
     w.run_hook = lambda s: w.mp.setattr(s, "scrape_month", lambda y, u: asked.append(u) or [])
     w.run()
-    assert len(asked) == 2                # Dec and Nov refused -> older months aren't asked
+    assert len(set(asked)) == 12 and all(asked.count(m) == 2 for m in set(asked))   # every month, tried twice
     assert len(w.ids("1")) == 30          # December's titles kept from the last run
 
 
