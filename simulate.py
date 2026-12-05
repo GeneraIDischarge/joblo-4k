@@ -66,8 +66,6 @@ def simulate(out_path="simulation.md"):
     os.environ["MDBLIST_API_KEY"] = "simulated"
     os.environ["ADD_DELAY"] = "0"
     os.environ["ATTENTION_FILE"] = os.path.join(work, "attention.md")
-    os.environ["DIGEST_FILE"] = os.path.join(work, "digest.md")
-    os.environ["DIGEST_NOW"] = "1"                 # show what the weekly digest (with "coming up") would say
     summary_file = os.environ.pop("GITHUB_STEP_SUMMARY", None)   # we write our own, fuller page
     sys.path.insert(0, here)
     import scrape_to_mdblist as s
@@ -171,14 +169,6 @@ def simulate(out_path="simulation.md"):
     out += [f"## Left out — {len(left)} titles", "", "| Reason | Title |", "|---|---|"]
     out += [f"| {r} | {t.replace('|', '/')} |" for r, t in left]
     out.append("")
-    try:
-        digest = open(os.path.join(work, "digest.md"), encoding="utf-8").read()
-    except OSError:
-        digest = ""
-    if digest:
-        out += ["# Weekly digest preview", "",
-                "What the weekly GitHub notification would say (this run's additions are the whole first fill).", "",
-                digest.replace("## ", "### "), ""]
     attention = s.REPORT["attention"]
     if attention:
         out += ["## Would need attention", ""] + [f"- {x}" for x in dict.fromkeys(attention)] + [""]

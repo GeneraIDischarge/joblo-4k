@@ -59,11 +59,8 @@ ARCHIVE_EVER = "__archive_ever__"
 HIST4K = "__4k_history__"
 JOBLO_DOWN = "__joblo_down_since__"   # first day of the current run of days JoBlo gave nothing at all
 SOURCE_ZERO = "__source_zero__"       # backup source -> runs in a row it gave nothing
-DIGEST = "__digest__"                 # titles added since the last weekly digest
 JOBLO_ALERT_DAYS = int(os.environ.get("JOBLO_ALERT_DAYS", "14"))   # alert only when JoBlo is unreadable this long
 SOURCE_ALERT_RUNS = int(os.environ.get("SOURCE_ALERT_RUNS", "3"))  # alert when a backup gives nothing this many runs
-DIGEST_DAYS = int(os.environ.get("DIGEST_DAYS", "7"))
-UPCOMING_DAYS = int(os.environ.get("UPCOMING_DAYS", "30"))   # the digest's "coming up" section looks this far ahead
 FIRST_4K_ONLY = os.environ.get("FIRST_4K_ONLY", "1") == "1"   # Latest 4K: first-time 4K releases only, no re-issues
 REISSUE_GRACE_DAYS = int(os.environ.get("REISSUE_GRACE_DAYS", "60"))   # sources' dates may differ by this much            # every title the 12-month 4K list has held, so it moves to the all-time list later     # every title the all-time list has held (to tell new titles from re-added ones)
 VERIFIED = "__verified__"
@@ -1520,46 +1517,6 @@ def main():
             return "now matched to a different title (fixed match)"
         return "listed by another source or under another title"
 
-    def coming_up():
-        """For the weekly digest: popular, English releases due in the next UPCOMING_DAYS days (after the lists'
-        own look-ahead), from the backup sources, under the same rules as the lists."""
-        end = today + dt.timedelta(days=UPCOMING_DAYS)
-        frm = cutoff + dt.timedelta(days=1)
-        print(f"Coming up ({frm} to {end}) for the weekly digest...")
-        got = []
-        for fn in (lambda: physicalmedia(frm, end), lambda: bluray_calendar(frm, end, today.year),
-                   lambda: releases_calendar(frm, end), lambda: hdreport(frm, end)):
-            try:
-                got += [(d, r) for d, r in fn() if frm <= d <= end]
-            except Exception as e:
-                print("  a source failed:", e)
-        got.sort(key=lambda x: (x[0], next((i for i, t in enumerate(EXTRA_TAGS) if x[1].startswith(t)), 0)))
-        report, errs = copy.deepcopy(REPORT), errors["tmdb"]
-        prefetch(got, cache, overrides, today)
-        rows, seen_up = [], set()
-        for d, raw in got:
-            entry = resolve(d, raw)
-            if not entry:
-                continue
-            films = entry.get("films") or [entry]
-            for f in films:
-                key = (f["imdb"], is_bd(raw))
-                if (key in seen_up or f.get("anime") or not_english(f)
-                        or (f.get("votes") or 0) < min_votes(raw, f, d.isoformat())):
-                    continue
-                if is_bd(raw) and (known_4k(raw, f, keys4k, imdbs4k) or (f["imdb"], False) in seen_up):
-                    continue
-                seen_up.add(key)
-                name = f"{f.get('matched')} ({f.get('year')})" if f.get("year") else f.get("matched")
-                kind = ("Blu-ray" if is_bd(raw) else
-                        "4K new edition" if f.get("type") == "movie" and f["imdb"] in first and first[f["imdb"]][0] < d.isoformat()
-                        else "4K")
-                rows.append((d.isoformat(), kind, name))
-        errors["tmdb"] = errs
-        REPORT.clear()
-        REPORT.update(report)
-        return rows
-
     removed = {}
     for label, key in (("4K", SYNCED), ("Blu-ray (no 4K)", SYNCED_BD)):
         removed[label] = [(was.get(e["imdb"], ("", "", e["imdb"]))[1], was.get(e["imdb"], ("", "", e["imdb"]))[2],
@@ -1613,13 +1570,6 @@ def main():
             if status == "missing":
                 status = f"skipped: create a static list named '{ARCHIVE_LIST_NAME}' on mdblist.com to use it"
             archive = (status, added, len(cache.get(SYNCED_ARCHIVE, [])))
-    upcoming = []
-    if digest_due(cache, today):
-        try:
-            upcoming = coming_up()
-        except Exception as e:                      # never let the digest's extra section break a run
-            print("  coming-up list skipped:", e)
-    write_digest(cache, today, results, archive, upcoming)
     write_summary(today, start, cutoff, results, skipped, archive)
     if stopped:
         sys.exit("MDBList add/remove failed - see the MDBList lines above. " + LIMIT_HELP)
@@ -1773,63 +1723,6 @@ def sync_archive(cache, today, name, fixed_id, wanted):
     checked[SYNCED_ARCHIVE] = today.isoformat()
     save(cache)
     return ("changed" if added or reorder else "same"), added
-
-
-def digest_due(cache, today):
-    """True on the run that writes the weekly digest."""
-    dg = cache.get(DIGEST)
-    if os.environ.get("DIGEST_NOW") == "1":
-        return True
-    return DIGEST_DAYS > 0 and bool(dg) and (today - dt.date.fromisoformat(dg["since"])).days >= DIGEST_DAYS
-
-
-def plain(title):
-    """A title as people read it: no source tag."""
-    return title.split("] ", 1)[1] if title.startswith("[") and "] " in title else title
-
-
-def write_digest(cache, today, results, archive, upcoming=None):
-    """Collect every title added to a list; once a week write digest.md (the workflow posts it to the
-    'Weekly new releases' issue, which notifies you). An empty digest.md means nothing to post today."""
-    dg = cache.setdefault(DIGEST, {"since": today.isoformat(), "items": []})
-    keys = {"4K": SYNCED, "Blu-ray (no 4K)": SYNCED_BD}
-    for label, name, status, want, before, gone in results:
-        now_in = {e["imdb"] for e in cache.get(keys.get(label, ""), [])}     # really in the list now (also after
-        dg["items"] += [[label, e["date"], e["title"]] for e in want         # a run that ran out of calls part way)
-                        if e["imdb"] in now_in and e["imdb"] not in before]
-    if archive and archive[1]:
-        dg["items"] += [["All-time 4K", e["date"], e["title"]] for e in archive[1]]
-    text = ""
-    if DIGEST_DAYS <= 0:                             # digest turned off
-        dg["items"] = []
-    elif digest_due(cache, today):
-        out = []
-        if dg["items"]:
-            out += [f"## New releases added {dg['since']} to {today}", ""]
-            for label in ("4K", "Blu-ray (no 4K)", "All-time 4K"):
-                rows = sorted({(d, t) for lab, d, t in dg["items"] if lab == label}, reverse=True)
-                if rows:
-                    head = {"4K": "Latest 4K Blu-ray", "Blu-ray (no 4K)": "Latest Blu-ray (no 4K)",
-                            "All-time 4K": "All-time 4K (moved in or newly found)"}[label]
-                    out += [f"**{head} — {len(rows)}**", ""] + [f"- {d} — {plain(t)}" for d, t in rows[:60]]
-                    if len(rows) > 60:
-                        out.append(f"- …and {len(rows) - 60} more")
-                    out.append("")
-        if upcoming:
-            out += [f"## Coming up in the next {UPCOMING_DAYS} days", ""]
-            for kind, head in (("4K", "New to 4K"), ("4K new edition", "New 4K editions (already out on 4K before)"),
-                               ("Blu-ray", "Blu-ray (no 4K)")):
-                rows = [(d, n) for d, k, n in upcoming if k == kind]
-                if rows:
-                    out += [f"**{head} — {len(rows)}**", ""] + [f"- {d} — {n}" for d, n in rows[:60]]
-                    if len(rows) > 60:
-                        out.append(f"- …and {len(rows) - 60} more")
-                    out.append("")
-        text = "\n".join(out)
-        cache[DIGEST] = {"since": today.isoformat(), "items": []}
-    with open(os.environ.get("DIGEST_FILE", "digest.md"), "w", encoding="utf-8") as f:
-        f.write(text)
-    save(cache)
 
 
 def votes_txt(e):

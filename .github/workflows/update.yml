@@ -64,17 +64,3 @@ jobs:
           elif [ -n "$num" ]; then
             gh issue close "$num" --comment "All clear on the latest run: $RUN_URL"
           fi
-      - name: Post the weekly new-releases digest
-        if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
-          OWNER: ${{ github.repository_owner }}
-        run: |
-          if [ ! -s digest.md ]; then echo "No digest this run"; exit 0; fi
-          TITLE="Weekly new releases"
-          num=$(gh issue list --state open --limit 100 --json number,title --jq ".[] | select(.title==\"$TITLE\") | .number" | head -1)
-          if [ -z "$num" ]; then
-            gh issue create --title "$TITLE" --body "Each week the daily update posts a comment here listing the titles it added to your MDBList lists. To turn the digest off, add DIGEST_DAYS: 0 to the update step's env in .github/workflows/update.yml."
-            num=$(gh issue list --state open --limit 100 --json number,title --jq ".[] | select(.title==\"$TITLE\") | .number" | head -1)
-          fi
-          gh issue comment "$num" --body "$(printf '@%s\n\n%s' "$OWNER" "$(cat digest.md)")"

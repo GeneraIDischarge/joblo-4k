@@ -271,58 +271,6 @@ def test_a_backup_site_giving_nothing_three_runs_in_a_row_is_an_alert(w):
     assert "blu-ray.com has given" not in attention()
 
 
-def test_weekly_digest_lists_what_was_added(w):
-    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
-    w.tmdb_db = {"Alien": movie("tt1"), "Heat": movie("tt2", year=1995), "Buddy": movie("ttBUD", votes=341, year=2026)}
-    digest = lambda: (w.tmp / "digest.md").read_text()
-    w.run(today="2026-12-05")
-    assert digest() == ""                                      # a week hasn't passed yet
-    w.joblo["2026-12"].append((d(8), "Heat (4K)"))
-    w.pmn = "<h3>Dec 08, 2026</h3><ul><li>Buddy (2026) – Well Go USA</li></ul>"
-    w.run(today="2026-12-09")
-    assert digest() == ""
-    w.run(today="2026-12-12")                                  # a week on: one post with everything added
-    text = digest()
-    assert "Alien (4K)" in text and "Heat (4K)" in text and "Buddy (2026)" in text
-    assert text.index("Latest 4K") < text.index("Latest Blu-ray (no 4K)")
-    w.run(today="2026-12-13")
-    assert digest() == ""                                      # posted once, then starts collecting again
-
-
-def test_weekly_digest_has_a_coming_up_section(w):
-    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
-    w.calendar = [("Heat 4K", "1995", "2019-05-14"),                       # Heat already out on 4K
-                  ("Future Hit 4K", "2026", "2027-01-05"), ("Heat 4K", "1995", "2027-01-06"),
-                  ("Future Show: Season One", "2026", "2027-01-07"), ("Obscure Future 4K", "2026", "2027-01-08"),
-                  ("Way Later 4K", "2026", "2027-03-01")]
-    w.tmdb_db = {"Alien": movie("tt1"), "Heat": movie("ttH", year=1995), "Future Hit": movie("ttF", year=2026),
-                 "Future Show": show("ttS"), "Obscure Future": movie("ttO", votes=20, year=2026),
-                 "Way Later": movie("ttW", year=2026)}
-    w.run(today="2026-12-05")
-    w.run(today="2026-12-12")                                  # digest day
-    text = (w.tmp / "digest.md").read_text()
-    up = text.split("Coming up")[1]
-    assert "Future Hit (2026)" in up.split("New 4K editions")[0]          # new to 4K
-    assert "Heat (1995)" in up.split("New 4K editions")[1]                # a new edition of an earlier 4K
-    assert "Future Show" in up.split("Blu-ray (no 4K)")[1]
-    assert "Obscure Future" not in up and "Way Later" not in up           # unpopular / beyond 30 days
-    assert "ttF" not in w.ids("1")                                        # coming-up titles never enter the lists early
-
-
-def test_digest_keeps_titles_added_by_a_run_that_ran_out_of_calls(w):
-    w.joblo["2026-12"] = [(d(i), f"Film {i} (4K)") for i in range(1, 6)]
-    w.tmdb_db = {f"Film {i}": movie(f"tt{i}") for i in range(1, 6)}
-    w.mp.setenv("ADD_BATCH", "2")
-    w.limit = 3                                                # the first run stops part way
-    w.run(today="2026-12-05")
-    assert 0 < len(w.ids("1")) < 5
-    w.limit = 10 ** 9
-    w.run(today="2026-12-06")
-    w.run(today="2026-12-12")
-    text = (w.tmp / "digest.md").read_text()
-    assert all(f"Film {i} (4K)" in text for i in range(1, 6))  # every title, including those from the cut-short run
-
-
 def test_latest_4k_is_first_time_4k_releases_only(w):
     w.have = {"1", "2", "3"}
     w.calendar = [("Heat 4K", "1995", "2019-05-14"),                     # Heat was first on 4K in 2019
