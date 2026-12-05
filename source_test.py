@@ -22,6 +22,9 @@ CANDIDATES = [
     ("The Digital Bits - 4K release list", "https://thedigitalbits.com/tag/the-4k-ultra-hd-release-list"),
     ("Home Theater Forum - pre-orders", "https://www.hometheaterforum.com/articles/amazon-pre-orders/"),
     ("HD Report - 4K release dates (old address)", "https://hd-report.com/4k-ultra-hd-blu-ray-release-dates"),
+    ("HighDefDiscNews - upcoming 4K list (by date)", "https://highdefdiscnews.com/upcoming-4k-uhd-blu-ray-releases"),
+    ("blu-ray.com - This Week on Blu-ray (news)", "https://m.blu-ray.com/news/newsitem.php?id=37443"),
+    ("High-Def Digest - news (weekly 4K shopping guides)", "https://www.highdefdigest.com/news/"),
     ("HMV - 4K pre-orders", "https://hmv.com/store/film-tv/blu-ray-4k-ultra-hd-pre-orders?sort=ReleasedDateOrder%20asc"),
 ]
 # A title we know is out on Dec 8, 2026 - a good source should mention it.
