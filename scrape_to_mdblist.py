@@ -1,5 +1,5 @@
 """JoBlo 4K Blu-ray pages -> TMDB match -> MDBList static list, NEWEST FIRST.
-Covers START_MONTH up to LOOKAHEAD_DAYS days ahead of today. When anything changes,
+Covers the last MONTHS_BACK months (rolling, default 12) up to LOOKAHEAD_DAYS days ahead of today. When anything changes,
 the list is cleared and re-added newest -> oldest so the order is stored in the list itself."""
 import os, re, json, sys, time, html, datetime as dt
 import requests
@@ -8,7 +8,10 @@ from bs4 import BeautifulSoup
 TMDB_KEY = os.environ["TMDB_API_KEY"]
 MDB_KEY = os.environ["MDBLIST_API_KEY"]
 LIST_NAME = os.environ.get("MDBLIST_LIST_NAME", "Latest 4K Blu-ray Releases")
-START = os.environ.get("START_MONTH", "2026-01")
+# The list covers a rolling window: this month and the MONTHS_BACK-1 months before it, so it never
+# needs changing for a new year. Set START_MONTH (e.g. "2026-01") only to force a fixed start.
+MONTHS_BACK = max(1, int(os.environ.get("MONTHS_BACK", "12")))
+START = os.environ.get("START_MONTH", "")
 LOOKAHEAD_DAYS = int(os.environ.get("LOOKAHEAD_DAYS", "10"))
 ADD_DELAY = float(os.environ.get("ADD_DELAY", "1.1"))
 # How many titles go into ONE MDBList call. Each call counts once against your daily
@@ -27,6 +30,7 @@ MANUAL_ADDS = [
 
 CACHE_FILE, OVERRIDE_FILE = "cache.json", "overrides.json"
 SYNCED = "__synced__"
+LAST_RUN = "__last_run__"   # changes every run, so every run commits and GitHub keeps the schedule on
 MDB = "https://api.mdblist.com"
 BROWSER = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
@@ -135,8 +139,17 @@ def save(cache):
         json.dump(cache, f, indent=2, ensure_ascii=False)
 
 
-def month_urls(cutoff):
-    y, m = map(int, START.split("-"))
+def start_date(today):
+    """First day of the oldest month in the window."""
+    if START:
+        y, m = map(int, START.split("-"))
+        return dt.date(y, m, 1)
+    n = today.year * 12 + today.month - 1 - (MONTHS_BACK - 1)
+    return dt.date(n // 12, n % 12 + 1, 1)
+
+
+def month_urls(start, cutoff):
+    y, m = start.year, start.month
     while (y, m) <= (cutoff.year, cutoff.month):
         yield y, m, f"https://www.joblo.com/new-movies/{y}/{m:02d}/4k-blu-ray/date/"
         m += 1
@@ -554,13 +567,41 @@ def bluray_calendar(start, cutoff):
     return dedupe(out)
 
 
+def hdreport_pages():
+    """HD Report addresses to try: the known page first, then the newest posts their own search
+    finds for '4K release dates' (so a new page for a new year is picked up automatically)."""
+    urls = [HDREPORT_URL]
+    code, text = fetch("https://hd-report.com/wp-json/wp/v2/posts?search=4k%20release%20dates"
+                       "&per_page=10&orderby=date&_fields=link,title", BROWSER)
+    try:
+        for post in (json.loads(text) if code == 200 else []):
+            name = html.unescape((post.get("title") or {}).get("rendered", "")).lower()
+            if "4k" in name and "release" in name and post.get("link") not in urls:
+                urls.append(post["link"])
+    except Exception:
+        pass
+    return urls[:4]
+
+
 def hdreport(start, cutoff):
-    """Backup source 2: HD Report's 4K release dates. Each day is a heading <h3>Dec. 8, 2026</h3>
-    followed by <li><strong>Title (year)</strong> ...</li> lines. A release marked 'pushed to <date>'
-    uses its new date; anything before the first day heading (the pre-order list) is ignored."""
-    code, page = fetch(HDREPORT_URL, BROWSER)
+    """Backup source 2: HD Report's 4K release dates, combined from every release-dates page found."""
+    out = []
+    for url in hdreport_pages():
+        code, page = fetch(url, BROWSER)
+        got = parse_hdreport(page if code == 200 else "", start, cutoff)
+        print(f"  hd-report: {url} status {code}, {len(got)} 4K releases in range")
+        out += got
+        time.sleep(2)
+    out.sort(key=lambda x: x[0], reverse=True)     # same film on two pages: newest date wins
+    return dedupe(out)
+
+
+def parse_hdreport(page, start, cutoff):
+    """Each day is a heading <h3>Dec. 8, 2026</h3> followed by <li><strong>Title (year)</strong> ...</li>
+    lines. A release marked 'pushed to <date>' uses its new date; anything before the first day
+    heading (the pre-order list) is ignored."""
     out, day, prev = [], None, None
-    for line in (page.splitlines() if code == 200 else []):
+    for line in page.splitlines():
         line = line.strip()
         h = re.search(r"<h[1-4][^>]*>(.*?)</h[1-4]>", line)
         if h:
@@ -595,7 +636,6 @@ def hdreport(start, cutoff):
                 when = parse_day(p)
         if title and when and start <= when <= cutoff:
             out.append((when, HDREPORT_TAG + title))
-    print(f"  hd-report: status {code}, {len(out)} 4K releases in range")
     out.sort(key=lambda x: x[0], reverse=True)     # same film twice: newest date wins
     return dedupe(out)
 
@@ -741,12 +781,13 @@ def batches(entries, size):
 def main():
     today = dt.date.today()
     cutoff = today + dt.timedelta(days=LOOKAHEAD_DAYS - 1)   # 10-day window incl. today
-    print("Today:", today, "| showing releases up to:", cutoff)
+    start = start_date(today)
+    print("Today:", today, "| showing releases from", start, "up to:", cutoff)
 
     cache = load(CACHE_FILE, {})
     overrides = {**FIXES, **load(OVERRIDE_FILE, {})}
     found, total = [], 0
-    for year, month, url in month_urls(cutoff):
+    for year, month, url in month_urls(start, cutoff):
         print(url)
         items = scrape_month(year, url)
         if not items:
@@ -764,16 +805,15 @@ def main():
     if total == 0:
         sys.exit("Found 0 releases - JoBlo and the proxy both failed. Send this log to Claude.")
 
-    y0, m0 = map(int, START.split("-"))
     print("Checking blu-ray.com and HD Report for popular 4K releases JoBlo missed...")
     for name, fn in (("blu-ray.com", bluray_calendar), ("hd-report", hdreport)):
         try:
-            found += fn(dt.date(y0, m0, 1), cutoff)
+            found += fn(start, cutoff)
         except Exception as e:
             print(f"  {name} failed:", e)
     found += [(dt.date.fromisoformat(d), t) for d, t in MANUAL_ADDS]
 
-    found = [(d, t) for d, t in found if d <= cutoff]
+    found = [(d, t) for d, t in found if start <= d <= cutoff]
     found.sort(key=lambda x: -x[0].toordinal())          # NEWEST FIRST (stable within a day)
     print(len(found), "releases dated up to", cutoff)
 
@@ -860,6 +900,10 @@ def main():
             seen.add(entry["imdb"])
             desired.append({"type": entry["type"], "imdb": entry["imdb"], "title": raw, "date": entry["date"]})
     desired.sort(key=lambda e: e["date"], reverse=True)  # newest first; box-set order kept within a day
+    current = {raw for _, raw in found}               # forget titles that left the window
+    for k in [k for k in cache if k not in current and not k.startswith("__")]:
+        del cache[k]
+    cache[LAST_RUN] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     save(cache)
 
     keys = lambda L: [(e["type"], e["imdb"]) for e in L]
