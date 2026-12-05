@@ -41,8 +41,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          JOB_STATUS: ${{ job.status }}
         run: |
           TITLE="MDBList update needs attention"
+          if [ "$JOB_STATUS" != "success" ]; then
+            # a failed run always alerts you, even if it stopped before writing its report
+            [ -f attention.md ] || : > attention.md
+            echo "- The daily update didn't finish (it failed or was stopped). Open the run (link above) to see why. Nothing is lost: the next run tries again." >> attention.md
+          fi
           if [ ! -f attention.md ]; then echo "This run made no report - issue left as it is"; exit 0; fi
           num=$(gh issue list --state open --limit 100 --json number,title --jq ".[] | select(.title==\"$TITLE\") | .number" | head -1)
           if [ -s attention.md ]; then

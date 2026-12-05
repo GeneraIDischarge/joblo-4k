@@ -243,11 +243,14 @@ def test_joblo_blocked_is_only_an_alert_after_two_weeks_in_a_row(w):
     w.run(today="2026-12-17")
     assert attention() == ""                                   # day 13
     w.run(today="2026-12-18")
-    assert "JoBlo hasn't been readable for 14 days" in attention()
+    assert "JoBlo hasn't been readable at all since 2026-12-05" in attention()
+    first = attention()
+    w.run(today="2026-12-19")
+    assert attention() == first                                # same words next day: the alert isn't re-sent
     w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
-    w.run(today="2026-12-19")                                  # readable again: the count starts over
+    w.run(today="2026-12-20")                                  # readable again: the count starts over
     w.joblo = {}
-    w.run(today="2026-12-20")
+    w.run(today="2026-12-21")
     assert attention() == ""
 
 
@@ -261,7 +264,10 @@ def test_a_backup_site_giving_nothing_three_runs_in_a_row_is_an_alert(w):
     w.run(today="2026-12-06")
     assert "hd-report" not in attention()
     w.run(today="2026-12-07")
-    assert "hd-report has given no releases for 3 runs in a row" in attention()
+    assert "hd-report has given no releases since 2026-12-05" in attention()
+    first = attention()
+    w.run(today="2026-12-08")
+    assert attention() == first                                # same words next day: the alert isn't re-sent
     assert "blu-ray.com has given" not in attention()
 
 

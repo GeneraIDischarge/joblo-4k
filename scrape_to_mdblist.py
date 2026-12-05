@@ -1172,8 +1172,8 @@ def main():
         msg = (f"JoBlo couldn't be read at all (day {days} in a row), so only the backup sources (physicalmedia.news, "
                "blu-ray.com, releases.com, HD Report) were used. JoBlo-only titles come back when JoBlo can be read.")
         if days >= JOBLO_ALERT_DAYS:
-            REPORT["attention"].append(f"JoBlo hasn't been readable for {days} days in a row (since {since}). The backups "
-                                       "are covering, but it may have changed its pages or blocked GitHub for good.")
+            REPORT["attention"].append(f"JoBlo hasn't been readable at all since {since} ({JOBLO_ALERT_DAYS}+ days). The "
+                                       "backups are covering, but it may have changed its pages or blocked GitHub for good.")
         else:
             REPORT["notes"].append(msg)
     else:
@@ -1203,10 +1203,12 @@ def main():
             got = got + kept
         zero = cache.setdefault(SOURCE_ZERO, {})
         fresh = [x for x in got if name != "physicalmedia.news" or x[1] in have]
-        zero[name] = 0 if fresh else zero.get(name, 0) + 1
-        if zero[name] >= SOURCE_ALERT_RUNS:
-            REPORT["attention"].append(f"{name} has given no releases for {zero[name]} runs in a row. Its page may have "
-                                       "changed or it may be blocking GitHub; the other sources are covering meanwhile.")
+        old_zero = zero.get(name) if isinstance(zero.get(name), dict) else {}
+        zero[name] = {} if fresh else {"runs": old_zero.get("runs", 0) + 1, "since": old_zero.get("since", today.isoformat())}
+        if zero[name].get("runs", 0) >= SOURCE_ALERT_RUNS:     # same wording every day, so the alert isn't re-sent daily
+            REPORT["attention"].append(f"{name} has given no releases since {zero[name]['since']} "
+                                       f"({SOURCE_ALERT_RUNS}+ runs in a row). Its page may have changed or it may be "
+                                       "blocking GitHub; the other sources are covering meanwhile.")
         if not got:                                    # site down today: keep what it gave last time
             got = [(dt.date.fromisoformat(v["date"]), k) for k, v in cache.items()
                    if k.startswith(tags) and isinstance(v, dict) and v.get("date")]
