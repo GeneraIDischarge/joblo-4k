@@ -136,3 +136,6 @@ def post_items(list_id, items):
 
 def main():
     cache
+
+if __name__ == "__main__":
+    main()
