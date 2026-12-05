@@ -53,7 +53,7 @@ If TMDB is down or the TMDB key stops working, the lists are left untouched.
 2. In the GitHub repository, go to **Settings → Secrets and variables → Actions** and add:
    - `TMDB_API_KEY`: your TMDB API key
    - `MDBLIST_API_KEY`: your MDBList API key
-3. Go to **Actions → Update MDBList → Run workflow** to start the first run. After that it runs every day by itself at 04:17 UTC, overnight in the US and UK, so apps rarely catch a list mid-update.
+3. Go to **Actions → Update MDBList → Run workflow** to start the first run. After that it runs every day by itself at 00:17 UTC: just after the MDBList daily limit resets at UK midnight (00:17 UK time in winter, 01:17 in summer time), so every run starts with a full allowance.
 
 ## Simulation (a safe trial run)
 

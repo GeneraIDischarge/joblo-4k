@@ -1,7 +1,7 @@
 name: Update MDBList
 on:
   schedule:
-    - cron: "17 4 * * *"   # every day 04:17 UTC (overnight in the UK and US); no MDBList calls when nothing changed
+    - cron: "17 0 * * *"   # every day 00:17 UTC: just after the MDBList daily limit resets at UK midnight (01:17 in UK summer time)
   workflow_dispatch:
 permissions:
   contents: write
