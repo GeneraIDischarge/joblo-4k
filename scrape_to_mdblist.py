@@ -856,7 +856,9 @@ def main():
         found += items
         time.sleep(1)
     if total == 0:
-        sys.exit("Found 0 releases - JoBlo and the proxy both failed. Send this log to Claude.")
+        print("JoBlo gave nothing this time - carrying on with the backup sources.")
+        REPORT["attention"].append("JoBlo couldn't be read at all, so only blu-ray.com and HD Report were used "
+                                   "(popular titles only). JoBlo-only titles will come back when JoBlo can be read.")
 
     print("Checking blu-ray.com and HD Report for popular releases JoBlo missed (4K, plus shows and big movies on regular Blu-ray)...")
     for name, fn, tags in (("blu-ray.com", lambda: bluray_calendar(start, cutoff, today.year), (BLURAY_TAG, BD_TAG)),
@@ -876,6 +878,8 @@ def main():
                 REPORT["notes"].append(f"{name} couldn't be read today, so its titles from last time were used.")
         found += got
     found += manual_adds
+    if not [x for x in found if not x[1] in {t for _, t in manual_adds}]:
+        sys.exit("Found 0 releases from every source - the lists were NOT changed. The next run tries again.")
 
     found = [(d, t) for d, t in found if start <= d <= cutoff]
     found.sort(key=lambda x: -x[0].toordinal())          # NEWEST FIRST (stable within a day)

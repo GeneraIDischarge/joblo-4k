@@ -214,6 +214,20 @@ def test_tmdb_down_never_touches_the_list(w):
     assert w.ids("1") == ["ttKEEP"]
 
 
+def test_joblo_blocked_uses_backup_sources(w):
+    w.calendar = [("Alien 4K", "1979", "2026-12-01")]
+    w.tmdb_db = {"Alien": movie("tt1", year=1979)}
+    w.run()
+    assert w.exit is None and w.ids("1") == ["tt1"]
+    assert "JoBlo couldn't be read at all" in w.summary
+
+
+def test_every_source_empty_leaves_lists_alone(w):
+    w.lists["1"] = [("movie", "ttKEEP")]
+    w.run()
+    assert "Found 0 releases" in w.exit and w.ids("1") == ["ttKEEP"]
+
+
 def test_box_set_from_fixes_adds_every_film(w):
     w.joblo["2026-12"] = [(d(2), "Trilogy Box (4K)")]
     w.fixes["fixes"] = {"Trilogy Box (4K)": {"films": [{"search": "A", "year": 2001}, {"search": "B", "year": 2002}]}}
