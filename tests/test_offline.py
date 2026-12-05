@@ -342,6 +342,15 @@ def test_parallel_tmdb_lookups_give_exactly_the_same_lists(tmp_path, monkeypatch
     assert results[0][0][:2] == ["ttK2", "ttK1"]
 
 
+def test_complete_collection_of_a_tv_show_is_the_show(w):
+    w.calendar = [("Game of Thrones: The Complete Collection 4K", "", "2026-12-09"),
+                  ("Obscure Show: The Complete Collection 4K", "", "2026-12-08")]
+    w.tmdb_db = {"Game of Thrones": show("ttGOT"), "Obscure Show": show("ttOBS", votes=20)}
+    w.run()
+    assert w.ids("1") == ["ttGOT"]                  # added as the show; the unpopular one isn't
+    assert "TMDB lookup failed" not in w.summary
+
+
 def test_typo_is_fixed_but_sequel_numbers_must_match(w):
     w.joblo["2026-12"] = [(d(2), "Memoris of a Geisha (4K)"), (d(3), "Toy Stroy 3 (4K)")]
     w.tmdb_db = {"of a Geisha": {**movie("ttG"), "title": "Memoirs of a Geisha"},

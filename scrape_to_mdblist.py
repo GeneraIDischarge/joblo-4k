@@ -1044,7 +1044,9 @@ def main():
                         is_set = bool(box_info(title))
                         if is_set:                   # a box set: its films, newest 4K first, popular ones only
                             entry = None if raw.startswith(BD_TAG) else auto_set(title, d)
-                            if entry:
+                            if entry and not entry.get("films"):
+                                is_set = False       # "The Complete Collection" of a TV show: it's the show itself
+                            elif entry:
                                 entry["films"] = [f for f in entry["films"] if (f.get("votes") or 0) >= min_votes(raw, f)]
                         else:
                             entry = match(title)
