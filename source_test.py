@@ -1,0 +1,83 @@
+"""Source test: visits each candidate site FROM GITHUB and reports what it really gets.
+Changes nothing: no MDBList, no TMDB, no cache. Safe to run any time."""
+import re, time
+import requests
+
+# Add any site you want tested to this list: ("name", "address")
+CANDIDATES = [
+    ("blu-ray.com mobile - coming soon 4K", "https://m.blu-ray.com/movies/movies.php?show=comingsoon&ultrahd=1"),
+    ("blu-ray.com mobile - new 4K releases", "https://m.blu-ray.com/movies/movies.php?show=newreleases&ultrahd=1"),
+    ("blu-ray.com mobile - news", "https://m.blu-ray.com/news/index.php"),
+    ("blu-ray.com - release dates Dec 2026", "https://www.blu-ray.com/movies/releasedates.php?year=2026&month=12"),
+    ("blu-ray.com - 4K search, newest", "https://www.blu-ray.com/movies/search.php?action=search&ultrahd=1&sortby=releasetimestamp"),
+    ("HD Report - 4K releases Jan 2026", "https://hd-report.com/2026/01/01/4k-blu-ray-releases-january-2026"),
+    ("HD Report - 4K release dates", "https://hd-report.com/?p=89423"),
+    ("High-Def Digest - 4K release dates", "https://ultrahd.highdefdigest.com/releasedates.html"),
+    ("HD Movie Source - all 4K", "https://www.hdmoviesource.com/All-4K-Ultra-HD-Blu-ray-s/1138.htm"),
+    ("HD Movie Source - 4K TV", "https://www.hdmoviesource.com/4K-Ultra-HD-Blu-ray-TV-Shows-s/631.htm"),
+    ("HMV - 4K pre-orders", "https://hmv.com/store/film-tv/blu-ray-4k-ultra-hd-pre-orders?sort=ReleasedDateOrder%20asc"),
+]
+# A title we know is out on Dec 8, 2026 - a good source should mention it.
+CHECK_TITLE = "Jerry Maguire"
+
+BROWSER = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-GB,en;q=0.9",
+}
+WAYS = [
+    ("direct", lambda u: (u, BROWSER)),
+    ("reader-text", lambda u: ("https://r.jina.ai/" + u, {"X-No-Cache": "true"})),
+    ("reader-html", lambda u: ("https://r.jina.ai/" + u, {"X-No-Cache": "true", "X-Return-Format": "html"})),
+]
+BLOCK_WORDS = ("just a moment", "captcha", "verify you are human", "access denied", "attention required",
+               "enable javascript and cookies", "are you a robot", "request blocked")
+DATE_RE = re.compile(r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? \d{1,2}(st|nd|rd|th)?,? 20\d\d\b"
+                     r"|\b\d{1,2}/\d{1,2}/(20)?\d\d\b|\b20\d\d-\d\d-\d\d\b", re.I)
+
+
+def show(text):
+    """Print the part of the page that looks like a release list."""
+    lines = [l.strip() for l in text.splitlines() if l.strip()]
+    hits = [i for i, l in enumerate(lines) if DATE_RE.search(l) or "4k" in l.lower()]
+    start = max(0, hits[len(hits) // 4] - 3) if hits else 0      # skip menus at the top
+    for l in lines[start:start + 25]:
+        print("      |", l[:150])
+
+
+def main():
+    summary = []
+    for name, url in CANDIDATES:
+        print("=" * 70)
+        print(name)
+        print("  ", url)
+        best = "FAILED"
+        for way, build in WAYS:
+            u, hdr = build(url)
+            try:
+                r = requests.get(u, headers=hdr, timeout=60)
+                code, text = r.status_code, r.text
+            except Exception as e:
+                print(f"  {way}: error {e}")
+                continue
+            low = text.lower()
+            blocked = any(w in low[:3000] for w in BLOCK_WORDS)
+            dates = len(DATE_RE.findall(text))
+            fourk = low.count("4k")
+            has_check = CHECK_TITLE.lower() in low
+            print(f"  {way}: status {code} | length {len(text)} | dates {dates} | '4K' x{fourk}"
+                  f" | {CHECK_TITLE}: {'YES' if has_check else 'no'}{' | BLOCKED' if blocked else ''}")
+            if code == 200 and not blocked and dates >= 5 and best == "FAILED":
+                best = f"OK via {way} ({dates} dates{', has ' + CHECK_TITLE if has_check else ''})"
+                print("    sample:")
+                show(text)
+            time.sleep(3)
+        summary.append((name, best))
+    print("=" * 70)
+    print("SUMMARY")
+    for name, best in summary:
+        print(f"  {best:45} {name}")
+
+
+if __name__ == "__main__":
+    main()
