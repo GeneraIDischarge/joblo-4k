@@ -22,8 +22,8 @@ MAX_SHRINK = float(os.environ.get("MAX_SHRINK", "0.5"))   # a list may not lose 
 MAX_TMDB_ERRORS = int(os.environ.get("MAX_TMDB_ERRORS", "10"))   # more failed lookups than this: don't touch the list
 ADD_BATCH = max(1, int(os.environ.get("ADD_BATCH", "100")))
 EXTRA_MIN_VOTES = int(os.environ.get("EXTRA_MIN_VOTES", "1000"))   # how popular a title from a backup source must be
-JOBLO_MIN_VOTES = int(os.environ.get("JOBLO_MIN_VOTES", "300"))   # JoBlo titles: English, and at least this many votes
-EXTRA_NO_JOBLO_MIN_VOTES = int(os.environ.get("EXTRA_NO_JOBLO_MIN_VOTES", "300"))   # ...in a month JoBlo couldn't be read
+NEW_4K_MIN_VOTES = int(os.environ.get("NEW_4K_MIN_VOTES", "300"))   # any 4K title from this year or last (new films are
+                                                                    # still collecting votes); older ones: EXTRA_MIN_VOTES
 ENGLISH_ONLY = os.environ.get("ENGLISH_ONLY", "1") != "0"           # backup-source titles must be English-language
 JOBLO_GAPS = set()                                                  # months ("2026-11") JoBlo gave nothing for
 BLURAY_TAG = "[blu-ray.com] "   # backup source 1: blu-ray.com release calendar (US)
@@ -917,17 +917,15 @@ def recheck(entry, today):
 
 
 def min_votes(raw, entry, day=None):
-    """How many TMDB votes a backup-source title needs before it is added. A 4K release in a month JoBlo
-    couldn't be read needs fewer, so the backups stand in for JoBlo's full list. Without a day: the lowest bar."""
+    """How many TMDB votes a title needs before it is added (every source, JoBlo included; not your manual adds).
+    New titles (this year or last) need fewer, because they're still collecting votes."""
     near = lambda bar: max(bar - VOTE_GRACE, 0)       # 1000 with a 300 grace: 700+ gets in
+    recent = int(entry.get("year") or 0) >= THIS_YEAR[0] - 1
     if is_bd(raw):
         if entry.get("type") == "show":
             return near(BD_SHOW_MIN_VOTES)
-        recent = int(entry.get("year") or 0) >= THIS_YEAR[0] - 1
         return BD_MOVIE_MIN_VOTES if recent else near(BD_OLD_MOVIE_MIN_VOTES)
-    if day is None:
-        return min(near(EXTRA_MIN_VOTES), EXTRA_NO_JOBLO_MIN_VOTES)
-    return EXTRA_NO_JOBLO_MIN_VOTES if str(day)[:7] in JOBLO_GAPS else near(EXTRA_MIN_VOTES)
+    return NEW_4K_MIN_VOTES if recent else near(EXTRA_MIN_VOTES)
 
 
 def not_english(entry):
@@ -1365,8 +1363,9 @@ def main():
                 joblo_out[f["imdb"]] = f"not English ({f.get('lang')})"
                 REPORT.setdefault("joblo_out", []).append((shown, joblo_out[f["imdb"]]))
                 continue
-            if raw not in manual_titles and (f.get("votes") or 0) < JOBLO_MIN_VOTES:   # ...and not obscure
-                joblo_out[f["imdb"]] = f"not popular ({f.get('votes') or 0} votes, needs {JOBLO_MIN_VOTES})"
+            need = min_votes(raw, f)
+            if raw not in manual_titles and (f.get("votes") or 0) < need:   # ...and popular (300 new, 700 older)
+                joblo_out[f["imdb"]] = f"not popular ({f.get('votes') or 0} votes, needs {need})"
                 REPORT.setdefault("joblo_out", []).append((shown, joblo_out[f["imdb"]]))
                 continue
             if f["imdb"] not in seen:
@@ -1384,7 +1383,7 @@ def main():
                 print("  skipped anime:", f.get("matched"))
             elif f["imdb"] in seen:
                 print("  already listed in 4K, ignoring copy from", raw.split("]")[0][1:] + ":", f.get("matched"))
-            elif (f.get("votes") or 0) < min_votes(raw, f, entry["date"]):     # JoBlo has this month: the full bar
+            elif (f.get("votes") or 0) < min_votes(raw, f, entry["date"]):     # 300 new, 700 older
                 low[raw] = f["imdb"]
                 REPORT.setdefault("low", []).append((raw if len(films) == 1 else title, f.get("votes") or 0,
                                                      min_votes(raw, f, entry["date"])))
@@ -1510,7 +1509,7 @@ def main():
         if label == "4K" and imdb in reissue:
             return f"re-issue: it was first on 4K {reissue[imdb]}"
         if imdb in low.values():
-            return f"under {max(EXTRA_MIN_VOTES - VOTE_GRACE, 0)} TMDB votes, and JoBlo can now be read for this month"
+            return "not enough TMDB votes (300 for this year's and last year's films, 700 for older ones)"
         if imdb not in was:
             return "no longer listed by any source"
         raw, date, _ = was[imdb]

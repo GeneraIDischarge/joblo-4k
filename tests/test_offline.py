@@ -474,22 +474,18 @@ def test_complete_collection_of_a_tv_show_is_the_show(w):
     assert "TMDB lookup failed" not in w.summary
 
 
-def test_backups_stand_in_for_unread_joblo_months_english_only(w):
-    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]                       # December read; November not
-    w.calendar = [("Mid Film 4K", "", "2026-12-03"), ("Mid Film Two 4K", "", "2026-11-17"),
-                  ("Foreign Film 4K", "", "2026-11-10"), ("Tiny Film 4K", "", "2026-11-03")]
-    w.tmdb_db = {"Alien": movie("tt1"), "Mid Film": movie("ttM1", votes=500), "Mid Film Two": movie("ttM2", votes=500),
+def test_4k_votes_300_for_new_films_700_for_older_from_every_source(w):
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)"), (d(2), "Small New (4K)"), (d(3), "Small Old (4K)")]
+    w.calendar = [("Mid New 4K", "2025", "2026-12-03"), ("Mid Old 4K", "1990", "2026-11-17"),
+                  ("Known Old 4K", "1988", "2026-11-12"), ("Foreign Film 4K", "", "2026-11-10"),
+                  ("Tiny Film 4K", "", "2026-11-03")]
+    w.tmdb_db = {"Alien": movie("tt1", year=1979), "Small New": movie("ttSN", votes=320, year=2026),
+                 "Small Old": movie("ttSO", votes=320, year=1985), "Mid New": movie("ttMN", votes=500, year=2025),
+                 "Mid Old": movie("ttMO", votes=500, year=1990), "Known Old": movie("ttKO", votes=750, year=1988),
                  "Foreign Film": movie("ttF", votes=50000, lang="ko"), "Tiny Film": movie("ttT", votes=40)}
     w.run()
-    # Nov: JoBlo unread -> 300 votes is enough; Dec: JoBlo read -> 1000 (700+ with the grace); non-English and obscure never
-    assert w.ids("1") == ["tt1", "ttM2"]
+    assert set(w.ids("1")) == {"tt1", "ttSN", "ttMN", "ttKO"}   # new: 300+; older: 700+; JoBlo and backups alike
     assert "not English" in w.summary
-    w.joblo["2026-11"] = [(d(20, 11), "Heat (4K)")]                  # JoBlo can now read November
-    w.tmdb_db["Heat"] = movie("tt2")
-    w.run()
-    assert w.ids("1") == ["tt1", "tt2"]
-    assert "[blu-ray.com] Mid Film Two — *under 700 TMDB votes, and JoBlo can now be read for this month*" in w.summary
-
 
 def test_regular_bluray_movies_300_votes_if_new_3000_if_older_never_if_4k(w):
     w.pmn = """<h3>Dec 08, 2026</h3><ul>

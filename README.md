@@ -16,8 +16,8 @@ It runs on its own every day using GitHub Actions. Nothing needs to be changed f
 
 | What | List | Where it comes from | Rule |
 |---|---|---|---|
-| 4K Blu-ray releases | 4K | **JoBlo** 4K Blu-ray release pages (main source) | English-language titles with 300+ TMDB votes (a lower bar than the backups, so new films that are still collecting votes get in). Your manual adds are never filtered |
-| 4K releases JoBlo missed | 4K | In this order: **physicalmedia.news** (main backup; it only shows upcoming releases, so each run remembers what it listed), blu-ray.com release calendar, releases.com 4K calendar (exact days only), HD Report 4K release dates | English-language only. Popular titles (700+ TMDB votes: the 1,000 bar with a 300 grace); in a month JoBlo couldn't be read, 300+ votes, so the backups stand in for JoBlo's fuller list |
+| 4K Blu-ray releases | 4K | **JoBlo** 4K Blu-ray release pages (main source) | English-language, popular titles: 300+ TMDB votes for films from this year or last (still collecting votes), 700+ for older ones. Your manual adds are never filtered |
+| 4K releases JoBlo missed | 4K | In this order: **physicalmedia.news** (main backup; it only shows upcoming releases, so each run remembers what it listed), blu-ray.com release calendar, releases.com 4K calendar (exact days only), HD Report 4K release dates | The same rules as JoBlo: English only, 300+ TMDB votes for this year's and last year's films, 700+ for older ones |
 | Regular Blu-rays with **no 4K** | Blu-ray (No 4K) | physicalmedia.news, then the blu-ray.com release calendar | English-language only. TV shows with 700+ votes, movies from this year or last year with 300+ votes (new films haven't had time to collect many), and older movies with 700+ votes (the 1,000 bars let in titles within 300 of them). Never a title that has a 4K release (see *4K memory* below) |
 | Your own additions | 4K | `manual_adds` in `fixes.json` | Always added |
 
@@ -103,9 +103,8 @@ These are optional. Add any of them under `env:` in `.github/workflows/update.ym
 | `MONTHS_BACK` | `12` | How many months the list covers |
 | `START_MONTH` | *(none)* | A fixed start month such as `2026-01`, instead of the rolling window |
 | `LOOKAHEAD_DAYS` | `10` | How many days ahead of today to include, counting today |
-| `JOBLO_MIN_VOTES` | `300` | TMDB votes a JoBlo title needs (JoBlo titles must also be in English) |
-| `EXTRA_MIN_VOTES` | `1000` | TMDB votes a 4K title from a backup source needs |
-| `EXTRA_NO_JOBLO_MIN_VOTES` | `300` | TMDB votes a 4K title from a backup source needs in a month JoBlo couldn't be read |
+| `NEW_4K_MIN_VOTES` | `300` | TMDB votes a 4K title from this year or last needs (any source) |
+| `EXTRA_MIN_VOTES` | `1000` | TMDB votes an older 4K title needs (any source; with `VOTE_GRACE` that's 700+) |
 | `ENGLISH_ONLY` | `1` | Backup-source titles must be English-language. Set to `0` to allow any language |
 | `BD_SHOW_MIN_VOTES` | `1000` | TMDB votes a TV show on regular Blu-ray needs |
 | `BD_MOVIE_MIN_VOTES` | `300` | TMDB votes a movie from this year or last year on regular Blu-ray needs |
