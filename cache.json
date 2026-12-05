@@ -4,7 +4,7 @@
     "imdb": "tt0141842",
     "tmdb": 1398,
     "matched": "The Sopranos",
-    "v": 4,
+    "v": 5,
     "year": "1999",
     "votes": 3839,
     "anime": false,
@@ -15,9 +15,9 @@
     "imdb": "tt1527793",
     "tmdb": 639988,
     "matched": "No Other Choice",
-    "v": 4,
+    "v": 5,
     "year": "2025",
-    "votes": 1429,
+    "votes": 1431,
     "anime": false,
     "date": "2026-12-08"
   },
@@ -26,7 +26,7 @@
     "imdb": "tt0062765",
     "tmdb": 916,
     "matched": "Bullitt",
-    "v": 4,
+    "v": 5,
     "year": "1968",
     "votes": 1380,
     "anime": false,
@@ -37,7 +37,7 @@
     "imdb": "tt0116209",
     "tmdb": 409,
     "matched": "The English Patient",
-    "v": 4,
+    "v": 5,
     "year": "1996",
     "votes": 2524,
     "anime": false,
@@ -48,7 +48,7 @@
     "imdb": "tt0105104",
     "tmdb": 10538,
     "matched": "Passenger 57",
-    "v": 4,
+    "v": 5,
     "year": "1992",
     "votes": 1201,
     "anime": false,
@@ -77,7 +77,7 @@
     "imdb": "tt11198330",
     "tmdb": 94997,
     "matched": "House of the Dragon",
-    "v": 4,
+    "v": 5,
     "year": "2022",
     "votes": 7366,
     "anime": false,
@@ -88,7 +88,7 @@
     "imdb": "tt0092106",
     "tmdb": 1857,
     "matched": "The Transformers: The Movie",
-    "v": 4,
+    "v": 5,
     "year": "1986",
     "votes": 661,
     "anime": false,
@@ -99,7 +99,7 @@
     "imdb": "tt36583977",
     "tmdb": 1465063,
     "matched": "Forgotten Island",
-    "v": 4,
+    "v": 5,
     "year": "2026",
     "votes": 325,
     "anime": false,
@@ -110,7 +110,7 @@
     "imdb": "tt32588798",
     "tmdb": 1302904,
     "matched": "Practical Magic 2",
-    "v": 4,
+    "v": 5,
     "year": "2026",
     "votes": 424,
     "anime": false,
@@ -121,7 +121,7 @@
     "imdb": "tt1756855",
     "tmdb": 1204680,
     "matched": "Coyote vs. Acme",
-    "v": 4,
+    "v": 5,
     "year": "2026",
     "votes": 1618,
     "anime": false,
@@ -132,7 +132,7 @@
     "imdb": "tt0095016",
     "tmdb": 562,
     "matched": "Die Hard",
-    "v": 4,
+    "v": 5,
     "year": "1988",
     "votes": 12942,
     "anime": false,
@@ -143,7 +143,7 @@
     "imdb": "tt0099423",
     "tmdb": 1573,
     "matched": "Die Hard 2",
-    "v": 4,
+    "v": 5,
     "year": "1990",
     "votes": 6752,
     "anime": false,
@@ -154,7 +154,7 @@
     "imdb": "tt0112864",
     "tmdb": 1572,
     "matched": "Die Hard: With a Vengeance",
-    "v": 4,
+    "v": 5,
     "year": "1995",
     "votes": 6995,
     "anime": false,
@@ -165,7 +165,7 @@
     "imdb": "tt29344903",
     "tmdb": 1284120,
     "matched": "The Ugly Stepsister",
-    "v": 4,
+    "v": 5,
     "year": "2025",
     "votes": 1408,
     "anime": false,
@@ -176,7 +176,7 @@
     "imdb": "tt35495073",
     "tmdb": 301507,
     "matched": "Heated Rivalry",
-    "v": 4,
+    "v": 5,
     "year": "2025",
     "votes": 662,
     "anime": false,
@@ -187,7 +187,7 @@
     "imdb": "tt36629665",
     "tmdb": 1469342,
     "matched": "Her Private Hell",
-    "v": 4,
+    "v": 5,
     "year": "2026",
     "votes": 128,
     "anime": false,
@@ -198,7 +198,7 @@
     "imdb": "tt0086197",
     "tmdb": 9549,
     "matched": "The Right Stuff",
-    "v": 4,
+    "v": 5,
     "year": "1983",
     "votes": 1034,
     "anime": false,
@@ -209,7 +209,7 @@
     "imdb": "tt0089017",
     "tmdb": 8130,
     "matched": "Desperately Seeking Susan",
-    "v": 4,
+    "v": 5,
     "year": "1985",
     "votes": 550,
     "anime": false,
@@ -220,7 +220,7 @@
     "imdb": "tt0060424",
     "tmdb": 1888,
     "matched": "The Fortune Cookie",
-    "v": 4,
+    "v": 5,
     "year": "1966",
     "votes": 372,
     "anime": false,
@@ -231,7 +231,7 @@
     "imdb": "tt0087727",
     "tmdb": 15379,
     "matched": "Missing in Action",
-    "v": 4,
+    "v": 5,
     "year": "1984",
     "votes": 610,
     "anime": false,
@@ -242,7 +242,7 @@
     "imdb": "tt33764258",
     "tmdb": 1368337,
     "matched": "The Odyssey",
-    "v": 4,
+    "v": 5,
     "year": "2026",
     "votes": 5794,
     "anime": false,
@@ -253,7 +253,7 @@
     "imdb": "tt0100935",
     "tmdb": 483,
     "matched": "Wild at Heart",
-    "v": 4,
+    "v": 5,
     "year": "1990",
     "votes": 2032,
     "anime": false,
@@ -264,7 +264,7 @@
     "imdb": "tt0058642",
     "tmdb": 26782,
     "matched": "Shadows of Forgotten Ancestors",
-    "v": 4,
+    "v": 5,
     "year": "1965",
     "votes": 202,
     "anime": false,
@@ -275,7 +275,7 @@
     "imdb": "tt31434030",
     "tmdb": 1246049,
     "matched": "Dracula",
-    "v": 4,
+    "v": 5,
     "year": "2025",
     "votes": 1626,
     "anime": false,
@@ -286,7 +286,7 @@
     "imdb": "tt0100143",
     "tmdb": 14931,
     "matched": "Miami Blues",
-    "v": 4,
+    "v": 5,
     "year": "1990",
     "votes": 240,
     "anime": false,
@@ -297,7 +297,7 @@
     "imdb": "tt0092106",
     "tmdb": 1857,
     "matched": "The Transformers: The Movie",
-    "v": 4,
+    "v": 5,
     "year": "1986",
     "votes": 661,
     "anime": false,
@@ -308,7 +308,7 @@
     "imdb": "tt0113101",
     "tmdb": 5,
     "matched": "Four Rooms",
-    "v": 4,
+    "v": 5,
     "year": "1995",
     "votes": 2951,
     "anime": false,
@@ -319,7 +319,7 @@
     "imdb": "tt0422720",
     "tmdb": 1887,
     "matched": "Marie Antoinette",
-    "v": 4,
+    "v": 5,
     "year": "2006",
     "votes": 3067,
     "anime": false,
@@ -330,7 +330,7 @@
     "imdb": "tt0380510",
     "tmdb": 7980,
     "matched": "The Lovely Bones",
-    "v": 4,
+    "v": 5,
     "year": "2009",
     "votes": 5166,
     "anime": false,
@@ -353,7 +353,7 @@
     "imdb": "tt0094602",
     "tmdb": 9395,
     "matched": "Above the Law",
-    "v": 4,
+    "v": 5,
     "year": "1988",
     "votes": 844,
     "anime": false,
@@ -364,7 +364,7 @@
     "imdb": "tt0142192",
     "tmdb": 9455,
     "matched": "The Corruptor",
-    "v": 4,
+    "v": 5,
     "year": "1999",
     "votes": 339,
     "anime": false,
@@ -375,7 +375,7 @@
     "imdb": "tt7631058",
     "tmdb": 84773,
     "matched": "The Lord of the Rings: The Rings of Power",
-    "v": 4,
+    "v": 5,
     "year": "2022",
     "votes": 4191,
     "anime": false,
@@ -386,7 +386,7 @@
     "imdb": "tt7631058",
     "tmdb": 84773,
     "matched": "The Lord of the Rings: The Rings of Power",
-    "v": 4,
+    "v": 5,
     "year": "2022",
     "votes": 4191,
     "anime": false,
@@ -397,7 +397,7 @@
     "imdb": "tt27165187",
     "tmdb": 1101383,
     "matched": "The End of Oak Street",
-    "v": 4,
+    "v": 5,
     "year": "2026",
     "votes": 2668,
     "anime": false,
@@ -408,9 +408,9 @@
     "imdb": "tt14205554",
     "tmdb": 803796,
     "matched": "KPop Demon Hunters",
-    "v": 4,
+    "v": 5,
     "year": "2025",
-    "votes": 3408,
+    "votes": 3410,
     "anime": false,
     "date": "2026-11-03"
   },
@@ -419,9 +419,9 @@
     "imdb": "tt32338669",
     "tmdb": 1288445,
     "matched": "Mutiny",
-    "v": 4,
+    "v": 5,
     "year": "2026",
-    "votes": 1166,
+    "votes": 1167,
     "anime": false,
     "date": "2026-11-03"
   },
@@ -430,7 +430,7 @@
     "imdb": "tt0031381",
     "tmdb": 770,
     "matched": "Gone with the Wind",
-    "v": 4,
+    "v": 5,
     "year": "1939",
     "votes": 4575,
     "anime": false,
@@ -441,7 +441,7 @@
     "imdb": "tt0126029",
     "tmdb": 808,
     "matched": "Shrek",
-    "v": 4,
+    "v": 5,
     "year": "2001",
     "votes": 19688,
     "anime": false,
@@ -452,7 +452,7 @@
     "imdb": "tt0096061",
     "tmdb": 9647,
     "matched": "Scrooged",
-    "v": 4,
+    "v": 5,
     "year": "1988",
     "votes": 1805,
     "anime": false,
@@ -463,7 +463,7 @@
     "imdb": "tt0218967",
     "tmdb": 5994,
     "matched": "The Family Man",
-    "v": 4,
+    "v": 5,
     "year": "2000",
     "votes": 2351,
     "anime": false,
@@ -474,7 +474,7 @@
     "imdb": "tt0107736",
     "tmdb": 115784,
     "matched": "Moving",
-    "v": 4,
+    "v": 5,
     "year": "1993",
     "votes": 55,
     "anime": false,
@@ -485,9 +485,9 @@
     "imdb": "tt1527793",
     "tmdb": 639988,
     "matched": "No Other Choice",
-    "v": 4,
+    "v": 5,
     "year": "2025",
-    "votes": 1429,
+    "votes": 1431,
     "anime": false,
     "date": "2026-10-27"
   },
@@ -496,7 +496,7 @@
     "imdb": "tt0116365",
     "tmdb": 10779,
     "matched": "The Frighteners",
-    "v": 4,
+    "v": 5,
     "year": "1996",
     "votes": 1875,
     "anime": false,
@@ -507,9 +507,9 @@
     "imdb": "tt36893729",
     "tmdb": 1477712,
     "matched": "Ice Cream Man",
-    "v": 4,
+    "v": 5,
     "year": "2026",
-    "votes": 374,
+    "votes": 376,
     "anime": false,
     "date": "2026-10-20"
   },
@@ -518,7 +518,7 @@
     "imdb": "tt37853455",
     "tmdb": 1433367,
     "matched": "One Night Only",
-    "v": 4,
+    "v": 5,
     "year": "2026",
     "votes": 293,
     "anime": false,
@@ -529,7 +529,7 @@
     "imdb": "tt0427340",
     "tmdb": 454639,
     "matched": "Masters of the Universe",
-    "v": 4,
+    "v": 5,
     "year": "2026",
     "votes": 2406,
     "anime": false,
@@ -540,7 +540,7 @@
     "imdb": "tt32332915",
     "tmdb": 1288059,
     "matched": "I Want Your Sex",
-    "v": 4,
+    "v": 5,
     "year": "2026",
     "votes": 141,
     "anime": false,
@@ -551,7 +551,7 @@
     "imdb": "tt15791034",
     "tmdb": 913290,
     "matched": "Barbarian",
-    "v": 4,
+    "v": 5,
     "year": "2022",
     "votes": 3749,
     "anime": false,
@@ -562,7 +562,7 @@
     "imdb": "tt0074559",
     "tmdb": 10640,
     "matched": "Futureworld",
-    "v": 4,
+    "v": 5,
     "year": "1976",
     "votes": 385,
     "anime": false,
@@ -573,7 +573,7 @@
     "imdb": "tt0093978",
     "tmdb": 30421,
     "matched": "A Chinese Ghost Story",
-    "v": 4,
+    "v": 5,
     "year": "1987",
     "votes": 363,
     "anime": false,
@@ -636,7 +636,7 @@
     "imdb": "tt0102266",
     "tmdb": 9319,
     "matched": "The Last Boy Scout",
-    "v": 4,
+    "v": 5,
     "year": "1991",
     "votes": 2288,
     "anime": false,
@@ -760,7 +760,7 @@
     "imdb": "tt36163614",
     "tmdb": 1642859,
     "matched": "Iron Maiden: Burning Ambition",
-    "v": 4,
+    "v": 5,
     "year": "2026",
     "votes": 83,
     "anime": false,
@@ -771,7 +771,7 @@
     "imdb": "tt15047880",
     "tmdb": 1275779,
     "matched": "Disclosure Day",
-    "v": 4,
+    "v": 5,
     "year": "2026",
     "votes": 4137,
     "anime": false,
@@ -782,7 +782,7 @@
     "imdb": "tt0077889",
     "tmdb": 34193,
     "matched": "Magic",
-    "v": 4,
+    "v": 5,
     "year": "1978",
     "votes": 343,
     "anime": false,
@@ -793,7 +793,7 @@
     "imdb": "tt0091419",
     "tmdb": 10776,
     "matched": "Little Shop of Horrors",
-    "v": 4,
+    "v": 5,
     "year": "1986",
     "votes": 1757,
     "anime": false,
@@ -804,7 +804,7 @@
     "imdb": "tt0115798",
     "tmdb": 9894,
     "matched": "The Cable Guy",
-    "v": 4,
+    "v": 5,
     "year": "1996",
     "votes": 2841,
     "anime": false,
@@ -815,7 +815,7 @@
     "imdb": "tt0082010",
     "tmdb": 814,
     "matched": "An American Werewolf in London",
-    "v": 4,
+    "v": 5,
     "year": "1981",
     "votes": 2873,
     "anime": false,
@@ -826,7 +826,7 @@
     "imdb": "tt0098084",
     "tmdb": 8913,
     "matched": "Pet Sematary",
-    "v": 4,
+    "v": 5,
     "year": "1989",
     "votes": 2539,
     "anime": false,
@@ -837,7 +837,7 @@
     "imdb": "tt0338526",
     "tmdb": 7131,
     "matched": "Van Helsing",
-    "v": 4,
+    "v": 5,
     "year": "2004",
     "votes": 6995,
     "anime": false,
@@ -848,7 +848,7 @@
     "imdb": "tt2103217",
     "tmdb": 103620,
     "matched": "Maniac",
-    "v": 4,
+    "v": 5,
     "year": "2012",
     "votes": 1090,
     "anime": false,
@@ -859,7 +859,7 @@
     "imdb": "tt0049223",
     "tmdb": 830,
     "matched": "Forbidden Planet",
-    "v": 4,
+    "v": 5,
     "year": "1956",
     "votes": 1129,
     "anime": false,
@@ -870,7 +870,7 @@
     "imdb": "tt0139239",
     "tmdb": 9430,
     "matched": "Go",
-    "v": 4,
+    "v": 5,
     "year": "1999",
     "votes": 888,
     "anime": false,
@@ -881,7 +881,7 @@
     "imdb": "tt0099426",
     "tmdb": 11909,
     "matched": "Bullet in the Head",
-    "v": 4,
+    "v": 5,
     "year": "1990",
     "votes": 349,
     "anime": false,
@@ -892,7 +892,7 @@
     "imdb": "tt30827810",
     "tmdb": 1227877,
     "matched": "I Love Boosters",
-    "v": 4,
+    "v": 5,
     "year": "2026",
     "votes": 140,
     "anime": false,
@@ -903,7 +903,7 @@
     "imdb": "tt31170389",
     "tmdb": 1212763,
     "matched": "Evil Dead Burn",
-    "v": 4,
+    "v": 5,
     "year": "2026",
     "votes": 2001,
     "anime": false,
@@ -914,7 +914,7 @@
     "imdb": "tt32093575",
     "tmdb": 1273221,
     "matched": "Scary Movie",
-    "v": 4,
+    "v": 5,
     "year": "2026",
     "votes": 2184,
     "anime": false,
@@ -925,7 +925,7 @@
     "imdb": "tt0110148",
     "tmdb": 628,
     "matched": "Interview with the Vampire",
-    "v": 4,
+    "v": 5,
     "year": "1994",
     "votes": 6767,
     "anime": false,
@@ -1020,7 +1020,7 @@
     "imdb": "tt0096244",
     "tmdb": 10396,
     "matched": "Tequila Sunrise",
-    "v": 4,
+    "v": 5,
     "year": "1988",
     "votes": 629,
     "anime": false,
@@ -1031,7 +1031,7 @@
     "imdb": "tt0472062",
     "tmdb": 6538,
     "matched": "Charlie Wilson's War",
-    "v": 4,
+    "v": 5,
     "year": "2007",
     "votes": 1767,
     "anime": false,
@@ -1042,7 +1042,7 @@
     "imdb": "tt32333324",
     "tmdb": 1560520,
     "matched": "Batman: Knightfall Part 1: Knightfall",
-    "v": 4,
+    "v": 5,
     "year": "2026",
     "votes": 519,
     "anime": false,
@@ -1053,7 +1053,7 @@
     "imdb": "tt32890033",
     "tmdb": 1315772,
     "matched": "Minions & Monsters",
-    "v": 4,
+    "v": 5,
     "year": "2026",
     "votes": 1441,
     "anime": false,
@@ -1064,7 +1064,7 @@
     "imdb": "tt16428256",
     "tmdb": 916224,
     "matched": "Suzume",
-    "v": 4,
+    "v": 5,
     "year": "2022",
     "votes": 1918,
     "anime": true,
@@ -1075,7 +1075,7 @@
     "imdb": "tt8814476",
     "tmdb": 1081003,
     "matched": "Supergirl",
-    "v": 4,
+    "v": 5,
     "year": "2026",
     "votes": 2798,
     "anime": false,
@@ -1086,9 +1086,9 @@
     "imdb": "tt2543164",
     "tmdb": 329865,
     "matched": "Arrival",
-    "v": 4,
+    "v": 5,
     "year": "2016",
-    "votes": 20302,
+    "votes": 20305,
     "anime": false,
     "date": "2026-09-08"
   },
@@ -1097,7 +1097,7 @@
     "imdb": "tt0831888",
     "tmdb": 13754,
     "matched": "Tekkonkinkreet",
-    "v": 4,
+    "v": 5,
     "year": "2006",
     "votes": 468,
     "anime": true,
@@ -1108,7 +1108,7 @@
     "imdb": "tt0099797",
     "tmdb": 14864,
     "matched": "The Hot Spot",
-    "v": 4,
+    "v": 5,
     "year": "1990",
     "votes": 328,
     "anime": false,
@@ -1119,7 +1119,7 @@
     "imdb": "tt0289043",
     "tmdb": 170,
     "matched": "28 Days Later",
-    "v": 4,
+    "v": 5,
     "year": "2002",
     "votes": 9146,
     "anime": false,
@@ -1130,7 +1130,7 @@
     "imdb": "tt0067656",
     "tmdb": 5486,
     "matched": "A Bay of Blood",
-    "v": 4,
+    "v": 5,
     "year": "1971",
     "votes": 460,
     "anime": false,
@@ -1141,7 +1141,7 @@
     "imdb": "tt15047880",
     "tmdb": 1275779,
     "matched": "Disclosure Day",
-    "v": 4,
+    "v": 5,
     "year": "2026",
     "votes": 4137,
     "anime": false,
@@ -1152,7 +1152,7 @@
     "imdb": "tt5311514",
     "tmdb": 372058,
     "matched": "Your Name.",
-    "v": 4,
+    "v": 5,
     "year": "2016",
     "votes": 13261,
     "anime": true,
@@ -1163,7 +1163,7 @@
     "imdb": "tt0309698",
     "tmdb": 2832,
     "matched": "Identity",
-    "v": 4,
+    "v": 5,
     "year": "2003",
     "votes": 4686,
     "anime": false,
@@ -1174,9 +1174,9 @@
     "imdb": "tt0120053",
     "tmdb": 10003,
     "matched": "The Saint",
-    "v": 4,
+    "v": 5,
     "year": "1997",
-    "votes": 1333,
+    "votes": 1335,
     "anime": false,
     "date": "2026-08-25"
   },
@@ -1185,7 +1185,7 @@
     "imdb": "tt0215750",
     "tmdb": 853,
     "matched": "Enemy at the Gates",
-    "v": 4,
+    "v": 5,
     "year": "2001",
     "votes": 4290,
     "anime": false,
@@ -1196,7 +1196,7 @@
     "imdb": "tt2872718",
     "tmdb": 242582,
     "matched": "Nightcrawler",
-    "v": 4,
+    "v": 5,
     "year": "2014",
     "votes": 12346,
     "anime": false,
@@ -1207,7 +1207,7 @@
     "imdb": "tt0081353",
     "tmdb": 11335,
     "matched": "Popeye",
-    "v": 4,
+    "v": 5,
     "year": "1980",
     "votes": 763,
     "anime": false,
@@ -1218,7 +1218,7 @@
     "imdb": "tt0332452",
     "tmdb": 652,
     "matched": "Troy",
-    "v": 4,
+    "v": 5,
     "year": "2004",
     "votes": 11801,
     "anime": false,
@@ -1241,7 +1241,7 @@
     "imdb": "tt35672862",
     "tmdb": 1430077,
     "matched": "Hokum",
-    "v": 4,
+    "v": 5,
     "year": "2026",
     "votes": 1123,
     "anime": false,
@@ -1252,7 +1252,7 @@
     "imdb": "tt12042730",
     "tmdb": 687163,
     "matched": "Project Hail Mary",
-    "v": 4,
+    "v": 5,
     "year": "2026",
     "votes": 9137,
     "anime": false,
@@ -1263,7 +1263,7 @@
     "imdb": "tt0076451",
     "tmdb": 12637,
     "matched": "New York, New York",
-    "v": 4,
+    "v": 5,
     "year": "1977",
     "votes": 532,
     "anime": false,
@@ -1274,7 +1274,7 @@
     "imdb": "tt0116996",
     "tmdb": 75,
     "matched": "Mars Attacks!",
-    "v": 4,
+    "v": 5,
     "year": "1996",
     "votes": 6174,
     "anime": false,
@@ -1285,7 +1285,7 @@
     "imdb": "tt0364385",
     "tmdb": 11838,
     "matched": "Ju-on: The Grudge",
-    "v": 4,
+    "v": 5,
     "year": "2002",
     "votes": 1039,
     "anime": false,
@@ -1296,7 +1296,7 @@
     "imdb": "tt0096472",
     "tmdb": 112929,
     "matched": "School on Fire",
-    "v": 4,
+    "v": 5,
     "year": "1988",
     "votes": 34,
     "anime": false,
@@ -1319,7 +1319,7 @@
     "imdb": "tt0117318",
     "tmdb": 1630,
     "matched": "The People vs. Larry Flynt",
-    "v": 4,
+    "v": 5,
     "year": "1996",
     "votes": 1337,
     "anime": false,
@@ -1330,7 +1330,7 @@
     "imdb": "tt0415306",
     "tmdb": 9718,
     "matched": "Talladega Nights: The Ballad of Ricky Bobby",
-    "v": 4,
+    "v": 5,
     "year": "2006",
     "votes": 2050,
     "anime": false,
@@ -1341,7 +1341,7 @@
     "imdb": "tt0970866",
     "tmdb": 39451,
     "matched": "Little Fockers",
-    "v": 4,
+    "v": 5,
     "year": "2010",
     "votes": 3614,
     "anime": false,
@@ -1352,7 +1352,7 @@
     "imdb": "tt0252866",
     "tmdb": 2770,
     "matched": "American Pie 2",
-    "v": 4,
+    "v": 5,
     "year": "2001",
     "votes": 5766,
     "anime": false,
@@ -1363,7 +1363,7 @@
     "imdb": "tt4574334",
     "tmdb": 66732,
     "matched": "Stranger Things",
-    "v": 4,
+    "v": 5,
     "year": "2016",
     "votes": 22233,
     "anime": false,
@@ -1374,7 +1374,7 @@
     "imdb": "tt6019206",
     "tmdb": 414419,
     "matched": "Kill Bill: The Whole Bloody Affair",
-    "v": 4,
+    "v": 5,
     "year": "2011",
     "votes": 1506,
     "anime": false,
@@ -1385,7 +1385,7 @@
     "imdb": "tt32547691",
     "tmdb": 1318413,
     "matched": "Pressure",
-    "v": 4,
+    "v": 5,
     "year": "2026",
     "votes": 581,
     "anime": false,
@@ -1396,7 +1396,7 @@
     "imdb": "tt17490712",
     "tmdb": 931285,
     "matched": "Mortal Kombat II",
-    "v": 4,
+    "v": 5,
     "year": "2026",
     "votes": 2839,
     "anime": false,
@@ -1407,7 +1407,7 @@
     "imdb": "tt0070723",
     "tmdb": 12101,
     "matched": "Soylent Green",
-    "v": 4,
+    "v": 5,
     "year": "1973",
     "votes": 1541,
     "anime": false,
@@ -1418,7 +1418,7 @@
     "imdb": "tt0158983",
     "tmdb": 9473,
     "matched": "South Park: Bigger, Longer & Uncut",
-    "v": 4,
+    "v": 5,
     "year": "1999",
     "votes": 3106,
     "anime": false,
@@ -1429,7 +1429,7 @@
     "imdb": "tt0090163",
     "tmdb": 17835,
     "matched": "Threads",
-    "v": 4,
+    "v": 5,
     "year": "1984",
     "votes": 457,
     "anime": false,
@@ -1480,7 +1480,7 @@
     "imdb": "tt26047818",
     "tmdb": 1072790,
     "matched": "Anyone but You",
-    "v": 4,
+    "v": 5,
     "year": "2023",
     "votes": 3343,
     "anime": false,
@@ -1491,7 +1491,7 @@
     "imdb": "tt0105699",
     "tmdb": 17494,
     "matched": "Unlawful Entry",
-    "v": 4,
+    "v": 5,
     "year": "1992",
     "votes": 382,
     "anime": false,
@@ -1502,7 +1502,7 @@
     "imdb": "tt0106856",
     "tmdb": 37094,
     "matched": "Falling Down",
-    "v": 4,
+    "v": 5,
     "year": "1993",
     "votes": 4379,
     "anime": false,
@@ -1513,7 +1513,7 @@
     "imdb": "tt0120789",
     "tmdb": 2657,
     "matched": "Pleasantville",
-    "v": 4,
+    "v": 5,
     "year": "1998",
     "votes": 2019,
     "anime": false,
@@ -1524,7 +1524,7 @@
     "imdb": "tt0054286",
     "tmdb": 88527,
     "matched": "Cruel Story of Youth",
-    "v": 4,
+    "v": 5,
     "year": "1960",
     "votes": 74,
     "anime": false,
@@ -1535,7 +1535,7 @@
     "imdb": "tt0479952",
     "tmdb": 10527,
     "matched": "Madagascar: Escape 2 Africa",
-    "v": 4,
+    "v": 5,
     "year": "2008",
     "votes": 7738,
     "anime": false,
@@ -1546,7 +1546,7 @@
     "imdb": "tt0067770",
     "tmdb": 11842,
     "matched": "Red Sun",
-    "v": 4,
+    "v": 5,
     "year": "1971",
     "votes": 338,
     "anime": false,
@@ -1557,7 +1557,7 @@
     "imdb": "tt31195136",
     "tmdb": 1242332,
     "matched": "Normal",
-    "v": 4,
+    "v": 5,
     "year": "2026",
     "votes": 841,
     "anime": false,
@@ -1568,7 +1568,7 @@
     "imdb": "tt32612507",
     "tmdb": 1304313,
     "matched": "Lee Cronin's The Mummy",
-    "v": 4,
+    "v": 5,
     "year": "2026",
     "votes": 2904,
     "anime": false,
@@ -1579,7 +1579,7 @@
     "imdb": "tt11378946",
     "tmdb": 936075,
     "matched": "Michael",
-    "v": 4,
+    "v": 5,
     "year": "2026",
     "votes": 4838,
     "anime": false,
@@ -1590,7 +1590,7 @@
     "imdb": "tt0091225",
     "tmdb": 10658,
     "matched": "Howard the Duck",
-    "v": 4,
+    "v": 5,
     "year": "1986",
     "votes": 1203,
     "anime": false,
@@ -1601,7 +1601,7 @@
     "imdb": "tt0104036",
     "tmdb": 11386,
     "matched": "The Crying Game",
-    "v": 4,
+    "v": 5,
     "year": "1992",
     "votes": 893,
     "anime": false,
@@ -1612,7 +1612,7 @@
     "imdb": "tt0071115",
     "tmdb": 16153,
     "matched": "Alice Doesn't Live Here Anymore",
-    "v": 4,
+    "v": 5,
     "year": "1974",
     "votes": 565,
     "anime": false,
@@ -1623,7 +1623,7 @@
     "imdb": "tt0083907",
     "tmdb": 764,
     "matched": "The Evil Dead",
-    "v": 4,
+    "v": 5,
     "year": "1983",
     "votes": 4854,
     "anime": false,
@@ -1634,7 +1634,7 @@
     "imdb": "tt0080678",
     "tmdb": 1955,
     "matched": "The Elephant Man",
-    "v": 4,
+    "v": 5,
     "year": "1980",
     "votes": 4160,
     "anime": false,
@@ -1645,7 +1645,7 @@
     "imdb": "tt31728330",
     "tmdb": 1292695,
     "matched": "They Will Kill You",
-    "v": 4,
+    "v": 5,
     "year": "2026",
     "votes": 1261,
     "anime": false,
@@ -1656,7 +1656,7 @@
     "imdb": "tt32430579",
     "tmdb": 1171145,
     "matched": "Crime 101",
-    "v": 4,
+    "v": 5,
     "year": "2026",
     "votes": 1522,
     "anime": false,
@@ -1696,7 +1696,7 @@
     "imdb": "tt0091541",
     "tmdb": 10466,
     "matched": "The Money Pit",
-    "v": 4,
+    "v": 5,
     "year": "1986",
     "votes": 1314,
     "anime": false,
@@ -1747,7 +1747,7 @@
     "imdb": "tt36491653",
     "tmdb": 1456349,
     "matched": "It Was Just an Accident",
-    "v": 4,
+    "v": 5,
     "year": "2025",
     "votes": 736,
     "anime": false,
@@ -1758,7 +1758,7 @@
     "imdb": "tt0094862",
     "tmdb": 10585,
     "matched": "Child's Play",
-    "v": 4,
+    "v": 5,
     "year": "1988",
     "votes": 3591,
     "anime": false,
@@ -1781,7 +1781,7 @@
     "imdb": "tt0120889",
     "tmdb": 12159,
     "matched": "What Dreams May Come",
-    "v": 4,
+    "v": 5,
     "year": "1998",
     "votes": 2670,
     "anime": false,
@@ -1792,7 +1792,7 @@
     "imdb": "tt0439815",
     "tmdb": 9035,
     "matched": "Slither",
-    "v": 4,
+    "v": 5,
     "year": "2006",
     "votes": 1848,
     "anime": false,
@@ -1803,7 +1803,7 @@
     "imdb": "tt0343660",
     "tmdb": 1824,
     "matched": "50 First Dates",
-    "v": 4,
+    "v": 5,
     "year": "2004",
     "votes": 8072,
     "anime": false,
@@ -1814,7 +1814,7 @@
     "imdb": "tt0075936",
     "tmdb": 14262,
     "matched": "Desperate Living",
-    "v": 4,
+    "v": 5,
     "year": "1977",
     "votes": 129,
     "anime": false,
@@ -1825,7 +1825,7 @@
     "imdb": "tt27497448",
     "tmdb": 224372,
     "matched": "A Knight of the Seven Kingdoms",
-    "v": 4,
+    "v": 5,
     "year": "2026",
     "votes": 1312,
     "anime": false,
@@ -1836,9 +1836,9 @@
     "imdb": "tt0156887",
     "tmdb": 10494,
     "matched": "Perfect Blue",
-    "v": 4,
+    "v": 5,
     "year": "1998",
-    "votes": 3471,
+    "votes": 3472,
     "anime": true,
     "date": "2026-06-16"
   },
@@ -1847,7 +1847,7 @@
     "imdb": "tt0088993",
     "tmdb": 8408,
     "matched": "Day of the Dead",
-    "v": 4,
+    "v": 5,
     "year": "1985",
     "votes": 1489,
     "anime": false,
@@ -1858,7 +1858,7 @@
     "imdb": "tt0116213",
     "tmdb": 9268,
     "matched": "Eraser",
-    "v": 4,
+    "v": 5,
     "year": "1996",
     "votes": 2177,
     "anime": false,
@@ -1869,7 +1869,7 @@
     "imdb": "tt35003538",
     "tmdb": 1445363,
     "matched": "EPiC: Elvis Presley in Concert",
-    "v": 4,
+    "v": 5,
     "year": "2026",
     "votes": 120,
     "anime": false,
@@ -1880,7 +1880,7 @@
     "imdb": "tt1262416",
     "tmdb": 41446,
     "matched": "Scream 4",
-    "v": 4,
+    "v": 5,
     "year": "2011",
     "votes": 4404,
     "anime": false,
@@ -1891,7 +1891,7 @@
     "imdb": "tt0096734",
     "tmdb": 11974,
     "matched": "The 'Burbs",
-    "v": 4,
+    "v": 5,
     "year": "1989",
     "votes": 1465,
     "anime": false,
@@ -1902,7 +1902,7 @@
     "imdb": "tt0131325",
     "tmdb": 11353,
     "matched": "Bowfinger",
-    "v": 4,
+    "v": 5,
     "year": "1999",
     "votes": 994,
     "anime": false,
@@ -1913,9 +1913,9 @@
     "imdb": "tt0125439",
     "tmdb": 509,
     "matched": "Notting Hill",
-    "v": 4,
+    "v": 5,
     "year": "1999",
-    "votes": 7025,
+    "votes": 7028,
     "anime": false,
     "date": "2026-06-09"
   },
@@ -1924,9 +1924,9 @@
     "imdb": "tt0187393",
     "tmdb": 2024,
     "matched": "The Patriot",
-    "v": 4,
+    "v": 5,
     "year": "2000",
-    "votes": 4580,
+    "votes": 4582,
     "anime": false,
     "date": "2026-06-09"
   },
@@ -2030,7 +2030,7 @@
     "imdb": "tt0281686",
     "tmdb": 9707,
     "matched": "Bubba Ho-tep",
-    "v": 4,
+    "v": 5,
     "year": "2002",
     "votes": 755,
     "anime": false,
@@ -2041,7 +2041,7 @@
     "imdb": "tt0116225",
     "tmdb": 10061,
     "matched": "Escape from L.A.",
-    "v": 4,
+    "v": 5,
     "year": "1996",
     "votes": 1728,
     "anime": false,
@@ -2052,7 +2052,7 @@
     "imdb": "tt0056923",
     "tmdb": 4808,
     "matched": "Charade",
-    "v": 4,
+    "v": 5,
     "year": "1963",
     "votes": 1648,
     "anime": false,
@@ -2063,7 +2063,7 @@
     "imdb": "tt0065724",
     "tmdb": 26617,
     "matched": "Five Easy Pieces",
-    "v": 4,
+    "v": 5,
     "year": "1970",
     "votes": 636,
     "anime": false,
@@ -2074,7 +2074,7 @@
     "imdb": "tt0109813",
     "tmdb": 888,
     "matched": "The Flintstones",
-    "v": 4,
+    "v": 5,
     "year": "1994",
     "votes": 2731,
     "anime": false,
@@ -2085,9 +2085,9 @@
     "imdb": "tt0122029",
     "tmdb": 54858,
     "matched": "The Crippled Masters",
-    "v": 4,
+    "v": 5,
     "year": "1979",
-    "votes": 33,
+    "votes": 34,
     "anime": false,
     "date": "2026-05-26"
   },
@@ -2096,7 +2096,7 @@
     "imdb": "tt0102798",
     "tmdb": 8367,
     "matched": "Robin Hood: Prince of Thieves",
-    "v": 4,
+    "v": 5,
     "year": "1991",
     "votes": 3767,
     "anime": false,
@@ -2107,7 +2107,7 @@
     "imdb": "tt0057129",
     "tmdb": 11772,
     "matched": "The Haunting",
-    "v": 4,
+    "v": 5,
     "year": "1963",
     "votes": 762,
     "anime": false,
@@ -2118,7 +2118,7 @@
     "imdb": "tt0071746",
     "tmdb": 27094,
     "matched": "Lenny",
-    "v": 4,
+    "v": 5,
     "year": "1974",
     "votes": 329,
     "anime": false,
@@ -2129,7 +2129,7 @@
     "imdb": "tt12637874",
     "tmdb": 106379,
     "matched": "Fallout",
-    "v": 4,
+    "v": 5,
     "year": "2024",
     "votes": 3303,
     "anime": false,
@@ -2140,7 +2140,7 @@
     "imdb": "tt35114460",
     "tmdb": 1406657,
     "matched": "Scarlet",
-    "v": 4,
+    "v": 5,
     "year": "2025",
     "votes": 152,
     "anime": true,
@@ -2151,7 +2151,7 @@
     "imdb": "tt14883538",
     "tmdb": 804370,
     "matched": "Arco",
-    "v": 4,
+    "v": 5,
     "year": "2025",
     "votes": 306,
     "anime": false,
@@ -2162,9 +2162,9 @@
     "imdb": "tt1757678",
     "tmdb": 83533,
     "matched": "Avatar: Fire and Ash",
-    "v": 4,
+    "v": 5,
     "year": "2025",
-    "votes": 4771,
+    "votes": 4772,
     "anime": false,
     "date": "2026-05-19"
   },
@@ -2173,7 +2173,7 @@
     "imdb": "tt30851137",
     "tmdb": 1159831,
     "matched": "The Bride!",
-    "v": 4,
+    "v": 5,
     "year": "2026",
     "votes": 730,
     "anime": false,
@@ -2191,7 +2191,7 @@
     "imdb": "tt0811080",
     "tmdb": 7459,
     "matched": "Speed Racer",
-    "v": 4,
+    "v": 5,
     "year": "2008",
     "votes": 1901,
     "anime": false,
@@ -2202,7 +2202,7 @@
     "imdb": "tt0074554",
     "tmdb": 1723,
     "matched": "The Front",
-    "v": 4,
+    "v": 5,
     "year": "1976",
     "votes": 191,
     "anime": false,
@@ -2213,7 +2213,7 @@
     "imdb": "tt0382625",
     "tmdb": 591,
     "matched": "The Da Vinci Code",
-    "v": 4,
+    "v": 5,
     "year": "2006",
     "votes": 10514,
     "anime": false,
@@ -2224,7 +2224,7 @@
     "imdb": "tt0082089",
     "tmdb": 14412,
     "matched": "Body Heat",
-    "v": 4,
+    "v": 5,
     "year": "1981",
     "votes": 742,
     "anime": false,
@@ -2235,7 +2235,7 @@
     "imdb": "tt1210166",
     "tmdb": 60308,
     "matched": "Moneyball",
-    "v": 4,
+    "v": 5,
     "year": "2011",
     "votes": 6187,
     "anime": false,
@@ -2246,7 +2246,7 @@
     "imdb": "tt1478338",
     "tmdb": 55721,
     "matched": "Bridesmaids",
-    "v": 4,
+    "v": 5,
     "year": "2011",
     "votes": 4858,
     "anime": false,
@@ -2257,7 +2257,7 @@
     "imdb": "tt0081184",
     "tmdb": 30924,
     "matched": "Motel Hell",
-    "v": 4,
+    "v": 5,
     "year": "1980",
     "votes": 290,
     "anime": false,
@@ -2268,7 +2268,7 @@
     "imdb": "tt0137523",
     "tmdb": 550,
     "matched": "Fight Club",
-    "v": 4,
+    "v": 5,
     "year": "1999",
     "votes": 33515,
     "anime": false,
@@ -2279,7 +2279,7 @@
     "imdb": "tt19244304",
     "tmdb": 200875,
     "matched": "IT: Welcome to Derry",
-    "v": 4,
+    "v": 5,
     "year": "2025",
     "votes": 1826,
     "anime": false,
@@ -2290,7 +2290,7 @@
     "imdb": "tt32897959",
     "tmdb": 1316092,
     "matched": "“Wuthering Heights”",
-    "v": 4,
+    "v": 5,
     "year": "2026",
     "votes": 1474,
     "anime": false,
@@ -2301,7 +2301,7 @@
     "imdb": "tt27613895",
     "tmdb": 1297842,
     "matched": "GOAT",
-    "v": 4,
+    "v": 5,
     "year": "2026",
     "votes": 1184,
     "anime": false,
@@ -2312,7 +2312,7 @@
     "imdb": "tt0085255",
     "tmdb": 6341,
     "matched": "Blue Thunder",
-    "v": 4,
+    "v": 5,
     "year": "1983",
     "votes": 614,
     "anime": false,
@@ -2363,7 +2363,7 @@
     "imdb": "tt23172090",
     "tmdb": 1043197,
     "matched": "Dust Bunny",
-    "v": 4,
+    "v": 5,
     "year": "2025",
     "votes": 451,
     "anime": false,
@@ -2374,7 +2374,7 @@
     "imdb": "tt0120157",
     "tmdb": 9425,
     "matched": "Soldier",
-    "v": 4,
+    "v": 5,
     "year": "1998",
     "votes": 1033,
     "anime": false,
@@ -2385,7 +2385,7 @@
     "imdb": "tt0486655",
     "tmdb": 2270,
     "matched": "Stardust",
-    "v": 4,
+    "v": 5,
     "year": "2007",
     "votes": 4694,
     "anime": false,
@@ -2425,7 +2425,7 @@
     "imdb": "tt1341338",
     "tmdb": 1119449,
     "matched": "Good Luck, Have Fun, Don't Die",
-    "v": 4,
+    "v": 5,
     "year": "2026",
     "votes": 1266,
     "anime": false,
@@ -2436,7 +2436,7 @@
     "imdb": "tt9362736",
     "tmdb": 1033148,
     "matched": "Die My Love",
-    "v": 4,
+    "v": 5,
     "year": "2025",
     "votes": 709,
     "anime": false,
@@ -2447,7 +2447,7 @@
     "imdb": "tt8036976",
     "tmdb": 1198994,
     "matched": "Send Help",
-    "v": 4,
+    "v": 5,
     "year": "2026",
     "votes": 2563,
     "anime": false,
@@ -2458,7 +2458,7 @@
     "imdb": "tt32141377",
     "tmdb": 1272837,
     "matched": "28 Years Later: The Bone Temple",
-    "v": 4,
+    "v": 5,
     "year": "2026",
     "votes": 1981,
     "anime": false,
@@ -2469,7 +2469,7 @@
     "imdb": "tt0062138",
     "tmdb": 26039,
     "matched": "Point Blank",
-    "v": 4,
+    "v": 5,
     "year": "1967",
     "votes": 471,
     "anime": false,
@@ -2480,7 +2480,7 @@
     "imdb": "tt0406759",
     "tmdb": 9030,
     "matched": "The Eye",
-    "v": 4,
+    "v": 5,
     "year": "2008",
     "votes": 1221,
     "anime": false,
@@ -2491,9 +2491,9 @@
     "imdb": "tt0346156",
     "tmdb": 5137,
     "matched": "Sky Captain and the World of Tomorrow",
-    "v": 4,
+    "v": 5,
     "year": "2004",
-    "votes": 1455,
+    "votes": 1456,
     "anime": false,
     "date": "2026-04-21"
   },
@@ -2502,7 +2502,7 @@
     "imdb": "tt14759062",
     "tmdb": 1146972,
     "matched": "Mobile Suit Gundam SEED FREEDOM",
-    "v": 4,
+    "v": 5,
     "year": "2024",
     "votes": 88,
     "anime": true,
@@ -2513,9 +2513,9 @@
     "imdb": "tt0079470",
     "tmdb": 583,
     "matched": "Life of Brian",
-    "v": 4,
+    "v": 5,
     "year": "1979",
-    "votes": 5225,
+    "votes": 5226,
     "anime": false,
     "date": "2026-04-14"
   },
@@ -2524,7 +2524,7 @@
     "imdb": "tt0117331",
     "tmdb": 9826,
     "matched": "The Phantom",
-    "v": 4,
+    "v": 5,
     "year": "1996",
     "votes": 661,
     "anime": false,
@@ -2535,7 +2535,7 @@
     "imdb": "tt0023622",
     "tmdb": 195,
     "matched": "Trouble in Paradise",
-    "v": 4,
+    "v": 5,
     "year": "1932",
     "votes": 331,
     "anime": false,
@@ -2546,7 +2546,7 @@
     "imdb": "tt0290002",
     "tmdb": 693,
     "matched": "Meet the Fockers",
-    "v": 4,
+    "v": 5,
     "year": "2004",
     "votes": 5441,
     "anime": false,
@@ -2557,7 +2557,7 @@
     "imdb": "tt10365912",
     "tmdb": 857800,
     "matched": "Becoming Led Zeppelin",
-    "v": 4,
+    "v": 5,
     "year": "2025",
     "votes": 156,
     "anime": false,
@@ -2568,7 +2568,7 @@
     "imdb": "tt0089941",
     "tmdb": 11893,
     "matched": "Runaway Train",
-    "v": 4,
+    "v": 5,
     "year": "1985",
     "votes": 705,
     "anime": false,
@@ -2579,7 +2579,7 @@
     "imdb": "tt0038559",
     "tmdb": 3767,
     "matched": "Gilda",
-    "v": 4,
+    "v": 5,
     "year": "1946",
     "votes": 696,
     "anime": false,
@@ -2590,7 +2590,7 @@
     "imdb": "tt0077416",
     "tmdb": 11778,
     "matched": "The Deer Hunter",
-    "v": 4,
+    "v": 5,
     "year": "1978",
     "votes": 4506,
     "anime": false,
@@ -2601,7 +2601,7 @@
     "imdb": "tt0106519",
     "tmdb": 6075,
     "matched": "Carlito's Way",
-    "v": 4,
+    "v": 5,
     "year": "1993",
     "votes": 3682,
     "anime": false,
@@ -2612,7 +2612,7 @@
     "imdb": "tt0066104",
     "tmdb": 28294,
     "matched": "She Killed in Ecstasy",
-    "v": 4,
+    "v": 5,
     "year": "1971",
     "votes": 52,
     "anime": false,
@@ -2623,7 +2623,7 @@
     "imdb": "tt0112800",
     "tmdb": 42845,
     "matched": "The Blade",
-    "v": 4,
+    "v": 5,
     "year": "1995",
     "votes": 131,
     "anime": false,
@@ -2634,7 +2634,7 @@
     "imdb": "tt23572848",
     "tmdb": 991494,
     "matched": "The SpongeBob Movie: Search for SquarePants",
-    "v": 4,
+    "v": 5,
     "year": "2025",
     "votes": 373,
     "anime": false,
@@ -2645,7 +2645,7 @@
     "imdb": "tt32916440",
     "tmdb": 1317288,
     "matched": "Marty Supreme",
-    "v": 4,
+    "v": 5,
     "year": "2025",
     "votes": 2475,
     "anime": false,
@@ -2656,7 +2656,7 @@
     "imdb": "tt0070289",
     "tmdb": 42471,
     "matched": "The Final Programme",
-    "v": 4,
+    "v": 5,
     "year": "1973",
     "votes": 32,
     "anime": false,
@@ -2667,7 +2667,7 @@
     "imdb": "tt5537002",
     "tmdb": 466420,
     "matched": "Killers of the Flower Moon",
-    "v": 4,
+    "v": 5,
     "year": "2023",
     "votes": 4529,
     "anime": false,
@@ -2678,7 +2678,7 @@
     "imdb": "tt0475290",
     "tmdb": 270487,
     "matched": "Hail, Caesar!",
-    "v": 4,
+    "v": 5,
     "year": "2016",
     "votes": 4148,
     "anime": false,
@@ -2689,7 +2689,7 @@
     "imdb": "tt0800175",
     "tmdb": 13494,
     "matched": "Red Sonja",
-    "v": 4,
+    "v": 5,
     "year": "2025",
     "votes": 285,
     "anime": false,
@@ -2700,7 +2700,7 @@
     "imdb": "tt0086508",
     "tmdb": 9967,
     "matched": "Uncommon Valor",
-    "v": 4,
+    "v": 5,
     "year": "1983",
     "votes": 242,
     "anime": false,
@@ -2711,7 +2711,7 @@
     "imdb": "tt0075784",
     "tmdb": 5902,
     "matched": "A Bridge Too Far",
-    "v": 4,
+    "v": 5,
     "year": "1977",
     "votes": 1009,
     "anime": false,
@@ -2722,7 +2722,7 @@
     "imdb": "tt27543632",
     "tmdb": 1368166,
     "matched": "The Housemaid",
-    "v": 4,
+    "v": 5,
     "year": "2025",
     "votes": 3424,
     "anime": false,
@@ -2733,7 +2733,7 @@
     "imdb": "tt33244668",
     "tmdb": 1234731,
     "matched": "Anaconda",
-    "v": 4,
+    "v": 5,
     "year": "2025",
     "votes": 1571,
     "anime": false,
@@ -2744,7 +2744,7 @@
     "imdb": "tt4272866",
     "tmdb": 315465,
     "matched": "The Boy and the Beast",
-    "v": 4,
+    "v": 5,
     "year": "2015",
     "votes": 1677,
     "anime": true,
@@ -2755,7 +2755,7 @@
     "imdb": "tt0119675",
     "tmdb": 4961,
     "matched": "Mimic",
-    "v": 4,
+    "v": 5,
     "year": "1997",
     "votes": 1340,
     "anime": false,
@@ -2778,7 +2778,7 @@
     "imdb": "tt32244794",
     "tmdb": 1546050,
     "matched": "Lone Samurai",
-    "v": 4,
+    "v": 5,
     "year": "2025",
     "votes": 57,
     "anime": false,
@@ -2789,7 +2789,7 @@
     "imdb": "tt0102178",
     "tmdb": 24734,
     "matched": "K2",
-    "v": 4,
+    "v": 5,
     "year": "1991",
     "votes": 157,
     "anime": false,
@@ -2800,7 +2800,7 @@
     "imdb": "tt1192628",
     "tmdb": 44896,
     "matched": "Rango",
-    "v": 4,
+    "v": 5,
     "year": "2011",
     "votes": 7477,
     "anime": false,
@@ -2811,7 +2811,7 @@
     "imdb": "tt0118971",
     "tmdb": 1813,
     "matched": "The Devil's Advocate",
-    "v": 4,
+    "v": 5,
     "year": "1997",
     "votes": 7244,
     "anime": false,
@@ -2822,7 +2822,7 @@
     "imdb": "tt0055601",
     "tmdb": 4497,
     "matched": "Viridiana",
-    "v": 4,
+    "v": 5,
     "year": "1962",
     "votes": 573,
     "anime": false,
@@ -2833,7 +2833,7 @@
     "imdb": "tt0081674",
     "tmdb": 6696,
     "matched": "UFOria",
-    "v": 4,
+    "v": 5,
     "year": "1984",
     "votes": 15,
     "anime": false,
@@ -2844,7 +2844,7 @@
     "imdb": "tt14107334",
     "tmdb": 798645,
     "matched": "The Running Man",
-    "v": 4,
+    "v": 5,
     "year": "2025",
     "votes": 2159,
     "anime": false,
@@ -2855,7 +2855,7 @@
     "imdb": "tt29623480",
     "tmdb": 1184918,
     "matched": "The Wild Robot",
-    "v": 4,
+    "v": 5,
     "year": "2024",
     "votes": 6927,
     "anime": false,
@@ -2878,7 +2878,7 @@
     "imdb": "tt14905854",
     "tmdb": 858024,
     "matched": "Hamnet",
-    "v": 4,
+    "v": 5,
     "year": "2025",
     "votes": 1805,
     "anime": false,
@@ -2940,7 +2940,7 @@
     "imdb": "tt0074958",
     "tmdb": 10774,
     "matched": "Network",
-    "v": 4,
+    "v": 5,
     "year": "1976",
     "votes": 2190,
     "anime": false,
@@ -2951,7 +2951,7 @@
     "imdb": "tt0070909",
     "tmdb": 2362,
     "matched": "Westworld",
-    "v": 4,
+    "v": 5,
     "year": "1973",
     "votes": 1567,
     "anime": false,
@@ -2969,7 +2969,7 @@
     "imdb": "tt0243133",
     "tmdb": 10778,
     "matched": "The Man Who Wasn't There",
-    "v": 4,
+    "v": 5,
     "year": "2001",
     "votes": 1865,
     "anime": false,
@@ -3009,7 +3009,7 @@
     "imdb": "tt34508974",
     "tmdb": 801937,
     "matched": "Silent Night, Deadly Night",
-    "v": 4,
+    "v": 5,
     "year": "2025",
     "votes": 225,
     "anime": false,
@@ -3020,7 +3020,7 @@
     "imdb": "tt31227572",
     "tmdb": 1242898,
     "matched": "Predator: Badlands",
-    "v": 4,
+    "v": 5,
     "year": "2025",
     "votes": 3963,
     "anime": false,
@@ -3031,9 +3031,9 @@
     "imdb": "tt30274401",
     "tmdb": 1228246,
     "matched": "Five Nights at Freddy's 2",
-    "v": 4,
+    "v": 5,
     "year": "2025",
-    "votes": 1271,
+    "votes": 1272,
     "anime": false,
     "date": "2026-02-17"
   },
@@ -3042,7 +3042,7 @@
     "imdb": "tt2872718",
     "tmdb": 242582,
     "matched": "Nightcrawler",
-    "v": 4,
+    "v": 5,
     "year": "2014",
     "votes": 12346,
     "anime": false,
@@ -3053,7 +3053,7 @@
     "imdb": "tt0122718",
     "tmdb": 11551,
     "matched": "Small Soldiers",
-    "v": 4,
+    "v": 5,
     "year": "1998",
     "votes": 2461,
     "anime": false,
@@ -3064,7 +3064,7 @@
     "imdb": "tt0052618",
     "tmdb": 665,
     "matched": "Ben-Hur",
-    "v": 4,
+    "v": 5,
     "year": "1959",
     "votes": 3371,
     "anime": false,
@@ -3075,7 +3075,7 @@
     "imdb": "tt0081534",
     "tmdb": 16633,
     "matched": "Somewhere in Time",
-    "v": 4,
+    "v": 5,
     "year": "1980",
     "votes": 705,
     "anime": false,
@@ -3086,7 +3086,7 @@
     "imdb": "tt0114369",
     "tmdb": 807,
     "matched": "Se7en",
-    "v": 4,
+    "v": 5,
     "year": "1995",
     "votes": 24358,
     "anime": false,
@@ -3097,7 +3097,7 @@
     "imdb": "tt0062136",
     "tmdb": 10227,
     "matched": "PlayTime",
-    "v": 4,
+    "v": 5,
     "year": "1967",
     "votes": 719,
     "anime": false,
@@ -3108,7 +3108,7 @@
     "imdb": "tt0056172",
     "tmdb": 947,
     "matched": "Lawrence of Arabia",
-    "v": 4,
+    "v": 5,
     "year": "1962",
     "votes": 3700,
     "anime": false,
@@ -3119,7 +3119,7 @@
     "imdb": "tt0101669",
     "tmdb": 11498,
     "matched": "Dead Again",
-    "v": 4,
+    "v": 5,
     "year": "1991",
     "votes": 456,
     "anime": false,
@@ -3130,7 +3130,7 @@
     "imdb": "tt32332404",
     "tmdb": 1288072,
     "matched": "Keeper",
-    "v": 4,
+    "v": 5,
     "year": "2025",
     "votes": 389,
     "anime": false,
@@ -3141,7 +3141,7 @@
     "imdb": "tt0381849",
     "tmdb": 5176,
     "matched": "3:10 to Yuma",
-    "v": 4,
+    "v": 5,
     "year": "2007",
     "votes": 4297,
     "anime": false,
@@ -3152,7 +3152,7 @@
     "imdb": "tt0082418",
     "tmdb": 9725,
     "matched": "Friday the 13th Part 2",
-    "v": 4,
+    "v": 5,
     "year": "1981",
     "votes": 2066,
     "anime": false,
@@ -3163,7 +3163,7 @@
     "imdb": "tt0101020",
     "tmdb": 47423,
     "matched": "Once a Thief",
-    "v": 4,
+    "v": 5,
     "year": "1991",
     "votes": 199,
     "anime": false,
@@ -3174,7 +3174,7 @@
     "imdb": "tt0091794",
     "tmdb": 42025,
     "matched": "Project A-Ko",
-    "v": 4,
+    "v": 5,
     "year": "1986",
     "votes": 48,
     "anime": true,
@@ -3185,7 +3185,7 @@
     "imdb": "tt0816711",
     "tmdb": 72190,
     "matched": "World War Z",
-    "v": 4,
+    "v": 5,
     "year": "2013",
     "votes": 17374,
     "anime": false,
@@ -3196,7 +3196,7 @@
     "imdb": "tt30400277",
     "tmdb": 1214684,
     "matched": "Kiss of the Spider Woman",
-    "v": 4,
+    "v": 5,
     "year": "2025",
     "votes": 94,
     "anime": false,
@@ -3207,7 +3207,7 @@
     "imdb": "tt0337876",
     "tmdb": 10740,
     "matched": "Birth",
-    "v": 4,
+    "v": 5,
     "year": "2004",
     "votes": 812,
     "anime": false,
@@ -3218,7 +3218,7 @@
     "imdb": "tt32123395",
     "tmdb": 1309012,
     "matched": "Altered",
-    "v": 4,
+    "v": 5,
     "year": "2025",
     "votes": 148,
     "anime": false,
@@ -3229,7 +3229,7 @@
     "imdb": "tt31923069",
     "tmdb": 1230368,
     "matched": "Springsteen: Deliver Me from Nowhere",
-    "v": 4,
+    "v": 5,
     "year": "2025",
     "votes": 380,
     "anime": false,
@@ -3240,9 +3240,9 @@
     "imdb": "tt30144839",
     "tmdb": 1054867,
     "matched": "One Battle After Another",
-    "v": 4,
+    "v": 5,
     "year": "2025",
-    "votes": 4620,
+    "votes": 4622,
     "anime": false,
     "date": "2026-01-20"
   },
@@ -3251,7 +3251,7 @@
     "imdb": "tt4627382",
     "tmdb": 1242419,
     "matched": "Roofman",
-    "v": 4,
+    "v": 5,
     "year": "2025",
     "votes": 1156,
     "anime": false,
@@ -3262,7 +3262,7 @@
     "imdb": "tt19847976",
     "tmdb": 967941,
     "matched": "Wicked: For Good",
-    "v": 4,
+    "v": 5,
     "year": "2025",
     "votes": 1258,
     "anime": false,
@@ -3273,7 +3273,7 @@
     "imdb": "tt1855199",
     "tmdb": 77016,
     "matched": "End of Watch",
-    "v": 4,
+    "v": 5,
     "year": "2012",
     "votes": 3886,
     "anime": false,
@@ -3284,7 +3284,7 @@
     "imdb": "tt0092843",
     "tmdb": 39507,
     "matched": "The Dead",
-    "v": 4,
+    "v": 5,
     "year": "1987",
     "votes": 202,
     "anime": false,
@@ -3295,7 +3295,7 @@
     "imdb": "tt0026174",
     "tmdb": 16905,
     "matched": "Captain Blood",
-    "v": 4,
+    "v": 5,
     "year": "1935",
     "votes": 291,
     "anime": false,
@@ -3306,7 +3306,7 @@
     "imdb": "tt0100029",
     "tmdb": 9399,
     "matched": "Lionheart",
-    "v": 4,
+    "v": 5,
     "year": "1990",
     "votes": 1238,
     "anime": false,
@@ -3317,7 +3317,7 @@
     "imdb": "tt0120724",
     "tmdb": 37498,
     "matched": "Knock Off",
-    "v": 4,
+    "v": 5,
     "year": "1998",
     "votes": 422,
     "anime": false,
@@ -3328,7 +3328,7 @@
     "imdb": "tt13345606",
     "tmdb": 713704,
     "matched": "Evil Dead Rise",
-    "v": 4,
+    "v": 5,
     "year": "2023",
     "votes": 4141,
     "anime": false,
@@ -3339,7 +3339,7 @@
     "imdb": "tt0105585",
     "tmdb": 12395,
     "matched": "Thunderheart",
-    "v": 4,
+    "v": 5,
     "year": "1992",
     "votes": 342,
     "anime": false,
@@ -3350,7 +3350,7 @@
     "imdb": "tt0450385",
     "tmdb": 3021,
     "matched": "1408",
-    "v": 4,
+    "v": 5,
     "year": "2007",
     "votes": 5192,
     "anime": false,
@@ -3361,7 +3361,7 @@
     "imdb": "tt0417148",
     "tmdb": 326,
     "matched": "Snakes on a Plane",
-    "v": 4,
+    "v": 5,
     "year": "2006",
     "votes": 2103,
     "anime": false,
@@ -3372,13 +3372,25 @@
     "imdb": "tt6604188",
     "tmdb": 533533,
     "matched": "TRON: Ares",
-    "v": 4,
+    "v": 5,
     "year": "2025",
     "votes": 1761,
     "anime": false,
     "date": "2026-01-06"
   },
   "__synced__": [
+    {
+      "type": "movie",
+      "imdb": "tt22084616"
+    },
+    {
+      "type": "movie",
+      "imdb": "tt0098635"
+    },
+    {
+      "type": "movie",
+      "imdb": "tt0074812"
+    },
     {
       "type": "show",
       "imdb": "tt0141842"
@@ -3405,7 +3417,19 @@
     },
     {
       "type": "movie",
-      "imdb": "tt1756855"
+      "imdb": "tt0116695"
+    },
+    {
+      "type": "movie",
+      "imdb": "tt0080491"
+    },
+    {
+      "type": "movie",
+      "imdb": "tt0090756"
+    },
+    {
+      "type": "movie",
+      "imdb": "tt0071222"
     },
     {
       "type": "show",
@@ -3425,6 +3449,10 @@
     },
     {
       "type": "movie",
+      "imdb": "tt1756855"
+    },
+    {
+      "type": "movie",
       "imdb": "tt0095016"
     },
     {
@@ -3434,6 +3462,14 @@
     {
       "type": "movie",
       "imdb": "tt0112864"
+    },
+    {
+      "type": "movie",
+      "imdb": "tt21285562"
+    },
+    {
+      "type": "movie",
+      "imdb": "tt0075148"
     },
     {
       "type": "movie",
@@ -3508,6 +3544,10 @@
       "imdb": "tt0142192"
     },
     {
+      "type": "movie",
+      "imdb": "tt0116282"
+    },
+    {
       "type": "show",
       "imdb": "tt7631058"
     },
@@ -3541,11 +3581,19 @@
     },
     {
       "type": "movie",
+      "imdb": "tt18259538"
+    },
+    {
+      "type": "movie",
       "imdb": "tt0107736"
     },
     {
       "type": "movie",
       "imdb": "tt0116365"
+    },
+    {
+      "type": "movie",
+      "imdb": "tt1312221"
     },
     {
       "type": "movie",
@@ -3574,6 +3622,14 @@
     {
       "type": "movie",
       "imdb": "tt0093978"
+    },
+    {
+      "type": "movie",
+      "imdb": "tt0175142"
+    },
+    {
+      "type": "movie",
+      "imdb": "tt1288558"
     },
     {
       "type": "movie",
@@ -3613,6 +3669,10 @@
     },
     {
       "type": "movie",
+      "imdb": "tt0080761"
+    },
+    {
+      "type": "movie",
       "imdb": "tt0098681"
     },
     {
@@ -3638,882 +3698,1161 @@
     {
       "type": "movie",
       "imdb": "tt15047880"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0077889"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0091419"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0115798"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0082010"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0098084"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0338526"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt2103217"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0049223"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0139239"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0099426"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt30827810"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt31170389"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt32093575"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0110148"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0111686"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0101917"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0097981"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0095742"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0093629"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0089686"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0087800"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0096244"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0472062"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt32333324"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt32890033"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt8814476"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt2543164"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0099797"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0289043"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0067656"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0309698"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0120053"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0215750"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt2872718"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0081353"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0332452"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0050091"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt35672862"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0076451"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0116996"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0364385"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0096472"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0114323"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0117318"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0415306"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0970866"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0252866"
-    },
-    {
-      "type": "show",
-      "imdb": "tt4574334"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt6019206"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt32547691"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt17490712"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0070723"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0158983"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0090163"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt10986222"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt4385888"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt1532503"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt26047818"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0105699"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0106856"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0120789"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0054286"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0479952"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0067770"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt31195136"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt32612507"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt11378946"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0091225"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0104036"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0071115"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0083907"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0080678"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt31728330"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt32430579"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0119707"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0113855"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0091541"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt33996087"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0092860"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0087127"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt36491653"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0094862"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0095270"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0120889"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0439815"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0343660"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0075936"
-    },
-    {
-      "type": "show",
-      "imdb": "tt27497448"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0088993"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0116213"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt35003538"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt1262416"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0096734"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0131325"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0125439"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0187393"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0107290"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0073195"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0082971"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0407304"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0108052"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0120815"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0083866"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0075860"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0281686"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0116225"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0056923"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0065724"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0122029"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0102798"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0057129"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0071746"
-    },
-    {
-      "type": "show",
-      "imdb": "tt12637874"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt14883538"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt1757678"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt30851137"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt10374610"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0811080"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0074554"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0382625"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0082089"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt1210166"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt1478338"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0081184"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0137523"
-    },
-    {
-      "type": "show",
-      "imdb": "tt19244304"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt32897959"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt27613895"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0085255"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0255819"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0107840"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0101507"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt23172090"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0120157"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0486655"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0099975"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0095491"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt1341338"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt9362736"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt8036976"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt32141377"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0062138"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0406759"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0346156"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0079470"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0117331"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0023622"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0290002"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt10365912"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0089941"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0038559"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0077416"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0106519"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0066104"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0112800"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt23572848"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt32916440"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0070289"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt5537002"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0475290"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0800175"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0086508"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0075784"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt27543632"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt33244668"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0119675"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt28083456"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt32244794"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0102178"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt1192628"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0118971"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0055601"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0081674"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt14107334"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt29623480"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0078087"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt14905854"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt2267968"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt1302011"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0441773"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt21692408"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0074958"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0070909"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0082348"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0243133"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0103044"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0093304"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt34508974"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt31227572"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt30274401"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0122718"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0052618"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0081534"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0114369"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0062136"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0056172"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0101669"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt32332404"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0381849"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0082418"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0101020"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0816711"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt30400277"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0337876"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt32123395"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt31923069"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt30144839"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt4627382"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt19847976"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt1855199"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0092843"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0026174"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0100029"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0120724"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt13345606"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0105585"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0450385"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0417148"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt6604188"
     }
-  ]
+  ],
+  "[tmdb] Spider-Man: Brand New Day (2026)": {
+    "type": "movie",
+    "imdb": "tt22084616",
+    "tmdb": 969681,
+    "matched": "Spider-Man: Brand New Day",
+    "v": 5,
+    "year": "2026",
+    "votes": 7335,
+    "anime": false,
+    "date": "2026-12-14"
+  },
+  "[tmdb] When Harry Met Sally... (1989)": {
+    "type": "movie",
+    "imdb": "tt0098635",
+    "tmdb": 639,
+    "matched": "When Harry Met Sally...",
+    "v": 5,
+    "year": "1989",
+    "votes": 4865,
+    "anime": false,
+    "date": "2026-12-14"
+  },
+  "[tmdb] Logan's Run (1976)": {
+    "type": "movie",
+    "imdb": "tt0074812",
+    "tmdb": 10803,
+    "matched": "Logan's Run",
+    "v": 5,
+    "year": "1976",
+    "votes": 1118,
+    "anime": false,
+    "date": "2026-12-14"
+  },
+  "[tmdb] Mutiny (2026)": {
+    "type": "movie",
+    "imdb": "tt32338669",
+    "tmdb": 1288445,
+    "matched": "Mutiny",
+    "v": 5,
+    "year": "2026",
+    "votes": 1167,
+    "anime": false,
+    "date": "2026-12-11"
+  },
+  "Jerry Maguire (1996)": {
+    "type": "movie",
+    "imdb": "tt0116695",
+    "tmdb": 9390,
+    "matched": "Jerry Maguire",
+    "v": 5,
+    "year": "1996",
+    "votes": 4009,
+    "anime": false,
+    "date": "2026-12-08"
+  },
+  "[tmdb] Caligula (1979)": {
+    "type": "movie",
+    "imdb": "tt0080491",
+    "tmdb": 9453,
+    "matched": "Caligula",
+    "v": 5,
+    "year": "1979",
+    "votes": 1056,
+    "anime": false,
+    "date": "2026-12-07"
+  },
+  "[tmdb] Blue Velvet (1986)": {
+    "type": "movie",
+    "imdb": "tt0090756",
+    "tmdb": 793,
+    "matched": "Blue Velvet",
+    "v": 5,
+    "year": "1986",
+    "votes": 4069,
+    "anime": false,
+    "date": "2026-12-07"
+  },
+  "[tmdb] Bullitt (1968)": {
+    "type": "movie",
+    "imdb": "tt0062765",
+    "tmdb": 916,
+    "matched": "Bullitt",
+    "v": 5,
+    "year": "1968",
+    "votes": 1380,
+    "anime": false,
+    "date": "2026-12-07"
+  },
+  "[tmdb] Black Christmas (1974)": {
+    "type": "movie",
+    "imdb": "tt0071222",
+    "tmdb": 16938,
+    "matched": "Black Christmas",
+    "v": 5,
+    "year": "1974",
+    "votes": 1022,
+    "anime": false,
+    "date": "2026-12-07"
+  },
+  "[tmdb] The Dog Stars (2026)": {
+    "type": "movie",
+    "imdb": "tt21285562",
+    "tmdb": 1384216,
+    "matched": "The Dog Stars",
+    "v": 5,
+    "year": "2026",
+    "votes": 1138,
+    "anime": false,
+    "date": "2026-12-01"
+  },
+  "[tmdb] Coyote vs. Acme (2026)": {
+    "type": "movie",
+    "imdb": "tt1756855",
+    "tmdb": 1204680,
+    "matched": "Coyote vs. Acme",
+    "v": 5,
+    "year": "2026",
+    "votes": 1618,
+    "anime": false,
+    "date": "2026-12-01"
+  },
+  "[tmdb] Rocky (1976)": {
+    "type": "movie",
+    "imdb": "tt0075148",
+    "tmdb": 1366,
+    "matched": "Rocky",
+    "v": 5,
+    "year": "1976",
+    "votes": 9178,
+    "anime": false,
+    "date": "2026-11-25"
+  },
+  "[tmdb] The Odyssey (2026)": {
+    "type": "movie",
+    "imdb": "tt33764258",
+    "tmdb": 1368337,
+    "matched": "The Odyssey",
+    "v": 5,
+    "year": "2026",
+    "votes": 5802,
+    "anime": false,
+    "date": "2026-11-17"
+  },
+  "[tmdb] KPop Demon Hunters (2025)": {
+    "type": "movie",
+    "imdb": "tt14205554",
+    "tmdb": 803796,
+    "matched": "KPop Demon Hunters",
+    "v": 5,
+    "year": "2025",
+    "votes": 3408,
+    "anime": false,
+    "date": "2026-11-09"
+  },
+  "[tmdb] Fargo (1996)": {
+    "type": "movie",
+    "imdb": "tt0116282",
+    "tmdb": 275,
+    "matched": "Fargo",
+    "v": 5,
+    "year": "1996",
+    "votes": 9664,
+    "anime": false,
+    "date": "2026-11-09"
+  },
+  "[tmdb] Kill Bill: The Whole Bloody Affair (2011)": {
+    "type": "movie",
+    "imdb": "tt6019206",
+    "tmdb": 414419,
+    "matched": "Kill Bill: The Whole Bloody Affair",
+    "v": 5,
+    "year": "2011",
+    "votes": 1506,
+    "anime": false,
+    "date": "2026-11-05"
+  },
+  "[tmdb] The End of Oak Street (2026)": {
+    "type": "movie",
+    "imdb": "tt27165187",
+    "tmdb": 1101383,
+    "matched": "The End of Oak Street",
+    "v": 5,
+    "year": "2026",
+    "votes": 2668,
+    "anime": false,
+    "date": "2026-11-03"
+  },
+  "[tmdb] Avatar Aang: The Last Airbender (2026)": {
+    "type": "movie",
+    "imdb": "tt18259538",
+    "tmdb": 980431,
+    "matched": "Avatar Aang: The Last Airbender",
+    "v": 5,
+    "year": "2026",
+    "votes": 1494,
+    "anime": false,
+    "date": "2026-11-02"
+  },
+  "[tmdb] 28 Days Later (2002)": {
+    "type": "movie",
+    "imdb": "tt0289043",
+    "tmdb": 170,
+    "matched": "28 Days Later",
+    "v": 5,
+    "year": "2002",
+    "votes": 9146,
+    "anime": false,
+    "date": "2026-10-31"
+  },
+  "[tmdb] Frankenstein (2025)": {
+    "type": "movie",
+    "imdb": "tt1312221",
+    "tmdb": 1062722,
+    "matched": "Frankenstein",
+    "v": 5,
+    "year": "2025",
+    "votes": 4133,
+    "anime": false,
+    "date": "2026-10-26"
+  },
+  "[tmdb] Scary Movie (2000)": {
+    "type": "movie",
+    "imdb": "tt0175142",
+    "tmdb": 4247,
+    "matched": "Scary Movie",
+    "v": 5,
+    "year": "2000",
+    "votes": 8412,
+    "anime": false,
+    "date": "2026-10-19"
+  },
+  "[tmdb] Evil Dead (2013)": {
+    "type": "movie",
+    "imdb": "tt1288558",
+    "tmdb": 109428,
+    "matched": "Evil Dead",
+    "v": 5,
+    "year": "2013",
+    "votes": 5484,
+    "anime": false,
+    "date": "2026-10-19"
+  },
+  "[tmdb] Evil Dead Burn (2026)": {
+    "type": "movie",
+    "imdb": "tt31170389",
+    "tmdb": 1212763,
+    "matched": "Evil Dead Burn",
+    "v": 5,
+    "year": "2026",
+    "votes": 2001,
+    "anime": false,
+    "date": "2026-10-12"
+  },
+  "[tmdb] Suzume (2022)": {
+    "type": "movie",
+    "imdb": "tt16428256",
+    "tmdb": 916224,
+    "matched": "Suzume",
+    "v": 5,
+    "year": "2022",
+    "votes": 1918,
+    "anime": true,
+    "date": "2026-10-12"
+  },
+  "[tmdb] Friday the 13th (1980)": {
+    "type": "movie",
+    "imdb": "tt0080761",
+    "tmdb": 4488,
+    "matched": "Friday the 13th",
+    "v": 5,
+    "year": "1980",
+    "votes": 3633,
+    "anime": false,
+    "date": "2026-10-12"
+  },
+  "[tmdb] Pet Sematary (1989)": {
+    "type": "movie",
+    "imdb": "tt0098084",
+    "tmdb": 8913,
+    "matched": "Pet Sematary",
+    "v": 5,
+    "year": "1989",
+    "votes": 2539,
+    "anime": false,
+    "date": "2026-10-08"
+  },
+  "[tmdb] Moana (2026)": {
+    "type": "movie",
+    "imdb": "tt27419466",
+    "tmdb": 1108427,
+    "matched": "Moana",
+    "v": 5,
+    "year": "2026",
+    "votes": 1113,
+    "anime": false,
+    "date": "2026-10-06"
+  },
+  "[tmdb] The Cable Guy (1996)": {
+    "type": "movie",
+    "imdb": "tt0115798",
+    "tmdb": 9894,
+    "matched": "The Cable Guy",
+    "v": 5,
+    "year": "1996",
+    "votes": 2841,
+    "anime": false,
+    "date": "2026-10-06"
+  },
+  "[tmdb] Inside Llewyn Davis (2013)": {
+    "type": "movie",
+    "imdb": "tt2042568",
+    "tmdb": 86829,
+    "matched": "Inside Llewyn Davis",
+    "v": 5,
+    "year": "2013",
+    "votes": 3061,
+    "anime": false,
+    "date": "2026-10-05"
+  },
+  "[tmdb] Blood Simple (1985)": {
+    "type": "movie",
+    "imdb": "tt0086979",
+    "tmdb": 11368,
+    "matched": "Blood Simple",
+    "v": 5,
+    "year": "1985",
+    "votes": 1733,
+    "anime": false,
+    "date": "2026-10-05"
+  },
+  "[tmdb] Colony (2026)": {
+    "type": "movie",
+    "imdb": "tt34385135",
+    "tmdb": 1375646,
+    "matched": "Colony",
+    "v": 5,
+    "year": "2026",
+    "votes": 1678,
+    "anime": false,
+    "date": "2026-09-28"
+  },
+  "[tmdb] Toy Story 5 (2026)": {
+    "type": "movie",
+    "imdb": "tt29355505",
+    "tmdb": 1084244,
+    "matched": "Toy Story 5",
+    "v": 5,
+    "year": "2026",
+    "votes": 2955,
+    "anime": false,
+    "date": "2026-09-22"
+  },
+  "[tmdb] Misery (1990)": {
+    "type": "movie",
+    "imdb": "tt0100157",
+    "tmdb": 1700,
+    "matched": "Misery",
+    "v": 5,
+    "year": "1990",
+    "votes": 5570,
+    "anime": false,
+    "date": "2026-09-21"
+  },
+  "[tmdb] Paprika (2006)": {
+    "type": "movie",
+    "imdb": "tt0851578",
+    "tmdb": 4977,
+    "matched": "Paprika",
+    "v": 5,
+    "year": "2006",
+    "votes": 3097,
+    "anime": true,
+    "date": "2026-09-14"
+  },
+  "[tmdb] Minions & Monsters (2026)": {
+    "type": "movie",
+    "imdb": "tt32890033",
+    "tmdb": 1315772,
+    "matched": "Minions & Monsters",
+    "v": 5,
+    "year": "2026",
+    "votes": 1441,
+    "anime": false,
+    "date": "2026-09-08"
+  },
+  "[tmdb] Supergirl (2026)": {
+    "type": "movie",
+    "imdb": "tt8814476",
+    "tmdb": 1081003,
+    "matched": "Supergirl",
+    "v": 5,
+    "year": "2026",
+    "votes": 2798,
+    "anime": false,
+    "date": "2026-09-08"
+  },
+  "[tmdb] Obsession (2026)": {
+    "type": "movie",
+    "imdb": "tt37287335",
+    "tmdb": 1339713,
+    "matched": "Obsession",
+    "v": 5,
+    "year": "2026",
+    "votes": 6856,
+    "anime": false,
+    "date": "2026-09-07"
+  },
+  "[tmdb] Barbarian (2022)": {
+    "type": "movie",
+    "imdb": "tt15791034",
+    "tmdb": 913290,
+    "matched": "Barbarian",
+    "v": 5,
+    "year": "2022",
+    "votes": 3748,
+    "anime": false,
+    "date": "2026-09-07"
+  },
+  "[tmdb] In the Grey (2026)": {
+    "type": "movie",
+    "imdb": "tt27681354",
+    "tmdb": 1122573,
+    "matched": "In the Grey",
+    "v": 5,
+    "year": "2026",
+    "votes": 1258,
+    "anime": false,
+    "date": "2026-09-04"
+  },
+  "[tmdb] Raging Bull (1980)": {
+    "type": "movie",
+    "imdb": "tt0081398",
+    "tmdb": 1578,
+    "matched": "Raging Bull",
+    "v": 5,
+    "year": "1980",
+    "votes": 5022,
+    "anime": false,
+    "date": "2026-09-03"
+  },
+  "[tmdb] Scream 7 (2026)": {
+    "type": "movie",
+    "imdb": "tt27047903",
+    "tmdb": 1159559,
+    "matched": "Scream 7",
+    "v": 5,
+    "year": "2026",
+    "votes": 1469,
+    "anime": false,
+    "date": "2026-08-31"
+  },
+  "[tmdb] Disclosure Day (2026)": {
+    "type": "movie",
+    "imdb": "tt15047880",
+    "tmdb": 1275779,
+    "matched": "Disclosure Day",
+    "v": 5,
+    "year": "2026",
+    "votes": 4137,
+    "anime": false,
+    "date": "2026-08-25"
+  },
+  "[tmdb] Your Name. (2016)": {
+    "type": "movie",
+    "imdb": "tt5311514",
+    "tmdb": 372058,
+    "matched": "Your Name.",
+    "v": 5,
+    "year": "2016",
+    "votes": 13263,
+    "anime": true,
+    "date": "2026-08-25"
+  },
+  "[tmdb] The Mandalorian and Grogu (2026)": {
+    "type": "movie",
+    "imdb": "tt30825738",
+    "tmdb": 1228710,
+    "matched": "The Mandalorian and Grogu",
+    "v": 5,
+    "year": "2026",
+    "votes": 2073,
+    "anime": false,
+    "date": "2026-08-25"
+  },
+  "[tmdb] The Autopsy of Jane Doe (2016)": {
+    "type": "movie",
+    "imdb": "tt3289956",
+    "tmdb": 397243,
+    "matched": "The Autopsy of Jane Doe",
+    "v": 5,
+    "year": "2016",
+    "votes": 5028,
+    "anime": false,
+    "date": "2026-08-25"
+  },
+  "[tmdb] Maniac (2012)": {
+    "type": "movie",
+    "imdb": "tt2103217",
+    "tmdb": 103620,
+    "matched": "Maniac",
+    "v": 5,
+    "year": "2012",
+    "votes": 1090,
+    "anime": false,
+    "date": "2026-08-25"
+  },
+  "[tmdb] Beverly Hills Cop (1984)": {
+    "type": "movie",
+    "imdb": "tt0086960",
+    "tmdb": 90,
+    "matched": "Beverly Hills Cop",
+    "v": 5,
+    "year": "1984",
+    "votes": 4863,
+    "anime": false,
+    "date": "2026-08-21"
+  },
+  "[tmdb] Sentimental Value (2025)": {
+    "type": "movie",
+    "imdb": "tt27714581",
+    "tmdb": 1124566,
+    "matched": "Sentimental Value",
+    "v": 5,
+    "year": "2025",
+    "votes": 1214,
+    "anime": false,
+    "date": "2026-08-17"
+  },
+  "[tmdb] Project Hail Mary (2026)": {
+    "type": "movie",
+    "imdb": "tt12042730",
+    "tmdb": 687163,
+    "matched": "Project Hail Mary",
+    "v": 5,
+    "year": "2026",
+    "votes": 9139,
+    "anime": false,
+    "date": "2026-08-11"
+  },
+  "[tmdb] Mars Attacks! (1996)": {
+    "type": "movie",
+    "imdb": "tt0116996",
+    "tmdb": 75,
+    "matched": "Mars Attacks!",
+    "v": 5,
+    "year": "1996",
+    "votes": 6174,
+    "anime": false,
+    "date": "2026-08-11"
+  },
+  "[tmdb] Michael (2026)": {
+    "type": "movie",
+    "imdb": "tt11378946",
+    "tmdb": 936075,
+    "matched": "Michael",
+    "v": 5,
+    "year": "2026",
+    "votes": 4838,
+    "anime": false,
+    "date": "2026-08-10"
+  },
+  "[tmdb] The Drama (2026)": {
+    "type": "movie",
+    "imdb": "tt33071426",
+    "tmdb": 1325734,
+    "matched": "The Drama",
+    "v": 5,
+    "year": "2026",
+    "votes": 2155,
+    "anime": false,
+    "date": "2026-08-07"
+  },
+  "[tmdb] Shelter (2026)": {
+    "type": "movie",
+    "imdb": "tt32357218",
+    "tmdb": 1290821,
+    "matched": "Shelter",
+    "v": 5,
+    "year": "2026",
+    "votes": 2080,
+    "anime": false,
+    "date": "2026-08-07"
+  },
+  "[tmdb] The Count of Monte Cristo (2024)": {
+    "type": "movie",
+    "imdb": "tt26446278",
+    "tmdb": 1084736,
+    "matched": "The Count of Monte Cristo",
+    "v": 5,
+    "year": "2024",
+    "votes": 2213,
+    "anime": false,
+    "date": "2026-08-01"
+  },
+  "[tmdb] They Will Kill You (2026)": {
+    "type": "movie",
+    "imdb": "tt31728330",
+    "tmdb": 1292695,
+    "matched": "They Will Kill You",
+    "v": 5,
+    "year": "2026",
+    "votes": 1261,
+    "anime": false,
+    "date": "2026-07-29"
+  },
+  "[tmdb] The Devil Wears Prada 2 (2026)": {
+    "type": "movie",
+    "imdb": "tt33612209",
+    "tmdb": 1314481,
+    "matched": "The Devil Wears Prada 2",
+    "v": 5,
+    "year": "2026",
+    "votes": 2613,
+    "anime": false,
+    "date": "2026-07-28"
+  },
+  "[tmdb] Mortal Kombat II (2026)": {
+    "type": "movie",
+    "imdb": "tt17490712",
+    "tmdb": 931285,
+    "matched": "Mortal Kombat II",
+    "v": 5,
+    "year": "2026",
+    "votes": 2839,
+    "anime": false,
+    "date": "2026-07-28"
+  },
+  "[tmdb] Eyes Wide Shut (1999)": {
+    "type": "movie",
+    "imdb": "tt0120663",
+    "tmdb": 345,
+    "matched": "Eyes Wide Shut",
+    "v": 5,
+    "year": "1999",
+    "votes": 7520,
+    "anime": false,
+    "date": "2026-07-27"
+  },
+  "[tmdb] 30 Days of Night (2007)": {
+    "type": "movie",
+    "imdb": "tt0389722",
+    "tmdb": 4513,
+    "matched": "30 Days of Night",
+    "v": 5,
+    "year": "2007",
+    "votes": 3254,
+    "anime": false,
+    "date": "2026-07-27"
+  },
+  "[tmdb] Lady Vengeance (2005)": {
+    "type": "movie",
+    "imdb": "tt0451094",
+    "tmdb": 4550,
+    "matched": "Lady Vengeance",
+    "v": 5,
+    "year": "2005",
+    "votes": 2096,
+    "anime": false,
+    "date": "2026-07-18"
+  },
+  "[tmdb] Last Tango in Paris (1972)": {
+    "type": "movie",
+    "imdb": "tt0070849",
+    "tmdb": 1643,
+    "matched": "Last Tango in Paris",
+    "v": 5,
+    "year": "1972",
+    "votes": 1404,
+    "anime": false,
+    "date": "2026-07-17"
+  },
+  "[tmdb] Lee Cronin's The Mummy (2026)": {
+    "type": "movie",
+    "imdb": "tt32612507",
+    "tmdb": 1304313,
+    "matched": "Lee Cronin's The Mummy",
+    "v": 5,
+    "year": "2026",
+    "votes": 2904,
+    "anime": false,
+    "date": "2026-07-14"
+  },
+  "[tmdb] Hush (2016)": {
+    "type": "movie",
+    "imdb": "tt5022702",
+    "tmdb": 376570,
+    "matched": "Hush",
+    "v": 5,
+    "year": "2016",
+    "votes": 5042,
+    "anime": false,
+    "date": "2026-07-13"
+  },
+  "[tmdb] Hoppers (2026)": {
+    "type": "movie",
+    "imdb": "tt26443616",
+    "tmdb": 1327819,
+    "matched": "Hoppers",
+    "v": 5,
+    "year": "2026",
+    "votes": 2572,
+    "anime": false,
+    "date": "2026-07-08"
+  },
+  "[tmdb] The Evil Dead (1983)": {
+    "type": "movie",
+    "imdb": "tt0083907",
+    "tmdb": 764,
+    "matched": "The Evil Dead",
+    "v": 5,
+    "year": "1983",
+    "votes": 4854,
+    "anime": false,
+    "date": "2026-07-07"
+  },
+  "[tmdb] Crime 101 (2026)": {
+    "type": "movie",
+    "imdb": "tt32430579",
+    "tmdb": 1171145,
+    "matched": "Crime 101",
+    "v": 5,
+    "year": "2026",
+    "votes": 1522,
+    "anime": false,
+    "date": "2026-07-02"
+  },
+  "[tmdb] The Descent (2005)": {
+    "type": "movie",
+    "imdb": "tt0435625",
+    "tmdb": 9392,
+    "matched": "The Descent",
+    "v": 5,
+    "year": "2005",
+    "votes": 4700,
+    "anime": false,
+    "date": "2026-06-29"
+  },
+  "[tmdb] Eraser (1996)": {
+    "type": "movie",
+    "imdb": "tt0116213",
+    "tmdb": 9268,
+    "matched": "Eraser",
+    "v": 5,
+    "year": "1996",
+    "votes": 2176,
+    "anime": false,
+    "date": "2026-06-29"
+  },
+  "[tmdb] The Super Mario Galaxy Movie (2026)": {
+    "type": "movie",
+    "imdb": "tt28650488",
+    "tmdb": 1226863,
+    "matched": "The Super Mario Galaxy Movie",
+    "v": 5,
+    "year": "2026",
+    "votes": 4031,
+    "anime": false,
+    "date": "2026-06-16"
+  },
+  "[tmdb] Audition (2000)": {
+    "type": "movie",
+    "imdb": "tt0235198",
+    "tmdb": 11075,
+    "matched": "Audition",
+    "v": 5,
+    "year": "2000",
+    "votes": 1907,
+    "anime": false,
+    "date": "2026-06-15"
+  },
+  "[tmdb] Scream 4 (2011)": {
+    "type": "movie",
+    "imdb": "tt1262416",
+    "tmdb": 41446,
+    "matched": "Scream 4",
+    "v": 5,
+    "year": "2011",
+    "votes": 4404,
+    "anime": false,
+    "date": "2026-06-09"
+  },
+  "[tmdb] Jurassic Park (1993)": {
+    "type": "movie",
+    "imdb": "tt0107290",
+    "tmdb": 329,
+    "matched": "Jurassic Park",
+    "v": 5,
+    "year": "1993",
+    "votes": 18709,
+    "anime": false,
+    "date": "2026-06-03"
+  },
+  "[tmdb] 10 Cloverfield Lane (2016)": {
+    "type": "movie",
+    "imdb": "tt1179933",
+    "tmdb": 333371,
+    "matched": "10 Cloverfield Lane",
+    "v": 5,
+    "year": "2016",
+    "votes": 9122,
+    "anime": false,
+    "date": "2026-06-03"
+  },
+  "[tmdb] Slither (2006)": {
+    "type": "movie",
+    "imdb": "tt0439815",
+    "tmdb": 9035,
+    "matched": "Slither",
+    "v": 5,
+    "year": "2006",
+    "votes": 1848,
+    "anime": false,
+    "date": "2026-06-01"
+  },
+  "[tmdb] Fight Club (1999)": {
+    "type": "movie",
+    "imdb": "tt0137523",
+    "tmdb": 550,
+    "matched": "Fight Club",
+    "v": 5,
+    "year": "1999",
+    "votes": 33515,
+    "anime": false,
+    "date": "2026-05-29"
+  },
+  "[tmdb] Avatar: Fire and Ash (2025)": {
+    "type": "movie",
+    "imdb": "tt1757678",
+    "tmdb": 83533,
+    "matched": "Avatar: Fire and Ash",
+    "v": 5,
+    "year": "2025",
+    "votes": 4771,
+    "anime": false,
+    "date": "2026-05-19"
+  },
+  "[tmdb] Speed Racer (2008)": {
+    "type": "movie",
+    "imdb": "tt0811080",
+    "tmdb": 7459,
+    "matched": "Speed Racer",
+    "v": 5,
+    "year": "2008",
+    "votes": 1901,
+    "anime": false,
+    "date": "2026-05-19"
+  },
+  "[tmdb] Send Help (2026)": {
+    "type": "movie",
+    "imdb": "tt8036976",
+    "tmdb": 1198994,
+    "matched": "Send Help",
+    "v": 5,
+    "year": "2026",
+    "votes": 2562,
+    "anime": false,
+    "date": "2026-05-08"
+  },
+  "[tmdb] American Psycho (2000)": {
+    "type": "movie",
+    "imdb": "tt0144084",
+    "tmdb": 1359,
+    "matched": "American Psycho",
+    "v": 5,
+    "year": "2000",
+    "votes": 13089,
+    "anime": false,
+    "date": "2026-05-05"
+  },
+  "[tmdb] “Wuthering Heights” (2026)": {
+    "type": "movie",
+    "imdb": "tt32897959",
+    "tmdb": 1316092,
+    "matched": "“Wuthering Heights”",
+    "v": 5,
+    "year": "2026",
+    "votes": 1473,
+    "anime": false,
+    "date": "2026-05-05"
+  },
+  "[tmdb] Alice in Wonderland (1951)": {
+    "type": "movie",
+    "imdb": "tt0043274",
+    "tmdb": 12092,
+    "matched": "Alice in Wonderland",
+    "v": 5,
+    "year": "1951",
+    "votes": 6491,
+    "anime": false,
+    "date": "2026-05-05"
+  },
+  "[tmdb] The Girl Who Leapt Through Time (2006)": {
+    "type": "movie",
+    "imdb": "tt0808506",
+    "tmdb": 14069,
+    "matched": "The Girl Who Leapt Through Time",
+    "v": 5,
+    "year": "2006",
+    "votes": 2366,
+    "anime": true,
+    "date": "2026-04-27"
+  },
+  "[tmdb] Alien: Romulus (2024)": {
+    "type": "movie",
+    "imdb": "tt18412256",
+    "tmdb": 945961,
+    "matched": "Alien: Romulus",
+    "v": 5,
+    "year": "2024",
+    "votes": 5115,
+    "anime": false,
+    "date": "2026-04-22"
+  },
+  "[tmdb] 28 Years Later: The Bone Temple (2026)": {
+    "type": "movie",
+    "imdb": "tt32141377",
+    "tmdb": 1272837,
+    "matched": "28 Years Later: The Bone Temple",
+    "v": 5,
+    "year": "2026",
+    "votes": 1981,
+    "anime": false,
+    "date": "2026-04-21"
+  },
+  "[tmdb] Lost Highway (1997)": {
+    "type": "movie",
+    "imdb": "tt0116922",
+    "tmdb": 638,
+    "matched": "Lost Highway",
+    "v": 5,
+    "year": "1997",
+    "votes": 3149,
+    "anime": false,
+    "date": "2026-04-09"
+  },
+  "[tmdb] The SpongeBob SquarePants Movie (2004)": {
+    "type": "movie",
+    "imdb": "tt0345950",
+    "tmdb": 11836,
+    "matched": "The SpongeBob SquarePants Movie",
+    "v": 5,
+    "year": "2004",
+    "votes": 3366,
+    "anime": false,
+    "date": "2026-04-08"
+  },
+  "[tmdb] Mercy (2026)": {
+    "type": "movie",
+    "imdb": "tt31050594",
+    "tmdb": 1236153,
+    "matched": "Mercy",
+    "v": 5,
+    "year": "2026",
+    "votes": 1857,
+    "anime": false,
+    "date": "2026-04-07"
+  },
+  "[tmdb] Suspiria (1977)": {
+    "type": "movie",
+    "imdb": "tt0076786",
+    "tmdb": 11906,
+    "matched": "Suspiria",
+    "v": 5,
+    "year": "1977",
+    "votes": 3340,
+    "anime": false,
+    "date": "2026-03-30"
+  },
+  "[tmdb] Anaconda (2025)": {
+    "type": "movie",
+    "imdb": "tt33244668",
+    "tmdb": 1234731,
+    "matched": "Anaconda",
+    "v": 5,
+    "year": "2025",
+    "votes": 1571,
+    "anime": false,
+    "date": "2026-03-17"
+  },
+  "[tmdb] Hamnet (2025)": {
+    "type": "movie",
+    "imdb": "tt14905854",
+    "tmdb": 858024,
+    "matched": "Hamnet",
+    "v": 5,
+    "year": "2025",
+    "votes": 1805,
+    "anime": false,
+    "date": "2026-03-03"
+  },
+  "[tmdb] The Running Man (2025)": {
+    "type": "movie",
+    "imdb": "tt14107334",
+    "tmdb": 798645,
+    "matched": "The Running Man",
+    "v": 5,
+    "year": "2025",
+    "votes": 2159,
+    "anime": false,
+    "date": "2026-03-03"
+  },
+  "[tmdb] The Ugly Stepsister (2025)": {
+    "type": "movie",
+    "imdb": "tt29344903",
+    "tmdb": 1284120,
+    "matched": "The Ugly Stepsister",
+    "v": 5,
+    "year": "2025",
+    "votes": 1408,
+    "anime": false,
+    "date": "2026-02-23"
+  },
+  "[tmdb] Dogtooth (2009)": {
+    "type": "movie",
+    "imdb": "tt1379182",
+    "tmdb": 38810,
+    "matched": "Dogtooth",
+    "v": 5,
+    "year": "2009",
+    "votes": 2760,
+    "anime": false,
+    "date": "2026-02-23"
+  },
+  "[tmdb] Predator: Badlands (2025)": {
+    "type": "movie",
+    "imdb": "tt31227572",
+    "tmdb": 1242898,
+    "matched": "Predator: Badlands",
+    "v": 5,
+    "year": "2025",
+    "votes": 3963,
+    "anime": false,
+    "date": "2026-02-17"
+  },
+  "[tmdb] The Shadow's Edge (2025)": {
+    "type": "movie",
+    "imdb": "tt34610311",
+    "tmdb": 1419406,
+    "matched": "The Shadow's Edge",
+    "v": 5,
+    "year": "2025",
+    "votes": 1644,
+    "anime": false,
+    "date": "2026-02-16"
+  },
+  "[tmdb] Five Nights at Freddy's 2 (2025)": {
+    "type": "movie",
+    "imdb": "tt30274401",
+    "tmdb": 1228246,
+    "matched": "Five Nights at Freddy's 2",
+    "v": 5,
+    "year": "2025",
+    "votes": 1271,
+    "anime": false,
+    "date": "2026-02-16"
+  },
+  "[tmdb] Scream (1996)": {
+    "type": "movie",
+    "imdb": "tt0117571",
+    "tmdb": 4232,
+    "matched": "Scream",
+    "v": 5,
+    "year": "1996",
+    "votes": 8460,
+    "anime": false,
+    "date": "2026-02-13"
+  },
+  "[tmdb] Bugonia (2025)": {
+    "type": "movie",
+    "imdb": "tt12300742",
+    "tmdb": 701387,
+    "matched": "Bugonia",
+    "v": 5,
+    "year": "2025",
+    "votes": 2676,
+    "anime": false,
+    "date": "2026-02-09"
+  },
+  "[tmdb] The Straight Story (1999)": {
+    "type": "movie",
+    "imdb": "tt0166896",
+    "tmdb": 404,
+    "matched": "The Straight Story",
+    "v": 5,
+    "year": "1999",
+    "votes": 1934,
+    "anime": false,
+    "date": "2026-02-09"
+  },
+  "[tmdb] Dogma (1999)": {
+    "type": "movie",
+    "imdb": "tt0120655",
+    "tmdb": 1832,
+    "matched": "Dogma",
+    "v": 5,
+    "year": "1999",
+    "votes": 3062,
+    "anime": false,
+    "date": "2026-02-02"
+  },
+  "[tmdb] Catch Me If You Can (2002)": {
+    "type": "movie",
+    "imdb": "tt0264464",
+    "tmdb": 640,
+    "matched": "Catch Me If You Can",
+    "v": 5,
+    "year": "2002",
+    "votes": 17979,
+    "anime": false,
+    "date": "2026-01-30"
+  },
+  "[tmdb] Tron (1982)": {
+    "type": "movie",
+    "imdb": "tt0084827",
+    "tmdb": 97,
+    "matched": "Tron",
+    "v": 5,
+    "year": "1982",
+    "votes": 2947,
+    "anime": false,
+    "date": "2026-01-30"
+  },
+  "[tmdb] The Sound of Music (1965)": {
+    "type": "movie",
+    "imdb": "tt0059742",
+    "tmdb": 15121,
+    "matched": "The Sound of Music",
+    "v": 5,
+    "year": "1965",
+    "votes": 3826,
+    "anime": false,
+    "date": "2026-01-21"
+  },
+  "[tmdb] Wicked: For Good (2025)": {
+    "type": "movie",
+    "imdb": "tt19847976",
+    "tmdb": 967941,
+    "matched": "Wicked: For Good",
+    "v": 5,
+    "year": "2025",
+    "votes": 1259,
+    "anime": false,
+    "date": "2026-01-20"
+  },
+  "[tmdb] Demon Slayer -Kimetsu no Yaiba- The Movie: Mugen Train (2020)": {
+    "type": "movie",
+    "imdb": "tt11032374",
+    "tmdb": 635302,
+    "matched": "Demon Slayer -Kimetsu no Yaiba- The Movie: Mugen Train",
+    "v": 5,
+    "year": "2020",
+    "votes": 4770,
+    "anime": true,
+    "date": "2026-01-13"
+  }
 }
