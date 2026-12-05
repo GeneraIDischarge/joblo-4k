@@ -6,7 +6,7 @@ Automatically keeps two [MDBList](https://mdblist.com) lists, newest release fir
 
 - **Latest 4K Blu-ray Releases**: the latest 4K Ultra HD Blu-ray releases.
 - **Latest Blu-ray Releases (No 4K)**: popular shows and movies that only got a regular Blu-ray (optional).
-- **All 4K Blu-ray Releases (2016-)**: every 4K release since 4K discs began, kept for good (optional). It gets everything in the 4K list, plus older 4K releases from blu-ray.com's calendar under the same rules (English, 1,000+ TMDB votes). JoBlo is only read for the last 12 months. Titles are only ever added, never removed, so it costs about one MDBList call a day. Its order isn't strictly newest first (new titles are added at the end); most apps can sort a list by release date.
+- **All 4K Blu-ray Releases (2016-)**: every 4K release since 4K discs began, kept for good (optional). It gets everything in the 4K list, plus older 4K releases from blu-ray.com's calendar under the same rules (English, 700+ TMDB votes). JoBlo is only read for the last 12 months. Titles are only ever added, never removed, so it costs about one MDBList call a day. Its order isn't strictly newest first (new titles are added at the end); most apps can sort a list by release date.
 
 All dates are US release dates.
 
@@ -17,8 +17,8 @@ It runs on its own every day using GitHub Actions. Nothing needs to be changed f
 | What | List | Where it comes from | Rule |
 |---|---|---|---|
 | 4K Blu-ray releases | 4K | **JoBlo** 4K Blu-ray release pages (main source) | Everything JoBlo lists |
-| 4K releases JoBlo missed | 4K | In this order: **physicalmedia.news** (main backup; it only shows upcoming releases, so each run remembers what it listed), blu-ray.com release calendar, releases.com 4K calendar (exact days only), HD Report 4K release dates | English-language only. Popular titles (1,000+ TMDB votes); in a month JoBlo couldn't be read, 300+ votes, so the backups stand in for JoBlo's fuller list |
-| Regular Blu-rays with **no 4K** | Blu-ray (No 4K) | physicalmedia.news, then the blu-ray.com release calendar | English-language only. TV shows with 1,000+ votes, movies from this year or last year with 300+ votes (new films haven't had time to collect many), and older movies with 1,000+ votes. Never a title that has a 4K release (see *4K memory* below) |
+| 4K releases JoBlo missed | 4K | In this order: **physicalmedia.news** (main backup; it only shows upcoming releases, so each run remembers what it listed), blu-ray.com release calendar, releases.com 4K calendar (exact days only), HD Report 4K release dates | English-language only. Popular titles (700+ TMDB votes: the 1,000 bar with a 300 grace); in a month JoBlo couldn't be read, 300+ votes, so the backups stand in for JoBlo's fuller list |
+| Regular Blu-rays with **no 4K** | Blu-ray (No 4K) | physicalmedia.news, then the blu-ray.com release calendar | English-language only. TV shows with 700+ votes, movies from this year or last year with 300+ votes (new films haven't had time to collect many), and older movies with 700+ votes (the 1,000 bars let in titles within 300 of them). Never a title that has a 4K release (see *4K memory* below) |
 | Your own additions | 4K | `manual_adds` in `fixes.json` | Always added |
 
 - **Time window:** the last 12 months, up to 10 days ahead of today. It rolls forward by itself, so the oldest month drops off when a new month starts.
@@ -107,6 +107,7 @@ These are optional. Add any of them under `env:` in `.github/workflows/update.ym
 | `BD_SHOW_MIN_VOTES` | `1000` | TMDB votes a TV show on regular Blu-ray needs |
 | `BD_MOVIE_MIN_VOTES` | `300` | TMDB votes a movie from this year or last year on regular Blu-ray needs |
 | `BD_OLD_MOVIE_MIN_VOTES` | `1000` | TMDB votes an older movie on regular Blu-ray needs |
+| `VOTE_GRACE` | `300` | The three 1000-vote bars above let in titles this close to them, so 700+ gets in. Set `0` for a strict 1000 |
 | `MAX_SHRINK` | `0.5` | A list that would lose more than this share of its titles in one run is left alone (a sign a source failed) |
 | `MAX_TMDB_ERRORS` | `10` | If more TMDB lookups than this fail in one run, the list is left untouched |
 | `ADD_BATCH` | `100` | Titles per MDBList call. Set to `1` for one call per title. |

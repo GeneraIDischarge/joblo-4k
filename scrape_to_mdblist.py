@@ -41,6 +41,7 @@ PMN_SEEN = "__physicalmedia_seen__"   # physicalmedia.news only lists upcoming r
 BD_SHOW_MIN_VOTES = int(os.environ.get("BD_SHOW_MIN_VOTES", "1000"))
 BD_MOVIE_MIN_VOTES = int(os.environ.get("BD_MOVIE_MIN_VOTES", "300"))
 BD_OLD_MOVIE_MIN_VOTES = int(os.environ.get("BD_OLD_MOVIE_MIN_VOTES", "1000"))   # ...an older movie (before last year)
+VOTE_GRACE = int(os.environ.get("VOTE_GRACE", "300"))   # the 1000-vote bars let in titles this close to them (700+)
 THIS_YEAR = [dt.date.today().year]                                  # set by main() (tests can change "today")
 
 # Regular Blu-rays (no 4K) go into their own list. Create a STATIC list with this name to use it.
@@ -900,14 +901,15 @@ def recheck(entry, today):
 def min_votes(raw, entry, day=None):
     """How many TMDB votes a backup-source title needs before it is added. A 4K release in a month JoBlo
     couldn't be read needs fewer, so the backups stand in for JoBlo's full list. Without a day: the lowest bar."""
+    near = lambda bar: max(bar - VOTE_GRACE, 0)       # 1000 with a 300 grace: 700+ gets in
     if is_bd(raw):
         if entry.get("type") == "show":
-            return BD_SHOW_MIN_VOTES
+            return near(BD_SHOW_MIN_VOTES)
         recent = int(entry.get("year") or 0) >= THIS_YEAR[0] - 1
-        return BD_MOVIE_MIN_VOTES if recent else BD_OLD_MOVIE_MIN_VOTES
+        return BD_MOVIE_MIN_VOTES if recent else near(BD_OLD_MOVIE_MIN_VOTES)
     if day is None:
-        return min(EXTRA_MIN_VOTES, EXTRA_NO_JOBLO_MIN_VOTES)
-    return EXTRA_NO_JOBLO_MIN_VOTES if str(day)[:7] in JOBLO_GAPS else EXTRA_MIN_VOTES
+        return min(near(EXTRA_MIN_VOTES), EXTRA_NO_JOBLO_MIN_VOTES)
+    return EXTRA_NO_JOBLO_MIN_VOTES if str(day)[:7] in JOBLO_GAPS else near(EXTRA_MIN_VOTES)
 
 
 def not_english(entry):
@@ -1401,7 +1403,7 @@ def main():
         if label != "4K" and imdb in had4k.values():
             return "has a 4K release"
         if imdb in low.values():
-            return f"under {EXTRA_MIN_VOTES} TMDB votes, and JoBlo can now be read for this month"
+            return f"under {max(EXTRA_MIN_VOTES - VOTE_GRACE, 0)} TMDB votes, and JoBlo can now be read for this month"
         if imdb not in was:
             return "no longer listed by any source"
         raw, date, _ = was[imdb]

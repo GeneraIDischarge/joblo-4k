@@ -383,14 +383,14 @@ def test_backups_stand_in_for_unread_joblo_months_english_only(w):
     w.tmdb_db = {"Alien": movie("tt1"), "Mid Film": movie("ttM1", votes=500), "Mid Film Two": movie("ttM2", votes=500),
                  "Foreign Film": movie("ttF", votes=50000, lang="ko"), "Tiny Film": movie("ttT", votes=40)}
     w.run()
-    # Nov: JoBlo unread -> 300 votes is enough; Dec: JoBlo read -> 1000 needed; non-English and obscure never
+    # Nov: JoBlo unread -> 300 votes is enough; Dec: JoBlo read -> 1000 (700+ with the grace); non-English and obscure never
     assert w.ids("1") == ["tt1", "ttM2"]
     assert "not English" in w.summary
     w.joblo["2026-11"] = [(d(20, 11), "Heat (4K)")]                  # JoBlo can now read November
     w.tmdb_db["Heat"] = movie("tt2")
     w.run()
     assert w.ids("1") == ["tt1", "tt2"]
-    assert "[blu-ray.com] Mid Film Two — *under 1000 TMDB votes, and JoBlo can now be read for this month*" in w.summary
+    assert "[blu-ray.com] Mid Film Two — *under 700 TMDB votes, and JoBlo can now be read for this month*" in w.summary
 
 
 def test_regular_bluray_movies_300_votes_if_new_3000_if_older_never_if_4k(w):
@@ -401,9 +401,9 @@ def test_regular_bluray_movies_300_votes_if_new_3000_if_older_never_if_4k(w):
 <li>Old Film (1999) – Studio</li><li>Obscure Old (1999) – Studio</li><li>Little Old (1999) – Studio</li></ul>"""
     w.tmdb_db = {"Buddy": movie("ttBUD", votes=341, year=2026), "Tiny Film": movie("ttTF", votes=40, year=2026),
                  "Has Both": movie("ttHB", votes=5000, year=2026), "Old Film": movie("ttOF", votes=90000, year=1999),
-                 "Obscure Old": movie("ttOO", votes=1500, year=1999), "Little Old": movie("ttLO", votes=600, year=1999)}
+                 "Obscure Old": movie("ttOO", votes=750, year=1999), "Little Old": movie("ttLO", votes=600, year=1999)}
     w.run(today="2026-12-07")
-    assert w.ids("2") == ["ttBUD", "ttOF", "ttOO"]  # new film: 341 votes is enough; old: 1000; never 4K titles
+    assert w.ids("2") == ["ttBUD", "ttOF", "ttOO"]  # new film: 341 votes is enough; old: 700+ (1000 less the grace); never 4K titles
     assert "ttHB" in w.ids("1") and "ttHB" not in w.ids("2")    # it has a 4K release: 4K list only
 
 
