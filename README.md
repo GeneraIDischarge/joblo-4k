@@ -66,6 +66,7 @@ These are optional. Add any of them under `env:` in `.github/workflows/update.ym
 | `EXTRA_MIN_VOTES` | `1000` | TMDB votes a 4K title from a backup source needs |
 | `BD_SHOW_MIN_VOTES` | `5000` | TMDB votes a TV show on regular Blu-ray needs |
 | `BD_MOVIE_MIN_VOTES` | `5000` | TMDB votes a recent movie on regular Blu-ray needs |
+| `MAX_TMDB_ERRORS` | `10` | If more TMDB lookups than this fail in one run, the list is left untouched |
 | `ADD_BATCH` | `100` | Titles per MDBList call. Set to `1` for one call per title. |
 | `ADD_DELAY` | `1.1` | Seconds to wait between MDBList calls |
 
@@ -76,4 +77,5 @@ GitHub emails you if a run fails. The run log (**Actions → the run → run**) 
 - **`UNMATCHED: 'Some Title'`**: TMDB couldn't find a JoBlo title, usually because of a typo. Add it to `FIXES` in the script.
 - **`BOX SET needs adding to FIXES`**: a box set whose films couldn't be worked out automatically. List its films in `FIXES`.
 - **`0 titles` for a month**: that month's JoBlo page couldn't be read this time. The run keeps that month's titles from the last run that read it, if it has any.
+- **`TMDB failed for N titles`**: TMDB was down, or the `TMDB_API_KEY` secret is wrong or expired. The list is left untouched, and the next run tries again. If it keeps happening, renew the key.
 - **Daily API limit exceeded**: nothing to do. The next run carries on where this one stopped.
