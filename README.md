@@ -119,7 +119,7 @@ These are optional. Add any of them under `env:` in `.github/workflows/update.ym
 
 **Alerts:** when a run finds something that needs you, it opens a GitHub issue called **"MDBList update needs attention"**. You'll get it as a notification (turn on notifications in the GitHub app to see it on your phone). If the problems change, the issue is updated, and you get a comment. Once a run has nothing to report, the issue closes itself.
 
-**Weekly digest:** once a week the update posts a comment on the GitHub issue **"Weekly new releases"** listing every title it added to each list that week (it mentions you, so you get a notification). Set `DIGEST_DAYS` to `0` to turn it off.
+**Weekly digest:** once a week the update posts a comment on the GitHub issue **"Weekly new releases"** (it mentions you, so you get a notification) with two parts: every title **added** to each list that week, and **coming up in the next 30 days** (`UPCOMING_DAYS`): popular English releases from the backup sources, split into *New to 4K*, *New 4K editions* (already out on 4K before) and *Blu-ray (no 4K)*, under the same rules as the lists. Set `DIGEST_DAYS` to `0` to turn it off. A Simulation shows a preview of it.
 
 Every run also writes a short report: open **Actions**, click the run, and read its **Summary**. It shows, for each list, every title **added**, every title **removed and why** (for example *older than the 12-month window*, *no longer listed by its source*, *skipped in fixes.json*, *moved to the 4K list*), and the **full list** (with each title's TMDB votes) in a section you click to open. It also shows anything that **needs attention**, typos that were fixed automatically, and why some backup-source titles weren't added.
 
