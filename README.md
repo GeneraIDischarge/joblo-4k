@@ -117,6 +117,8 @@ These are optional. Add any of them under `env:` in `.github/workflows/update.ym
 
 **Alerts:** when a run finds something that needs you, it opens a GitHub issue called **"MDBList update needs attention"**. You'll get it as a notification (turn on notifications in the GitHub app to see it on your phone). If the problems change, the issue is updated, and you get a comment. Once a run has nothing to report, the issue closes itself.
 
+**Weekly digest:** once a week the update posts a comment on the GitHub issue **"Weekly new releases"** listing every title it added to each list that week (it mentions you, so you get a notification). Set `DIGEST_DAYS` to `0` to turn it off.
+
 Every run also writes a short report: open **Actions**, click the run, and read its **Summary**. It shows, for each list, every title **added**, every title **removed and why** (for example *older than the 12-month window*, *no longer listed by its source*, *skipped in fixes.json*, *moved to the 4K list*), and the **full list** in a section you click to open. It also shows anything that **needs attention**, typos that were fixed automatically, and why some backup-source titles weren't added.
 
 GitHub also emails you if a run fails. The full log (**Actions → the run → run**) explains what happened:
@@ -127,5 +129,6 @@ GitHub also emails you if a run fails. The full log (**Actions → the run → r
 - **`0 titles` for a month**: that month's JoBlo page couldn't be read this time. The run keeps that month's titles from the last run that read it, if it has any.
 - **`TMDB failed for N titles`**: TMDB was down, or the `TMDB_API_KEY` secret is wrong or expired. The list is left untouched, and the next run tries again. If it keeps happening, renew the key.
 - **`would drop from N to M titles in one go`**: a source probably failed, so the list was left as it is. If the drop is real, run once with `MAX_SHRINK` set to `1`.
-- **`JoBlo couldn't be read at all`**: JoBlo refused GitHub's requests. The run still updates from blu-ray.com and HD Report, and keeps JoBlo titles saved from earlier runs.
+- **`JoBlo hasn't been readable for 14 days in a row`**: JoBlo blocking GitHub on some days is normal (the backups stand in, and it's only a note on the run's Summary). This alert only comes when it has given nothing at all for two weeks straight (`JOBLO_ALERT_DAYS`).
+- **`<site> has given no releases for 3 runs in a row`**: one of the backup sites (physicalmedia.news, blu-ray.com, releases.com, HD Report) returned nothing three runs running (`SOURCE_ALERT_RUNS`). Its page has probably changed and its reader needs fixing; the other sources cover meanwhile.
 - **Daily API limit exceeded**: nothing to do. The next run carries on where this one stopped.

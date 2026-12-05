@@ -56,7 +56,13 @@ SYNCED = "__synced__"
 SYNCED_BD = "__synced_bd__"
 SYNCED_ARCHIVE = "__synced_archive__"
 ARCHIVE_EVER = "__archive_ever__"
-HIST4K = "__4k_history__"            # every title the 12-month 4K list has held, so it moves to the all-time list later     # every title the all-time list has held (to tell new titles from re-added ones)
+HIST4K = "__4k_history__"
+JOBLO_DOWN = "__joblo_down_since__"   # first day of the current run of days JoBlo gave nothing at all
+SOURCE_ZERO = "__source_zero__"       # backup source -> runs in a row it gave nothing
+DIGEST = "__digest__"                 # titles added since the last weekly digest
+JOBLO_ALERT_DAYS = int(os.environ.get("JOBLO_ALERT_DAYS", "14"))   # alert only when JoBlo is unreadable this long
+SOURCE_ALERT_RUNS = int(os.environ.get("SOURCE_ALERT_RUNS", "3"))  # alert when a backup gives nothing this many runs
+DIGEST_DAYS = int(os.environ.get("DIGEST_DAYS", "7"))            # every title the 12-month 4K list has held, so it moves to the all-time list later     # every title the all-time list has held (to tell new titles from re-added ones)
 VERIFIED = "__verified__"
 REPORT = {"attention": [], "notes": []}   # shown on the run's summary page
 LAST_RUN = "__last_run__"   # changes every run, so every run commits and GitHub keeps the schedule on
@@ -1156,13 +1162,22 @@ def main():
         total += len(items)
         found += items
     print("JoBlo:", total, "titles")
-    if unread and total:
-        REPORT["attention"].append("JoBlo couldn't be read for " + ", ".join(sorted(unread)) +
-                                   " and nothing was saved for those months yet.")
+    if unread and total:          # JoBlo blocks GitHub much of the time: normal, the backups stand in
+        REPORT["notes"].append("JoBlo couldn't be read for " + ", ".join(sorted(unread)) +
+                               ", so the backup sources stood in for those months.")
     if total == 0:
         print("JoBlo gave nothing this time - carrying on with the backup sources.")
-        REPORT["attention"].append("JoBlo couldn't be read at all, so only the backup sources (physicalmedia.news, blu-ray.com, releases.com, HD Report) were used "
-                                   "(popular titles only). JoBlo-only titles will come back when JoBlo can be read.")
+        since = cache.setdefault(JOBLO_DOWN, today.isoformat())
+        days = (today - dt.date.fromisoformat(since)).days + 1
+        msg = (f"JoBlo couldn't be read at all (day {days} in a row), so only the backup sources (physicalmedia.news, "
+               "blu-ray.com, releases.com, HD Report) were used. JoBlo-only titles come back when JoBlo can be read.")
+        if days >= JOBLO_ALERT_DAYS:
+            REPORT["attention"].append(f"JoBlo hasn't been readable for {days} days in a row (since {since}). The backups "
+                                       "are covering, but it may have changed its pages or blocked GitHub for good.")
+        else:
+            REPORT["notes"].append(msg)
+    else:
+        cache.pop(JOBLO_DOWN, None)
 
     print("Checking physicalmedia.news, blu-ray.com, releases.com and HD Report for popular releases JoBlo missed (4K, plus shows and big movies on regular Blu-ray)...")
     for name, fn, tags in (("physicalmedia.news", lambda: physicalmedia(start, cutoff), (PMN_TAG, PMN_BD_TAG)),
@@ -1174,6 +1189,7 @@ def main():
         except Exception as e:
             print(f"  {name} failed:", e)
             got = []
+        have = set()
         if name == "physicalmedia.news":         # it only lists upcoming releases: keep what it listed before
             seen = cache.setdefault(PMN_SEEN, {})
             for d, raw in got:
@@ -1185,6 +1201,12 @@ def main():
             if kept:
                 print(f"  physicalmedia.news: {len(kept)} releases remembered from earlier runs")
             got = got + kept
+        zero = cache.setdefault(SOURCE_ZERO, {})
+        fresh = [x for x in got if name != "physicalmedia.news" or x[1] in have]
+        zero[name] = 0 if fresh else zero.get(name, 0) + 1
+        if zero[name] >= SOURCE_ALERT_RUNS:
+            REPORT["attention"].append(f"{name} has given no releases for {zero[name]} runs in a row. Its page may have "
+                                       "changed or it may be blocking GitHub; the other sources are covering meanwhile.")
         if not got:                                    # site down today: keep what it gave last time
             got = [(dt.date.fromisoformat(v["date"]), k) for k, v in cache.items()
                    if k.startswith(tags) and isinstance(v, dict) and v.get("date")]
@@ -1494,6 +1516,7 @@ def main():
             if status == "missing":
                 status = f"skipped: create a static list named '{ARCHIVE_LIST_NAME}' on mdblist.com to use it"
             archive = (status, added, len(cache.get(SYNCED_ARCHIVE, [])))
+    write_digest(cache, today, results, archive)
     write_summary(today, start, cutoff, results, skipped, archive)
     if stopped:
         sys.exit("MDBList add/remove failed - see the MDBList lines above. " + LIMIT_HELP)
@@ -1647,6 +1670,37 @@ def sync_archive(cache, today, name, fixed_id, wanted):
     checked[SYNCED_ARCHIVE] = today.isoformat()
     save(cache)
     return ("changed" if added or reorder else "same"), added
+
+
+def write_digest(cache, today, results, archive):
+    """Collect every title added to a list; once a week write digest.md (the workflow posts it to the
+    'Weekly new releases' issue, which notifies you). An empty digest.md means nothing to post today."""
+    dg = cache.setdefault(DIGEST, {"since": today.isoformat(), "items": []})
+    for label, name, status, want, before, gone in results:
+        if status == "changed":
+            dg["items"] += [[label, e["date"], e["title"]] for e in want if e["imdb"] not in before]
+    if archive and archive[1]:
+        dg["items"] += [["All-time 4K", e["date"], e["title"]] for e in archive[1]]
+    text = ""
+    if DIGEST_DAYS <= 0:                             # digest turned off
+        dg["items"] = []
+    elif (today - dt.date.fromisoformat(dg["since"])).days >= DIGEST_DAYS:
+        if dg["items"]:
+            out = [f"## New releases added {dg['since']} to {today}", ""]
+            for label in ("4K", "Blu-ray (no 4K)", "All-time 4K"):
+                rows = sorted({(d, t) for lab, d, t in dg["items"] if lab == label}, reverse=True)
+                if rows:
+                    head = {"4K": "Latest 4K Blu-ray", "Blu-ray (no 4K)": "Latest Blu-ray (no 4K)",
+                            "All-time 4K": "All-time 4K (moved in or newly found)"}[label]
+                    out += [f"**{head} — {len(rows)}**", ""] + [f"- {d} — {t}" for d, t in rows[:60]]
+                    if len(rows) > 60:
+                        out.append(f"- …and {len(rows) - 60} more")
+                    out.append("")
+            text = "\n".join(out)
+        cache[DIGEST] = {"since": today.isoformat(), "items": []}
+    with open(os.environ.get("DIGEST_FILE", "digest.md"), "w", encoding="utf-8") as f:
+        f.write(text)
+    save(cache)
 
 
 def write_summary(today, start, cutoff, results, skipped, archive=None):

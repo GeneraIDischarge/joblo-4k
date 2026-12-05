@@ -234,6 +234,55 @@ def test_joblo_blocked_uses_backup_sources(w):
     assert "JoBlo couldn't be read at all" in w.summary
 
 
+def test_joblo_blocked_is_only_an_alert_after_two_weeks_in_a_row(w):
+    w.calendar = [("Alien 4K", "1979", "2026-12-01")]
+    w.tmdb_db = {"Alien": movie("tt1", year=1979)}
+    attention = lambda: "".join(l for l in (w.tmp / "attention.md").read_text().splitlines(True) if "JoBlo" in l)
+    w.run(today="2026-12-05")
+    assert attention() == ""                                   # blocked today: a note, no alert
+    w.run(today="2026-12-17")
+    assert attention() == ""                                   # day 13
+    w.run(today="2026-12-18")
+    assert "JoBlo hasn't been readable for 14 days" in attention()
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.run(today="2026-12-19")                                  # readable again: the count starts over
+    w.joblo = {}
+    w.run(today="2026-12-20")
+    assert attention() == ""
+
+
+def test_a_backup_site_giving_nothing_three_runs_in_a_row_is_an_alert(w):
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1"), "Heat": movie("tt2", year=1995)}
+    w.calendar = [("Heat 4K", "1995", "2026-12-02")]
+    w.hdreport = "nothing useful"                              # HD Report's page changed: it finds nothing
+    attention = lambda: (w.tmp / "attention.md").read_text()
+    w.run(today="2026-12-05")
+    w.run(today="2026-12-06")
+    assert "hd-report" not in attention()
+    w.run(today="2026-12-07")
+    assert "hd-report has given no releases for 3 runs in a row" in attention()
+    assert "blu-ray.com has given" not in attention()
+
+
+def test_weekly_digest_lists_what_was_added(w):
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1"), "Heat": movie("tt2", year=1995), "Buddy": movie("ttBUD", votes=341, year=2026)}
+    digest = lambda: (w.tmp / "digest.md").read_text()
+    w.run(today="2026-12-05")
+    assert digest() == ""                                      # a week hasn't passed yet
+    w.joblo["2026-12"].append((d(8), "Heat (4K)"))
+    w.pmn = "<h3>Dec 08, 2026</h3><ul><li>Buddy (2026) – Well Go USA</li></ul>"
+    w.run(today="2026-12-09")
+    assert digest() == ""
+    w.run(today="2026-12-12")                                  # a week on: one post with everything added
+    text = digest()
+    assert "Alien (4K)" in text and "Heat (4K)" in text and "Buddy (2026)" in text
+    assert text.index("Latest 4K") < text.index("Latest Blu-ray (no 4K)")
+    w.run(today="2026-12-13")
+    assert digest() == ""                                      # posted once, then starts collecting again
+
+
 def test_every_source_empty_leaves_lists_alone(w):
     w.lists["1"] = [("movie", "ttKEEP")]
     w.run()
