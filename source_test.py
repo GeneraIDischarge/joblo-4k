@@ -5,6 +5,7 @@ import requests
 
 # Add any site you want tested to this list: ("name", "address")
 CANDIDATES = [
+    ("Site name", "https://the-site-address"),
     ("blu-ray.com mobile - coming soon 4K", "https://m.blu-ray.com/movies/movies.php?show=comingsoon&ultrahd=1"),
     ("blu-ray.com mobile - new 4K releases", "https://m.blu-ray.com/movies/movies.php?show=newreleases&ultrahd=1"),
     ("blu-ray.com mobile - news", "https://m.blu-ray.com/news/index.php"),
