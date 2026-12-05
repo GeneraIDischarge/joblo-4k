@@ -1,0 +1,296 @@
+{
+  "_help": [
+    "Edit this file to correct titles and add releases yourself. Nothing else needs touching.",
+    "fixes: JoBlo title exactly as JoBlo shows it -> what it really is. Forms:",
+    "  {\"type\": \"movie\", \"search\": \"Correct Title\", \"year\": 1988}   search TMDB for the right title",
+    "  {\"type\": \"movie\", \"imdb\": \"tt0109813\"}                      use this exact IMDb id",
+    "  {\"films\": [{\"search\": \"Film\", \"year\": 1984}, ...]}            a box set: every film in it",
+    "  {\"skip\": true}                                                  never add it",
+    "manual_adds: releases you want added: {\"date\": \"YYYY-MM-DD\", \"title\": \"Title (year)\"}",
+    "If this file ever has a mistake, the run keeps using the last good version and says so on the run summary."
+  ],
+  "fixes": {
+    "The Flinstones: Collector's Edition 4K": {
+      "type": "movie",
+      "imdb": "tt0109813"
+    },
+    "Exaclibur (Limited Edition)": {
+      "type": "movie",
+      "imdb": "tt0082348"
+    },
+    "The Walk (4K)": {
+      "type": "movie",
+      "imdb": "tt10374610"
+    },
+    "Memoris of a Geisha": {
+      "type": "movie",
+      "search": "Memoirs of a Geisha"
+    },
+    "Project Hail Mry Steelbook (4K)": {
+      "type": "movie",
+      "search": "Project Hail Mary"
+    },
+    "Ia This Thing On? (4K)": {
+      "type": "movie",
+      "search": "Is This Thing On?"
+    },
+    "Safe (The Criterion Collection) (4K)": {
+      "type": "movie",
+      "search": "Safe",
+      "year": 1995
+    },
+    "Hairspray (4K) (The Criterion Collection)": {
+      "type": "movie",
+      "search": "Hairspray",
+      "year": 1988
+    },
+    "Piranha (4K) (Steelbook)": {
+      "type": "movie",
+      "search": "Piranha",
+      "year": 1978
+    },
+    "Abandon Ship!": {
+      "type": "movie",
+      "search": "Abandon Ship!",
+      "year": 1957
+    },
+    "Steven Spielberg: The Spotlight Collection": {
+      "films": [
+        {
+          "search": "War of the Worlds",
+          "year": 2005
+        },
+        {
+          "search": "Saving Private Ryan",
+          "year": 1998
+        },
+        {
+          "search": "Schindler's List",
+          "year": 1993
+        },
+        {
+          "search": "Jurassic Park",
+          "year": 1993
+        },
+        {
+          "search": "E.T. the Extra-Terrestrial",
+          "year": 1982
+        },
+        {
+          "search": "Raiders of the Lost Ark",
+          "year": 1981
+        },
+        {
+          "search": "Close Encounters of the Third Kind",
+          "year": 1977
+        },
+        {
+          "search": "Jaws",
+          "year": 1975
+        }
+      ]
+    },
+    "Kung Fu Panda 4-Movie Collection": {
+      "films": [
+        {
+          "search": "Kung Fu Panda 4",
+          "year": 2024
+        },
+        {
+          "search": "Kung Fu Panda 3",
+          "year": 2016
+        },
+        {
+          "search": "Kung Fu Panda 2",
+          "year": 2011
+        },
+        {
+          "search": "Kung Fu Panda",
+          "year": 2008
+        }
+      ]
+    },
+    "Mortal Kombat Kollection (4K)": {
+      "films": [
+        {
+          "search": "Mortal Kombat: Annihilation",
+          "year": 1997
+        },
+        {
+          "search": "Mortal Kombat",
+          "year": 1995
+        }
+      ]
+    },
+    "John Singleton's Hood Trilogy": {
+      "films": [
+        {
+          "search": "Baby Boy",
+          "year": 2001
+        },
+        {
+          "search": "Poetic Justice",
+          "year": 1993
+        },
+        {
+          "search": "Boyz n the Hood",
+          "year": 1991
+        }
+      ]
+    },
+    "Rob Zombie's Firefly Trilogy": {
+      "films": [
+        {
+          "search": "3 from Hell",
+          "year": 2019
+        },
+        {
+          "search": "The Devil's Rejects",
+          "year": 2005
+        },
+        {
+          "search": "House of 1000 Corpses",
+          "year": 2003
+        }
+      ]
+    },
+    "A Nightmare on Elm Street 7-Film Steelbook Library Case": {
+      "films": [
+        {
+          "search": "Wes Craven's New Nightmare",
+          "year": 1994
+        },
+        {
+          "search": "Freddy's Dead: The Final Nightmare",
+          "year": 1991
+        },
+        {
+          "search": "A Nightmare on Elm Street: The Dream Child",
+          "year": 1989
+        },
+        {
+          "search": "A Nightmare on Elm Street 4: The Dream Master",
+          "year": 1988
+        },
+        {
+          "search": "A Nightmare on Elm Street 3: Dream Warriors",
+          "year": 1987
+        },
+        {
+          "search": "A Nightmare on Elm Street 2: Freddy's Revenge",
+          "year": 1985
+        },
+        {
+          "search": "A Nightmare on Elm Street",
+          "year": 1984
+        }
+      ]
+    },
+    "Aces Go Places Collection (4K)": {
+      "films": [
+        {
+          "search": "Aces Go Places V: The Terracotta Hit",
+          "year": 1989
+        },
+        {
+          "search": "Aces Go Places IV: You Never Die Twice",
+          "year": 1986
+        },
+        {
+          "search": "Aces Go Places III: Our Man from Bond Street",
+          "year": 1984
+        },
+        {
+          "search": "Aces Go Places II",
+          "year": 1983
+        },
+        {
+          "search": "Aces Go Places",
+          "year": 1982
+        }
+      ]
+    },
+    "Deathstalker Triple Feature": {
+      "films": [
+        {
+          "search": "Deathstalker",
+          "year": 2025
+        },
+        {
+          "search": "Deathstalker II",
+          "year": 1987
+        },
+        {
+          "search": "Deathstalker",
+          "year": 1983
+        }
+      ]
+    },
+    "Tiger On The Beat I & II (4K)": {
+      "films": [
+        {
+          "search": "Tiger on the Beat 2",
+          "year": 1990
+        },
+        {
+          "search": "Tiger on the Beat",
+          "year": 1988
+        }
+      ]
+    },
+    "Prison on Fire 1 & 2": {
+      "films": [
+        {
+          "search": "Prison on Fire II",
+          "year": 1991
+        },
+        {
+          "search": "Prison on Fire",
+          "year": 1987
+        }
+      ]
+    },
+    "I'll Remind You of Everything: The Films of Mike Mills": {
+      "films": [
+        {
+          "search": "C'mon C'mon",
+          "year": 2021
+        },
+        {
+          "search": "20th Century Women",
+          "year": 2016
+        },
+        {
+          "search": "Beginners",
+          "year": 2011
+        }
+      ]
+    },
+    "Essential Holiday 4-Film Collection": {
+      "films": [
+        {
+          "search": "The Polar Express",
+          "year": 2004
+        },
+        {
+          "search": "Elf",
+          "year": 2003
+        },
+        {
+          "search": "National Lampoon's Christmas Vacation",
+          "year": 1989
+        },
+        {
+          "search": "A Christmas Story",
+          "year": 1983
+        }
+      ]
+    }
+  },
+  "manual_adds": [
+    {
+      "date": "2026-12-08",
+      "title": "Jerry Maguire (1996)"
+    }
+  ]
+}

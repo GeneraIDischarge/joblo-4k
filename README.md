@@ -2,10 +2,13 @@
 
 # JoBlo 4K → MDBList
 
-Automatically keeps two [MDBList](https://mdblist.com) lists, newest release first, for apps that read MDBList (Stremio, Kodi, Plex tools, Radarr/Sonarr and so on):
+Automatically keeps three [MDBList](https://mdblist.com) lists for apps that read MDBList (Stremio, Kodi, Plex tools, Radarr/Sonarr and so on):
 
 - **Latest 4K Blu-ray Releases**: the latest 4K Ultra HD Blu-ray releases.
 - **Latest Blu-ray Releases (No 4K)**: popular shows and movies that only got a regular Blu-ray (optional).
+- **Coming Soon on 4K & Blu-ray**: popular, English-language films and TV shows getting a disc in the next 3 months, soonest first (optional).
+
+All dates are US release dates.
 
 It runs on its own every day using GitHub Actions. Nothing needs to be changed for a new month or a new year.
 
@@ -16,10 +19,12 @@ It runs on its own every day using GitHub Actions. Nothing needs to be changed f
 | 4K Blu-ray releases | 4K | **JoBlo** 4K Blu-ray release pages (main source) | Everything JoBlo lists |
 | 4K releases JoBlo missed | 4K | blu-ray.com release calendar, HD Report 4K release dates | Only popular titles (1,000+ TMDB votes) |
 | Regular Blu-rays with **no 4K** | Blu-ray (No 4K) | blu-ray.com release calendar | Only popular TV shows (3,000+ votes), and popular movies from this year or last year (3,000+ votes) |
-| Your own additions | 4K | `MANUAL_ADDS` in the script | Always added |
+| TMDB (US 4K disc dates) | Coming soon | TMDB's official API | Popular English films whose US disc release is marked 4K |
+| Your own additions | 4K | `manual_adds` in `fixes.json` | Always added |
 
-- **Time window:** the last 12 months, up to 10 days ahead of today. It rolls forward by itself, so the oldest month drops off when a new month starts.
-- **Order:** newest release at the top.
+- **Coming soon:** releases from tomorrow up to 3 months ahead, soonest first. Only English-language titles, popular movies (1,000+ TMDB votes) and popular TV shows (3,000+ votes). It draws on JoBlo, blu-ray.com, HD Report and TMDB.
+- **Time window:** the 4K and Blu-ray lists cover the last 12 months, up to 10 days ahead of today. It rolls forward by itself, so the oldest month drops off when a new month starts.
+- **Order:** newest release at the top (coming soon: soonest at the top).
 - **Box sets** (trilogies, collections and so on) are split into the individual films.
 - **TV seasons** are added as the show.
 - **Anime is skipped.**
@@ -29,10 +34,11 @@ It runs on its own every day using GitHub Actions. Nothing needs to be changed f
 
 1. Reads JoBlo's 4K Blu-ray release pages for each month in the window. If JoBlo blocks GitHub, it tries backup reader services.
 2. Checks blu-ray.com and HD Report for popular releases JoBlo missed. If HD Report starts a new release-dates page (for example for a new year), the script finds it through the site's search.
-3. Matches every title to TMDB to get its IMDb ID. A one-word typo is fixed automatically: it only accepts an almost identical title with the same sequel number, from within a year of the given year if one is known. Anything else is corrected in `FIXES`.
+3. Matches every title to TMDB to get its IMDb ID. A one-word typo is fixed automatically: it only accepts an almost identical title with the same sequel number, from within a year of the given year if one is known. Anything else is corrected in `fixes.json`.
 4. Updates the MDBList lists, but only if something changed. A day with nothing new uses **no** MDBList API calls. Once a week it also checks the real lists on MDBList (about 2 calls each) and rebuilds one if it was emptied or edited by hand.
 5. Writes a short report on the run's page on GitHub (see below).
-6. Saves what it learned in `cache.json`, so later runs are fast and don't look up the same titles again.
+6. Runs the offline tests first: if a code change broke something, the lists aren't touched.
+7. Saves what it learned in `cache.json`, so later runs are fast and don't look up the same titles again.
 
 ### MDBList API limit
 
@@ -43,20 +49,31 @@ If TMDB is down or the TMDB key stops working, the lists are left untouched.
 ## Setup
 
 1. On mdblist.com, create a **static** list named exactly `Latest 4K Blu-ray Releases`. Only one list should have that name.
-   For the regular Blu-ray list, also create a static list named exactly `Latest Blu-ray Releases (No 4K)`. If you skip it, the 4K list still works, and the run report reminds you.
+   Optionally, also create static lists named exactly `Latest Blu-ray Releases (No 4K)` and `Coming Soon on 4K & Blu-ray`. If you skip one, the other lists still work, and the run report reminds you.
 2. In the GitHub repository, go to **Settings → Secrets and variables → Actions** and add:
    - `TMDB_API_KEY`: your TMDB API key
    - `MDBLIST_API_KEY`: your MDBList API key
-3. Go to **Actions → Update MDBList → Run workflow** to start the first run. After that it runs every day by itself.
+3. Go to **Actions → Update MDBList → Run workflow** to start the first run. After that it runs every day by itself at 04:17 UTC, overnight in the US and UK, so apps rarely catch a list mid-update.
+
+## Fixing titles and adding releases yourself
+
+Everything you might want to edit is in **`fixes.json`**. You never need to touch the script.
+
+- **`fixes`**: a JoBlo title, exactly as JoBlo shows it, and what it really is. You can give a corrected search with a year, an exact IMDb id, the films in a box set, or `{"skip": true}` to never add it. The file's `_help` section shows each form.
+- **`manual_adds`**: releases you want added: `{"date": "2026-12-08", "title": "Jerry Maguire (1996)"}`.
+
+If you make a mistake (a missing comma, say), the run doesn't break. It keeps using the last good version, and the run summary tells you what's wrong. The **Tests** workflow also checks the file whenever you change it.
 
 ## Files
 
 | File | What it is |
 |---|---|
 | `scrape_to_mdblist.py` | The main script |
+| `fixes.json` | Your title fixes and manual additions (see above) |
+| `tests/` and `.github/workflows/tests.yml` | Offline tests with fake versions of every site. They run on every change and before every daily update. |
 | `.github/workflows/update.yml` | Runs the script every day and saves `cache.json` |
 | `cache.json` | Created by the script: TMDB matches and what is already in the list. Safe to delete; the next run rebuilds the list from scratch. |
-| `source_test.py` and `.github/workflows/source-test.yml` | A manual test that checks which release sites GitHub can reach. Changes nothing. |
+| `source_test.py` and `.github/workflows/source-test.yml` | A manual test that checks which release sites GitHub can reach, including candidate new sources. Changes nothing. |
 | `requirements.txt` | Python packages the script needs |
 
 ## Settings
@@ -69,6 +86,12 @@ These are optional. Add any of them under `env:` in `.github/workflows/update.ym
 | `MDBLIST_LIST_ID` | *(none)* | Use this list ID instead of looking the list up by name |
 | `MDBLIST_BD_LIST_NAME` | `Latest Blu-ray Releases (No 4K)` | Name of the regular Blu-ray list |
 | `MDBLIST_BD_LIST_ID` | *(none)* | Use this list ID for the regular Blu-ray list |
+| `MDBLIST_COMING_LIST_NAME` | `Coming Soon on 4K & Blu-ray` | Name of the coming-soon list |
+| `MDBLIST_COMING_LIST_ID` | *(none)* | Use this list ID for the coming-soon list |
+| `COMING_DAYS` | `90` | How many days ahead the coming-soon list looks |
+| `COMING_MIN_VOTES` | `1000` | TMDB votes a movie needs for the coming-soon list |
+| `COMING_SHOW_MIN_VOTES` | `3000` | TMDB votes a TV show needs for the coming-soon list |
+| `COMING_LANGUAGE` | `en` | Original language for the coming-soon list |
 | `LIST_CHECK_DAYS` | `7` | How often (in days) the real lists on MDBList are checked |
 | `FUZZY_MIN` | `0.85` | How similar (0 to 1) a title must be for a typo to be fixed automatically |
 | `MONTHS_BACK` | `12` | How many months the list covers |
@@ -87,9 +110,9 @@ Every run writes a short report: open **Actions**, click the run, and read its *
 
 GitHub also emails you if a run fails. The full log (**Actions → the run → run**) explains what happened:
 
-- **`UNMATCHED: 'Some Title'`**: TMDB couldn't find a JoBlo title, even with the automatic typo fix. Add it to `FIXES` in the script. Until then it's checked again every 9 days.
-- **`TYPO FIXED: 'Title' -> Other Title`**: a typo was fixed automatically. If it picked the wrong film, add the title to `FIXES`.
-- **`BOX SET needs adding to FIXES`**: a box set whose films couldn't be worked out automatically. List its films in `FIXES`.
+- **`UNMATCHED: 'Some Title'`**: TMDB couldn't find a JoBlo title, even with the automatic typo fix. Add it to `fixes.json`. Until then it's checked again every 9 days.
+- **`TYPO FIXED: 'Title' -> Other Title`**: a typo was fixed automatically. If it picked the wrong film, add the title to `fixes.json`.
+- **`BOX SET needs adding to fixes.json`**: a box set whose films couldn't be worked out automatically. List its films in `fixes.json`.
 - **`0 titles` for a month**: that month's JoBlo page couldn't be read this time. The run keeps that month's titles from the last run that read it, if it has any.
 - **`TMDB failed for N titles`**: TMDB was down, or the `TMDB_API_KEY` secret is wrong or expired. The list is left untouched, and the next run tries again. If it keeps happening, renew the key.
 - **Daily API limit exceeded**: nothing to do. The next run carries on where this one stopped.

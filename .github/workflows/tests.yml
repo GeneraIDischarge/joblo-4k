@@ -1,0 +1,19 @@
+name: Tests
+on:
+  push:
+    paths: ["**.py", "fixes.json", "requirements.txt", ".github/workflows/**"]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+      - run: pip install -r requirements.txt pytest
+      - name: Check fixes.json is valid
+        run: python -c "import json; json.load(open('fixes.json')); print('fixes.json OK')"
+      - run: python -m pytest -q tests

@@ -1,4 +1,4 @@
-"""JoBlo 4K Blu-ray pages -> TMDB match -> MDBList static list, NEWEST FIRST.
+"""JoBlo 4K Blu-ray pages -> TMDB match -> MDBList static lists (4K, regular Blu-ray, coming soon).
 Covers the last MONTHS_BACK months (rolling, default 12) up to LOOKAHEAD_DAYS days ahead of today. When anything changes,
 the list is cleared and re-added newest -> oldest so the order is stored in the list itself."""
 import os, re, json, sys, time, html, datetime as dt
@@ -24,23 +24,30 @@ BLURAY_TAG = "[blu-ray.com] "   # backup source 1: blu-ray.com release calendar 
 HDREPORT_TAG = "[hd-report] "   # backup source 2: HD Report 4K release dates
 HDREPORT_URL = "https://hd-report.com/?p=89423"
 BD_TAG = "[blu-ray.com BD] "   # backup source 3: regular (non-4K) Blu-rays from the same calendar
-EXTRA_TAGS = [BLURAY_TAG, HDREPORT_TAG, BD_TAG]   # priority order; JoBlo always comes first
+TMDB_TAG = "[tmdb US] "        # coming-soon source: TMDB films with a US 4K disc release date
+EXTRA_TAGS = [BLURAY_TAG, HDREPORT_TAG, TMDB_TAG, BD_TAG]   # priority order; JoBlo always comes first
 # Regular Blu-rays are only added when the title has NO 4K release, and only for very popular
 # TV shows and very popular movies from this year or last year (so old catalog reissues stay out).
 BD_SHOW_MIN_VOTES = int(os.environ.get("BD_SHOW_MIN_VOTES", "3000"))
 BD_MOVIE_MIN_VOTES = int(os.environ.get("BD_MOVIE_MIN_VOTES", "3000"))
-# Releases you add yourself: ("YYYY-MM-DD", "Title (year)"). Treated exactly like a JoBlo listing.
-MANUAL_ADDS = [
-    ("2026-12-08", "Jerry Maguire (1996)"),
-]
 
 # Regular Blu-rays (no 4K) go into their own list. Create a STATIC list with this name to use it.
 BD_LIST_NAME = os.environ.get("MDBLIST_BD_LIST_NAME", "Latest Blu-ray Releases (No 4K)")
+# Coming soon: popular, English-language films and TV shows getting a disc in the next COMING_DAYS
+# days, soonest first. Create a STATIC list with this name to use it.
+COMING_LIST_NAME = os.environ.get("MDBLIST_COMING_LIST_NAME", "Coming Soon on 4K & Blu-ray")
+COMING_DAYS = int(os.environ.get("COMING_DAYS", "90"))
+COMING_MIN_VOTES = int(os.environ.get("COMING_MIN_VOTES", "1000"))
+COMING_SHOW_MIN_VOTES = int(os.environ.get("COMING_SHOW_MIN_VOTES", "3000"))
+COMING_LANGUAGE = os.environ.get("COMING_LANGUAGE", "en")
 LIST_CHECK_DAYS = int(os.environ.get("LIST_CHECK_DAYS", "7"))   # look at the real lists this often
 
 CACHE_FILE, OVERRIDE_FILE = "cache.json", "overrides.json"
+FIXES_FILE = os.environ.get("FIXES_FILE", "fixes.json")   # your title fixes and manual additions
+FIXES_BACKUP = "__fixes_backup__"
 SYNCED = "__synced__"
 SYNCED_BD = "__synced_bd__"
+SYNCED_SOON = "__synced_soon__"
 VERIFIED = "__verified__"
 REPORT = {"attention": [], "notes": []}   # shown on the run's summary page
 LAST_RUN = "__last_run__"   # changes every run, so every run commits and GitHub keeps the schedule on
@@ -49,90 +56,6 @@ BROWSER = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
     "Accept-Language": "en-US,en;q=0.9",
-}
-# Built-in fixes: JoBlo typos, shortened titles, wrong-version matches and box sets
-# that TMDB can't work out by itself. Box sets are put in 4K-release order automatically.
-FIXES = {
-    "The Flinstones: Collector's Edition 4K": {"type": "movie", "imdb": "tt0109813"},
-    "Exaclibur (Limited Edition)": {"type": "movie", "imdb": "tt0082348"},
-    "The Walk (4K)": {"type": "movie", "imdb": "tt10374610"},
-    "Memoris of a Geisha": {"type": "movie", "search": "Memoirs of a Geisha"},
-    "Project Hail Mry Steelbook (4K)": {"type": "movie", "search": "Project Hail Mary"},
-    "Ia This Thing On? (4K)": {"type": "movie", "search": "Is This Thing On?"},
-    "Safe (The Criterion Collection) (4K)": {"type": "movie", "search": "Safe", "year": 1995},
-    "Hairspray (4K) (The Criterion Collection)": {"type": "movie", "search": "Hairspray", "year": 1988},
-    "Piranha (4K) (Steelbook)": {"type": "movie", "search": "Piranha", "year": 1978},
-    "Abandon Ship!": {"type": "movie", "search": "Abandon Ship!", "year": 1957},
-    "Steven Spielberg: The Spotlight Collection": {"films": [
-        {"search": "War of the Worlds", "year": 2005},
-        {"search": "Saving Private Ryan", "year": 1998},
-        {"search": "Schindler's List", "year": 1993},
-        {"search": "Jurassic Park", "year": 1993},
-        {"search": "E.T. the Extra-Terrestrial", "year": 1982},
-        {"search": "Raiders of the Lost Ark", "year": 1981},
-        {"search": "Close Encounters of the Third Kind", "year": 1977},
-        {"search": "Jaws", "year": 1975}
-    ]},
-    "Kung Fu Panda 4-Movie Collection": {"films": [
-        {"search": "Kung Fu Panda 4", "year": 2024},
-        {"search": "Kung Fu Panda 3", "year": 2016},
-        {"search": "Kung Fu Panda 2", "year": 2011},
-        {"search": "Kung Fu Panda", "year": 2008}
-    ]},
-    "Mortal Kombat Kollection (4K)": {"films": [
-        {"search": "Mortal Kombat: Annihilation", "year": 1997},
-        {"search": "Mortal Kombat", "year": 1995}
-    ]},
-    "John Singleton's Hood Trilogy": {"films": [
-        {"search": "Baby Boy", "year": 2001},
-        {"search": "Poetic Justice", "year": 1993},
-        {"search": "Boyz n the Hood", "year": 1991}
-    ]},
-    "Rob Zombie's Firefly Trilogy": {"films": [
-        {"search": "3 from Hell", "year": 2019},
-        {"search": "The Devil's Rejects", "year": 2005},
-        {"search": "House of 1000 Corpses", "year": 2003}
-    ]},
-    "A Nightmare on Elm Street 7-Film Steelbook Library Case": {"films": [
-        {"search": "Wes Craven's New Nightmare", "year": 1994},
-        {"search": "Freddy's Dead: The Final Nightmare", "year": 1991},
-        {"search": "A Nightmare on Elm Street: The Dream Child", "year": 1989},
-        {"search": "A Nightmare on Elm Street 4: The Dream Master", "year": 1988},
-        {"search": "A Nightmare on Elm Street 3: Dream Warriors", "year": 1987},
-        {"search": "A Nightmare on Elm Street 2: Freddy's Revenge", "year": 1985},
-        {"search": "A Nightmare on Elm Street", "year": 1984}
-    ]},
-    "Aces Go Places Collection (4K)": {"films": [
-        {"search": "Aces Go Places V: The Terracotta Hit", "year": 1989},
-        {"search": "Aces Go Places IV: You Never Die Twice", "year": 1986},
-        {"search": "Aces Go Places III: Our Man from Bond Street", "year": 1984},
-        {"search": "Aces Go Places II", "year": 1983},
-        {"search": "Aces Go Places", "year": 1982}
-    ]},
-    "Deathstalker Triple Feature": {"films": [
-        {"search": "Deathstalker", "year": 2025},
-        {"search": "Deathstalker II", "year": 1987},
-        {"search": "Deathstalker", "year": 1983}
-    ]},
-    "Tiger On The Beat I & II (4K)": {"films": [
-        {"search": "Tiger on the Beat 2", "year": 1990},
-        {"search": "Tiger on the Beat", "year": 1988}
-    ]},
-    "Prison on Fire 1 & 2": {"films": [
-        {"search": "Prison on Fire II", "year": 1991},
-        {"search": "Prison on Fire", "year": 1987}
-    ]},
-    "I'll Remind You of Everything: The Films of Mike Mills": {"films": [
-        {"search": "C'mon C'mon", "year": 2021},
-        {"search": "20th Century Women", "year": 2016},
-        {"search": "Beginners", "year": 2011}
-    ]},
-    "Essential Holiday 4-Film Collection": {"films": [
-        {"search": "The Polar Express", "year": 2004},
-        {"search": "Elf", "year": 2003},
-        {"search": "National Lampoon's Christmas Vacation", "year": 1989},
-        {"search": "A Christmas Story", "year": 1983}
-    ]},
 }
 
 MONTHS = {m: i + 1 for i, m in enumerate(
@@ -337,7 +260,7 @@ def tmdb(path, **params):
         return r.json()
 
 
-MATCH_VERSION = 5
+MATCH_VERSION = 6
 
 
 def norm(t):
@@ -381,7 +304,8 @@ def search_kinds(q, year, is_tv, kinds=None, years=None):
                 return {"type": "movie" if kind == "movie" else "show", "imdb": imdb, "tmdb": hit["id"],
                         "matched": hit.get("title") or hit.get("name"), "v": MATCH_VERSION,
                         "year": (hit.get("release_date") or hit.get("first_air_date") or "")[:4],
-                        "votes": hit.get("vote_count", 0), "anime": is_anime(hit)}
+                        "votes": hit.get("vote_count", 0), "anime": is_anime(hit),
+                        "lang": hit.get("original_language")}
     return None
 
 
@@ -397,7 +321,7 @@ def match(raw):
         if found:
             print("  TYPO FIXED:", repr(raw), "->", found["matched"], found["year"], found["imdb"])
             REPORT["notes"].append(f"Typo fixed automatically: **{raw}** → {found['matched']} ({found['year']}). "
-                                   "If that's wrong, add the title to FIXES.")
+                                   "If that's wrong, add the title to fixes.json.")
     return found
 
 
@@ -443,7 +367,8 @@ def fuzzy_match(q, year, is_tv):
     return {"type": "movie" if kind == "movie" else "show", "imdb": imdb, "tmdb": best["id"],
             "matched": best.get("title") or best.get("name"), "v": MATCH_VERSION, "fuzzy": True,
             "year": (best.get("release_date") or best.get("first_air_date") or "")[:4],
-            "votes": best.get("vote_count", 0), "anime": is_anime(best)}
+            "votes": best.get("vote_count", 0), "anime": is_anime(best),
+            "lang": best.get("original_language")}
 
 
 SET_RE = re.compile(r"\b(\d+)[- ](?:film|movie)s?\b|\bk?collection\b|\btrilogy\b|\btriple feature\b"
@@ -526,7 +451,8 @@ def tmdb_collection_films(base, count, d):
         imdb = tmdb(f"movie/{p['id']}/external_ids").get("imdb_id")
         if imdb:
             films.append({"type": "movie", "imdb": imdb, "tmdb": p["id"], "matched": p.get("title"),
-                          "year": p["release_date"][:4], "anime": is_anime(p)})
+                          "year": p["release_date"][:4], "anime": is_anime(p),
+                          "votes": p.get("vote_count", 0), "lang": p.get("original_language")})
     return films or None
 
 
@@ -599,7 +525,7 @@ def parse_day(text):
         return None
 
 
-def bluray_calendar(start, cutoff):
+def bluray_calendar(start, cutoff, this_year=None):
     """Backup source 1: blu-ray.com's monthly release calendar. Each release on the page is a line like
     movies[61] = {... title: 'Jerry Maguire 4K', ... year: '1996', ... releasedate: 'December 08, 2026', ...};
     Titles marked 4K are tagged BLURAY_TAG. Regular Blu-rays are tagged BD_TAG, but only TV shows and
@@ -628,7 +554,7 @@ def bluray_calendar(start, cutoff):
             elif clean(title)[2]:                             # a TV show on regular Blu-ray
                 out.append((day, BD_TAG + title.strip()))   # no year: it's the season's year, not the show's
                 nbd += 1
-            elif yr.isdigit() and int(yr) >= cutoff.year - 1:  # a recent movie on regular Blu-ray
+            elif yr.isdigit() and int(yr) >= (this_year or cutoff.year) - 1:  # a recent movie on regular Blu-ray
                 out.append((day, BD_TAG + f"{title.strip()} ({yr})"))
                 nbd += 1
         print(f"  blu-ray.com {y}-{m:02d}: status {code}, {total} releases, {n} 4K + {nbd} Blu-ray in range")
@@ -636,8 +562,8 @@ def bluray_calendar(start, cutoff):
         if m > 12:
             m, y = 1, y + 1
         time.sleep(3)
-    out.sort(key=lambda x: x[0], reverse=True)     # same film twice (e.g. SteelBook later): newest date wins
-    return dedupe(out)
+    out.sort(key=lambda x: x[0], reverse=True)
+    return out
 
 
 def hdreport_pages():
@@ -665,8 +591,8 @@ def hdreport(start, cutoff):
         print(f"  hd-report: {url} status {code}, {len(got)} 4K releases in range")
         out += got
         time.sleep(2)
-    out.sort(key=lambda x: x[0], reverse=True)     # same film on two pages: newest date wins
-    return dedupe(out)
+    out.sort(key=lambda x: x[0], reverse=True)
+    return list(dict.fromkeys(out))
 
 
 def parse_hdreport(page, start, cutoff):
@@ -713,6 +639,76 @@ def parse_hdreport(page, start, cutoff):
     return dedupe(out)
 
 
+def tmdb_coming(start, end):
+    """Coming-soon source: popular English films whose US release dates on TMDB include a disc
+    release noted as 4K / UHD, dated inside the window. (TMDB has no disc dates for TV.)"""
+    out, page, pages = [], 1, 1
+    while page <= min(pages, 5):
+        data = tmdb("discover/movie", region="US", with_release_type=5, sort_by="popularity.desc", page=page,
+                    with_original_language=COMING_LANGUAGE,
+                    **{"release_date.gte": start.isoformat(), "release_date.lte": end.isoformat(),
+                       "vote_count.gte": COMING_MIN_VOTES})
+        pages = data.get("total_pages", 1)
+        for r in data.get("results", []):
+            try:
+                countries = tmdb(f"movie/{r['id']}/release_dates").get("results", [])
+            except Exception:
+                continue
+            for country in countries:
+                if country.get("iso_3166_1") != "US":
+                    continue
+                for x in country.get("release_dates", []):
+                    day = (x.get("release_date") or "")[:10]
+                    if (x.get("type") == 5 and re.search(r"4k|uhd|ultra hd", (x.get("note") or "").lower())
+                            and day and start.isoformat() <= day <= end.isoformat()):
+                        y = (r.get("release_date") or "")[:4]
+                        out.append((dt.date.fromisoformat(day), TMDB_TAG + f"{r['title']} ({y})"))
+        page += 1
+    print(f"  tmdb: {len(out)} US 4K disc releases coming up")
+    return list(dict.fromkeys(out))
+
+
+def load_fixes(cache):
+    """Read fixes.json. A broken file never stops the run: the last good copy is used instead."""
+    try:
+        with open(FIXES_FILE, encoding="utf-8") as f:
+            data = json.load(f)
+        if not isinstance(data, dict):
+            raise ValueError("the file must start with { and end with }")
+    except FileNotFoundError:
+        data = None
+    except Exception as e:
+        print(f"{FIXES_FILE} has a mistake: {e}")
+        REPORT["attention"].append(f"`{FIXES_FILE}` has a mistake ({e}). The last good version was used. "
+                                   "Look for a missing comma or quote near that line.")
+        data = cache.get(FIXES_BACKUP)
+    data = data or {}
+    fixes, adds = {}, []
+    for raw, o in (data.get("fixes") or {}).items():
+        if isinstance(o, dict) and (o.get("skip") or o.get("imdb") or o.get("search") or isinstance(o.get("films"), list)):
+            fixes[raw] = o
+        else:
+            REPORT["attention"].append(f"Fix for **{raw}** in `{FIXES_FILE}` isn't in a form I understand, so it was ignored.")
+    for a in data.get("manual_adds") or []:
+        try:
+            adds.append((dt.date.fromisoformat(a["date"]), str(a["title"]).strip()))
+        except Exception:
+            REPORT["attention"].append(f"Manual add {a!r} in `{FIXES_FILE}` needs a \"date\" (YYYY-MM-DD) and a \"title\"; ignored.")
+    if data:
+        cache[FIXES_BACKUP] = data
+    return fixes, adds
+
+
+def coming_ok(f):
+    """Coming soon only takes popular, English-language titles (and never anime)."""
+    if f.get("anime"):
+        return False
+    if f.get("lang") and f["lang"] != COMING_LANGUAGE:
+        return False
+    need = COMING_SHOW_MIN_VOTES if f.get("type") == "show" else COMING_MIN_VOTES
+    return f.get("votes") is None or f.get("votes", 0) >= need     # unknown (your own fixes): allowed
+
+
 def is_extra(raw):
     return any(raw.startswith(t) for t in EXTRA_TAGS)
 
@@ -736,6 +732,8 @@ def recheck(entry, today):
 
 def min_votes(raw, entry):
     """How many TMDB votes a backup-source title needs before it is added."""
+    if raw.startswith(TMDB_TAG):
+        return COMING_MIN_VOTES
     if raw.startswith(BD_TAG):
         return BD_SHOW_MIN_VOTES if entry.get("type") == "show" else BD_MOVIE_MIN_VOTES
     return EXTRA_MIN_VOTES
@@ -880,15 +878,18 @@ def batches(entries, size):
 
 
 def main():
-    today = dt.date.today()
+    today = dt.date.fromisoformat(os.environ["TODAY"]) if os.environ.get("TODAY") else dt.date.today()
     cutoff = today + dt.timedelta(days=LOOKAHEAD_DAYS - 1)   # 10-day window incl. today
     start = start_date(today)
-    print("Today:", today, "| showing releases from", start, "up to:", cutoff)
+    soon_end = today + dt.timedelta(days=COMING_DAYS)
+    far = max(cutoff, soon_end)
+    print("Today:", today, "| showing releases from", start, "up to:", cutoff, "| coming soon up to:", soon_end)
 
     cache = load(CACHE_FILE, {})
-    overrides = {**FIXES, **load(OVERRIDE_FILE, {})}
+    fixes, manual_adds = load_fixes(cache)
+    overrides = {**fixes, **load(OVERRIDE_FILE, {})}
     found, total = [], 0
-    for year, month, url in month_urls(start, cutoff):
+    for year, month, url in month_urls(start, far):
         print(url)
         items = scrape_month(year, url)
         if not items:
@@ -900,7 +901,7 @@ def main():
                 print("  0 titles this time - keeping", len(old), "items already saved for this month")
                 REPORT["notes"].append(f"JoBlo {prefix} couldn't be read today, so the titles saved last time were used.")
                 items = old
-            else:
+            elif (year, month) <= (today.year, today.month):     # an empty future month is normal
                 REPORT["attention"].append(f"JoBlo {prefix} couldn't be read and nothing was saved for it yet.")
         total += len(items)
         print("  ->", len(items), "titles | running total:", total)
@@ -910,10 +911,11 @@ def main():
         sys.exit("Found 0 releases - JoBlo and the proxy both failed. Send this log to Claude.")
 
     print("Checking blu-ray.com and HD Report for popular releases JoBlo missed (4K, plus shows and big movies on regular Blu-ray)...")
-    for name, fn, tags in (("blu-ray.com", bluray_calendar, (BLURAY_TAG, BD_TAG)),
-                           ("hd-report", hdreport, (HDREPORT_TAG,))):
+    for name, fn, tags in (("blu-ray.com", lambda: bluray_calendar(start, far, today.year), (BLURAY_TAG, BD_TAG)),
+                           ("hd-report", lambda: hdreport(start, far), (HDREPORT_TAG,)),
+                           ("tmdb", lambda: tmdb_coming(today + dt.timedelta(days=1), soon_end), (TMDB_TAG,))):
         try:
-            got = fn(start, cutoff)
+            got = fn()
         except Exception as e:
             print(f"  {name} failed:", e)
             got = []
@@ -926,18 +928,17 @@ def main():
                 print(f"  {name}: nothing this time - keeping {len(got)} titles from the last run")
                 REPORT["notes"].append(f"{name} couldn't be read today, so its titles from last time were used.")
         found += got
-    found += [(dt.date.fromisoformat(d), t) for d, t in MANUAL_ADDS]
+    found += manual_adds
 
-    found = [(d, t) for d, t in found if start <= d <= cutoff]
+    found = [(d, t) for d, t in found if start <= d <= far]
     found.sort(key=lambda x: -x[0].toordinal())          # NEWEST FIRST (stable within a day)
-    print(len(found), "releases dated up to", cutoff)
+    main_found = [(d, t) for d, t in found if d <= cutoff and not t.startswith(TMDB_TAG)]
+    soon_found = sorted([(d, t) for d, t in found if today < d <= soon_end], key=lambda x: x[0])
+    print(len(main_found), "releases dated up to", cutoff, "|", len(soon_found), "coming soon")
+    errors = {"tmdb": 0}
 
-    desired, seen, done, held = [], set(), set(), []
-    tmdb_errors = 0
-    for d, raw in found:
-        if raw in done:            # JoBlo listed this title twice: keep the newest date
-            continue
-        done.add(raw)
+    def resolve(d, raw, main_list=True):
+        """Look a title up (saved matches first). Returns its entry with date d, or None if unusable."""
         entry = None
         try:
             if raw in overrides:
@@ -952,11 +953,11 @@ def main():
                         entry["matched"] = "(box set) " + " / ".join(f["matched"] for f in entry["films"])
                     if entry == "skip":
                         print("  skipped (fix):", repr(raw))
-                        continue
+                        return None
                     if not entry:
-                        print("  FIX FAILED:", repr(raw), "- check FIXES")
-                        REPORT["attention"].append(f"The FIXES entry for **{raw}** found nothing on TMDB.")
-                        continue
+                        print("  FIX FAILED:", repr(raw), "- check fixes.json")
+                        REPORT["attention"].append(f"The fixes.json entry for **{raw}** found nothing on TMDB.")
+                        return None
                     entry["ov"] = sig
                     print("  fixed:", repr(raw), "->", entry["matched"], entry.get("imdb", ""))
             else:
@@ -981,7 +982,7 @@ def main():
                             print("  extra from", raw.split("]")[0][1:] + ":", repr(title), "->", entry["matched"], entry["imdb"])
                         cache[raw] = entry
                     if entry.get("unused"):
-                        continue
+                        return None
                 elif not isinstance(entry, dict) or entry.get("v") != MATCH_VERSION or recheck(entry, today):
                     if box_info(raw):                # a box set: never match it to a single film
                         entry = auto_set(raw, d)
@@ -996,17 +997,17 @@ def main():
                         else:
                             print("  matched:", repr(raw), "->", entry["matched"], entry["imdb"])
                 if entry.get("unused") == "box set":
-                    print("  BOX SET needs adding to FIXES:", repr(raw))
-                    REPORT["attention"].append(f"Box set **{raw}**: its films couldn't be worked out. List them in FIXES.")
+                    print("  BOX SET needs adding to fixes.json:", repr(raw))
+                    REPORT["attention"].append(f"Box set **{raw}**: its films couldn't be worked out. List them in fixes.json.")
                     cache[raw] = entry
-                    continue
+                    return None
                 if entry.get("unused") == "no match":
-                    print("  UNMATCHED:", repr(raw), "(add it to FIXES)")
-                    REPORT["attention"].append(f"**{raw}** wasn't found on TMDB (probably a typo). Add it to FIXES.")
+                    print("  UNMATCHED:", repr(raw), "(add it to fixes.json)")
+                    REPORT["attention"].append(f"**{raw}** wasn't found on TMDB (probably a typo). Add it to fixes.json.")
                     cache[raw] = entry
-                    continue
+                    return None
         except Exception as e:
-            tmdb_errors += 1
+            errors["tmdb"] += 1
             old = cache.get(raw)
             if isinstance(old, dict) and (old.get("imdb") or old.get("films")):
                 print("  TMDB error for", repr(raw), e, "- using the match saved last time")
@@ -1014,11 +1015,24 @@ def main():
             else:
                 print("  TMDB error for", repr(raw), e)
                 REPORT["attention"].append(f"TMDB lookup failed for **{raw}** ({e}). It will be tried again next run.")
-                continue
-        if isinstance(entry, dict) and entry.get("unused"):
-            continue
-        entry["date"] = d.isoformat()
+                return None
+        if not isinstance(entry, dict) or entry.get("unused"):
+            return None
+        if main_list:
+            entry["date"] = d.isoformat()
+        else:
+            entry.setdefault("date", d.isoformat())
         cache[raw] = entry
+        return entry if main_list else {**entry, "date": d.isoformat()}
+
+    desired, seen, done, held = [], set(), set(), []
+    for d, raw in main_found:
+        if raw in done:            # listed twice: keep the newest date
+            continue
+        done.add(raw)
+        entry = resolve(d, raw)
+        if not entry:
+            continue
         if is_extra(raw):                              # decide after all JoBlo titles are known
             held.append((raw, entry))
             continue
@@ -1048,6 +1062,21 @@ def main():
             desired.append({"type": entry["type"], "imdb": entry["imdb"], "title": raw, "date": entry["date"]})
     desired.sort(key=lambda e: e["date"], reverse=True)  # newest first; box-set order kept within a day
     desired_bd.sort(key=lambda e: e["date"], reverse=True)
+
+    desired_soon, seen_soon, done_soon = [], set(), set()   # coming soon: soonest first
+    for d, raw in soon_found:
+        if raw in done_soon:
+            continue
+        done_soon.add(raw)
+        entry = resolve(d, raw, main_list=False)
+        if not entry:
+            continue
+        films = entry.get("films") or [entry]
+        for f in films:
+            if coming_ok(f) and f["imdb"] not in seen_soon:
+                seen_soon.add(f["imdb"])
+                title = raw if len(films) == 1 else f"{raw} -> {f['matched']}"
+                desired_soon.append({"type": f["type"], "imdb": f["imdb"], "title": title, "date": d.isoformat()})
     current = {raw for _, raw in found}               # forget titles that left the window
     for k in [k for k in cache if k not in current and not k.startswith("__")]:
         del cache[k]
@@ -1060,8 +1089,8 @@ def main():
             reason = re.sub(r" \(.*", "", v["unused"])
             skipped[reason] = skipped.get(reason, 0) + 1
 
-    if tmdb_errors > MAX_TMDB_ERRORS:
-        msg = (f"TMDB failed for {tmdb_errors} titles (TMDB down, or the TMDB_API_KEY secret is wrong/expired). "
+    if errors["tmdb"] > MAX_TMDB_ERRORS:
+        msg = (f"TMDB failed for {errors['tmdb']} titles (TMDB down, or the TMDB_API_KEY secret is wrong/expired). "
                "The MDBList lists were NOT changed, so nothing is lost. The next run tries again.")
         REPORT["attention"].insert(0, msg)
         write_summary(today, start, cutoff, [], skipped)
@@ -1070,7 +1099,8 @@ def main():
     results, stopped = [], False
     for label, name, fixed_id, want, key, required in (
             ("4K", LIST_NAME, os.environ.get("MDBLIST_LIST_ID"), desired, SYNCED, True),
-            ("Blu-ray (no 4K)", BD_LIST_NAME, os.environ.get("MDBLIST_BD_LIST_ID"), desired_bd, SYNCED_BD, False)):
+            ("Blu-ray (no 4K)", BD_LIST_NAME, os.environ.get("MDBLIST_BD_LIST_ID"), desired_bd, SYNCED_BD, False),
+            ("Coming soon", COMING_LIST_NAME, os.environ.get("MDBLIST_COMING_LIST_ID"), desired_soon, SYNCED_SOON, False)):
         before = {e["imdb"] for e in cache.get(key, [])}
         status = "not run (stopped earlier)" if stopped else sync_list(cache, today, label, name, fixed_id, want, key, required)
         if status == "limit":
@@ -1164,6 +1194,8 @@ def write_summary(today, start, cutoff, results, skipped):
             if len(new) > 40:
                 out.append(f"- …and {len(new) - 40} more")
             out.append("")
+    for k in REPORT:
+        REPORT[k] = list(dict.fromkeys(REPORT[k]))
     if REPORT["attention"]:
         out += ["### ⚠️ Needs attention", ""] + [f"- {x}" for x in REPORT["attention"]] + [""]
     if REPORT["notes"]:

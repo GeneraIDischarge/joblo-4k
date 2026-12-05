@@ -1,0 +1,346 @@
+"""Offline tests: fake JoBlo / blu-ray.com / HD Report / TMDB / MDBList, so nothing real is touched.
+Run with:  pytest -q"""
+import importlib
+import json
+import os
+import sys
+import datetime as dt
+
+import pytest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+TODAY = "2026-12-05"
+
+
+# ---------------------------------------------------------------- fake world
+class Resp:
+    def __init__(self, code, body):
+        self.status_code, self._b = code, body
+        self.text = json.dumps(body)[:200]
+
+    def json(self):
+        return self._b
+
+    def raise_for_status(self):
+        pass
+
+
+class World:
+    """Everything the script talks to, faked. Edit the attributes in a test, then call run()."""
+
+    def __init__(self, tmp, monkeypatch):
+        self.tmp, self.mp = tmp, monkeypatch
+        self.joblo = {}            # "YYYY-MM" -> [(date, title)]
+        self.calendar = []         # blu-ray.com lines: (title, year, date)
+        self.hdreport = ""         # HD Report page html
+        self.tmdb_db = {}          # search title -> dict(kind, imdb, votes, year, lang, anime)
+        self.tmdb_upcoming = []    # (title, year, us_4k_date) for discover
+        self.tmdb_down = False
+        self.lists = {"1": [], "2": [], "3": []}
+        self.names = {"1": None, "2": None, "3": None}   # filled in run()
+        self.have = {"1", "2", "3"}
+        self.limit = 10 ** 9
+        self.calls = 0
+        self.fixes = {"fixes": {}, "manual_adds": []}
+        self.fixes_raw = None      # set to a string to write a broken fixes.json
+
+    # -- fake services
+    def _tmdb(self, path, **k):
+        if self.tmdb_down:
+            raise RuntimeError("TMDB 503")
+        q = k.get("query", "")
+        if path.startswith("search/"):
+            kind = path.split("/")[1]
+            hit = self.tmdb_db.get(q)
+            if not hit or (hit["kind"] == "tv") != (kind == "tv"):
+                return {"results": []}
+            r = {"id": hit["imdb"], "vote_count": hit["votes"], "original_language": hit.get("lang", "en"),
+                 "genre_ids": [16] if hit.get("anime") else [],
+                 "origin_country": ["JP"] if hit.get("anime") else ["US"]}
+            if hit.get("anime"):
+                r["original_language"] = "ja"
+            name = hit.get("title", q)       # the film's real title, when the search words differ
+            if kind == "tv":
+                r.update(name=name, first_air_date=f"{hit['year']}-01-01")
+            else:
+                r.update(title=name, release_date=f"{hit['year']}-01-01")
+            return {"results": [r]}
+        if path.endswith("external_ids"):
+            return {"imdb_id": path.split("/")[1]}
+        if path == "discover/movie":
+            return {"total_pages": 1, "results": [
+                {"id": f"up{i}", "title": t, "release_date": f"{y}-06-01"} for i, (t, y, d) in enumerate(self.tmdb_upcoming)]}
+        if path.endswith("release_dates"):
+            mid = path.split("/")[1]
+            if mid.startswith("up"):
+                t, y, d = self.tmdb_upcoming[int(mid[2:])]
+                return {"results": [{"iso_3166_1": "US", "release_dates": [{"type": 5, "note": "4K UHD", "release_date": d + "T00:00:00"}]}]}
+            note = "4K Ultra HD" if self.tmdb_db.get("_has4k_" + mid) else "Blu-ray"
+            return {"results": [{"iso_3166_1": "US", "release_dates": [{"type": 5, "note": note}]}]}
+        return {}
+
+    def _fetch(self, url, headers=None, timeout=60):
+        if "blu-ray.com/movies/releasedates" in url:
+            y, m = int(url.split("year=")[1].split("&")[0]), int(url.split("month=")[1])
+            lines = []
+            for t, yr, d in self.calendar:
+                d = dt.date.fromisoformat(d)
+                if (d.year, d.month) == (y, m):
+                    lines.append("movies[1] = {title: '%s', year: '%s', releasedate: '%s'};"
+                                 % (t.replace("'", "\\'"), yr, d.strftime("%B %d, %Y")))
+            return 200, "\n".join(lines)
+        if "hd-report.com/?p=" in url:
+            return 200, self.hdreport
+        return None, "offline"
+
+    def _get(self, url, params=None, timeout=None, **k):
+        self.calls += 1
+        if self.calls > self.limit:
+            return Resp(429, {"error": "Daily API limit exceeded"})
+        if url.endswith("/lists/user"):
+            return Resp(200, [{"id": int(i), "name": self.names[i]} for i in sorted(self.have)])
+        lid = url.split("/lists/")[1].split("/")[0]
+        items = self.lists[lid]
+        return Resp(200, {"movies": [{"imdb_id": x} for t, x in items if t == "movie"],
+                          "shows": [{"imdb_id": x} for t, x in items if t == "show"]})
+
+    def _post(self, url, params=None, json=None, timeout=None):
+        self.calls += 1
+        if self.calls > self.limit:
+            return Resp(429, {"error": "Daily API limit exceeded"})
+        assert not (url.endswith("/add") and json["movies"] and json["shows"]), "films and shows mixed in one add"
+        lid = url.split("/lists/")[1].split("/")[0]
+        items = [("movie", m["imdb"]) for m in json["movies"]] + [("show", m["imdb"]) for m in json["shows"]]
+        if url.endswith("/add"):
+            self.lists[lid] += [x for x in items if x not in self.lists[lid]]
+        else:
+            self.lists[lid] = [x for x in self.lists[lid] if x not in items]
+        return Resp(200, {"ok": True})
+
+    # -- run the script once
+    def run(self, today=TODAY, **env):
+        self.mp.chdir(self.tmp)
+        base = {"TMDB_API_KEY": "x", "MDBLIST_API_KEY": "x", "ADD_DELAY": "0", "TODAY": today,
+                "GITHUB_STEP_SUMMARY": str(self.tmp / "summary.md")}
+        for k, v in {**base, **env}.items():
+            self.mp.setenv(k, v)
+        if self.fixes_raw is not None:
+            (self.tmp / "fixes.json").write_text(self.fixes_raw)
+        else:
+            (self.tmp / "fixes.json").write_text(json.dumps(self.fixes))
+        if (self.tmp / "summary.md").exists():
+            (self.tmp / "summary.md").unlink()
+        import scrape_to_mdblist as s
+        s = importlib.reload(s)
+        self.s = s
+        self.names = {"1": s.LIST_NAME, "2": s.BD_LIST_NAME, "3": s.COMING_LIST_NAME}
+        self.calls = 0
+        self.mp.setattr(s.time, "sleep", lambda *_: None)
+        self.mp.setattr(s, "tmdb", self._tmdb)
+        self.mp.setattr(s, "fetch", self._fetch)
+        self.mp.setattr(s, "scrape_month", lambda y, u: self.joblo.get(u.split("new-movies/")[1][:7].replace("/", "-"), []))
+        self.mp.setattr(s.requests, "get", self._get)
+        self.mp.setattr(s.requests, "post", self._post)
+        self.exit = None
+        try:
+            s.main()
+        except SystemExit as e:
+            self.exit = str(e)
+        return self
+
+    @property
+    def cache(self):
+        return json.loads((self.tmp / "cache.json").read_text())
+
+    @property
+    def summary(self):
+        p = self.tmp / "summary.md"
+        return p.read_text() if p.exists() else ""
+
+    def ids(self, lid):
+        return [x for t, x in self.lists[lid]]
+
+
+def movie(imdb, votes=50000, year=2025, lang="en", anime=False):
+    return {"kind": "movie", "imdb": imdb, "votes": votes, "year": year, "lang": lang, "anime": anime}
+
+
+def show(imdb, votes=50000, year=2019, lang="en"):
+    return {"kind": "tv", "imdb": imdb, "votes": votes, "year": year, "lang": lang}
+
+
+@pytest.fixture
+def w(tmp_path, monkeypatch):
+    return World(tmp_path, monkeypatch)
+
+
+def d(day, month=12, year=2026):
+    return dt.date(year, month, day)
+
+
+# ---------------------------------------------------------------- 4K list
+def test_first_run_fills_list_newest_first_and_second_run_is_free(w):
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)"), (d(8), "Jerry Maguire (4K)"), (d(3), "Heat (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1"), "Jerry Maguire": movie("tt2"), "Heat": movie("tt3")}
+    w.run()
+    assert w.exit is None
+    assert w.ids("1") == ["tt2", "tt3", "tt1"]
+    w.run()
+    assert w.calls == 0
+
+
+def test_many_titles_use_few_calls_and_resume_after_limit(w):
+    w.joblo["2026-12"] = [(d(1 + i % 14), f"Film {i} (4K)") for i in range(300)]
+    w.tmdb_db = {f"Film {i}": movie(f"tt{i:05d}") for i in range(300)}
+    w.limit = 4
+    w.run()
+    assert "limit" in w.exit.lower()
+    w.limit = 10 ** 9
+    w.run()
+    assert w.exit is None and len(w.ids("1")) == 300
+    dates = [w.cache[f"Film {int(i[2:])} (4K)"]["date"] for i in w.ids("1")]
+    assert dates == sorted(dates, reverse=True)
+
+
+def test_stale_list_without_cache_is_rebuilt(w):
+    w.lists["1"] = [("movie", "ttOLD1"), ("movie", "ttOLD2")]
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1")}
+    w.run()
+    assert w.ids("1") == ["tt1"]
+
+
+def test_tmdb_down_never_touches_the_list(w):
+    w.lists["1"] = [("movie", "ttKEEP")]
+    w.joblo["2026-12"] = [(d(1), f"Film {i} (4K)") for i in range(20)]
+    w.tmdb_down = True
+    w.run()
+    assert "TMDB failed" in w.exit
+    assert w.ids("1") == ["ttKEEP"]
+
+
+def test_box_set_from_fixes_adds_every_film(w):
+    w.joblo["2026-12"] = [(d(2), "Trilogy Box (4K)")]
+    w.fixes["fixes"] = {"Trilogy Box (4K)": {"films": [{"search": "A", "year": 2001}, {"search": "B", "year": 2002}]}}
+    w.tmdb_db = {"A": movie("ttA", year=2001), "B": movie("ttB", year=2002)}
+    w.run()
+    assert set(w.ids("1")) == {"ttA", "ttB"}
+
+
+def test_typo_is_fixed_but_sequel_numbers_must_match(w):
+    w.joblo["2026-12"] = [(d(2), "Memoris of a Geisha (4K)"), (d(3), "Toy Stroy 3 (4K)")]
+    w.tmdb_db = {"of a Geisha": {**movie("ttG"), "title": "Memoirs of a Geisha"},
+                 "Toy 3": {**movie("ttT2"), "title": "Toy Story 2"},
+                 "Stroy 3": {**movie("ttT2"), "title": "Toy Story 2"}}
+    w.run()
+    assert "ttG" in w.ids("1")            # Memoris -> Memoirs
+    assert "ttT2" not in w.ids("1")       # a Toy Story 3 typo never becomes Toy Story 2
+    assert "Typo fixed automatically" in w.summary
+
+
+def test_weekly_check_rebuilds_a_list_emptied_by_hand(w):
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1")}
+    w.run()
+    w.lists["1"] = []
+    w.run(today="2026-12-06")
+    assert w.ids("1") == []               # within a week: not checked, costs nothing
+    w.run(today="2026-12-13")
+    assert w.ids("1") == ["tt1"]
+
+
+# ---------------------------------------------------------------- regular Blu-ray list
+def test_bluray_list_only_popular_titles_without_4k(w):
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.calendar = [("Euphoria: Season Three", "2026", "2026-12-09"), ("Small Show: Season One", "2026", "2026-12-09"),
+                  ("Sinners", "2025", "2026-12-02"), ("Casablanca", "1942", "2026-12-04"),
+                  ("Alien", "1979", "2026-12-01"), ("Big Hit", "2026", "2026-12-03")]
+    w.tmdb_db = {"Alien": movie("tt1", year=1979), "Euphoria": show("ttE", votes=10000),
+                 "Small Show": show("ttS", votes=500), "Sinners": movie("ttSin", votes=6000),
+                 "Casablanca": movie("ttC", year=1942), "Big Hit": movie("ttBig", year=2026),
+                 "_has4k_ttBig": True}
+    w.run()
+    assert w.ids("1") == ["tt1"]
+    assert w.ids("2") == ["ttE", "ttSin"]
+
+
+def test_missing_optional_lists_dont_break_the_4k_list(w):
+    w.have = {"1"}
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.calendar = [("Euphoria: Season Three", "2026", "2026-12-09")]
+    w.tmdb_db = {"Alien": movie("tt1"), "Euphoria": show("ttE")}
+    w.run()
+    assert w.exit is None and w.ids("1") == ["tt1"]
+    assert "create a static list" in w.summary
+
+
+# ---------------------------------------------------------------- coming soon
+def test_coming_soon_popular_english_soonest_first(w):
+    w.joblo["2027-01"] = [(d(20, 1, 2027), "Big Movie (4K)"), (d(10, 1, 2027), "French Film (4K)"),
+                          (d(15, 1, 2027), "Tiny Film (4K)"), (d(12, 1, 2027), "Anime Film (4K)")]
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.calendar = [("Popular Show: Season Two", "2027", "2027-02-02")]
+    w.tmdb_upcoming = [("Studio Hit", "2026", "2027-01-05")]
+    w.tmdb_db = {"Big Movie": movie("ttBig"), "French Film": movie("ttFr", lang="fr"),
+                 "Tiny Film": movie("ttTiny", votes=50), "Anime Film": movie("ttAn", anime=True),
+                 "Alien": movie("tt1"), "Popular Show": show("ttShow"), "Studio Hit": movie("ttHit", year=2026)}
+    w.run()
+    assert w.ids("3") == ["ttHit", "ttBig", "ttShow"]
+    assert w.ids("1") == ["tt1"]          # future releases stay out of the 4K list
+    assert "ttHit" not in w.ids("1")
+
+
+def test_coming_soon_stops_at_three_months(w):
+    w.joblo["2027-02"] = [(d(20, 2, 2027), "Soon Film (4K)")]
+    w.joblo["2027-03"] = [(d(20, 3, 2027), "Later Film (4K)")]
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.tmdb_db = {"Soon Film": movie("ttSoon"), "Later Film": movie("ttLate"), "Alien": movie("tt1")}
+    w.run()
+    assert w.ids("3") == ["ttSoon"]
+
+
+# ---------------------------------------------------------------- fixes.json
+def test_broken_fixes_file_uses_last_good_copy(w):
+    w.joblo["2026-12"] = [(d(2), "Typo Titel (4K)")]
+    w.fixes["fixes"] = {"Typo Titel (4K)": {"type": "movie", "search": "Typo Title"}}
+    w.tmdb_db = {"Typo Title": movie("ttFix")}
+    w.run()
+    assert w.ids("1") == ["ttFix"]
+    w.fixes_raw = '{"fixes": {"Typo Titel (4K)": {"type": "movie", "search": "Typo Title"},}}'   # stray comma
+    w.run()
+    assert w.exit is None and w.ids("1") == ["ttFix"]
+    assert "has a mistake" in w.summary
+
+
+def test_bad_fix_entry_and_manual_add(w):
+    w.joblo["2026-12"] = [(d(2), "Alien (4K)")]
+    w.fixes = {"fixes": {"Alien (4K)": "oops"}, "manual_adds": [{"date": "2026-12-04", "title": "Heat (1995)"},
+                                                              {"title": "No Date"}]}
+    w.tmdb_db = {"Alien": movie("tt1"), "Heat": movie("ttHeat", year=1995)}
+    w.run()
+    assert w.ids("1") == ["ttHeat", "tt1"]
+    assert "isn't in a form I understand" in w.summary and "needs a" in w.summary
+
+
+# ---------------------------------------------------------------- parsers and dates
+def test_parsers(w):
+    import scrape_to_mdblist as s
+    html = ('<h2>Dec 1</h2><h2><a href="/x">Alien (4K)</a></h2><h2>December 8</h2>'
+            '<h2><a href="/z">Jerry Maguire (4K)</a></h2><h2>Popular News</h2><h2><a href="/n">News</a></h2>')
+    assert s.parse_html(html, 2026) == [(d(1), "Alien (4K)"), (d(8), "Jerry Maguire (4K)")]
+    md = "## Dec 1\n## [Alien (4K)](https://joblo.com/a)\n[Next](https://x)\n## Popular News\n[N](https://joblo.com/n)\n"
+    assert s.parse_markdown(md, 2026) == [(d(1), "Alien (4K)")]
+    assert s.clean("The Sopranos: The Complete Series 4K") == ("The Sopranos", None, True)
+    assert s.clean("The Evil Dead (1981) 45th Anniversary (4K)") == ("The Evil Dead", 1981, False)
+    page = ("<li><strong>Preorder</strong></li>\n<h3>Dec. 1, 2026</h3>\n<li><strong>Alien (1979)</strong></li>\n"
+            "<li><strong>Late (2025)</strong> (pushed to 12/8/26)</li>")
+    assert sorted(s.parse_hdreport(page, d(1), d(31))) == [(d(1), "[hd-report] Alien (1979)"), (d(8), "[hd-report] Late (2025)")]
+    assert s.numbers("Rocky II") == s.numbers("Rocky 2") != s.numbers("Rocky IV")
+
+
+def test_rolling_window(w):
+    import scrape_to_mdblist as s
+    assert s.start_date(d(5)) == dt.date(2026, 1, 1)
+    assert s.start_date(dt.date(2027, 3, 10)) == dt.date(2026, 4, 1)
