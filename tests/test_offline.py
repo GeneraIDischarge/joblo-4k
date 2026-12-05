@@ -335,6 +335,8 @@ def test_uk_series_and_final_season_are_tv(w):
                  "Tom Clancy's Jack Ryan": show("ttJR", year=2018)}
     w.run()
     assert "ttJR" in w.ids("1") and "ttMM" in w.ids("2")      # the shows themselves, despite the wording
+    import scrape_to_mdblist as s
+    assert s.clean("The Final Season (2007)") == ("The Final Season", 2007, False)   # the film keeps its name
 
 
 def test_every_source_empty_leaves_lists_alone(w):
