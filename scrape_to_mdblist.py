@@ -967,13 +967,27 @@ def main():
             else:
                 entry = cache.get(raw)
                 if is_extra(raw):                    # backup-source title: must be popular, no box sets
-                    stale = (isinstance(entry, dict) and str(entry.get("unused", "")).startswith(("not popular", "no match"))
+                    stale = (isinstance(entry, dict) and str(entry.get("unused", "")).startswith(("not popular", "no match", "box set whose", "box set with no"))
                              and entry.get("checked", "") < (today - dt.timedelta(days=9)).isoformat())
                     if not isinstance(entry, dict) or entry.get("v") != MATCH_VERSION or stale:
                         title = extra_title(raw)
-                        entry = None if box_info(title) else match(title)
-                        if not entry:
-                            entry = {"v": MATCH_VERSION, "unused": "no match or box set", "checked": today.isoformat()}
+                        is_set = bool(box_info(title))
+                        if is_set:                   # a box set: its films, newest 4K first, popular ones only
+                            entry = None if raw.startswith(BD_TAG) else auto_set(title, d)
+                            if entry:
+                                entry["films"] = [f for f in entry["films"] if (f.get("votes") or 0) >= min_votes(raw, f)]
+                        else:
+                            entry = match(title)
+                        if is_set and not entry:
+                            entry = {"v": MATCH_VERSION, "checked": today.isoformat(),
+                                     "unused": "box set on regular Blu-ray" if raw.startswith(BD_TAG)
+                                     else "box set whose films couldn't be worked out"}
+                        elif is_set and not entry["films"]:
+                            entry = {"v": MATCH_VERSION, "unused": "box set with no popular films", "checked": today.isoformat()}
+                        elif is_set:
+                            print("  box set from", raw.split("]")[0][1:] + ":", repr(title), "->", entry["matched"])
+                        elif not entry:
+                            entry = {"v": MATCH_VERSION, "unused": "no match", "checked": today.isoformat()}
                         elif entry.get("votes", 0) < min_votes(raw, entry):
                             entry = {"v": MATCH_VERSION, "unused": f"not popular ({entry.get('votes', 0)} votes)",
                                      "checked": today.isoformat()}
@@ -1049,18 +1063,20 @@ def main():
     held.sort(key=lambda h: next((i for i, t in enumerate(EXTRA_TAGS) if h[0].startswith(t)), 0))   # source priority
     desired_bd, seen_bd = [], set()
     for raw, entry in held:                            # backup-source titles JoBlo doesn't have
-        if entry.get("anime"):
-            print("  skipped anime:", entry.get("matched"))
-        elif entry["imdb"] in seen:
-            print("  already listed in 4K, ignoring copy from", raw.split("]")[0][1:] + ":", extra_title(raw))
-        elif raw.startswith(BD_TAG):                   # regular Blu-ray, no 4K: separate list
-            if entry["imdb"] not in seen_bd:
-                seen_bd.add(entry["imdb"])
-                desired_bd.append({"type": entry["type"], "imdb": entry["imdb"], "title": raw,
-                                   "date": entry["date"]})
-        else:
-            seen.add(entry["imdb"])
-            desired.append({"type": entry["type"], "imdb": entry["imdb"], "title": raw, "date": entry["date"]})
+        films = entry.get("films") or [entry]          # a box set adds each of its (popular) films
+        for f in films:
+            title = raw if len(films) == 1 else f"{raw} -> {f['matched']}"
+            if f.get("anime"):
+                print("  skipped anime:", f.get("matched"))
+            elif f["imdb"] in seen:
+                print("  already listed in 4K, ignoring copy from", raw.split("]")[0][1:] + ":", f.get("matched"))
+            elif raw.startswith(BD_TAG):               # regular Blu-ray, no 4K: separate list
+                if f["imdb"] not in seen_bd:
+                    seen_bd.add(f["imdb"])
+                    desired_bd.append({"type": f["type"], "imdb": f["imdb"], "title": title, "date": entry["date"]})
+            else:
+                seen.add(f["imdb"])
+                desired.append({"type": f["type"], "imdb": f["imdb"], "title": title, "date": entry["date"]})
     desired.sort(key=lambda e: e["date"], reverse=True)  # newest first; box-set order kept within a day
     desired_bd.sort(key=lambda e: e["date"], reverse=True)
 

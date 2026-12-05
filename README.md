@@ -22,7 +22,7 @@ It runs on its own every day using GitHub Actions. Nothing needs to be changed f
 
 - **Time window:** the last 12 months, up to 10 days ahead of today. It rolls forward by itself, so the oldest month drops off when a new month starts.
 - **Order:** newest release at the top.
-- **Box sets** (trilogies, collections and so on) are split into the individual films.
+- **Box sets** (trilogies, collections and so on) are split into the individual films, newest 4K release first. This works for box sets from every source; from the backup sources only the set's popular films are added.
 - **TV seasons** are added as the show.
 - **Anime is skipped.**
 - **Nothing is added twice.** If a title comes from more than one source, JoBlo wins, then the 4K backup sources. A title with a 4K release never goes in the Blu-ray list.

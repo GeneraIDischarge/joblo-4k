@@ -50,6 +50,8 @@ class World:
         if self.tmdb_down:
             raise RuntimeError("TMDB 503")
         q = k.get("query", "")
+        if path == "search/collection":
+            return {"results": [{"id": n, "name": n + " Collection"} for n in getattr(self, "collections", {}) if n.lower() in q.lower()]}
         if path.startswith("search/"):
             kind = path.split("/")[1]
             hit = self.tmdb_db.get(q)
@@ -66,6 +68,10 @@ class World:
             else:
                 r.update(title=name, release_date=f"{hit['year']}-01-01")
             return {"results": [r]}
+        if path.startswith("collection/"):
+            parts = self.collections[path.split("/", 1)[1]]
+            return {"parts": [{"id": i, "title": t, "release_date": r, "vote_count": v, "original_language": "en",
+                               "genre_ids": []} for t, r, i, v in parts]}
         if path.endswith("external_ids"):
             return {"imdb_id": path.split("/")[1]}
         if path.endswith("release_dates"):
@@ -262,6 +268,17 @@ def test_box_set_from_fixes_adds_every_film(w):
     w.tmdb_db = {"A": movie("ttA", year=2001), "B": movie("ttB", year=2002)}
     w.run()
     assert set(w.ids("1")) == {"ttA", "ttB"}
+
+
+def test_backup_source_box_set_adds_its_popular_films_newest_4k_first(w):
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.calendar = [("Kung Fu Panda 3-Movie Collection 4K", "", "2026-12-09")]
+    w.tmdb_db = {"Alien": movie("tt1")}
+    w.collections = {"Kung Fu Panda": [("Kung Fu Panda", "2008-06-04", "ttK1", 9000),
+                                       ("Kung Fu Panda 2", "2011-05-25", "ttK2", 6000),
+                                       ("Kung Fu Panda 3", "2016-01-23", "ttK3", 300)]}   # 3 isn't popular
+    w.run()
+    assert w.ids("1") == ["ttK2", "ttK1", "tt1"]   # set films (newest film first, popular only), then Alien
 
 
 def test_typo_is_fixed_but_sequel_numbers_must_match(w):
