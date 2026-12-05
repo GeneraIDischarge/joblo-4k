@@ -1379,6 +1379,9 @@ def main():
         # every title the 12-month 4K list has held is remembered; once it drops off the end of the window it moves
         # into the all-time list. The all-time list never holds what the 12-month list holds right now.
         hist = cache.setdefault(HIST4K, {})
+        now_in = {e["imdb"] for e in desired}
+        for k in [k for k, h in hist.items() if h["date"] >= start.isoformat() and k not in now_in]:
+            del hist[k]               # left the 4K list before its time (wrong match fixed, skipped...): never moves in
         for e in desired:
             hist[e["imdb"]] = {"type": e["type"], "imdb": e["imdb"], "date": e["date"], "title": e["title"]}
         aged = sorted((h for h in hist.values() if h["date"] < start.isoformat()), key=lambda h: h["date"], reverse=True)

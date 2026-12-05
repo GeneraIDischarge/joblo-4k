@@ -455,6 +455,20 @@ def test_all_time_list_adds_older_4k_from_bluray_com_and_never_removes(w):
     assert set(w.ids("3")) == {"tt1", "tt2", "tt3"}    # ...so it moved into the all-time list
 
 
+def test_only_titles_still_in_the_4k_list_when_they_age_out_move_to_all_time(w):
+    w.have = {"1", "2", "3"}
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)"), (d(2), "Wrong Match (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1"), "Wrong Match": movie("ttW")}
+    w.run()
+    assert set(w.ids("1")) == {"tt1", "ttW"} and w.ids("3") == []        # no overlap while they're recent
+    w.fixes["fixes"]["Wrong Match (4K)"] = {"skip": True}                 # fixed: it's not a real 4K release
+    w.run(today="2026-12-10")
+    w.joblo = {"2027-12": [(d(1, 12, 2027), "Heat (4K)")]}
+    w.tmdb_db["Heat"] = movie("tt2")
+    w.run(today="2027-12-20")                                             # a year on, both are past the window
+    assert w.ids("3") == ["tt1"]                                          # only Alien moves in
+
+
 def test_all_time_list_new_titles_go_to_the_bottom_then_monthly_rebuild_puts_newest_first(w):
     w.have = {"1", "2", "3"}
     w.calendar = [("Heat 4K", "1995", "2019-05-14"), ("Ran 4K", "1985", "2018-03-06"),
