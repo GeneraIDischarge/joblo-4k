@@ -11,6 +11,10 @@ LIST_NAME = os.environ.get("MDBLIST_LIST_NAME", "Latest 4K Blu-ray Releases")
 START = os.environ.get("START_MONTH", "2026-01")
 LOOKAHEAD_DAYS = int(os.environ.get("LOOKAHEAD_DAYS", "10"))
 ADD_DELAY = float(os.environ.get("ADD_DELAY", "1.1"))
+# How many titles go into ONE MDBList call. Each call counts once against your daily
+# API limit however many titles it carries, so big batches save a lot of the limit.
+# Set to 1 to go back to one title per call.
+ADD_BATCH = max(1, int(os.environ.get("ADD_BATCH", "100")))
 EXTRA_MIN_VOTES = int(os.environ.get("EXTRA_MIN_VOTES", "1000"))   # how popular a title from a backup source must be
 BLURAY_TAG = "[blu-ray.com] "   # backup source 1: blu-ray.com release calendar (US)
 HDREPORT_TAG = "[hd-report] "   # backup source 2: HD Report 4K release dates
@@ -664,20 +668,74 @@ def find_list_id():
     data = r.json()
     if isinstance(data, dict):
         data = data.get("lists") or data.get("data") or []
-    for l in data:
-        if l.get("name") == LIST_NAME:
-            return l["id"]
+    if os.environ.get("MDBLIST_LIST_ID"):
+        return os.environ["MDBLIST_LIST_ID"]
+    same = [l for l in data if l.get("name") == LIST_NAME]
+    if len(same) > 1:
+        sys.exit(f"You have {len(same)} lists called {LIST_NAME!r} (ids {[l.get('id') for l in same]}). "
+                 "Delete or rename the old one so the right list gets filled.")
+    if same:
+        print("Using list", repr(LIST_NAME), "id", same[0]["id"])
+        return same[0]["id"]
     names = [l.get("name") for l in data]
     sys.exit(f"List {LIST_NAME!r} not found. Create a STATIC list with that exact name on mdblist.com. Your lists: {names}")
 
 
+LIMIT_HELP = ("If it says the daily API limit is exceeded, wait until tomorrow and run it again: "
+              "the next run carries on where this one stopped.")
+
+
 def mdb_items_call(list_id, action, entries):
+    """One MDBList call for many titles (counts once against the daily limit)."""
     body = {"movies": [{"imdb": e["imdb"]} for e in entries if e["type"] == "movie"],
             "shows": [{"imdb": e["imdb"]} for e in entries if e["type"] == "show"]}
-    r = requests.post(f"{MDB}/lists/{list_id}/items/{action}", params={"apikey": MDB_KEY},
-                      json=body, timeout=60)
-    print(f"   MDBList {action}:", r.status_code, r.text[:120])
+    try:
+        r = requests.post(f"{MDB}/lists/{list_id}/items/{action}", params={"apikey": MDB_KEY},
+                          json=body, timeout=60)
+    except requests.RequestException as e:
+        print(f"   MDBList {action}: error {e}")
+        return False
+    print(f"   MDBList {action} ({len(entries)}):", r.status_code, r.text[:160])
     return r.status_code in (200, 201)
+
+
+def mdb_list_items(list_id):
+    """What is really in the list right now (one call), or None if it can't be read."""
+    try:
+        r = requests.get(f"{MDB}/lists/{list_id}/items", params={"apikey": MDB_KEY, "limit": 5000},
+                         timeout=60)
+        print("MDBList read list:", r.status_code)
+        if r.status_code != 200:
+            return None
+        data = r.json()
+    except Exception as e:
+        print("MDBList read list failed:", e)
+        return None
+    groups = ([("movie", data.get("movies") or []), ("show", data.get("shows") or [])]
+              if isinstance(data, dict) else [(None, data if isinstance(data, list) else [])])
+    out = []
+    for kind, rows in groups:
+        for it in rows:
+            if not isinstance(it, dict):
+                continue
+            imdb = it.get("imdb_id") or (it.get("ids") or {}).get("imdb")
+            t = kind or ("show" if str(it.get("mediatype", "")).lower() in ("show", "tv") else "movie")
+            if imdb:
+                out.append({"type": t, "imdb": imdb})
+    return out
+
+
+def batches(entries, size):
+    """Split into calls of up to `size` titles. Films and shows are never mixed in one call,
+    so the newest-first order the titles are sent in is the order they get in the list."""
+    cur = []
+    for e in entries:
+        if cur and (len(cur) >= size or cur[-1]["type"] != e["type"]):
+            yield cur
+            cur = []
+        cur.append(e)
+    if cur:
+        yield cur
 
 
 def main():
@@ -812,29 +870,40 @@ def main():
         return
 
     list_id = find_list_id()
-    if synced and keys(desired)[:len(synced)] == keys(synced):
+    live = mdb_list_items(list_id)
+    if live is not None and set(keys(live)) != set(keys(synced)):
+        # cache.json was deleted/reset, or the list was edited by hand: the saved order can't be
+        # trusted, so remove whatever is really there and rebuild it.
+        print("The list holds", len(live), "items but the cache expected", len(synced),
+              "- rebuilding it from scratch.")
+        synced = live
+        resume = False
+    else:
+        resume = bool(synced) and keys(desired)[:len(synced)] == keys(synced)
+    if resume:
         print("Carrying on where the last run stopped:", len(synced), "already in the list.")
         desired_todo, added = desired[len(synced):], list(synced)
     else:
         desired_todo, added = desired, []
-    if synced and not added:
+    if synced and not resume:
         print("Clearing", len(synced), "old items so the order can be rebuilt...")
-        for i in range(0, len(synced), 100):
-            if not mdb_items_call(list_id, "remove", synced[i:i + 100]):
-                sys.exit("Could not clear the old items - see the MDBList remove line above.")
-            time.sleep(1)
+        for i in range(0, len(synced), ADD_BATCH):
+            if not mdb_items_call(list_id, "remove", synced[i:i + ADD_BATCH]):
+                sys.exit("Could not clear the old items - see the MDBList remove line above. " + LIMIT_HELP)
+            time.sleep(ADD_DELAY)
         cache[SYNCED] = []
         save(cache)
 
-    print("Adding", len(desired_todo), "items, newest first...")
-    for e in desired_todo:
-        print(" ", e["date"], e["title"])
-        if not mdb_items_call(list_id, "add", [e]):
+    calls = len(list(batches(desired_todo, ADD_BATCH)))
+    print("Adding", len(desired_todo), "items, newest first, in", calls, "MDBList calls...")
+    for group in batches(desired_todo, ADD_BATCH):
+        for e in group:
+            print(" ", e["date"], e["title"])
+        if not mdb_items_call(list_id, "add", group):
             cache[SYNCED] = added
             save(cache)
-            sys.exit("MDBList add failed - see the MDBList add line above. If it says 'Daily API limit "
-                     "exceeded', wait until tomorrow: the next run carries on where this one stopped.")
-        added.append({"type": e["type"], "imdb": e["imdb"]})
+            sys.exit("MDBList add failed - see the MDBList add line above. " + LIMIT_HELP)
+        added += [{"type": e["type"], "imdb": e["imdb"]} for e in group]
         cache[SYNCED] = added
         save(cache)
         time.sleep(ADD_DELAY)
