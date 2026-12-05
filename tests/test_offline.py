@@ -294,6 +294,26 @@ def test_box_set_names_and_film_counts_pick_the_right_collection(w):
     assert ids[6:] == ["ttA3", "ttA2", "ttA1"]                     # "Ultimate" ignored; unreleased Avatar 4 left out
 
 
+def test_parallel_tmdb_lookups_give_exactly_the_same_lists(tmp_path, monkeypatch):
+    def setup(world):
+        world.joblo["2026-12"] = [(d(1), "Alien (4K)"), (d(2), "Memoris of a Geisha (4K)"), (d(3), "Heat (4K)")]
+        world.calendar = [("Kung Fu Panda 2-Movie Collection 4K", "", "2026-12-09"),
+                          ("Heat 4K", "", "2026-12-03"), ("Obscure Thing 4K", "", "2026-12-02")]
+        world.tmdb_db = {"Alien": movie("tt1"), "Heat": movie("tt2"), "Obscure Thing": {**movie("tt9"), "vote_count": 5},
+                         "of a Geisha": {**movie("ttG"), "title": "Memoirs of a Geisha"}}
+        world.collections = {"Kung Fu Panda": [("Kung Fu Panda", "2008-06-04", "ttK1", 9000),
+                                               ("Kung Fu Panda 2", "2011-05-25", "ttK2", 6000)]}
+        return world
+    results = []
+    for n, workers in ((1, "1"), (2, "8")):
+        (tmp_path / str(n)).mkdir()
+        world = setup(World(tmp_path / str(n), monkeypatch))
+        world.run(TMDB_WORKERS=workers)
+        results.append((world.ids("1"), world.ids("2"), world.summary))
+    assert results[0] == results[1]
+    assert results[0][0][:2] == ["ttK2", "ttK1"]
+
+
 def test_typo_is_fixed_but_sequel_numbers_must_match(w):
     w.joblo["2026-12"] = [(d(2), "Memoris of a Geisha (4K)"), (d(3), "Toy Stroy 3 (4K)")]
     w.tmdb_db = {"of a Geisha": {**movie("ttG"), "title": "Memoirs of a Geisha"},

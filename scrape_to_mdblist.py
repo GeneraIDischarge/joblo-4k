@@ -1,7 +1,8 @@
 """JoBlo 4K Blu-ray pages -> TMDB match -> MDBList static lists (4K and regular Blu-ray).
 Covers the last MONTHS_BACK months (rolling, default 12) up to LOOKAHEAD_DAYS days ahead of today. When anything changes,
 the list is cleared and re-added newest -> oldest so the order is stored in the list itself."""
-import os, re, json, sys, time, html, datetime as dt
+import os, re, io, json, sys, time, html, copy, threading, contextlib, datetime as dt
+from concurrent.futures import ThreadPoolExecutor
 import requests
 from bs4 import BeautifulSoup
 
@@ -235,7 +236,23 @@ def clean(raw):
     return t, year, is_tv
 
 
+TMDB_WORKERS = int(os.environ.get("TMDB_WORKERS", "8"))   # TMDB lookups done at the same time (1 = one by one)
+_TMDB_MEMO, _TMDB_LOCK = {}, threading.Lock()
+
+
 def tmdb(path, **params):
+    """TMDB lookup. Each answer is remembered for the rest of the run, so asking twice costs nothing."""
+    key = (path, tuple(sorted(params.items())))
+    with _TMDB_LOCK:
+        if key in _TMDB_MEMO:
+            return copy.deepcopy(_TMDB_MEMO[key])
+    data = tmdb_fetch(path, **params)
+    with _TMDB_LOCK:
+        _TMDB_MEMO[key] = data
+    return copy.deepcopy(data)
+
+
+def tmdb_fetch(path, **params):
     """TMDB lookup. Waits and retries if TMDB is busy (429) or has a hiccup, instead of losing the title."""
     for attempt in range(4):
         try:
@@ -253,7 +270,7 @@ def tmdb(path, **params):
         return r.json()
 
 
-MATCH_VERSION = 6
+MATCH_VERSION = 7
 
 
 def norm(t):
@@ -883,6 +900,46 @@ def batches(entries, size):
         yield cur
 
 
+def prefetch(found, cache, overrides, today):
+    """Speed-up only: ask TMDB about the titles that need looking up, several at a time.
+    The answers are remembered, so the normal one-by-one pass below runs on them instantly. Nothing is
+    decided here (no list, cache, order or report changes), so the result is exactly the same as without it."""
+    todo, seen = [], set()
+    for d, raw in found:
+        if raw in seen or raw in overrides:
+            continue
+        seen.add(raw)
+        e = cache.get(raw)
+        if isinstance(e, dict) and e.get("v") == MATCH_VERSION and not recheck(e, today):
+            continue
+        title = extra_title(raw) if is_extra(raw) else raw
+        if raw.startswith(BD_TAG) and box_info(title):
+            continue
+        todo.append((d, title))
+    if TMDB_WORKERS <= 1 or len(todo) < 2:
+        return
+
+    def ask(item):
+        d, title = item
+        try:
+            info = box_info(title)
+            if info:
+                if info[0]:
+                    order_set(tmdb_collection_films(info[0], info[1], d) or [], d)
+            else:
+                match(title)
+        except Exception:
+            pass                       # the normal pass asks again and handles the error properly
+
+    print(f"Looking up {len(todo)} titles on TMDB, {TMDB_WORKERS} at a time...")
+    report = copy.deepcopy(REPORT)
+    with contextlib.redirect_stdout(io.StringIO()):     # the normal pass prints everything, in order
+        with ThreadPoolExecutor(TMDB_WORKERS) as pool:
+            list(pool.map(ask, todo))
+    REPORT.clear()
+    REPORT.update(report)
+
+
 def main():
     today = dt.date.fromisoformat(os.environ["TODAY"]) if os.environ.get("TODAY") else dt.date.today()
     cutoff = today + dt.timedelta(days=LOOKAHEAD_DAYS - 1)   # 10-day window incl. today
@@ -951,6 +1008,7 @@ def main():
     found.sort(key=lambda x: -x[0].toordinal())          # NEWEST FIRST (stable within a day)
     print(len(found), "releases dated up to", cutoff)
     errors = {"tmdb": 0}
+    prefetch(found, cache, overrides, today)
 
     def resolve(d, raw):
         """Look a title up (saved matches first). Returns its entry with date d, or None if unusable."""

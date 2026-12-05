@@ -44,6 +44,23 @@ def simulate(out_path="simulation.md"):
     for name in ("fixes.json", "cache.json"):            # a copy: the real files are never changed
         if os.path.exists(os.path.join(here, name)):
             shutil.copy(os.path.join(here, name), work)
+    # with real TMDB, reuse the lookups the last Simulation made (kept by the workflow; reset when the
+    # script or fixes.json change). Your real cache.json, if there is one, always comes first.
+    lookups = os.environ.get("SIM_LOOKUPS") if REAL_TMDB else None
+    if lookups and os.path.exists(lookups):
+        cache_path = os.path.join(work, "cache.json")
+        cache = json.load(open(cache_path)) if os.path.exists(cache_path) else {}
+        try:
+            saved = json.load(open(lookups))
+        except ValueError:
+            saved = {}
+        added = 0
+        for k, v in saved.items():
+            if not k.startswith("__") and k not in cache:
+                cache[k] = v
+                added += 1
+        json.dump(cache, open(cache_path, "w"))
+        print(f"Reusing {added} TMDB lookups from the last Simulation")
     os.chdir(work)
     os.environ.setdefault("TMDB_API_KEY", "simulated")
     os.environ["MDBLIST_API_KEY"] = "simulated"
@@ -114,6 +131,9 @@ def simulate(out_path="simulation.md"):
 
     # ---- the report
     cache = s.load(os.path.join(work, "cache.json"), {})
+    if lookups:
+        with open(lookups, "w") as f:
+            json.dump({k: v for k, v in cache.items() if not k.startswith("__")}, f)
     out = ["# Simulation", "",
            "A full run of the daily update. **MDBList was never contacted** (stand-in lists were used), "
            "and nothing was saved.", "",

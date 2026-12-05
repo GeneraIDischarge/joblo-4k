@@ -3,3 +3,4 @@ __pycache__/
 .pytest_cache/
 attention.md
 simulation.md
+sim-lookups.json

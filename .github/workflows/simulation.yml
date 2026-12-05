@@ -18,11 +18,25 @@ jobs:
         with:
           python-version: "3.x"
       - run: pip install -r requirements.txt
+      - name: Reuse TMDB lookups from the last Simulation (fresh whenever the script or fixes.json change)
+        if: inputs.use_tmdb
+        uses: actions/cache/restore@v4
+        with:
+          path: sim-lookups.json
+          key: sim-lookups-${{ hashFiles('scrape_to_mdblist.py', 'fixes.json') }}-${{ github.run_id }}
+          restore-keys: sim-lookups-${{ hashFiles('scrape_to_mdblist.py', 'fixes.json') }}-
       - name: Run the simulation (MDBList is never contacted, nothing is saved)
         run: python -u simulate.py
         env:
           SIM_REAL_TMDB: ${{ inputs.use_tmdb && '1' || '0' }}
           TMDB_API_KEY: ${{ inputs.use_tmdb && secrets.TMDB_API_KEY || '' }}
+          SIM_LOOKUPS: ${{ github.workspace }}/sim-lookups.json
+      - name: Keep the TMDB lookups for the next Simulation
+        if: inputs.use_tmdb && success()
+        uses: actions/cache/save@v4
+        with:
+          path: sim-lookups.json
+          key: sim-lookups-${{ hashFiles('scrape_to_mdblist.py', 'fixes.json') }}-${{ github.run_id }}
       - name: Keep the full report as a download
         if: always()
         uses: actions/upload-artifact@v4
