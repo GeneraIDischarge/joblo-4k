@@ -276,7 +276,7 @@ def tmdb_fetch(path, **params):
         return r.json()
 
 
-MATCH_VERSION = 11
+MATCH_VERSION = 12
 
 
 def norm(t):
@@ -307,21 +307,26 @@ def search_kinds(q, year, is_tv, kinds=None, years=None):
     for kind in (kinds or (["tv", "movie"] if is_tv else ["movie", "tv"])):
         params = {"query": q}
         if year:
-            params["primary_release_year" if kind == "movie" else "first_air_date_year"] = year   # the film's own year, not re-releases
+            params["year" if kind == "movie" else "first_air_date_year"] = year
         res = tmdb(f"search/{kind}", **params).get("results", [])
         if not res and year:
-            params.pop("primary_release_year", None)
+            params.pop("year", None)
             params.pop("first_air_date_year", None)
             res = tmdb(f"search/{kind}", **params).get("results", [])
         if years and res:                    # box-set films: keep results inside the set's year range
             inside = [r for r in res if (r.get("release_date") or r.get("first_air_date") or "0")[:4].isdigit()
                       and years[0] <= int((r.get("release_date") or r.get("first_air_date"))[:4]) <= years[1]]
             res = inside or res
-        if res and year and kind == "movie" and "primary_release_year" not in params:
+        if res and year and kind == "movie":
+            # TMDB's year search also matches re-releases: 'Frankenstein (1981)' found Young Frankenstein (1974)
+            # through a 1981 re-release. Keep only films made within a couple of years of the stated year.
             def near(r):
                 w = (r.get("release_date") or "")[:4]
                 return w.isdigit() and abs(int(w) - year) <= YEAR_SLACK
-            res = [r for r in res if near(r)]      # 'Frankenstein (1981)' is never Young Frankenstein (1974)
+            res = [r for r in res if near(r)]
+            if not res and "year" in params:
+                params.pop("year")
+                res = [r for r in tmdb(f"search/{kind}", **params).get("results", []) if near(r)]
         if res:
             hit = pick(res, q, kind)
             imdb = tmdb(f"{kind}/{hit['id']}/external_ids").get("imdb_id")

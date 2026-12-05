@@ -57,8 +57,8 @@ class World:
             hit = self.tmdb_db.get(q)
             if not hit or (hit["kind"] == "tv") != (kind == "tv"):
                 return {"results": []}
-            if getattr(self, "strict_years", False) and k.get("primary_release_year") and int(k["primary_release_year"]) != hit["year"]:
-                return {"results": []}          # like TMDB: a search with a year only finds films of that year
+            if getattr(self, "strict_years", False) and k.get("year") and int(k["year"]) not in (hit["year"], hit.get("rerelease")):
+                return {"results": []}          # like TMDB: a year search finds films of that year, or re-released then
             r = {"id": hit["imdb"], "vote_count": hit["votes"], "original_language": hit.get("lang", "en"),
                  "genre_ids": [16] if hit.get("anime") else [],
                  "origin_country": ["JP"] if hit.get("anime") else ["US"]}
@@ -340,9 +340,11 @@ def test_a_known_year_is_never_ignored_by_decades(w):
     w.strict_years = True
     w.pmn = """<h3>Dec 08, 2026</h3><ul><li>Frankenstein (1981) – Studio</li>
 <li>Heat (1996) – Studio</li></ul>"""
-    w.tmdb_db = {"Frankenstein": movie("ttYF", year=1974, votes=90000), "Heat": movie("ttHE", year=1995, votes=90000)}
+    w.tmdb_db = {"Frankenstein": {**movie("ttYF", year=1974, votes=90000), "rerelease": 1981},
+                 "Heat": movie("ttHE", year=1995, votes=90000)}
     w.run(today="2026-12-07")
-    assert w.ids("2") == ["ttHE"]       # Heat (1995) is a year off: fine. 1974 for a 1981 film: no match
+    assert w.ids("2") == ["ttHE"]       # Heat (1995) is a year off: fine. 1974 for a 1981 film: no match,
+                                        # even though TMDB's year search finds it through a 1981 re-release
 
 
 def test_parallel_tmdb_lookups_give_exactly_the_same_lists(tmp_path, monkeypatch):
@@ -428,8 +430,8 @@ def test_all_time_list_adds_older_4k_from_bluray_com_and_never_removes(w):
     w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
     w.calendar = [("Heat 4K", "1995", "2019-05-14"), ("Ran 4K", "1985", "2018-03-06"),
                   ("Obscure Thing 4K", "2001", "2017-02-07"), ("Foreign Hit 4K", "2010", "2020-01-14")]
-    w.tmdb_db = {"Alien": movie("tt1"), "Heat": movie("tt2"), "Ran": movie("tt3"),
-                 "Obscure Thing": movie("tt9", votes=50), "Foreign Hit": movie("ttF", lang="fr")}
+    w.tmdb_db = {"Alien": movie("tt1"), "Heat": movie("tt2", year=1995), "Ran": movie("tt3", year=1985),
+                 "Obscure Thing": movie("tt9", votes=50, year=2001), "Foreign Hit": movie("ttF", lang="fr", year=2010)}
     w.run()
     assert w.ids("1") == ["tt1"]                       # the 12-month list is unchanged
     assert w.ids("3") == ["tt1", "tt2", "tt3"]         # + older 4K: popular, English only, newest first
@@ -572,7 +574,7 @@ def test_physicalmedia_parser_keeps_4k_entries_only(w):
 def test_physicalmedia_is_the_main_backup_and_feeds_the_bluray_list(w):
     w.pmn = PMN_PAGE
     w.calendar = [("Jerry Maguire 4K", "1996", "2026-12-09")]          # blu-ray.com says a day later
-    w.tmdb_db = {"Jerry Maguire": movie("ttJ"), "Avatar: Fire and Ash": movie("ttA"), "Bullitt": movie("ttB", year=1968),
+    w.tmdb_db = {"Jerry Maguire": movie("ttJ", year=1996), "Avatar: Fire and Ash": movie("ttA"), "Bullitt": movie("ttB", year=1968),
                  "Euphoria": show("ttE", votes=9000)}
     w.run(today="2026-12-07")
     assert w.ids("2") == ["ttB", "ttE"]                    # the show's Blu-ray, and popular old Bullitt (no 4K)
@@ -581,7 +583,7 @@ def test_physicalmedia_is_the_main_backup_and_feeds_the_bluray_list(w):
 
 def test_physicalmedia_titles_are_remembered_after_they_leave_its_upcoming_page(w):
     w.pmn = PMN_PAGE
-    w.tmdb_db = {"Jerry Maguire": movie("ttJ"), "The Host": movie("ttH", lang="ko"),
+    w.tmdb_db = {"Jerry Maguire": movie("ttJ", year=1996), "The Host": movie("ttH", lang="ko", year=2006),
                  "Avatar: Fire and Ash": movie("ttA")}
     w.run(today="2026-12-07")
     assert w.ids("1") == ["ttA", "ttJ"]          # Korean film left out (English only)
