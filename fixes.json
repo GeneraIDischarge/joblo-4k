@@ -293,6 +293,42 @@
     },
     "[hd-report] Kriminal (1996)": {
       "skip": true
+    },
+    "[blu-ray.com] Kill Bill: The Whole Bloody Affair (2004)": {
+      "films": [
+        {
+          "search": "Kill Bill: Vol. 1",
+          "year": 2003
+        },
+        {
+          "search": "Kill Bill: Vol. 2",
+          "year": 2004
+        }
+      ]
+    },
+    "[releases.com] Kill Bill: The Whole Bloody Affair": {
+      "films": [
+        {
+          "search": "Kill Bill: Vol. 1",
+          "year": 2003
+        },
+        {
+          "search": "Kill Bill: Vol. 2",
+          "year": 2004
+        }
+      ]
+    },
+    "[hd-report] Kill Bill: The Whole Bloody Affair": {
+      "films": [
+        {
+          "search": "Kill Bill: Vol. 1",
+          "year": 2003
+        },
+        {
+          "search": "Kill Bill: Vol. 2",
+          "year": 2004
+        }
+      ]
     }
   },
   "manual_adds": [
