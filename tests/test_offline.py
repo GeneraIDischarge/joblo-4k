@@ -375,12 +375,12 @@ def test_regular_bluray_movies_300_votes_if_new_3000_if_older_never_if_4k(w):
 <li>Buddy (2026) – Well Go USA</li>
 <li>Tiny Film (2026) – Nobody</li>
 <li>Has Both (2026) – Studio</li><li>Has Both 4K (2026) – Studio</li>
-<li>Old Film (1999) – Studio</li><li>Obscure Old (1999) – Studio</li></ul>"""
+<li>Old Film (1999) – Studio</li><li>Obscure Old (1999) – Studio</li><li>Little Old (1999) – Studio</li></ul>"""
     w.tmdb_db = {"Buddy": movie("ttBUD", votes=341, year=2026), "Tiny Film": movie("ttTF", votes=40, year=2026),
                  "Has Both": movie("ttHB", votes=5000, year=2026), "Old Film": movie("ttOF", votes=90000, year=1999),
-                 "Obscure Old": movie("ttOO", votes=1500, year=1999)}
+                 "Obscure Old": movie("ttOO", votes=1500, year=1999), "Little Old": movie("ttLO", votes=600, year=1999)}
     w.run(today="2026-12-07")
-    assert w.ids("2") == ["ttBUD", "ttOF"]  # new film: 341 votes is enough; old film: needs 3000; never 4K titles
+    assert w.ids("2") == ["ttBUD", "ttOF", "ttOO"]  # new film: 341 votes is enough; old: 1000; never 4K titles
     assert "ttHB" in w.ids("1") and "ttHB" not in w.ids("2")    # it has a 4K release: 4K list only
 
 

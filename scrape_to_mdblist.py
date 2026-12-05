@@ -40,7 +40,7 @@ PMN_SEEN = "__physicalmedia_seen__"   # physicalmedia.news only lists upcoming r
 # TV shows and very popular movies from this year or last year (so old catalog reissues stay out).
 BD_SHOW_MIN_VOTES = int(os.environ.get("BD_SHOW_MIN_VOTES", "1000"))
 BD_MOVIE_MIN_VOTES = int(os.environ.get("BD_MOVIE_MIN_VOTES", "300"))
-BD_OLD_MOVIE_MIN_VOTES = int(os.environ.get("BD_OLD_MOVIE_MIN_VOTES", "3000"))   # ...an older movie (before last year)
+BD_OLD_MOVIE_MIN_VOTES = int(os.environ.get("BD_OLD_MOVIE_MIN_VOTES", "1000"))   # ...an older movie (before last year)
 THIS_YEAR = [dt.date.today().year]                                  # set by main() (tests can change "today")
 
 # Regular Blu-rays (no 4K) go into their own list. Create a STATIC list with this name to use it.
