@@ -546,6 +546,80 @@ def parse_day(text):
         return None
 
 
+def bluray_month(page):
+    """The releases on one blu-ray.com calendar page: [(day, title, year)]. Each is a line like
+    movies[61] = {... title: 'Jerry Maguire 4K', ... year: '1996', ... releasedate: 'December 08, 2026', ...};"""
+    out = []
+    for line in page.splitlines():
+        line = line.strip()
+        if line.startswith("movies["):
+            f = dict((k, v.replace("\\'", "'")) for k, v in re.findall(r"(\w+): '((?:[^'\\]|\\.)*)'", line))
+            out.append((parse_day(f.get("releasedate", "")), html.unescape(f.get("title", "")), f.get("year", "")))
+    return out
+
+
+def key4k(title, year=None):
+    """A name for "this film / this show" that 4K and regular Blu-ray listings share:
+    'Casablanca 4K' (1942) and 'Casablanca (1942)' -> 'casablanca1942'; any season of a show -> 'euphoria'."""
+    t = re.sub(r"\s*\b4K\b.*$", "", title or "").strip()
+    q, y, is_tv = clean(t if (year is None or re.search(r"\(\d{4}\)", t)) else f"{t} ({year})")
+    return norm(q) + ("" if is_tv or not y else str(y))
+
+
+FOURK = "__4k_known__"           # every film/show any source has ever listed on 4K (never forgotten)
+FIRST_4K_MONTH = (2016, 1)       # 4K Ultra HD Blu-ray started in 2016
+
+
+def remember_4k(cache, today, start, found, all_entries):
+    """Builds the permanent 4K memory used to keep 4K titles out of the Blu-ray (no 4K) list:
+    blu-ray.com's calendar for every month since 2016 (each past month read once and kept),
+    plus every title any source lists on 4K now, plus the IMDb id of every 4K title ever matched."""
+    known = cache.setdefault(FOURK, {"done": [], "keys": [], "imdb": []})
+    keys, imdbs, done = set(known["keys"]), set(known["imdb"]), set(known["done"])
+    y, m = FIRST_4K_MONTH
+    todo = []
+    while (y, m) < (start.year, start.month):             # months before the window: read once, keep forever
+        if f"{y}-{m:02d}" not in done:
+            todo.append((y, m))
+        m += 1
+        if m > 12:
+            m, y = 1, y + 1
+    if todo:
+        print(f"Reading {len(todo)} past months of blu-ray.com's calendar once, to remember every 4K release...")
+    for y, m in todo:
+        code, page = fetch(f"https://www.blu-ray.com/movies/releasedates.php?year={y}&month={m}", BROWSER)
+        rows = bluray_month(page if code == 200 else "")
+        if rows:
+            keys.update(key4k(t, yr) for _, t, yr in rows if re.search(r"\b4K\b", t))
+            done.add(f"{y}-{m:02d}")
+        time.sleep(1)
+    for _, raw in found:                                  # every 4K title from every source this run
+        if not is_bd(raw):
+            keys.add(key4k(extra_title(raw) if is_extra(raw) else raw))
+    for raw, v in all_entries:                            # and the IMDb id of every 4K title matched
+        if not is_bd(raw) and isinstance(v, dict):
+            for f in v.get("films") or [v]:
+                if f.get("imdb"):
+                    imdbs.add(f["imdb"])
+                    if f.get("matched"):
+                        keys.add(key4k(f["matched"], f.get("year")))
+    keys.discard("")
+    cache[FOURK] = {"done": sorted(done), "keys": sorted(keys), "imdb": sorted(imdbs)}
+    if todo:
+        print(f"  4K memory: {len(keys)} titles, {len(done)} months read")
+    return keys, imdbs
+
+
+def known_4k(raw, f, keys, imdbs):
+    """True if this regular Blu-ray title has a 4K release that any source has ever listed."""
+    if f.get("imdb") in imdbs:
+        return True
+    names = {key4k(extra_title(raw) if is_extra(raw) else raw)}
+    if f.get("matched"):
+        names.add(key4k(f["matched"], None if f.get("type") == "show" else f.get("year")))
+    return bool(names & keys)
+
+
 def bluray_calendar(start, cutoff, this_year=None):
     """Backup source 1: blu-ray.com's monthly release calendar. Each release on the page is a line like
     movies[61] = {... title: 'Jerry Maguire 4K', ... year: '1996', ... releasedate: 'December 08, 2026', ...};
@@ -556,16 +630,10 @@ def bluray_calendar(start, cutoff, this_year=None):
     while (y, m) <= (cutoff.year, cutoff.month):
         code, page = fetch(f"https://www.blu-ray.com/movies/releasedates.php?year={y}&month={m}", BROWSER)
         n = nbd = total = 0
-        for line in (page.splitlines() if code == 200 else []):
-            line = line.strip()
-            if not line.startswith("movies["):
-                continue
+        for day, title, yr in bluray_month(page if code == 200 else ""):
             total += 1
-            f = dict((k, v.replace("\\'", "'")) for k, v in re.findall(r"(\w+): '((?:[^'\\]|\\.)*)'", line))
-            title, day = html.unescape(f.get("title", "")), parse_day(f.get("releasedate", ""))
             if not day or not (start <= day <= cutoff):
                 continue
-            yr = f.get("year", "")
             if re.search(r"\b4K\b", title):
                 title = re.sub(r"\s*\b4K\b.*$", "", title).strip()
                 if yr.isdigit():
@@ -1080,6 +1148,11 @@ def main():
     print(len(found), "releases dated up to", cutoff)
     errors = {"tmdb": 0}
     prefetch(found, cache, overrides, today)
+    try:
+        keys4k, imdbs4k = remember_4k(cache, today, start, found, [])
+    except Exception as e:                                  # never let the 4K memory break a run
+        print("  4K memory not updated:", e)
+        keys4k, imdbs4k = set(cache.get(FOURK, {}).get("keys", [])), set(cache.get(FOURK, {}).get("imdb", []))
     was = {}                                           # imdb -> (raw title, date, film name) before this run
     for k, v in cache.items():
         if not k.startswith("__") and isinstance(v, dict):
@@ -1211,7 +1284,7 @@ def main():
                 title = raw if len(films) == 1 else f"{raw} -> {f['matched']}"
                 desired.append({"type": f["type"], "imdb": f["imdb"], "title": title, "date": entry["date"]})
     held.sort(key=lambda h: next((i for i, t in enumerate(EXTRA_TAGS) if h[0].startswith(t)), 0))   # source priority
-    desired_bd, seen_bd, low = [], set(), {}
+    desired_bd, seen_bd, low, had4k = [], set(), {}, {}
     for raw, entry in held:                            # backup-source titles JoBlo doesn't have
         films = entry.get("films") or [entry]          # a box set adds each of its (popular) films
         for f in films:
@@ -1222,6 +1295,9 @@ def main():
                 print("  already listed in 4K, ignoring copy from", raw.split("]")[0][1:] + ":", f.get("matched"))
             elif (f.get("votes") or 0) < min_votes(raw, f, entry["date"]):     # JoBlo has this month: the full bar
                 low[raw] = f["imdb"]
+            elif is_bd(raw) and known_4k(raw, f, keys4k, imdbs4k):
+                print("  has a 4K release, so not in the Blu-ray list:", f.get("matched"))
+                had4k[raw] = f["imdb"]
             elif is_bd(raw):               # regular Blu-ray, no 4K: separate list
                 if f["imdb"] not in seen_bd:
                     seen_bd.add(f["imdb"])
@@ -1233,6 +1309,10 @@ def main():
     desired_bd.sort(key=lambda e: e["date"], reverse=True)
 
     current = {raw for _, raw in found}
+    try:
+        remember_4k(cache, today, dt.date(*FIRST_4K_MONTH, 1), [], [(k, cache.get(k)) for k in current])
+    except Exception as e:
+        print("  4K memory not updated:", e)
     wanted = {"4K": {e["imdb"] for e in desired}, "Blu-ray (no 4K)": {e["imdb"] for e in desired_bd}}
 
     def why_removed(imdb, label):
@@ -1240,6 +1320,8 @@ def main():
         other = "Blu-ray (no 4K)" if label == "4K" else "4K"
         if imdb in wanted[other]:
             return f"moved to the {other} list"
+        if label != "4K" and imdb in had4k.values():
+            return "has a 4K release"
         if imdb in low.values():
             return f"under {EXTRA_MIN_VOTES} TMDB votes, and JoBlo can now be read for this month"
         if imdb not in was:
@@ -1277,6 +1359,8 @@ def main():
             skipped[reason] = skipped.get(reason, 0) + 1
     for raw in low:
         skipped["not popular"] = skipped.get("not popular", 0) + 1
+    for raw in had4k:
+        skipped["already has a 4K release"] = skipped.get("already has a 4K release", 0) + 1
 
     if errors["tmdb"] > MAX_TMDB_ERRORS:
         msg = (f"TMDB failed for {errors['tmdb']} titles (TMDB down, or the TMDB_API_KEY secret is wrong/expired). "

@@ -56,7 +56,7 @@ def simulate(out_path="simulation.md"):
             saved = {}
         added = 0
         for k, v in saved.items():
-            if not k.startswith("__") and k not in cache:
+            if (not k.startswith("__") or k == "__4k_known__") and k not in cache:
                 cache[k] = v
                 added += 1
         json.dump(cache, open(cache_path, "w"))
@@ -133,7 +133,7 @@ def simulate(out_path="simulation.md"):
     cache = s.load(os.path.join(work, "cache.json"), {})
     if lookups:
         with open(lookups, "w") as f:
-            json.dump({k: v for k, v in cache.items() if not k.startswith("__")}, f)
+            json.dump({k: v for k, v in cache.items() if not k.startswith("__") or k == "__4k_known__"}, f)
     out = ["# Simulation", "",
            "A full run of the daily update. **MDBList was never contacted** (stand-in lists were used), "
            "and nothing was saved.", "",

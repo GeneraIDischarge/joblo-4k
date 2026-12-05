@@ -17,13 +17,14 @@ It runs on its own every day using GitHub Actions. Nothing needs to be changed f
 |---|---|---|---|
 | 4K Blu-ray releases | 4K | **JoBlo** 4K Blu-ray release pages (main source) | Everything JoBlo lists |
 | 4K releases JoBlo missed | 4K | In this order: **physicalmedia.news** (main backup; it only shows upcoming releases, so each run remembers what it listed), blu-ray.com release calendar, releases.com 4K calendar (exact days only), HD Report 4K release dates | English-language only. Popular titles (1,000+ TMDB votes); in a month JoBlo couldn't be read, 300+ votes, so the backups stand in for JoBlo's fuller list |
-| Regular Blu-rays with **no 4K** | Blu-ray (No 4K) | physicalmedia.news, then the blu-ray.com release calendar | English-language only. Only popular TV shows (3,000+ votes), movies from this year or last year with 300+ votes (new films haven't had time to collect many), and older movies with 3,000+ votes. Never a title that has a 4K release |
+| Regular Blu-rays with **no 4K** | Blu-ray (No 4K) | physicalmedia.news, then the blu-ray.com release calendar | English-language only. Only popular TV shows (3,000+ votes), movies from this year or last year with 300+ votes (new films haven't had time to collect many), and older movies with 3,000+ votes. Never a title that has a 4K release (see *4K memory* below) |
 | Your own additions | 4K | `manual_adds` in `fixes.json` | Always added |
 
 - **Time window:** the last 12 months, up to 10 days ahead of today. It rolls forward by itself, so the oldest month drops off when a new month starts.
 - **Order:** newest release at the top.
 - **Box sets** (trilogies, collections and so on) are split into the individual films, newest 4K release first. This works for box sets from every source; from the backup sources only the set's popular films are added.
 - **TV seasons** are added as the show.
+- **4K memory:** the script remembers every film and show any source has ever listed on 4K, including every month of blu-ray.com's calendar back to 2016 (read once, on the first run, which makes that run a few minutes longer). Anything in that memory never goes in the Blu-ray (no 4K) list, and if a 4K version turns up later, the title moves out of it by itself.
 - **Anime is skipped.**
 - **Nothing is added twice.** If a title comes from more than one source, JoBlo wins, then physicalmedia.news, blu-ray.com, releases.com and HD Report, in that order. A title with a 4K release never goes in the Blu-ray list.
 

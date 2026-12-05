@@ -384,6 +384,24 @@ def test_regular_bluray_movies_300_votes_if_new_3000_if_older_never_if_4k(w):
     assert "ttHB" in w.ids("1") and "ttHB" not in w.ids("2")    # it has a 4K release: 4K list only
 
 
+def test_bluray_list_never_takes_a_title_any_source_ever_listed_on_4k(w):
+    w.calendar = [("Casablanca 4K", "1942", "2019-05-14"),                 # a 4K disc from years ago
+                  ("Casablanca", "1942", "2026-12-04"), ("Heat", "1995", "2026-12-04"),
+                  ("Euphoria: Season Three", "2026", "2026-12-09"), ("Euphoria: Season One 4K", "2019", "2023-03-07")]
+    w.tmdb_db = {"Casablanca": movie("ttC", year=1942), "Heat": movie("ttH", year=1995),
+                 "Euphoria": show("ttE", votes=10000)}
+    w.run()
+    assert w.ids("2") == ["ttH"]                  # Casablanca and Euphoria have 4K; Heat doesn't
+    assert "already has a 4K release" in w.summary
+    asked = []
+    w.run_hook = lambda s: w.mp.setattr(s, "fetch", lambda u, h=None, timeout=60: asked.append(u) or w._fetch(u, h, timeout))
+    w.calendar.append(("Heat 4K", "1995", "2026-12-10"))                  # now Heat gets a 4K release too
+    w.run()
+    assert w.ids("2") == [] and "ttH" in w.ids("1")
+    assert "Heat (1995) — *moved to the 4K list*" in w.summary
+    assert not any("year=2019&month=5" in u for u in asked)              # a past month is read only once
+
+
 def test_typo_is_fixed_but_sequel_numbers_must_match(w):
     w.joblo["2026-12"] = [(d(2), "Memoris of a Geisha (4K)"), (d(3), "Toy Stroy 3 (4K)")]
     w.tmdb_db = {"of a Geisha": {**movie("ttG"), "title": "Memoirs of a Geisha"},
