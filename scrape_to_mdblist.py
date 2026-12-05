@@ -34,8 +34,15 @@ MANUAL_ADDS = [
     ("2026-12-08", "Jerry Maguire (1996)"),
 ]
 
+# Regular Blu-rays (no 4K) go into their own list. Create a STATIC list with this name to use it.
+BD_LIST_NAME = os.environ.get("MDBLIST_BD_LIST_NAME", "Latest Blu-ray Releases (No 4K)")
+LIST_CHECK_DAYS = int(os.environ.get("LIST_CHECK_DAYS", "7"))   # look at the real lists this often
+
 CACHE_FILE, OVERRIDE_FILE = "cache.json", "overrides.json"
 SYNCED = "__synced__"
+SYNCED_BD = "__synced_bd__"
+VERIFIED = "__verified__"
+REPORT = {"attention": [], "notes": []}   # shown on the run's summary page
 LAST_RUN = "__last_run__"   # changes every run, so every run commits and GitHub keeps the schedule on
 MDB = "https://api.mdblist.com"
 BROWSER = {
@@ -385,7 +392,58 @@ def match(raw):
     found = search_kinds(q, year, is_tv)
     if not found and ":" in q:
         found = search_kinds(q.split(":")[0].strip(), year, is_tv)
+    if not found:
+        found = fuzzy_match(q, year, is_tv)
+        if found:
+            print("  TYPO FIXED:", repr(raw), "->", found["matched"], found["year"], found["imdb"])
+            REPORT["notes"].append(f"Typo fixed automatically: **{raw}** → {found['matched']} ({found['year']}). "
+                                   "If that's wrong, add the title to FIXES.")
     return found
+
+
+FUZZY_MIN = float(os.environ.get("FUZZY_MIN", "0.85"))
+
+
+def numbers(title):
+    """Sequel numbers in a title: '2', 'II', 'Part 3' -> {'2'} / {'3'}."""
+    roman = {"ii": "2", "iii": "3", "iv": "4", "v": "5", "vi": "6", "vii": "7", "viii": "8", "ix": "9", "x": "10"}
+    out = set()
+    for w in re.findall(r"[a-z0-9]+", title.lower()):
+        if w.isdigit():
+            out.add(str(int(w)))
+        elif w in roman:
+            out.add(roman[w])
+    return out
+
+
+def fuzzy_match(q, year, is_tv):
+    """For a misspelt title: search again leaving out one word at a time, then accept a result only if
+    its title is almost the same as the searched one (and, if a year is known, from within a year of it)."""
+    from difflib import SequenceMatcher
+    words = q.split()
+    variants = [" ".join(words[:i] + words[i + 1:]) for i, w in enumerate(words) if len(w) >= 3 and len(words) > 1]
+    variants = [v for v in variants if len(norm(v)) >= 4][:5]
+    kind = "tv" if is_tv else "movie"
+    best, best_score = None, 0
+    for v in variants:
+        for r in tmdb(f"search/{kind}", query=v).get("results", [])[:10]:
+            when = (r.get("release_date") or r.get("first_air_date") or "")[:4]
+            if year and (not when.isdigit() or abs(int(when) - year) > 1):
+                continue
+            names = [n for n in (r.get("title"), r.get("original_title"), r.get("name"), r.get("original_name")) if n]
+            names = [n for n in names if numbers(n) == numbers(q)]      # never swap a sequel for another one
+            score = max((SequenceMatcher(None, norm(q), norm(n)).ratio() for n in names), default=0)
+            if score > best_score:
+                best, best_score = r, score
+    if not best or best_score < FUZZY_MIN:
+        return None
+    imdb = tmdb(f"{kind}/{best['id']}/external_ids").get("imdb_id")
+    if not imdb:
+        return None
+    return {"type": "movie" if kind == "movie" else "show", "imdb": imdb, "tmdb": best["id"],
+            "matched": best.get("title") or best.get("name"), "v": MATCH_VERSION, "fuzzy": True,
+            "year": (best.get("release_date") or best.get("first_air_date") or "")[:4],
+            "votes": best.get("vote_count", 0), "anime": is_anime(best)}
 
 
 SET_RE = re.compile(r"\b(\d+)[- ](?:film|movie)s?\b|\bk?collection\b|\btrilogy\b|\btriple feature\b"
@@ -671,6 +729,11 @@ def has_4k(film):
     return False
 
 
+def recheck(entry, today):
+    """A title that wasn't usable is looked up again every 9 days (TMDB may have it by then)."""
+    return bool(entry.get("unused")) and entry.get("checked", "") < (today - dt.timedelta(days=9)).isoformat()
+
+
 def min_votes(raw, entry):
     """How many TMDB votes a backup-source title needs before it is added."""
     if raw.startswith(BD_TAG):
@@ -735,24 +798,28 @@ def from_override(o):
     return None
 
 
-def find_list_id():
+def find_list_id(name, fixed_id=None, required=True):
+    if fixed_id:
+        return fixed_id
     r = requests.get(f"{MDB}/lists/user", params={"apikey": MDB_KEY}, timeout=30)
     print("MDBList lists lookup:", r.status_code)
     r.raise_for_status()
     data = r.json()
     if isinstance(data, dict):
         data = data.get("lists") or data.get("data") or []
-    if os.environ.get("MDBLIST_LIST_ID"):
-        return os.environ["MDBLIST_LIST_ID"]
-    same = [l for l in data if l.get("name") == LIST_NAME]
+    same = [l for l in data if l.get("name") == name]
     if len(same) > 1:
-        sys.exit(f"You have {len(same)} lists called {LIST_NAME!r} (ids {[l.get('id') for l in same]}). "
+        sys.exit(f"You have {len(same)} lists called {name!r} (ids {[l.get('id') for l in same]}). "
                  "Delete or rename the old one so the right list gets filled.")
     if same:
-        print("Using list", repr(LIST_NAME), "id", same[0]["id"])
+        print("Using list", repr(name), "id", same[0]["id"])
         return same[0]["id"]
     names = [l.get("name") for l in data]
-    sys.exit(f"List {LIST_NAME!r} not found. Create a STATIC list with that exact name on mdblist.com. Your lists: {names}")
+    msg = f"List {name!r} not found. Create a STATIC list with that exact name on mdblist.com. Your lists: {names}"
+    if required:
+        sys.exit(msg)
+    print(msg)
+    return None
 
 
 LIMIT_HELP = ("If it says the daily API limit is exceeded, wait until tomorrow and run it again: "
@@ -831,7 +898,10 @@ def main():
             old.sort(key=lambda x: x[0])
             if old:
                 print("  0 titles this time - keeping", len(old), "items already saved for this month")
+                REPORT["notes"].append(f"JoBlo {prefix} couldn't be read today, so the titles saved last time were used.")
                 items = old
+            else:
+                REPORT["attention"].append(f"JoBlo {prefix} couldn't be read and nothing was saved for it yet.")
         total += len(items)
         print("  ->", len(items), "titles | running total:", total)
         found += items
@@ -854,6 +924,7 @@ def main():
                     if k.startswith(tags) and isinstance(v, dict) and not v.get("date")]
             if got:
                 print(f"  {name}: nothing this time - keeping {len(got)} titles from the last run")
+                REPORT["notes"].append(f"{name} couldn't be read today, so its titles from last time were used.")
         found += got
     found += [(dt.date.fromisoformat(d), t) for d, t in MANUAL_ADDS]
 
@@ -884,6 +955,7 @@ def main():
                         continue
                     if not entry:
                         print("  FIX FAILED:", repr(raw), "- check FIXES")
+                        REPORT["attention"].append(f"The FIXES entry for **{raw}** found nothing on TMDB.")
                         continue
                     entry["ov"] = sig
                     print("  fixed:", repr(raw), "->", entry["matched"], entry.get("imdb", ""))
@@ -910,19 +982,29 @@ def main():
                         cache[raw] = entry
                     if entry.get("unused"):
                         continue
-                elif not isinstance(entry, dict) or entry.get("v") != MATCH_VERSION:
+                elif not isinstance(entry, dict) or entry.get("v") != MATCH_VERSION or recheck(entry, today):
                     if box_info(raw):                # a box set: never match it to a single film
                         entry = auto_set(raw, d)
                         if not entry:
-                            print("  BOX SET needs adding to FIXES:", repr(raw))
-                            continue
-                        print("  box set:", repr(raw), "->", entry["matched"])
+                            entry = {"v": MATCH_VERSION, "unused": "box set", "checked": today.isoformat()}
+                        else:
+                            print("  box set:", repr(raw), "->", entry["matched"])
                     else:
                         entry = match(raw)
                         if not entry:
-                            print("  UNMATCHED:", repr(raw), "(add it to FIXES)")
-                            continue
-                        print("  matched:", repr(raw), "->", entry["matched"], entry["imdb"])
+                            entry = {"v": MATCH_VERSION, "unused": "no match", "checked": today.isoformat()}
+                        else:
+                            print("  matched:", repr(raw), "->", entry["matched"], entry["imdb"])
+                if entry.get("unused") == "box set":
+                    print("  BOX SET needs adding to FIXES:", repr(raw))
+                    REPORT["attention"].append(f"Box set **{raw}**: its films couldn't be worked out. List them in FIXES.")
+                    cache[raw] = entry
+                    continue
+                if entry.get("unused") == "no match":
+                    print("  UNMATCHED:", repr(raw), "(add it to FIXES)")
+                    REPORT["attention"].append(f"**{raw}** wasn't found on TMDB (probably a typo). Add it to FIXES.")
+                    cache[raw] = entry
+                    continue
         except Exception as e:
             tmdb_errors += 1
             old = cache.get(raw)
@@ -931,6 +1013,7 @@ def main():
                 entry = old
             else:
                 print("  TMDB error for", repr(raw), e)
+                REPORT["attention"].append(f"TMDB lookup failed for **{raw}** ({e}). It will be tried again next run.")
                 continue
         if isinstance(entry, dict) and entry.get("unused"):
             continue
@@ -949,41 +1032,90 @@ def main():
                 title = raw if len(films) == 1 else f"{raw} -> {f['matched']}"
                 desired.append({"type": f["type"], "imdb": f["imdb"], "title": title, "date": entry["date"]})
     held.sort(key=lambda h: next((i for i, t in enumerate(EXTRA_TAGS) if h[0].startswith(t)), 0))   # source priority
+    desired_bd, seen_bd = [], set()
     for raw, entry in held:                            # backup-source titles JoBlo doesn't have
         if entry.get("anime"):
             print("  skipped anime:", entry.get("matched"))
         elif entry["imdb"] in seen:
-            print("  already listed, ignoring copy from", raw.split("]")[0][1:] + ":", extra_title(raw))
+            print("  already listed in 4K, ignoring copy from", raw.split("]")[0][1:] + ":", extra_title(raw))
+        elif raw.startswith(BD_TAG):                   # regular Blu-ray, no 4K: separate list
+            if entry["imdb"] not in seen_bd:
+                seen_bd.add(entry["imdb"])
+                desired_bd.append({"type": entry["type"], "imdb": entry["imdb"], "title": extra_title(raw),
+                                   "date": entry["date"]})
         else:
             seen.add(entry["imdb"])
             desired.append({"type": entry["type"], "imdb": entry["imdb"], "title": raw, "date": entry["date"]})
     desired.sort(key=lambda e: e["date"], reverse=True)  # newest first; box-set order kept within a day
+    desired_bd.sort(key=lambda e: e["date"], reverse=True)
     current = {raw for _, raw in found}               # forget titles that left the window
     for k in [k for k in cache if k not in current and not k.startswith("__")]:
         del cache[k]
     cache[LAST_RUN] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     save(cache)
+    skipped = {}
+    for raw in current:
+        v = cache.get(raw)
+        if is_extra(raw) and isinstance(v, dict) and v.get("unused"):
+            reason = re.sub(r" \(.*", "", v["unused"])
+            skipped[reason] = skipped.get(reason, 0) + 1
 
     if tmdb_errors > MAX_TMDB_ERRORS:
-        sys.exit(f"TMDB failed for {tmdb_errors} titles (TMDB down, or the TMDB_API_KEY secret is wrong/expired). "
-                 "The MDBList list was NOT changed, so nothing is lost. The next run tries again.")
+        msg = (f"TMDB failed for {tmdb_errors} titles (TMDB down, or the TMDB_API_KEY secret is wrong/expired). "
+               "The MDBList lists were NOT changed, so nothing is lost. The next run tries again.")
+        REPORT["attention"].insert(0, msg)
+        write_summary(today, start, cutoff, [], skipped)
+        sys.exit(msg)
 
+    results, stopped = [], False
+    for label, name, fixed_id, want, key, required in (
+            ("4K", LIST_NAME, os.environ.get("MDBLIST_LIST_ID"), desired, SYNCED, True),
+            ("Blu-ray (no 4K)", BD_LIST_NAME, os.environ.get("MDBLIST_BD_LIST_ID"), desired_bd, SYNCED_BD, False)):
+        before = {e["imdb"] for e in cache.get(key, [])}
+        status = "not run (stopped earlier)" if stopped else sync_list(cache, today, label, name, fixed_id, want, key, required)
+        if status == "limit":
+            stopped = True
+            status = "stopped: MDBList daily limit reached (the next run carries on)"
+        if status == "missing":
+            status = f"skipped: create a static list named '{name}' on mdblist.com to use it"
+        results.append((label, name, status, want, before))
+    write_summary(today, start, cutoff, results, skipped)
+    if stopped:
+        sys.exit("MDBList add/remove failed - see the MDBList lines above. " + LIMIT_HELP)
+    print("DONE")
+
+
+def sync_list(cache, today, label, name, fixed_id, desired, key, required):
+    """Make one MDBList list match `desired`, newest first. Returns 'same', 'changed', 'missing' or 'limit'."""
     keys = lambda L: [(e["type"], e["imdb"]) for e in L]
-    synced = cache.get(SYNCED, [])
-    if keys(desired) == keys(synced):
-        print("List is already up to date. Nothing to change.")
-        print("DONE")
-        return
-
-    list_id = find_list_id()
+    synced = cache.get(key, [])
+    checked = cache.setdefault(VERIFIED, {})
+    due = checked.get(key, "") < (today - dt.timedelta(days=LIST_CHECK_DAYS)).isoformat()
+    if not desired and not synced and (key in checked or not required):
+        return "same"                                 # nothing to put in it and nothing was ever added
+    if keys(desired) == keys(synced) and not due:
+        print(f"{label} list is already up to date. Nothing to change.")
+        return "same"
+    print(f"--- {label} list: {name!r}")
+    list_id = find_list_id(name, fixed_id, required)
+    if not list_id:
+        return "missing"
     live = mdb_list_items(list_id)
     if live is not None and set(keys(live)) != set(keys(synced)):
-        # cache.json was deleted/reset, or the list was edited by hand: the saved order can't be
-        # trusted, so remove whatever is really there and rebuild it.
+        # cache.json was deleted/reset, or the list was edited/emptied on mdblist.com: the saved
+        # order can't be trusted, so remove whatever is really there and rebuild it.
         print("The list holds", len(live), "items but the cache expected", len(synced),
               "- rebuilding it from scratch.")
+        if synced or live:
+            REPORT["notes"].append(f"The {label} list didn't match what was saved (edited on mdblist.com, "
+                                   "or cache.json was reset), so it was rebuilt.")
         synced = live
         resume = False
+    elif keys(desired) == keys(synced):
+        print(f"{label} list checked against MDBList: it is correct.")
+        checked[key] = today.isoformat()
+        save(cache)
+        return "same"
     else:
         resume = bool(synced) and keys(desired)[:len(synced)] == keys(synced)
     if resume:
@@ -995,9 +1127,9 @@ def main():
         print("Clearing", len(synced), "old items so the order can be rebuilt...")
         for i in range(0, len(synced), ADD_BATCH):
             if not mdb_items_call(list_id, "remove", synced[i:i + ADD_BATCH]):
-                sys.exit("Could not clear the old items - see the MDBList remove line above. " + LIMIT_HELP)
+                return "limit"
             time.sleep(ADD_DELAY)
-        cache[SYNCED] = []
+        cache[key] = []
         save(cache)
 
     calls = len(list(batches(desired_todo, ADD_BATCH)))
@@ -1006,15 +1138,45 @@ def main():
         for e in group:
             print(" ", e["date"], e["title"])
         if not mdb_items_call(list_id, "add", group):
-            cache[SYNCED] = added
+            cache[key] = added
             save(cache)
-            sys.exit("MDBList add failed - see the MDBList add line above. " + LIMIT_HELP)
+            return "limit"
         added += [{"type": e["type"], "imdb": e["imdb"]} for e in group]
-        cache[SYNCED] = added
+        cache[key] = added
         save(cache)
         time.sleep(ADD_DELAY)
-    print("DONE")
+    checked[key] = today.isoformat()
+    save(cache)
+    return "changed"
 
+
+def write_summary(today, start, cutoff, results, skipped):
+    """A short report for the run's page on GitHub (Actions -> the run -> Summary), also printed to the log."""
+    out = [f"## MDBList update — {today}", "",
+           f"Releases from **{start}** to **{cutoff}**.", ""]
+    for label, name, status, want, before in results:
+        new = [e for e in want if e["imdb"] not in before]
+        gone = len(before - {e["imdb"] for e in want})
+        out += [f"### {label} list — {name}", "",
+                f"**{len(want)}** titles · {len(new)} new · {gone} removed · status: {status}", ""]
+        if new and before:
+            out += [f"- {e['date']} — {e['title']}" for e in new[:40]]
+            if len(new) > 40:
+                out.append(f"- …and {len(new) - 40} more")
+            out.append("")
+    if REPORT["attention"]:
+        out += ["### ⚠️ Needs attention", ""] + [f"- {x}" for x in REPORT["attention"]] + [""]
+    if REPORT["notes"]:
+        out += ["### Notes", ""] + [f"- {x}" for x in REPORT["notes"]] + [""]
+    if skipped:
+        out += ["### Backup-source titles not added", ""]
+        out += [f"- {n} × {reason}" for reason, n in sorted(skipped.items(), key=lambda x: -x[1])] + [""]
+    text = "\n".join(out)
+    print("\n" + text)
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if path:
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(text + "\n")
 
 if __name__ == "__main__":
     main()
