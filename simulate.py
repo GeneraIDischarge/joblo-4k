@@ -165,6 +165,7 @@ def simulate(out_path="simulation.md"):
             if not k.startswith("__") and isinstance(v, dict) and v.get("unused")]
     left += [(f"not popular ({n} votes, needs {need})", t) for t, n, need in s.REPORT.get("low", [])]
     left += [(f"re-issue: first on 4K {first}", t) for t, first in s.REPORT.get("reissue", [])]
+    left += [(f"JoBlo title, {why}", t) for t, why in s.REPORT.get("joblo_out", [])]
     left = sorted(left, key=lambda x: (x[0], x[1]))
     out += [f"## Left out — {len(left)} titles", "", "| Reason | Title |", "|---|---|"]
     out += [f"| {r} | {t.replace('|', '/')} |" for r, t in left]

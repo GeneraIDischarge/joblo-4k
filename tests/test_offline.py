@@ -307,6 +307,18 @@ def test_uk_series_and_final_season_are_tv(w):
     assert s.clean("The Final Season (2007)") == ("The Final Season", 2007, False)   # the film keeps its name
 
 
+def test_joblo_titles_must_be_english_and_have_300_votes(w):
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)"), (d(2), "The Crippled Masters"), (d(3), "Aces Go Places (4K)"),
+                          (d(4), "New Small Film (4K)")]
+    w.fixes["manual_adds"] = [{"date": "2026-12-05", "title": "My Own Pick"}]
+    w.tmdb_db = {"Alien": movie("tt1"), "The Crippled Masters": movie("ttCM", votes=34),
+                 "Aces Go Places": movie("ttAG", votes=5000, lang="cn"), "New Small Film": movie("ttNS", votes=306),
+                 "My Own Pick": movie("ttMine", votes=3)}
+    w.run()
+    assert set(w.ids("1")) == {"tt1", "ttNS", "ttMine"}      # obscure and non-English left out; your manual add kept
+    assert "JoBlo title not popular" in w.summary and "JoBlo title not English" in w.summary
+
+
 def test_every_source_empty_leaves_lists_alone(w):
     w.lists["1"] = [("movie", "ttKEEP")]
     w.run()

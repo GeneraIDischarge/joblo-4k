@@ -22,6 +22,7 @@ MAX_SHRINK = float(os.environ.get("MAX_SHRINK", "0.5"))   # a list may not lose 
 MAX_TMDB_ERRORS = int(os.environ.get("MAX_TMDB_ERRORS", "10"))   # more failed lookups than this: don't touch the list
 ADD_BATCH = max(1, int(os.environ.get("ADD_BATCH", "100")))
 EXTRA_MIN_VOTES = int(os.environ.get("EXTRA_MIN_VOTES", "1000"))   # how popular a title from a backup source must be
+JOBLO_MIN_VOTES = int(os.environ.get("JOBLO_MIN_VOTES", "300"))   # JoBlo titles: English, and at least this many votes
 EXTRA_NO_JOBLO_MIN_VOTES = int(os.environ.get("EXTRA_NO_JOBLO_MIN_VOTES", "300"))   # ...in a month JoBlo couldn't be read
 ENGLISH_ONLY = os.environ.get("ENGLISH_ONLY", "1") != "0"           # backup-source titles must be English-language
 JOBLO_GAPS = set()                                                  # months ("2026-11") JoBlo gave nothing for
@@ -1343,7 +1344,7 @@ def main():
         cache[raw] = entry
         return entry
 
-    desired, seen, done, held = [], set(), set(), []
+    desired, seen, done, held, joblo_out = [], set(), set(), [], {}
     for d, raw in found:
         if raw in done:            # listed twice: keep the newest date
             continue
@@ -1358,6 +1359,15 @@ def main():
         for f in films:
             if f.get("anime"):
                 print("  skipped anime:", f.get("matched"))
+                continue
+            shown = raw if len(films) == 1 else f"{raw} -> {f['matched']}"
+            if raw not in manual_titles and not_english(f):        # JoBlo too: English only...
+                joblo_out[f["imdb"]] = f"not English ({f.get('lang')})"
+                REPORT.setdefault("joblo_out", []).append((shown, joblo_out[f["imdb"]]))
+                continue
+            if raw not in manual_titles and (f.get("votes") or 0) < JOBLO_MIN_VOTES:   # ...and not obscure
+                joblo_out[f["imdb"]] = f"not popular ({f.get('votes') or 0} votes, needs {JOBLO_MIN_VOTES})"
+                REPORT.setdefault("joblo_out", []).append((shown, joblo_out[f["imdb"]]))
                 continue
             if f["imdb"] not in seen:
                 seen.add(f["imdb"])
@@ -1495,6 +1505,8 @@ def main():
             return f"moved to the {other} list"
         if label != "4K" and imdb in had4k.values():
             return "has a 4K release"
+        if imdb in joblo_out and imdb not in wanted["4K"]:
+            return "JoBlo title, " + joblo_out[imdb]
         if label == "4K" and imdb in reissue:
             return f"re-issue: it was first on 4K {reissue[imdb]}"
         if imdb in low.values():
@@ -1536,6 +1548,9 @@ def main():
         skipped["not popular"] = skipped.get("not popular", 0) + 1
     for raw in had4k:
         skipped["already has a 4K release"] = skipped.get("already has a 4K release", 0) + 1
+    for why in joblo_out.values():
+        key = "JoBlo title " + re.sub(r" \(.*", "", why)
+        skipped[key] = skipped.get(key, 0) + 1
     if reissue:
         skipped["re-issue of an earlier 4K release (Latest 4K is first-time 4K only)"] = len(reissue)
 
@@ -1769,7 +1784,7 @@ def write_summary(today, start, cutoff, results, skipped, archive=None):
     if REPORT["notes"]:
         out += ["### Notes", ""] + [f"- {x}" for x in REPORT["notes"]] + [""]
     if skipped:
-        out += ["### Backup-source titles not added", ""]
+        out += ["### Titles not added", ""]
         out += [f"- {n} × {reason}" for reason, n in sorted(skipped.items(), key=lambda x: -x[1])] + [""]
     text = "\n".join(out)
     print("\n" + text)
