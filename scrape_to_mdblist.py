@@ -30,7 +30,9 @@ HDREPORT_TAG = "[hd-report] "   # backup source 2: HD Report 4K release dates
 HDREPORT_URL = "https://hd-report.com/?p=89423"
 BD_TAG = "[blu-ray.com BD] "   # backup source 3: regular (non-4K) Blu-rays from the same calendar
 RELEASES_TAG = "[releases.com] "   # backup source 4: releases.com 4K calendar (TV series and movies)
-EXTRA_TAGS = [BLURAY_TAG, HDREPORT_TAG, RELEASES_TAG, BD_TAG]   # priority order; JoBlo always comes first
+PMN_TAG = "[physicalmedia] "   # backup source 5: physicalmedia.news upcoming releases (4K entries)
+EXTRA_TAGS = [BLURAY_TAG, HDREPORT_TAG, RELEASES_TAG, PMN_TAG, BD_TAG]   # priority order; JoBlo always comes first
+PMN_SEEN = "__physicalmedia_seen__"   # physicalmedia.news only lists upcoming releases: remember what it listed
 # Regular Blu-rays are only added when the title has NO 4K release, and only for very popular
 # TV shows and very popular movies from this year or last year (so old catalog reissues stay out).
 BD_SHOW_MIN_VOTES = int(os.environ.get("BD_SHOW_MIN_VOTES", "3000"))
@@ -623,6 +625,40 @@ def releases_calendar(start, cutoff):
     return out
 
 
+PMN_URL = "https://physicalmedia.news/upcoming/"
+PMN_DATE = re.compile(r"^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* (\d{1,2}), (\d{4})$")
+
+
+def parse_physicalmedia(page):
+    """physicalmedia.news: date headings ("Dec 08, 2026"), then one line per release:
+    "Jerry Maguire 4K (30th Anniversary Edition) (1996) – Sony Pictures". Only 4K entries are kept,
+    as "Jerry Maguire (1996)" (editions, other-language titles and the label dropped)."""
+    out, day = [], None
+    for tag, body in re.findall(r"<(h[1-6]|li)[^>]*>(.*?)</\1>", page, re.S | re.I):
+        text = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", body))).strip()
+        if tag.lower().startswith("h"):
+            m = PMN_DATE.match(text)
+            day = dt.date(int(m.group(3)), MONTH_ABBR.index(m.group(1).lower()) + 1, int(m.group(2))) if m else None
+            continue
+        if not day or not re.search(r"\b4K\b", text.split(" (")[0] + " "):
+            continue
+        name = re.sub(r"\s+[–-]\s+[^–]+$", "", text)                       # " – Label"
+        years = re.findall(r"\((\d{4}(?:-\d{4})?)\)", name)
+        title = re.sub(r"\s*\([^)]*\)", "", name)
+        title = re.sub(r"\s*\b4K\b", "", title).strip(" :-–")
+        if title:
+            out.append((day, PMN_TAG + title + (f" ({years[-1]})" if years else "")))
+    return out
+
+
+def physicalmedia(start, cutoff):
+    """Backup source 5: physicalmedia.news's upcoming releases page (4K entries)."""
+    code, page = fetch(PMN_URL, BROWSER)
+    got = [x for x in parse_physicalmedia(page if code == 200 else "") if start <= x[0] <= cutoff]
+    print(f"  physicalmedia.news: status {code}, {len(got)} 4K releases in range")
+    return got
+
+
 def hdreport_pages():
     """HD Report addresses to try: the known page first, then the newest posts their own search
     finds for '4K release dates' (so a new page for a new year is picked up automatically)."""
@@ -987,18 +1023,30 @@ def main():
                                    " and nothing was saved for those months yet.")
     if total == 0:
         print("JoBlo gave nothing this time - carrying on with the backup sources.")
-        REPORT["attention"].append("JoBlo couldn't be read at all, so only the backup sources (blu-ray.com, HD Report, releases.com) were used "
+        REPORT["attention"].append("JoBlo couldn't be read at all, so only the backup sources (blu-ray.com, HD Report, releases.com, physicalmedia.news) were used "
                                    "(popular titles only). JoBlo-only titles will come back when JoBlo can be read.")
 
-    print("Checking blu-ray.com, HD Report and releases.com for popular releases JoBlo missed (4K, plus shows and big movies on regular Blu-ray)...")
+    print("Checking blu-ray.com, HD Report, releases.com and physicalmedia.news for popular releases JoBlo missed (4K, plus shows and big movies on regular Blu-ray)...")
     for name, fn, tags in (("blu-ray.com", lambda: bluray_calendar(start, cutoff, today.year), (BLURAY_TAG, BD_TAG)),
                            ("hd-report", lambda: hdreport(start, cutoff), (HDREPORT_TAG,)),
-                           ("releases.com", lambda: releases_calendar(start, cutoff), (RELEASES_TAG,))):
+                           ("releases.com", lambda: releases_calendar(start, cutoff), (RELEASES_TAG,)),
+                           ("physicalmedia.news", lambda: physicalmedia(start, cutoff), (PMN_TAG,))):
         try:
             got = fn()
         except Exception as e:
             print(f"  {name} failed:", e)
             got = []
+        if name == "physicalmedia.news":         # it only lists upcoming releases: keep what it listed before
+            seen = cache.setdefault(PMN_SEEN, {})
+            for d, raw in got:
+                seen[raw] = d.isoformat()
+            for raw in [r for r, d in seen.items() if d < start.isoformat()]:
+                del seen[raw]
+            have = {raw for _, raw in got}
+            kept = [(dt.date.fromisoformat(d), raw) for raw, d in seen.items() if raw not in have]
+            if kept:
+                print(f"  physicalmedia.news: {len(kept)} releases remembered from earlier runs")
+            got = got + kept
         if not got:                                    # site down today: keep what it gave last time
             got = [(dt.date.fromisoformat(v["date"]), k) for k, v in cache.items()
                    if k.startswith(tags) and isinstance(v, dict) and v.get("date")]

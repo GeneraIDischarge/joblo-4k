@@ -92,6 +92,8 @@ class World:
             return 200, "\n".join(lines)
         if "hd-report.com/?p=" in url:
             return 200, self.hdreport
+        if "physicalmedia.news" in url:
+            return 200, getattr(self, "pmn", "")
         return None, "offline"
 
     def _get(self, url, params=None, timeout=None, **k):
@@ -456,6 +458,33 @@ def test_summary_shows_added_removed_with_reasons_and_full_list(w):
     assert "Ran (4K) — *no longer listed by its source*" in w.summary
     assert "2027-01-03 — Brand New (4K)" in w.summary
     assert w.ids("1") == ["tt5", "tt1"]
+
+
+PMN_PAGE = """<h2>December 2026 4K &amp; Blu-ray Releases</h2><h3>Dec 08, 2026</h3><ul>
+<li>Jerry Maguire 4K (30th Anniversary Edition) (1996) &#8211; Sony Pictures</li>
+<li>Bullitt (Limited Edition) (1968) – Arrow</li>
+<li>The Host 4K (괴물) (2006) – Magnolia Pictures</li>
+<li><a href="https://physicalmedia.news/news/x/">The Big Combo (4K Restoration | Standard Edition)</a> (1949) – Ignite Films</li>
+</ul><h3>Dec 15, 2026</h3><ul><li>Avatar: Fire and Ash 4K (Collector&#8217;s Edition) (2025) – Disney / Buena Vista</li></ul>
+<h3>About Physical Media News</h3><ul><li>News</li></ul>"""
+
+
+def test_physicalmedia_parser_keeps_4k_entries_only(w):
+    import scrape_to_mdblist as s
+    assert s.parse_physicalmedia(PMN_PAGE) == [
+        (d(8), "[physicalmedia] Jerry Maguire (1996)"), (d(8), "[physicalmedia] The Host (2006)"),
+        (d(15), "[physicalmedia] Avatar: Fire and Ash (2025)")]
+
+
+def test_physicalmedia_titles_are_remembered_after_they_leave_its_upcoming_page(w):
+    w.pmn = PMN_PAGE
+    w.tmdb_db = {"Jerry Maguire": movie("ttJ"), "The Host": movie("ttH", lang="ko"),
+                 "Avatar: Fire and Ash": movie("ttA")}
+    w.run(today="2026-12-07")
+    assert w.ids("1") == ["ttA", "ttJ"]          # Korean film left out (English only)
+    w.pmn = PMN_PAGE.split("<h3>Dec 15")[0].replace("Dec 08", "Dec 22")   # page moved on: Dec 8 gone
+    w.run(today="2026-12-09")
+    assert "ttJ" in w.ids("1")                   # still listed from what the page showed earlier
 
 
 # ---------------------------------------------------------------- parsers and dates
