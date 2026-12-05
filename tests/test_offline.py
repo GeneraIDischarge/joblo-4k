@@ -964,3 +964,20 @@ def test_a_half_loaded_page_never_drops_a_release_that_is_already_out(w):
     w.run(today="2026-12-06")
     assert "ttOA" in w.ids("1")                               # already out: kept
     assert "ttCS" not in w.ids("1")                           # not out yet: its date may really have moved
+
+
+def test_bluray_list_keeps_titles_past_12_months_until_a_4k_comes_out(w):
+    w.have = {"1", "2", "3"}
+    w.calendar = [("Old Favourite", "2025", "2026-01-13"), ("Other Film", "2025", "2026-01-20"),
+                  ("Base 4K", "2026", "2026-12-01")]
+    w.tmdb_db = {"Old Favourite": movie("ttOF", year=2025), "Other Film": movie("ttOT", year=2025),
+                 "Base": movie("ttB", year=2026)}
+    w.run()
+    assert w.ids("2") == ["ttOT", "ttOF"]
+    w.run(today="2027-02-03")                                  # January 2026 is past the 12 months...
+    assert w.ids("2") == ["ttOT", "ttOF"]                      # ...but the Blu-ray titles stay
+    w.calendar.append(("Old Favourite 4K", "2025", "2027-02-02"))   # now it comes out on 4K
+    w.run(today="2027-02-04")
+    assert w.ids("2") == ["ttOT"]                              # gone from the Blu-ray list...
+    assert "ttOF" in w.ids("1")                                # ...and in Latest 4K instead
+    assert "moved to the 4K list" in w.summary

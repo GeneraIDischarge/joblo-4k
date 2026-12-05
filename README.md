@@ -5,7 +5,7 @@
 Automatically keeps two [MDBList](https://mdblist.com) lists, newest release first, for apps that read MDBList (Stremio, Kodi, Plex tools, Radarr/Sonarr and so on):
 
 - **Latest 4K Blu-ray Releases**: the latest 4K Ultra HD Blu-ray releases.
-- **Latest Blu-ray Releases (No 4K)**: popular shows and movies that only got a regular Blu-ray (optional).
+- **Latest Blu-ray Releases (No 4K)**: popular shows and movies that only got a regular Blu-ray (optional). New releases go in at the top; titles **stay** after the 12 months, newest first, until the title comes out on 4K (then it's taken off, and shows in a 4K list instead). Set `BD_KEEP` to `0` to drop titles after 12 months instead.
 - **All 4K Blu-ray Releases (2016-)**: every 4K release from **before** the 12-month window, kept for good (optional). It never overlaps the 4K list: when a title drops off the end of the 4K list, it moves in here. It also holds older 4K releases back to 2016 from blu-ray.com's calendar, under the same rules (English; 300+ TMDB votes for a film that was new when it came out on 4K, 600+ for older ones). JoBlo is only read for the last 12 months. Titles are never removed, except one that is back in the 4K list (a TV show with a new season, say), so the two lists never overlap. If `cache.json` is lost, the list is emptied and refilled in order rather than left with stray titles. Day to day, new titles are added at the bottom (about one MDBList call a day); on the first run of each month the whole list is rebuilt newest 4K release first (about 130 calls, once a month), with titles that no longer qualify kept in their place by date. If the calls run out part way, the next run finishes it.
 
 All dates are US release dates.
@@ -110,6 +110,7 @@ These are optional. Add any of them under `env:` in `.github/workflows/update.ym
 | `BD_SHOW_MIN_VOTES` | `1000` | TMDB votes a TV show on regular Blu-ray needs |
 | `BD_MOVIE_MIN_VOTES` | `300` | TMDB votes a new movie on regular Blu-ray needs |
 | `BD_OLD_MOVIE_MIN_VOTES` | `1000` | TMDB votes an older movie on regular Blu-ray needs |
+| `BD_KEEP` | `1` | The Blu-ray list keeps titles past 12 months until they come out on 4K. `0`: they drop off after 12 months |
 | `VOTE_GRACE` | `400` | The three 1000-vote bars above let in titles this close to them, so 600+ gets in. Set `0` for a strict 1000 |
 | `MAX_SHRINK` | `0.5` | A list that would lose more than this share of its titles in one run is left alone (a sign a source failed) |
 | `MAX_TMDB_ERRORS` | `10` | If more TMDB lookups than this fail in one run, the list is left untouched |

@@ -61,6 +61,8 @@ SYNCED_BD = "__synced_bd__"
 SYNCED_ARCHIVE = "__synced_archive__"
 ARCHIVE_EVER = "__archive_ever__"
 HIST4K = "__4k_history__"
+BD_HIST = "__bd_history__"           # every title the Blu-ray list has held: it stays until the title comes out on 4K
+BD_KEEP = os.environ.get("BD_KEEP", "1") != "0"   # 1: the Blu-ray list keeps titles past 12 months, until a 4K comes out
 JOBLO_DOWN = "__joblo_down_since__"   # first day of the current run of days JoBlo gave nothing at all
 SOURCE_ZERO = "__source_zero__"       # backup source -> runs in a row it gave nothing
 JOBLO_ALERT_DAYS = int(os.environ.get("JOBLO_ALERT_DAYS", "14"))   # alert only when JoBlo is unreadable this long
@@ -1429,7 +1431,8 @@ def main():
                 if f["imdb"] not in seen_bd:
                     seen_bd.add(f["imdb"])
                     desired_bd.append({"type": f["type"], "imdb": f["imdb"], "title": title, "date": entry["date"],
-                                       "votes": f.get("votes")})
+                                       "votes": f.get("votes"), "raw": raw, "matched": f.get("matched"),
+                                       "year": f.get("year")})
             else:
                 seen.add(f["imdb"])
                 desired.append({"type": f["type"], "imdb": f["imdb"], "title": title, "date": entry["date"],
@@ -1525,6 +1528,28 @@ def main():
                 archive_wanted.append({"type": f["type"], "imdb": f["imdb"], "date": entry["date"], "votes": f.get("votes"),
                                        "title": raw if len(films) == 1 else f"{raw} -> {f['matched']}"})
 
+    # ---- the Blu-ray (no 4K) list keeps its titles after they pass 12 months, until the title comes out on 4K
+    # (then it's in a 4K list instead). A title that left it early (wrong match fixed, skipped...) doesn't stay.
+    bd_got_4k = set()
+    if BD_KEEP:
+        bdh = cache.setdefault(BD_HIST, {})
+        now_bd = {e["imdb"] for e in desired_bd}
+        on_4k = set(imdbs4k) | {e["imdb"] for e in desired} | {e["imdb"] for e in archive_wanted}
+        for _, raw in found:                            # every 4K title matched this run, listed or not
+            v = cache.get(raw)
+            if not is_bd(raw) and isinstance(v, dict) and not v.get("unused"):
+                on_4k |= {f.get("imdb") for f in v.get("films") or [v] if f.get("imdb")}
+        for k, h in list(bdh.items()):
+            if k in on_4k or known_4k(h.get("raw", ""), h, keys4k, imdbs4k):
+                bd_got_4k.add(k)
+                del bdh[k]
+            elif h["date"] >= start.isoformat() and k not in now_bd:
+                del bdh[k]
+        for e in desired_bd:
+            bdh[e["imdb"]] = {x: e.get(x) for x in ("type", "imdb", "date", "title", "votes", "raw", "matched", "year")}
+        desired_bd += [h for h in bdh.values() if h["date"] < start.isoformat() and h["imdb"] not in now_bd]
+        desired_bd.sort(key=lambda e: e["date"], reverse=True)
+
     current = {raw for _, raw in found}
     try:
         remember_4k(cache, today, dt.date(*FIRST_4K_MONTH, 1), [], [(k, cache.get(k)) for k in current])
@@ -1537,7 +1562,7 @@ def main():
         other = "Blu-ray (no 4K)" if label == "4K" else "4K"
         if imdb in wanted[other]:
             return f"moved to the {other} list"
-        if label != "4K" and imdb in had4k.values():
+        if label != "4K" and (imdb in had4k.values() or imdb in bd_got_4k):
             return "has a 4K release"
         if imdb in joblo_out and imdb not in wanted["4K"]:
             return "JoBlo title, " + joblo_out[imdb]
