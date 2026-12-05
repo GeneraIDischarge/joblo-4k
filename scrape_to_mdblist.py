@@ -668,9 +668,15 @@ def find_list_id():
     data = r.json()
     if isinstance(data, dict):
         data = data.get("lists") or data.get("data") or []
-    for l in data:
-        if l.get("name") == LIST_NAME:
-            return l["id"]
+    if os.environ.get("MDBLIST_LIST_ID"):
+        return os.environ["MDBLIST_LIST_ID"]
+    same = [l for l in data if l.get("name") == LIST_NAME]
+    if len(same) > 1:
+        sys.exit(f"You have {len(same)} lists called {LIST_NAME!r} (ids {[l.get('id') for l in same]}). "
+                 "Delete or rename the old one so the right list gets filled.")
+    if same:
+        print("Using list", repr(LIST_NAME), "id", same[0]["id"])
+        return same[0]["id"]
     names = [l.get("name") for l in data]
     sys.exit(f"List {LIST_NAME!r} not found. Create a STATIC list with that exact name on mdblist.com. Your lists: {names}")
 
