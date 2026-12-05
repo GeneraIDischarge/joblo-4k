@@ -37,19 +37,39 @@ def month_urls():
 
 
 def scrape_month(url):
-    r = requests.get(url, headers=UA, timeout=30)
-    if r.status_code != 200:
-        print("skip", url, r.status_code)
-        return []
-    soup = BeautifulSoup(r.text, "html.parser")
-    out = []
-    for h in soup.find_all("h2"):
-        a = h.find("a", href=True)
-        if a and "amazon.com" in a["href"]:
-            t = h.get_text(" ", strip=True)
-            if t not in out:
-                out.append(t)
-    return out
+BROWSER = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+}
+
+
+def scrape_month(url):
+    r = requests.get(url, headers=BROWSER, timeout=30)
+    if r.status_code == 200:
+        soup = BeautifulSoup(r.text, "html.parser")
+        out = []
+        for h in soup.find_all("h2"):
+            a = h.find("a", href=True)
+            if a and "amazon.com" in a["href"]:
+                t = h.get_text(" ", strip=True)
+                if t not in out:
+                    out.append(t)
+        return out
+    print("direct fetch blocked:", r.status_code, "- trying reader proxy")
+    for attempt in range(3):
+        time.sleep(4)
+        p = requests.get("https://r.jina.ai/" + url, timeout=90)
+        if p.status_code == 200:
+            found = re.findall(r"^## \[(.+?)\]\(https://www\.amazon\.com/exec/obidos", p.text, re.M)
+            out = []
+            for t in found:
+                if t not in out:
+                    out.append(t)
+            return out
+        print("proxy status:", p.status_code)
+        time.sleep(10)
+    return []
 
 
 # ---------- title cleaning ----------
