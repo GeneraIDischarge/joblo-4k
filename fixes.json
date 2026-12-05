@@ -285,6 +285,14 @@
           "year": 1983
         }
       ]
+    },
+    "3:10 to Yuma (The Criterion Collection)": {
+      "search": "3:10 to Yuma",
+      "year": 1957,
+      "type": "movie"
+    },
+    "[hd-report] Kriminal (1996)": {
+      "skip": true
     }
   },
   "manual_adds": [
