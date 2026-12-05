@@ -6,7 +6,7 @@ from bs4 import BeautifulSoup
 
 TMDB_KEY = os.environ["TMDB_API_KEY"]
 MDB_KEY = os.environ["MDBLIST_API_KEY"]
-LIST_NAME = os.environ.get("MDBLIST_LIST_NAME", "JoBlo 4K Blu-ray")
+LIST_NAME = os.environ.get("MDBLIST_LIST_NAME", "Latest 4K Blu-ray Releases")
 START = os.environ.get("START_MONTH", "2026-01")
 LOOKAHEAD_DAYS = int(os.environ.get("LOOKAHEAD_DAYS", "10"))
 
