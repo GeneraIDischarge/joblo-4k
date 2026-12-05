@@ -11,6 +11,12 @@ LIST_NAME = os.environ.get("MDBLIST_LIST_NAME", "Latest 4K Blu-ray Releases")
 START = os.environ.get("START_MONTH", "2026-01")
 LOOKAHEAD_DAYS = int(os.environ.get("LOOKAHEAD_DAYS", "10"))
 ADD_DELAY = float(os.environ.get("ADD_DELAY", "1.1"))
+EXTRA_MIN_VOTES = int(os.environ.get("EXTRA_MIN_VOTES", "1000"))   # how popular a blu-ray.com-only title must be
+BLURAY_LISTS = [   # blu-ray.com 4K lists used as a second source (newest releases + coming soon)
+    "https://www.blu-ray.com/movies/search.php?action=search&ultrahd=1&sortby=releasetimestamp",
+    "https://www.blu-ray.com/movies/movies.php?show=comingsoon&ultrahd=1",
+]
+EXTRA_TAG = "[blu-ray.com] "
 
 CACHE_FILE, OVERRIDE_FILE = "cache.json", "overrides.json"
 SYNCED = "__synced__"
@@ -20,6 +26,91 @@ BROWSER = {
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
     "Accept-Language": "en-US,en;q=0.9",
 }
+# Built-in fixes: JoBlo typos, shortened titles, wrong-version matches and box sets
+# that TMDB can't work out by itself. Box sets are put in 4K-release order automatically.
+FIXES = {
+    "The Flinstones: Collector's Edition 4K": {"type": "movie", "imdb": "tt0109813"},
+    "Exaclibur (Limited Edition)": {"type": "movie", "imdb": "tt0082348"},
+    "The Walk (4K)": {"type": "movie", "imdb": "tt10374610"},
+    "Memoris of a Geisha": {"type": "movie", "search": "Memoirs of a Geisha"},
+    "Project Hail Mry Steelbook (4K)": {"type": "movie", "search": "Project Hail Mary"},
+    "Ia This Thing On? (4K)": {"type": "movie", "search": "Is This Thing On?"},
+    "Safe (The Criterion Collection) (4K)": {"type": "movie", "search": "Safe", "year": 1995},
+    "Hairspray (4K) (The Criterion Collection)": {"type": "movie", "search": "Hairspray", "year": 1988},
+    "Piranha (4K) (Steelbook)": {"type": "movie", "search": "Piranha", "year": 1978},
+    "Abandon Ship!": {"type": "movie", "search": "Abandon Ship!", "year": 1957},
+    "Steven Spielberg: The Spotlight Collection": {"films": [
+        {"search": "War of the Worlds", "year": 2005},
+        {"search": "Saving Private Ryan", "year": 1998},
+        {"search": "Schindler's List", "year": 1993},
+        {"search": "Jurassic Park", "year": 1993},
+        {"search": "E.T. the Extra-Terrestrial", "year": 1982},
+        {"search": "Raiders of the Lost Ark", "year": 1981},
+        {"search": "Close Encounters of the Third Kind", "year": 1977},
+        {"search": "Jaws", "year": 1975}
+    ]},
+    "Kung Fu Panda 4-Movie Collection": {"films": [
+        {"search": "Kung Fu Panda 4", "year": 2024},
+        {"search": "Kung Fu Panda 3", "year": 2016},
+        {"search": "Kung Fu Panda 2", "year": 2011},
+        {"search": "Kung Fu Panda", "year": 2008}
+    ]},
+    "Mortal Kombat Kollection (4K)": {"films": [
+        {"search": "Mortal Kombat: Annihilation", "year": 1997},
+        {"search": "Mortal Kombat", "year": 1995}
+    ]},
+    "John Singleton's Hood Trilogy": {"films": [
+        {"search": "Baby Boy", "year": 2001},
+        {"search": "Poetic Justice", "year": 1993},
+        {"search": "Boyz n the Hood", "year": 1991}
+    ]},
+    "Rob Zombie's Firefly Trilogy": {"films": [
+        {"search": "3 from Hell", "year": 2019},
+        {"search": "The Devil's Rejects", "year": 2005},
+        {"search": "House of 1000 Corpses", "year": 2003}
+    ]},
+    "A Nightmare on Elm Street 7-Film Steelbook Library Case": {"films": [
+        {"search": "Wes Craven's New Nightmare", "year": 1994},
+        {"search": "Freddy's Dead: The Final Nightmare", "year": 1991},
+        {"search": "A Nightmare on Elm Street: The Dream Child", "year": 1989},
+        {"search": "A Nightmare on Elm Street 4: The Dream Master", "year": 1988},
+        {"search": "A Nightmare on Elm Street 3: Dream Warriors", "year": 1987},
+        {"search": "A Nightmare on Elm Street 2: Freddy's Revenge", "year": 1985},
+        {"search": "A Nightmare on Elm Street", "year": 1984}
+    ]},
+    "Aces Go Places Collection (4K)": {"films": [
+        {"search": "Aces Go Places V: The Terracotta Hit", "year": 1989},
+        {"search": "Aces Go Places IV: You Never Die Twice", "year": 1986},
+        {"search": "Aces Go Places III: Our Man from Bond Street", "year": 1984},
+        {"search": "Aces Go Places II", "year": 1983},
+        {"search": "Aces Go Places", "year": 1982}
+    ]},
+    "Deathstalker Triple Feature": {"films": [
+        {"search": "Deathstalker", "year": 2025},
+        {"search": "Deathstalker II", "year": 1987},
+        {"search": "Deathstalker", "year": 1983}
+    ]},
+    "Tiger On The Beat I & II (4K)": {"films": [
+        {"search": "Tiger on the Beat 2", "year": 1990},
+        {"search": "Tiger on the Beat", "year": 1988}
+    ]},
+    "Prison on Fire 1 & 2": {"films": [
+        {"search": "Prison on Fire II", "year": 1991},
+        {"search": "Prison on Fire", "year": 1987}
+    ]},
+    "I'll Remind You of Everything: The Films of Mike Mills": {"films": [
+        {"search": "C'mon C'mon", "year": 2021},
+        {"search": "20th Century Women", "year": 2016},
+        {"search": "Beginners", "year": 2011}
+    ]},
+    "Essential Holiday 4-Film Collection": {"films": [
+        {"search": "The Polar Express", "year": 2004},
+        {"search": "Elf", "year": 2003},
+        {"search": "National Lampoon's Christmas Vacation", "year": 1989},
+        {"search": "A Christmas Story", "year": 1983}
+    ]},
+}
+
 MONTHS = {m: i + 1 for i, m in enumerate(
     ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"])}
 DATE_RE = re.compile(r"^([A-Za-z]{3})[A-Za-z]*\.?\s+(\d{1,2})$")
@@ -144,9 +235,9 @@ def scrape_month(year, url):
     from urllib.parse import quote
     ways = [
         ("direct", url, BROWSER, "html"),
+        ("reader-text", "https://r.jina.ai/" + url, {"X-No-Cache": "true"}, "md"),
         ("reader-html", "https://r.jina.ai/" + url,
          {"X-Return-Format": "html", "X-No-Cache": "true"}, "html"),
-        ("reader-text", "https://r.jina.ai/" + url, {"X-No-Cache": "true"}, "md"),
         ("allorigins", "https://api.allorigins.win/raw?url=" + quote(url, safe=""), BROWSER, "html"),
         ("codetabs", "https://api.codetabs.com/v1/proxy/?quest=" + url, BROWSER, "html"),
     ]
@@ -188,7 +279,7 @@ def clean(raw):
         t = t.split(" - ")[0]
     t = re.sub(r"\b\d+(st|nd|rd|th)\s+Anniversary\b.*$", "", t, flags=re.I)
     t = re.sub(r"\b(Collector.?s Edition|Limited Edition|Special Edition|Ultimate Edition|"
-               r"Unrated|Repackage|Steelbook|UHD|4K)\b", " ", t, flags=re.I)
+               r"Unrated|Repackage|Steelbook|UHD|4K|Blu-ray)\b", " ", t, flags=re.I)
     t = re.sub(r"\s+", " ", t).strip(" :-–,")
     return t, year, is_tv
 
@@ -200,8 +291,31 @@ def tmdb(path, **params):
     return r.json()
 
 
-def search_kinds(q, year, is_tv):
-    for kind in (["tv", "movie"] if is_tv else ["movie", "tv"]):
+MATCH_VERSION = 4
+
+
+def norm(t):
+    return re.sub(r"[^a-z0-9]+", "", (t or "").lower().replace("&", "and"))
+
+
+def pick(results, q, kind):
+    """Prefer a result whose title is exactly the searched title; otherwise the top result."""
+    key = norm(q)
+    for r in results[:10]:
+        names = [r.get("title"), r.get("original_title")] if kind == "movie" else [r.get("name"), r.get("original_name")]
+        if any(norm(n) == key for n in names if n):
+            return r
+    return results[0]
+
+
+def is_anime(r):
+    """Japanese animation (anime) is never added."""
+    return 16 in (r.get("genre_ids") or [g.get("id") for g in r.get("genres", [])]) and (
+        r.get("original_language") == "ja" or "JP" in (r.get("origin_country") or []))
+
+
+def search_kinds(q, year, is_tv, kinds=None, years=None):
+    for kind in (kinds or (["tv", "movie"] if is_tv else ["movie", "tv"])):
         params = {"query": q}
         if year:
             params["year" if kind == "movie" else "first_air_date_year"] = year
@@ -210,12 +324,18 @@ def search_kinds(q, year, is_tv):
             params.pop("year", None)
             params.pop("first_air_date_year", None)
             res = tmdb(f"search/{kind}", **params).get("results", [])
+        if years and res:                    # box-set films: keep results inside the set's year range
+            inside = [r for r in res if (r.get("release_date") or r.get("first_air_date") or "0")[:4].isdigit()
+                      and years[0] <= int((r.get("release_date") or r.get("first_air_date"))[:4]) <= years[1]]
+            res = inside or res
         if res:
-            hit = res[0]
+            hit = pick(res, q, kind)
             imdb = tmdb(f"{kind}/{hit['id']}/external_ids").get("imdb_id")
             if imdb:
-                return {"type": "movie" if kind == "movie" else "show", "imdb": imdb,
-                        "matched": hit.get("title") or hit.get("name")}
+                return {"type": "movie" if kind == "movie" else "show", "imdb": imdb, "tmdb": hit["id"],
+                        "matched": hit.get("title") or hit.get("name"), "v": MATCH_VERSION,
+                        "year": (hit.get("release_date") or hit.get("first_air_date") or "")[:4],
+                        "votes": hit.get("vote_count", 0), "anime": is_anime(hit)}
     return None
 
 
@@ -227,6 +347,230 @@ def match(raw):
     if not found and ":" in q:
         found = search_kinds(q.split(":")[0].strip(), year, is_tv)
     return found
+
+
+SET_RE = re.compile(r"\b(\d+)[- ](?:film|movie)s?\b|\bk?collection\b|\btrilogy\b|\btriple feature\b"
+                    r"|\bdouble feature\b|\b(?:I|1) ?& ?(?:II|2)\b|\bbox ?set\b", re.I)
+
+
+def box_info(raw):
+    """If the title looks like a box set, return (franchise name, number of films or None)."""
+    t = re.sub(r"\([^)]*\)", " ", raw)
+    t = re.sub(r"\b(4K|UHD|Steelbook|Limited Edition|Library Case|Collector.?s Edition)\b", " ", t, flags=re.I)
+    m = SET_RE.search(t)
+    if not m:
+        return None
+    word = m.group(0).lower()
+    count = int(m.group(1)) if m.group(1) else None
+    if "trilogy" in word or "triple" in word:
+        count = 3
+    elif "double" in word or "&" in word:
+        count = 2
+    base = re.sub(r"\s+", " ", SET_RE.sub(" ", t)).strip(" :-–,")
+    base = re.sub(r"^(the )?(complete|essential|ultimate)\s+", "", base, flags=re.I)
+    return base, count
+
+
+def reader(url):
+    """Fetch a page as text through the reader proxy (JoBlo and blu-ray.com block GitHub directly)."""
+    for attempt in range(2):
+        code, text = fetch("https://r.jina.ai/" + url, {"X-No-Cache": "true"}, timeout=90)
+        if code == 200 and text:
+            return text
+        time.sleep(8)
+    return ""
+
+
+def latest_4k_date(film, set_date):
+    """Newest 4K disc release of a film, from TMDB's physical release notes.
+    If TMDB has no 4K note, the film's 4K debut is taken to be this box set."""
+    best = None
+    try:
+        data = tmdb(f"movie/{film['tmdb']}/release_dates").get("results", [])
+        for country in data:
+            for r in country.get("release_dates", []):
+                note = (r.get("note") or "").lower()
+                if r.get("type") == 5 and re.search(r"4k|uhd|ultra hd", note):
+                    day = (r.get("release_date") or "")[:10]
+                    if day and (best is None or day > best):
+                        best = day
+    except Exception:
+        pass
+    if not best or best > set_date:
+        best = set_date
+    return best
+
+
+def order_set(films, d):
+    """Newest 4K release first (ties: newest film first)."""
+    for f in films:
+        if f.get("tmdb") and f.get("type") == "movie":
+            f["k4"] = latest_4k_date(f, d.isoformat())
+        else:
+            f["k4"] = d.isoformat()
+    films.sort(key=lambda f: (f["k4"], f.get("year") or ""), reverse=True)
+    return films
+
+
+def tmdb_collection_films(base, count, d):
+    res = tmdb("search/collection", query=base).get("results", [])
+    col = next((r for r in res if norm(base) and norm(base) in norm(r.get("name"))), None)
+    if not col:
+        return None
+    parts = tmdb(f"collection/{col['id']}").get("parts", [])
+    parts = [p for p in parts if p.get("release_date") and p["release_date"] <= d.isoformat()]
+    parts.sort(key=lambda p: p["release_date"])
+    if count:
+        if len(parts) < count:
+            return None
+        parts = parts[:count]
+    films = []
+    for p in parts:
+        imdb = tmdb(f"movie/{p['id']}/external_ids").get("imdb_id")
+        if imdb:
+            films.append({"type": "movie", "imdb": imdb, "tmdb": p["id"], "matched": p.get("title"),
+                          "year": p["release_date"][:4], "anime": is_anime(p)})
+    return films or None
+
+
+FORMAT_WORDS = re.compile(r"^(4K|Blu-ray|4K Ultra HD|Ultra HD|DVD|Digital|Steelbook|Limited|Collector|"
+                          r"Deluxe|Special|Standard|Library|Box|Criterion|\d+-Disc|\d+-Film)", re.I)
+
+
+def bluray_titles(page):
+    """Pull the film titles out of a blu-ray.com box-set page (two layouts are known)."""
+    titles = []
+    for line in page.splitlines():                       # 1) "Film A / Film B / Film C / 4K Ultra HD + Blu-ray"
+        line = re.sub(r"[#*_\[\]]", "", line).strip()
+        if line.count(" / ") >= 1 and "|" not in line and len(line) < 400:
+            parts = [x.strip() for x in line.split(" / ")]
+            parts = [x for x in parts if x and not FORMAT_WORDS.match(x)]
+            if len(parts) >= 2 and all(len(x) < 80 for x in parts):
+                titles = parts
+                break
+    if not titles:                                       # 2) "The films found in this set include: 'A', 'B' and 'C'."
+        m = re.search(r"films? (?:found |included )?in this (?:set|collection) (?:include|are)[^:]*:?\s*(.+?)\.(?:\s|$)",
+                      page, re.I | re.S)
+        if m:
+            raw = re.sub(r"\s+and\s+", ", ", m.group(1))
+            titles = [x.strip(" '\"“”‘’*") for x in raw.split(",") if x.strip(" '\"“”‘’*")]
+    return titles
+
+
+def bluray_set_films(name):
+    """Find the box set on blu-ray.com and look up every film listed in it."""
+    from urllib.parse import quote
+    found = reader("https://www.blu-ray.com/search/?quicksearch=1&quicksearch_country=all&section=4k"
+                   "&quicksearch_keyword=" + quote(name))
+    links = re.findall(r"\[([^\]]+)\]\((https?://(?:www|m)\.blu-ray\.com/movies/[^)\s]+/\d+/?)\)", found)
+    key = norm(name)[:25]
+    url = next((u for t, u in links if key and key in norm(t)), None)
+    if not url:
+        print("    blu-ray.com: set not found for", repr(name))
+        return None
+    page = reader(url)
+    titles = bluray_titles(page)
+    m = re.search(r"\|\s*(\d+)\s+Movies\s*\|", page)
+    count = int(m.group(1)) if m else None
+    yr = re.search(r"\|\s*(\d{4})-(\d{4})\s*\|", page)
+    years = (int(yr.group(1)), int(yr.group(2))) if yr else None
+    print("    blu-ray.com:", url, "| titles:", titles, "| says", count, "movies")
+    if not titles or (count and len(titles) != count):
+        return None
+    films = []
+    for t in titles:
+        got = search_kinds(t, None, False, ["movie"], years)
+        if not got:
+            print("    blu-ray.com title not on TMDB:", repr(t))
+            return None
+        films.append(got)
+    return films
+
+
+FULL_DATE_RE = re.compile(r"\b(January|February|March|April|May|June|July|August|September|October|"
+                          r"November|December) (\d{1,2}), (\d{4})\b")
+
+
+def bluray_extras(start, cutoff):
+    """Second source: 4K releases listed on blu-ray.com (newest + coming soon).
+    Returns (date, tagged title) pairs; popularity is checked later."""
+    out = []
+    for url in BLURAY_LISTS:
+        page = reader(url)
+        if not page:
+            print("  blu-ray.com list unavailable:", url)
+            continue
+        lines = page.splitlines()
+        n = 0
+        for i, line in enumerate(lines):
+            m = re.search(r"\[([^\]!]+?)\]\(https?://(?:www|m)\.blu-ray\.com/movies/[^)\s]*4K-Blu-ray/\d+/?\)", line)
+            if not m:
+                continue
+            title = re.sub(r"\s*4K( Blu-ray)?\s*$", "", m.group(1).strip(), flags=re.I).strip()
+            when = None
+            for nxt in lines[i:i + 8]:                     # the date follows the title
+                fd = FULL_DATE_RE.search(nxt)
+                if fd:
+                    when = dt.date(int(fd.group(3)), MONTHS[fd.group(1)[:3].lower()], int(fd.group(2)))
+                    break
+            if title and when and start <= when <= cutoff:
+                out.append((when, EXTRA_TAG + title))
+                n += 1
+        print(f"  blu-ray.com list: {n} dated 4K titles in range")
+    return dedupe(out)
+
+
+def auto_set(raw, d):
+    """Work out a box set's films: TMDB collection first, then the set's blu-ray.com page."""
+    info = box_info(raw)
+    if not info or not info[0]:
+        return None
+    base, count = info
+    films = tmdb_collection_films(base, count, d)
+    source = "TMDB collection"
+    if not films:
+        films = bluray_set_films(re.sub(r"\([^)]*\)", " ", raw).replace("4K", " ").strip())
+        source = "blu-ray.com"
+    if not films:
+        return None
+    films = order_set(films, d)
+    return {"films": films, "v": MATCH_VERSION,
+            "matched": f"(box set from {source}) " + " / ".join(f["matched"] for f in films)}
+
+
+def from_override(o):
+    """An override can be {"skip": true}, {"imdb": "tt..", "type": "movie"},
+    {"search": "Corrected Title", "year": 1988, "type": "movie"},
+    or a box set: {"films": [{"search": "Title", "year": 1984}, ...]}."""
+    if o.get("skip"):
+        return "skip"
+    if o.get("films"):
+        got = []
+        for f in o["films"]:
+            if isinstance(f, str):
+                f = {"search": f}
+            one = from_override({"type": "movie", **f})
+            if isinstance(one, dict):
+                one["matched"] = one["matched"].replace("(fix) ", "")
+                got.append(one)
+            else:
+                print("    set film not found:", f)
+        if not got:
+            return None
+        return {"films": got, "matched": "(box set)"}
+    if o.get("imdb"):
+        return {"type": o.get("type", "movie"), "imdb": o["imdb"], "matched": "(fix)"}
+    if o.get("search"):
+        kinds = None
+        if o.get("type") == "movie":
+            kinds = ["movie"]
+        elif o.get("type") == "show":
+            kinds = ["tv"]
+        found = search_kinds(o["search"], o.get("year"), o.get("type") == "show", kinds)
+        if found:
+            found["matched"] = "(fix) " + found["matched"]
+        return found
+    return None
 
 
 def find_list_id():
@@ -258,7 +602,7 @@ def main():
     print("Today:", today, "| showing releases up to:", cutoff)
 
     cache = load(CACHE_FILE, {})
-    overrides = load(OVERRIDE_FILE, {})
+    overrides = {**FIXES, **load(OVERRIDE_FILE, {})}
     found, total = [], 0
     for year, month, url in month_urls(cutoff):
         print(url)
@@ -278,31 +622,81 @@ def main():
     if total == 0:
         sys.exit("Found 0 releases - JoBlo and the proxy both failed. Send this log to Claude.")
 
+    y0, m0 = map(int, START.split("-"))
+    print("Checking blu-ray.com for popular 4K releases JoBlo missed...")
+    found += bluray_extras(dt.date(y0, m0, 1), cutoff)
+
     found = [(d, t) for d, t in found if d <= cutoff]
     found.sort(key=lambda x: -x[0].toordinal())          # NEWEST FIRST (stable within a day)
     print(len(found), "releases dated up to", cutoff)
 
-    desired, seen = [], set()
+    desired, seen, done = [], set(), set()
     for d, raw in found:
-        entry = cache.get(raw)
-        if entry is None:
+        if raw in done:            # JoBlo listed this title twice: keep the newest date
+            continue
+        done.add(raw)
+        entry = None
+        try:
             if raw in overrides:
-                entry = {**overrides[raw], "matched": "(override)"}
+                sig = json.dumps(overrides[raw], sort_keys=True)
+                old = cache.get(raw)
+                if isinstance(old, dict) and old.get("ov") == sig:
+                    entry = old                      # override already looked up before
+                else:
+                    entry = from_override(overrides[raw])
+                    if isinstance(entry, dict) and entry.get("films"):
+                        entry["films"] = order_set(entry["films"], d)
+                        entry["matched"] = "(box set) " + " / ".join(f["matched"] for f in entry["films"])
+                    if entry == "skip":
+                        print("  skipped (fix):", repr(raw))
+                        continue
+                    if not entry:
+                        print("  FIX FAILED:", repr(raw), "- check FIXES")
+                        continue
+                    entry["ov"] = sig
+                    print("  fixed:", repr(raw), "->", entry["matched"], entry.get("imdb", ""))
             else:
-                try:
-                    entry = match(raw)
-                except Exception as e:
-                    print("  TMDB error for", repr(raw), e)
-                    continue
-                if not entry:
-                    print("  UNMATCHED:", repr(raw), "(add to overrides.json)")
-                    continue
-                print("  matched:", repr(raw), "->", entry["matched"], entry["imdb"])
+                entry = cache.get(raw)
+                if raw.startswith(EXTRA_TAG):        # blu-ray.com-only title: must be popular, no box sets
+                    if not isinstance(entry, dict) or entry.get("v") != MATCH_VERSION:
+                        title = raw[len(EXTRA_TAG):]
+                        entry = None if box_info(title) else match(title)
+                        if not entry:
+                            entry = {"v": MATCH_VERSION, "unused": "no match or box set"}
+                        elif entry.get("votes", 0) < EXTRA_MIN_VOTES:
+                            entry = {"v": MATCH_VERSION, "unused": f"not popular ({entry.get('votes', 0)} votes)"}
+                        else:
+                            print("  extra from blu-ray.com:", repr(title), "->", entry["matched"], entry["imdb"])
+                        cache[raw] = entry
+                    if entry.get("unused"):
+                        continue
+                elif not isinstance(entry, dict) or entry.get("v") != MATCH_VERSION:
+                    if box_info(raw):                # a box set: never match it to a single film
+                        entry = auto_set(raw, d)
+                        if not entry:
+                            print("  BOX SET needs adding to FIXES:", repr(raw))
+                            continue
+                        print("  box set:", repr(raw), "->", entry["matched"])
+                    else:
+                        entry = match(raw)
+                        if not entry:
+                            print("  UNMATCHED:", repr(raw), "(add it to FIXES)")
+                            continue
+                        print("  matched:", repr(raw), "->", entry["matched"], entry["imdb"])
+        except Exception as e:
+            print("  TMDB error for", repr(raw), e)
+            continue
         entry["date"] = d.isoformat()
         cache[raw] = entry
-        if entry["imdb"] not in seen:
-            seen.add(entry["imdb"])
-            desired.append({"type": entry["type"], "imdb": entry["imdb"], "title": raw, "date": entry["date"]})
+        films = entry.get("films") or [entry]          # a box set adds every film in it
+        for f in films:
+            if f.get("anime"):
+                print("  skipped anime:", f.get("matched"))
+                continue
+            if f["imdb"] not in seen:
+                seen.add(f["imdb"])
+                title = raw if len(films) == 1 else f"{raw} -> {f['matched']}"
+                desired.append({"type": f["type"], "imdb": f["imdb"], "title": title, "date": entry["date"]})
     save(cache)
 
     keys = lambda L: [(e["type"], e["imdb"]) for e in L]
