@@ -11,4 +11,4 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests
-      - run: python -u page_dump.py
+      - run: python -u source_test.py
