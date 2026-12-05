@@ -68,6 +68,9 @@ SOURCE_ZERO = "__source_zero__"       # backup source -> runs in a row it gave n
 JOBLO_ALERT_DAYS = int(os.environ.get("JOBLO_ALERT_DAYS", "14"))   # alert only when JoBlo is unreadable this long
 SOURCE_ALERT_RUNS = int(os.environ.get("SOURCE_ALERT_RUNS", "3"))  # alert when a backup gives nothing this many runs
 FIRST_4K_ONLY = os.environ.get("FIRST_4K_ONLY", "1") == "1"   # Latest 4K: first-time 4K releases only, no re-issues
+NEW_EDITIONS = os.environ.get("NEW_EDITIONS", "1") != "0"   # 1: a plain new 4K release of a single film is listed
+PACKAGING_RE = re.compile(r"steel ?book|anniversary|limited|repackage|collector|edition|slip ?cover|mondo", re.I)
+PACKAGED = set()   # (date, title) of releases whose source name said Steelbook / edition before it was shortened
 REISSUE_GRACE_DAYS = int(os.environ.get("REISSUE_GRACE_DAYS", "60"))   # sources' dates may differ by this much
 VERIFIED = "__verified__"
 REPORT = {"attention": [], "notes": []}   # shown on the run's summary page
@@ -708,10 +711,13 @@ def bluray_calendar(start, cutoff):
             if not day or not (start <= day <= cutoff):
                 continue
             if re.search(r"\b4K\b", title):
+                packaged = PACKAGING_RE.search(title)          # 'Heat 4K SteelBook': the words after 4K are cut,
                 title = re.sub(r"\s*\b4K\b.*$", "", title).strip()
                 if yr.isdigit():
                     title += f" ({yr})"
                 out.append((day, BLURAY_TAG + title))
+                if packaged:                                   # so remember it was a Steelbook / edition
+                    PACKAGED.add((day.isoformat(), BLURAY_TAG + title))
                 n += 1
             elif clean(title)[2]:                             # a TV show on regular Blu-ray
                 out.append((day, BD_TAG + title.strip()))   # no year: it's the season's year, not the show's
@@ -1142,6 +1148,7 @@ def prefetch(found, cache, overrides, today):
 def main():
     today = dt.date.fromisoformat(os.environ["TODAY"]) if os.environ.get("TODAY") else dt.date.today()
     THIS_YEAR[0] = today.year
+    PACKAGED.clear()
     cutoff = today + dt.timedelta(days=LOOKAHEAD_DAYS - 1)   # 7-day window incl. today
     start = start_date(today)
     print("Today:", today, "| showing releases from", start, "up to:", cutoff)
@@ -1493,11 +1500,13 @@ def main():
             elif fd[0] >= start.isoformat():          # first 4K release is in the window: list it at that date
                 e["date"], e["title"] = fd
                 keep.append(e)
-            elif fd[0] < (dt.date.fromisoformat(e["date"]) - dt.timedelta(days=REISSUE_GRACE_DAYS)).isoformat():
+            elif fd[0] < (dt.date.fromisoformat(e["date"]) - dt.timedelta(days=REISSUE_GRACE_DAYS)).isoformat() and (
+                    not NEW_EDITIONS or " -> " in e["title"] or PACKAGING_RE.search(e["title"])
+                    or (e["date"], e["title"]) in PACKAGED):
                 reissue[e["imdb"]] = fd[0]
                 REPORT.setdefault("reissue", []).append((e["title"], fd[0]))
-            else:
-                keep.append(e)                          # dates a little apart: the same release, keep it
+            else:          # dates a little apart (the same release), or a plain new 4K release of a single film
+                keep.append(e)  # (often a new label's new scan): kept. Steelbooks and box-set repeats are left out
         desired[:] = keep
         desired.sort(key=lambda e: e["date"], reverse=True)
 

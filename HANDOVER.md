@@ -15,7 +15,7 @@ If something goes wrong, open a new Claude Code session on this repo and say: **
 
 | List | Holds |
 |---|---|
-| Latest 4K Blu-ray Releases | First-time 4K releases from the last 12 months (by calendar month), up to a week ahead (today and the next 6 days). Re-issues/Steelbooks of films already on 4K are left out; a film is listed at its **first** 4K date. TV shows and manual adds are exempt from the first-time rule. |
+| Latest 4K Blu-ray Releases | First-time 4K releases from the last 12 months (by calendar month), up to a week ahead (today and the next 6 days). A plain new 4K release of a film already on 4K (often a new label's new scan) is listed at its new date (`NEW_EDITIONS=1`, decided 5 Dec); Steelbook / limited / collector's / anniversary editions and box-set repeats of films already on 4K are left out, and the film stays at its **first** 4K date. TV shows and manual adds are exempt from the first-time rule. |
 | Latest Blu-ray Releases (No 4K) | Regular Blu-rays of titles that have **no** 4K release, from January 2026 on. Titles **stay** after 12 months (it grows, newest first) until the title comes out on 4K; then it's taken off and shows in a 4K list instead. |
 | All 4K Blu-ray Releases (2016-) | 4K releases from **before** the 12-month window, back to 2016. Never overlaps Latest 4K. On the 1st of each month the oldest month leaves Latest 4K and moves in here (only titles still listed then). Rebuilt newest-first on the first run of each month; new titles otherwise go at the bottom. Titles are never removed, except one now back in Latest 4K. |
 
@@ -63,5 +63,5 @@ A fresh simulation (starting from nothing, like the real run) on 5 Dec gave:
 
 ## Checks in place
 
-63 offline tests run before every nightly update (the lists only change if they pass). They cover the vote rules, first-time 4K, the all-time list (aging out, monthly rebuild, resuming after running out of calls, cache reset), many runs across month ends, sites being down, JoBlo retries, the Blu-ray list keeping titles until a 4K comes out, and the tools.
+64 offline tests run before every nightly update (the lists only change if they pass). They cover the vote rules, first-time 4K, the all-time list (aging out, monthly rebuild, resuming after running out of calls, cache reset), many runs across month ends, sites being down, JoBlo retries, the Blu-ray list keeping titles until a 4K comes out, and the tools.
 Python 3.13 and library versions are pinned so an upstream release can't break the nightly run.

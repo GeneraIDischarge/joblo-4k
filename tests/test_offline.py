@@ -299,6 +299,21 @@ def test_latest_4k_is_first_time_4k_releases_only(w):
     assert ("Heat (4K) (Steelbook)", "2019-05-14") in w.s.REPORT["reissue"]   # named in the simulation report
 
 
+def test_plain_new_4k_release_of_an_old_4k_film_is_listed(w):
+    w.calendar = [("Heat 4K", "1995", "2019-05-14"), ("The Thing 4K", "1982", "2021-09-07"),
+                  ("Jaws 4K", "1975", "2020-06-02"), ("Spielberg Pair 4K", "", "2026-12-04")]
+    w.joblo["2026-12"] = [(d(1), "Heat (4K) (Steelbook)"), (d(2), "The Thing (4K)"),
+                          (d(3), "Jaws - 50th Anniversary (4K)")]
+    w.fixes["fixes"] = {"[blu-ray.com 4K] Spielberg Pair 4K": {"films": ["Jaws", "Heat"]}}
+    w.tmdb_db = {"Heat": movie("ttH", year=1995), "The Thing": movie("ttT", year=1982),
+                 "Jaws": movie("ttJ", year=1975)}
+    w.run()
+    latest = w.ids("1")
+    assert "ttT" in latest                            # a plain new 4K release (new label, new scan): listed
+    assert "ttH" not in latest and "ttJ" not in latest   # Steelbook, anniversary, box set: left out
+    assert "| 2026-12-02 | The Thing (4K) |" in w.summary
+
+
 def test_uk_series_and_final_season_are_tv(w):
     w.calendar = [("Midsomer Murders: Series 25", "2025", "2026-12-02"),
                   ("Tom Clancy's Jack Ryan: The Final Season 4K", "2023", "2026-12-03")]
