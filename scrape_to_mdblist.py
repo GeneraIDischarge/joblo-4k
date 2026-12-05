@@ -30,8 +30,11 @@ HDREPORT_TAG = "[hd-report] "   # backup source 2: HD Report 4K release dates
 HDREPORT_URL = "https://hd-report.com/?p=89423"
 BD_TAG = "[blu-ray.com BD] "   # backup source 3: regular (non-4K) Blu-rays from the same calendar
 RELEASES_TAG = "[releases.com] "   # backup source 4: releases.com 4K calendar (TV series and movies)
-PMN_TAG = "[physicalmedia] "   # backup source 5: physicalmedia.news upcoming releases (4K entries)
-EXTRA_TAGS = [BLURAY_TAG, HDREPORT_TAG, RELEASES_TAG, PMN_TAG, BD_TAG]   # priority order; JoBlo always comes first
+PMN_TAG = "[physicalmedia] "   # main backup source: physicalmedia.news upcoming releases (4K entries)
+PMN_BD_TAG = "[physicalmedia BD] "   # ...and its regular (non-4K) Blu-rays
+BD_TAGS = (PMN_BD_TAG, BD_TAG)   # regular Blu-ray sources (the "no 4K" list)
+# priority order when sources disagree; JoBlo always comes first
+EXTRA_TAGS = [PMN_TAG, BLURAY_TAG, RELEASES_TAG, HDREPORT_TAG, PMN_BD_TAG, BD_TAG]
 PMN_SEEN = "__physicalmedia_seen__"   # physicalmedia.news only lists upcoming releases: remember what it listed
 # Regular Blu-rays are only added when the title has NO 4K release, and only for very popular
 # TV shows and very popular movies from this year or last year (so old catalog reissues stay out).
@@ -631,8 +634,8 @@ PMN_DATE = re.compile(r"^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*
 
 def parse_physicalmedia(page):
     """physicalmedia.news: date headings ("Dec 08, 2026"), then one line per release:
-    "Jerry Maguire 4K (30th Anniversary Edition) (1996) – Sony Pictures". Only 4K entries are kept,
-    as "Jerry Maguire (1996)" (editions, other-language titles and the label dropped)."""
+    "Jerry Maguire 4K (30th Anniversary Edition) (1996) – Sony Pictures". Kept as "Jerry Maguire (1996)"
+    (editions, other-language titles and the label dropped): 4K entries tagged PMN_TAG, regular Blu-rays PMN_BD_TAG."""
     out, day = [], None
     for tag, body in re.findall(r"<(h[1-6]|li)[^>]*>(.*?)</\1>", page, re.S | re.I):
         text = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", body))).strip()
@@ -640,14 +643,16 @@ def parse_physicalmedia(page):
             m = PMN_DATE.match(text)
             day = dt.date(int(m.group(3)), MONTH_ABBR.index(m.group(1).lower()) + 1, int(m.group(2))) if m else None
             continue
-        if not day or not re.search(r"\b4K\b", text.split(" (")[0] + " "):
+        if not day:
             continue
+        tag = PMN_TAG if re.search(r"\b4K\b", text.split(" (")[0] + " ") else PMN_BD_TAG
         name = re.sub(r"\s+[–-]\s+[^–]+$", "", text)                       # " – Label"
         years = re.findall(r"\((\d{4}(?:-\d{4})?)\)", name)
         title = re.sub(r"\s*\([^)]*\)", "", name)
         title = re.sub(r"\s*\b4K\b", "", title).strip(" :-–")
         if title:
-            out.append((day, PMN_TAG + title + (f" ({years[-1]})" if years else "")))
+            is_tv = clean(title)[2]               # a season's year is not the show's year: leave it out
+            out.append((day, tag + title + (f" ({years[-1]})" if years and not is_tv else "")))
     return out
 
 
@@ -655,7 +660,8 @@ def physicalmedia(start, cutoff):
     """Backup source 5: physicalmedia.news's upcoming releases page (4K entries)."""
     code, page = fetch(PMN_URL, BROWSER)
     got = [x for x in parse_physicalmedia(page if code == 200 else "") if start <= x[0] <= cutoff]
-    print(f"  physicalmedia.news: status {code}, {len(got)} 4K releases in range")
+    print(f"  physicalmedia.news: status {code}, {sum(1 for _, t in got if t.startswith(PMN_TAG))} 4K and "
+          f"{sum(1 for _, t in got if t.startswith(PMN_BD_TAG))} Blu-ray releases in range")
     return got
 
 
@@ -767,6 +773,10 @@ def is_extra(raw):
     return any(raw.startswith(t) for t in EXTRA_TAGS)
 
 
+def is_bd(raw):
+    return raw.startswith(BD_TAGS)
+
+
 def has_4k(film):
     """True if TMDB's disc release notes show a 4K / UHD release of this movie anywhere."""
     try:
@@ -787,7 +797,7 @@ def recheck(entry, today):
 def min_votes(raw, entry, day=None):
     """How many TMDB votes a backup-source title needs before it is added. A 4K release in a month JoBlo
     couldn't be read needs fewer, so the backups stand in for JoBlo's full list. Without a day: the lowest bar."""
-    if raw.startswith(BD_TAG):
+    if is_bd(raw):
         return BD_SHOW_MIN_VOTES if entry.get("type") == "show" else BD_MOVIE_MIN_VOTES
     if day is None:
         return min(EXTRA_MIN_VOTES, EXTRA_NO_JOBLO_MIN_VOTES)
@@ -953,7 +963,7 @@ def prefetch(found, cache, overrides, today):
         if isinstance(e, dict) and e.get("v") == MATCH_VERSION and not recheck(e, today):
             continue
         title = extra_title(raw) if is_extra(raw) else raw
-        if raw.startswith(BD_TAG) and box_info(title):
+        if is_bd(raw) and box_info(title):
             continue
         todo.append((d, title))
     if TMDB_WORKERS <= 1 or len(todo) < 2:
@@ -1023,14 +1033,14 @@ def main():
                                    " and nothing was saved for those months yet.")
     if total == 0:
         print("JoBlo gave nothing this time - carrying on with the backup sources.")
-        REPORT["attention"].append("JoBlo couldn't be read at all, so only the backup sources (blu-ray.com, HD Report, releases.com, physicalmedia.news) were used "
+        REPORT["attention"].append("JoBlo couldn't be read at all, so only the backup sources (physicalmedia.news, blu-ray.com, releases.com, HD Report) were used "
                                    "(popular titles only). JoBlo-only titles will come back when JoBlo can be read.")
 
-    print("Checking blu-ray.com, HD Report, releases.com and physicalmedia.news for popular releases JoBlo missed (4K, plus shows and big movies on regular Blu-ray)...")
-    for name, fn, tags in (("blu-ray.com", lambda: bluray_calendar(start, cutoff, today.year), (BLURAY_TAG, BD_TAG)),
-                           ("hd-report", lambda: hdreport(start, cutoff), (HDREPORT_TAG,)),
+    print("Checking physicalmedia.news, blu-ray.com, releases.com and HD Report for popular releases JoBlo missed (4K, plus shows and big movies on regular Blu-ray)...")
+    for name, fn, tags in (("physicalmedia.news", lambda: physicalmedia(start, cutoff), (PMN_TAG, PMN_BD_TAG)),
+                           ("blu-ray.com", lambda: bluray_calendar(start, cutoff, today.year), (BLURAY_TAG, BD_TAG)),
                            ("releases.com", lambda: releases_calendar(start, cutoff), (RELEASES_TAG,)),
-                           ("physicalmedia.news", lambda: physicalmedia(start, cutoff), (PMN_TAG,))):
+                           ("hd-report", lambda: hdreport(start, cutoff), (HDREPORT_TAG,))):
         try:
             got = fn()
         except Exception as e:
@@ -1104,7 +1114,7 @@ def main():
                         title = extra_title(raw)
                         is_set = bool(box_info(title))
                         if is_set:                   # a box set: its films, newest 4K first, popular ones only
-                            entry = None if raw.startswith(BD_TAG) else auto_set(title, d)
+                            entry = None if is_bd(raw) else auto_set(title, d)
                             if entry and not entry.get("films"):
                                 is_set = False       # "The Complete Collection" of a TV show: it's the show itself
                             elif entry:
@@ -1114,7 +1124,7 @@ def main():
                             entry = match(title)
                         if is_set and not entry:
                             entry = {"v": MATCH_VERSION, "checked": today.isoformat(),
-                                     "unused": "box set on regular Blu-ray" if raw.startswith(BD_TAG)
+                                     "unused": "box set on regular Blu-ray" if is_bd(raw)
                                      else "box set whose films couldn't be worked out"}
                         elif is_set and not entry["films"]:
                             entry = {"v": MATCH_VERSION, "unused": "box set with no popular films", "checked": today.isoformat()}
@@ -1128,10 +1138,10 @@ def main():
                         elif entry.get("votes", 0) < min_votes(raw, entry):
                             entry = {"v": MATCH_VERSION, "unused": f"not popular ({entry.get('votes', 0)} votes)",
                                      "checked": today.isoformat()}
-                        elif (raw.startswith(BD_TAG) and entry["type"] == "movie"
+                        elif (is_bd(raw) and entry["type"] == "movie"
                               and int(entry.get("year") or 0) < today.year - 1):
                             entry = {"v": MATCH_VERSION, "unused": "older movie on regular Blu-ray"}
-                        elif raw.startswith(BD_TAG) and entry["type"] == "movie" and has_4k(entry):
+                        elif is_bd(raw) and entry["type"] == "movie" and has_4k(entry):
                             entry = {"v": MATCH_VERSION, "unused": "already has a 4K release"}
                         else:
                             print("  extra from", raw.split("]")[0][1:] + ":", repr(title), "->", entry["matched"], entry["imdb"])
@@ -1209,7 +1219,7 @@ def main():
                 print("  already listed in 4K, ignoring copy from", raw.split("]")[0][1:] + ":", f.get("matched"))
             elif (f.get("votes") or 0) < min_votes(raw, f, entry["date"]):     # JoBlo has this month: the full bar
                 low[raw] = f["imdb"]
-            elif raw.startswith(BD_TAG):               # regular Blu-ray, no 4K: separate list
+            elif is_bd(raw):               # regular Blu-ray, no 4K: separate list
                 if f["imdb"] not in seen_bd:
                     seen_bd.add(f["imdb"])
                     desired_bd.append({"type": f["type"], "imdb": f["imdb"], "title": title, "date": entry["date"]})

@@ -16,8 +16,8 @@ It runs on its own every day using GitHub Actions. Nothing needs to be changed f
 | What | List | Where it comes from | Rule |
 |---|---|---|---|
 | 4K Blu-ray releases | 4K | **JoBlo** 4K Blu-ray release pages (main source) | Everything JoBlo lists |
-| 4K releases JoBlo missed | 4K | blu-ray.com release calendar, HD Report 4K release dates, releases.com 4K calendar (exact days only), physicalmedia.news upcoming releases (it only shows upcoming dates, so each run remembers what it listed) | English-language only. Popular titles (1,000+ TMDB votes); in a month JoBlo couldn't be read, 300+ votes, so the backups stand in for JoBlo's fuller list |
-| Regular Blu-rays with **no 4K** | Blu-ray (No 4K) | blu-ray.com release calendar | English-language only. Only popular TV shows (3,000+ votes), and popular movies from this year or last year (3,000+ votes) |
+| 4K releases JoBlo missed | 4K | In this order: **physicalmedia.news** (main backup; it only shows upcoming releases, so each run remembers what it listed), blu-ray.com release calendar, releases.com 4K calendar (exact days only), HD Report 4K release dates | English-language only. Popular titles (1,000+ TMDB votes); in a month JoBlo couldn't be read, 300+ votes, so the backups stand in for JoBlo's fuller list |
+| Regular Blu-rays with **no 4K** | Blu-ray (No 4K) | physicalmedia.news, then the blu-ray.com release calendar | English-language only. Only popular TV shows (3,000+ votes), and popular movies from this year or last year (3,000+ votes) |
 | Your own additions | 4K | `manual_adds` in `fixes.json` | Always added |
 
 - **Time window:** the last 12 months, up to 10 days ahead of today. It rolls forward by itself, so the oldest month drops off when a new month starts.
@@ -25,12 +25,12 @@ It runs on its own every day using GitHub Actions. Nothing needs to be changed f
 - **Box sets** (trilogies, collections and so on) are split into the individual films, newest 4K release first. This works for box sets from every source; from the backup sources only the set's popular films are added.
 - **TV seasons** are added as the show.
 - **Anime is skipped.**
-- **Nothing is added twice.** If a title comes from more than one source, JoBlo wins, then the 4K backup sources. A title with a 4K release never goes in the Blu-ray list.
+- **Nothing is added twice.** If a title comes from more than one source, JoBlo wins, then physicalmedia.news, blu-ray.com, releases.com and HD Report, in that order. A title with a 4K release never goes in the Blu-ray list.
 
 ## How it works
 
 1. Reads JoBlo's 4K Blu-ray release pages for each month in the window. JoBlo blocks GitHub's servers directly, so it reads JoBlo through a reader service. JoBlo lets some of those requests through and shows a security check to others, so a refused month gets one more try a few seconds later. Every month is always tried; a month JoBlo still refuses is covered by the backup sources (and by that month's JoBlo titles saved from an earlier run).
-2. Checks blu-ray.com, HD Report, releases.com and physicalmedia.news for popular releases JoBlo missed. JoBlo always stays the main source. releases.com titles listed with only a year, a quarter or "Estimated" are left out. If HD Report starts a new release-dates page (for example for a new year), the script finds it through the site's search.
+2. Checks physicalmedia.news, blu-ray.com, releases.com and HD Report for popular releases JoBlo missed. JoBlo always stays the main source. releases.com titles listed with only a year, a quarter or "Estimated" are left out. If HD Report starts a new release-dates page (for example for a new year), the script finds it through the site's search.
 3. Matches every title to TMDB to get its IMDb ID. A one-word typo is fixed automatically: it only accepts an almost identical title with the same sequel number, from within a year of the given year if one is known. Anything else is corrected in `fixes.json`.
 4. Updates the MDBList lists, but only if something changed. A day with nothing new uses **no** MDBList API calls. Once a week it also checks the real lists on MDBList (about 2 calls each) and rebuilds one if it was emptied or edited by hand.
 5. Writes a short report on the run's page on GitHub (see below).

@@ -465,6 +465,7 @@ PMN_PAGE = """<h2>December 2026 4K &amp; Blu-ray Releases</h2><h3>Dec 08, 2026</
 <li>Bullitt (Limited Edition) (1968) – Arrow</li>
 <li>The Host 4K (괴물) (2006) – Magnolia Pictures</li>
 <li><a href="https://physicalmedia.news/news/x/">The Big Combo (4K Restoration | Standard Edition)</a> (1949) – Ignite Films</li>
+<li>Euphoria: The Complete Third Season (2026) – HBO</li>
 </ul><h3>Dec 15, 2026</h3><ul><li>Avatar: Fire and Ash 4K (Collector&#8217;s Edition) (2025) – Disney / Buena Vista</li></ul>
 <h3>About Physical Media News</h3><ul><li>News</li></ul>"""
 
@@ -472,8 +473,20 @@ PMN_PAGE = """<h2>December 2026 4K &amp; Blu-ray Releases</h2><h3>Dec 08, 2026</
 def test_physicalmedia_parser_keeps_4k_entries_only(w):
     import scrape_to_mdblist as s
     assert s.parse_physicalmedia(PMN_PAGE) == [
-        (d(8), "[physicalmedia] Jerry Maguire (1996)"), (d(8), "[physicalmedia] The Host (2006)"),
+        (d(8), "[physicalmedia] Jerry Maguire (1996)"), (d(8), "[physicalmedia BD] Bullitt (1968)"),
+        (d(8), "[physicalmedia] The Host (2006)"), (d(8), "[physicalmedia BD] The Big Combo (1949)"),
+        (d(8), "[physicalmedia BD] Euphoria: The Complete Third Season"),
         (d(15), "[physicalmedia] Avatar: Fire and Ash (2025)")]
+
+
+def test_physicalmedia_is_the_main_backup_and_feeds_the_bluray_list(w):
+    w.pmn = PMN_PAGE
+    w.calendar = [("Jerry Maguire 4K", "1996", "2026-12-09")]          # blu-ray.com says a day later
+    w.tmdb_db = {"Jerry Maguire": movie("ttJ"), "Avatar: Fire and Ash": movie("ttA"), "Bullitt": movie("ttB", year=1968),
+                 "Euphoria": show("ttE", votes=9000)}
+    w.run(today="2026-12-07")
+    assert w.ids("2") == ["ttE"]                                       # the show's Blu-ray; old Bullitt isn't
+    assert "2026-12-08 — [physicalmedia] Jerry Maguire (1996)" in w.summary   # physicalmedia.news wins
 
 
 def test_physicalmedia_titles_are_remembered_after_they_leave_its_upcoming_page(w):
