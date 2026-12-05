@@ -57,7 +57,7 @@ class World:
             hit = self.tmdb_db.get(q)
             if not hit or (hit["kind"] == "tv") != (kind == "tv"):
                 return {"results": []}
-            if getattr(self, "strict_years", False) and k.get("year") and int(k["year"]) != hit["year"]:
+            if getattr(self, "strict_years", False) and k.get("primary_release_year") and int(k["primary_release_year"]) != hit["year"]:
                 return {"results": []}          # like TMDB: a search with a year only finds films of that year
             r = {"id": hit["imdb"], "vote_count": hit["votes"], "original_language": hit.get("lang", "en"),
                  "genre_ids": [16] if hit.get("anime") else [],
@@ -438,6 +438,17 @@ def test_all_time_list_adds_older_4k_from_bluray_com_and_never_removes(w):
     w.run(today="2027-12-20")                          # a year on: Alien left the 12-month window...
     assert "tt1" not in w.ids("1")
     assert set(w.ids("3")) >= {"tt1", "tt2", "tt3"}    # ...but the all-time list keeps it
+
+
+def test_all_time_list_older_box_sets_use_tmdb_only_never_set_pages(w):
+    w.calendar = [("Obscure Films 5-Movie Collection 4K", "", "2019-05-14"),   # an old set TMDB doesn't know
+                  ("Heat", "1995", "2026-12-04")]
+    w.tmdb_db = {"Heat": movie("ttH", year=1995)}
+    asked = []
+    w.run_hook = lambda s: w.mp.setattr(s, "fetch", lambda u, h=None, timeout=60: asked.append(u) or w._fetch(u, h, timeout))
+    w.run()
+    assert not any("quicksearch" in u for u in asked)        # no slow blu-ray.com set-page reads for old sets
+    assert "ttH" in w.ids("2")
 
 
 def test_all_time_list_missing_is_only_looked_for_weekly(w):

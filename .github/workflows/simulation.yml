@@ -24,7 +24,9 @@ jobs:
         with:
           path: sim-lookups.json
           key: sim-lookups-${{ hashFiles('scrape_to_mdblist.py', 'fixes.json') }}-${{ github.run_id }}
-          restore-keys: sim-lookups-${{ hashFiles('scrape_to_mdblist.py', 'fixes.json') }}-
+          restore-keys: |
+            sim-lookups-${{ hashFiles('scrape_to_mdblist.py', 'fixes.json') }}-
+            sim-lookups-
       - name: Run the simulation (MDBList is never contacted, nothing is saved)
         run: python -u simulate.py
         env:

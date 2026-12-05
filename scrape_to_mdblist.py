@@ -276,7 +276,7 @@ def tmdb_fetch(path, **params):
         return r.json()
 
 
-MATCH_VERSION = 10
+MATCH_VERSION = 11
 
 
 def norm(t):
@@ -299,6 +299,7 @@ def is_anime(r):
         r.get("original_language") == "ja" or "JP" in (r.get("origin_country") or []))
 
 
+ARCHIVE_PASS = [False]                                # True while the all-time list's older titles are checked
 YEAR_SLACK = int(os.environ.get("YEAR_SLACK", "2"))   # a known film year may be off by this much, no more
 
 
@@ -306,17 +307,17 @@ def search_kinds(q, year, is_tv, kinds=None, years=None):
     for kind in (kinds or (["tv", "movie"] if is_tv else ["movie", "tv"])):
         params = {"query": q}
         if year:
-            params["year" if kind == "movie" else "first_air_date_year"] = year
+            params["primary_release_year" if kind == "movie" else "first_air_date_year"] = year   # the film's own year, not re-releases
         res = tmdb(f"search/{kind}", **params).get("results", [])
         if not res and year:
-            params.pop("year", None)
+            params.pop("primary_release_year", None)
             params.pop("first_air_date_year", None)
             res = tmdb(f"search/{kind}", **params).get("results", [])
         if years and res:                    # box-set films: keep results inside the set's year range
             inside = [r for r in res if (r.get("release_date") or r.get("first_air_date") or "0")[:4].isdigit()
                       and years[0] <= int((r.get("release_date") or r.get("first_air_date"))[:4]) <= years[1]]
             res = inside or res
-        if res and year and kind == "movie" and "year" not in params:
+        if res and year and kind == "movie" and "primary_release_year" not in params:
             def near(r):
                 w = (r.get("release_date") or "")[:4]
                 return w.isdigit() and abs(int(w) - year) <= YEAR_SLACK
@@ -396,7 +397,7 @@ def fuzzy_match(q, year, is_tv):
 
 
 SET_RE = re.compile(r"\b(\d+)[- ](?:film|movie)s?\b|\bk?collection\b|\btrilogy\b|\btriple feature\b"
-                    r"|\bdouble feature\b|\b(?:I|1) ?& ?(?:II|2)\b|\bbox ?set\b|\btetralogy\b|\bquadrilogy\b", re.I)
+                    r"|\bdouble feature\b|\b(?:I|1) ?& ?(?:II|2)\b|\bbox ?set\b|\btetralogy\b|\bquadrilogy\b|\bcomplete legacy\b", re.I)
 
 
 def slash_parts(raw):
@@ -926,7 +927,7 @@ def auto_set(raw, d):
     if not films:
         films = tmdb_collection_films(base, count, d)
         source = "TMDB collection"
-    if not films:
+    if not films and not ARCHIVE_PASS[0]:     # older sets (all-time list): TMDB only, their films are in the memory anyway
         films = bluray_set_films(re.sub(r"\([^)]*\)", " ", raw).replace("4K", " ").strip())
         source = "blu-ray.com"
     if not films and not count and re.search(r"complete (collection|series)", raw, re.I):
@@ -1079,6 +1080,10 @@ def prefetch(found, cache, overrides, today):
         d, title = item
         try:
             info = box_info(title)
+            parts = slash_parts(title)
+            if parts and not SET_RE.search(title):
+                for x in parts:
+                    search_kinds(x, None, False, ["movie"])
             if info:
                 if info[0]:
                     order_set(tmdb_collection_films(info[0], info[1], d) or [], d)
@@ -1354,6 +1359,7 @@ def main():
             prefetch(older, cache, overrides, today)
         archive_wanted = list(desired)
         seen_arch = {e["imdb"] for e in desired}
+        ARCHIVE_PASS[0] = True
         for dd, raw in older:
             entry = resolve(dd, raw)
             if not entry:
@@ -1366,6 +1372,7 @@ def main():
                 seen_arch.add(f["imdb"])
                 archive_wanted.append({"type": f["type"], "imdb": f["imdb"], "date": entry["date"],
                                        "title": raw if len(films) == 1 else f"{raw} -> {f['matched']}"})
+        ARCHIVE_PASS[0] = False
         failed = errors["tmdb"] - errs
         errors["tmdb"] = errs                          # older titles never hold back the 12-month lists
         REPORT.clear()
