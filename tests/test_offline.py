@@ -682,6 +682,33 @@ def test_all_time_list_missing_is_only_looked_for_weekly(w):
     assert w.calls == 0
 
 
+def test_typo_fix_never_swaps_in_a_different_word(w):
+    w.joblo["2026-12"] = [(d(2), "Consenting Adultery (2006)"), (d(3), "Raider on the Rain (4K)")]
+    w.tmdb_db = {"Adultery": {**movie("ttCA", year=2007), "title": "Consenting Adults"},
+                 "Consenting": {**movie("ttCA", year=2007), "title": "Consenting Adults"},
+                 "Raider the Rain": {**movie("ttRR", year=1970), "title": "Rider on the Rain"},
+                 "on the Rain": {**movie("ttRR", year=1970), "title": "Rider on the Rain"}}
+    w.run()
+    assert "ttCA" not in w.ids("1")       # 'Adultery' is a different word, not a slip of 'Adults'
+    assert "ttRR" in w.ids("1")           # 'Raider' -> 'Rider' is a slip
+
+
+def test_3d_edition_is_found_but_a_3d_title_keeps_its_name(w):
+    w.calendar = [("The LEGO Movie 3D", "2014", "2026-11-10"), ("Step Up 3D 4K", "2010", "2026-11-12")]
+    w.tmdb_db = {"The LEGO Movie": movie("ttLM", year=2014), "Step Up 3D": movie("ttSU3", year=2010),
+                 "Step Up": movie("ttSU1", year=2006)}
+    w.run()
+    assert "ttSU3" in w.ids("1") and "ttSU1" not in w.ids("1")     # 'Step Up 3D' is the film's real name
+    assert w.ids("2") == ["ttLM"]                                    # 'The LEGO Movie 3D' is The LEGO Movie
+
+
+def test_anthology_is_a_box_set(w):
+    w.joblo["2026-12"] = [(d(2), "Mad Max Anthology (4K)")]
+    w.collections = {"Mad Max": [("Mad Max", "1979-04-12", "ttM1", 5000), ("Mad Max 2", "1981-12-24", "ttM2", 5000)]}
+    w.run()
+    assert set(w.ids("1")) == {"ttM1", "ttM2"}
+
+
 def test_typo_is_fixed_but_sequel_numbers_must_match(w):
     w.joblo["2026-12"] = [(d(2), "Memoris of a Geisha (4K)"), (d(3), "Toy Stroy 3 (4K)")]
     w.tmdb_db = {"of a Geisha": {**movie("ttG"), "title": "Memoirs of a Geisha"},

@@ -375,6 +375,9 @@ def match(raw):
     if full != q:                    # 'Mission: Impossible - Fallout' is a title, not 'Mission: Impossible' + extras
         found = search_kinds(full, year, is_tv)
     found = found or search_kinds(q, year, is_tv)
+    if not found and re.search(r"\s3-?D$", q, re.I):       # a 3D edition: 'The LEGO Movie 3D' (but 'Step Up 3D' is a title,
+        q = re.sub(r"\s3-?D$", "", q, flags=re.I)          # so the full name is always tried first)
+        found = search_kinds(q, year, is_tv)
     if not found and ":" in q:
         found = search_kinds(q.split(":")[0].strip(), year, is_tv)
     if not found:
@@ -401,9 +404,26 @@ def numbers(title):
     return out
 
 
+def typo_of(q, name):
+    """True if `name` is `q` with a small slip: the same apart from at most 2 letters ('Raider' -> 'Rider',
+    'Memoris' -> 'Memoirs', 'Southpark' -> 'South Park'), or with one word more or less ('Faces of Death Part III',
+    'The Sugar Cookies'). A different real word is not a slip: 'Consenting Adultery' is not 'Consenting Adults'."""
+    a, b = norm(q), norm(name)
+    if a == b:
+        return True
+    wa = [w for w in (norm(x) for x in q.split()) if w]
+    wb = [w for w in (norm(x) for x in name.split()) if w]
+    for x, y in ((wa, wb), (wb, wa)):
+        if len(x) == len(y) + 1 and any(x[:i] + x[i + 1:] == y for i in range(len(x))):
+            return True
+    changed = sum(max(i2 - i1, j2 - j1) for tag, i1, i2, j1, j2 in SequenceMatcher(None, a, b).get_opcodes()
+                  if tag != "equal")
+    return changed <= 2
+
+
 def fuzzy_match(q, year, is_tv):
     """For a misspelt title: search again leaving out one word at a time, then accept a result only if
-    its title is almost the same as the searched one (and, if a year is known, from within a year of it)."""
+    its title is the searched one with a small slip (typo_of) and, if a year is known, from within a year of it."""
     words = q.split()
     variants = [" ".join(words[:i] + words[i + 1:]) for i, w in enumerate(words) if len(w) >= 3 and len(words) > 1]
     variants = [v for v in variants if len(norm(v)) >= 4][:5]
@@ -415,7 +435,7 @@ def fuzzy_match(q, year, is_tv):
             if year and (not when.isdigit() or abs(int(when) - year) > 1):
                 continue
             names = [n for n in (r.get("title"), r.get("original_title"), r.get("name"), r.get("original_name")) if n]
-            names = [n for n in names if numbers(n) == numbers(q)]      # never swap a sequel for another one
+            names = [n for n in names if numbers(n) == numbers(q) and typo_of(q, n)]   # never swap a sequel or a word
             score = max((SequenceMatcher(None, norm(q), norm(n)).ratio() for n in names), default=0)
             if score > best_score:
                 best, best_score = r, score
@@ -428,7 +448,7 @@ def fuzzy_match(q, year, is_tv):
 
 
 SET_RE = re.compile(r"\b(\d+)[- ](?:film|movie)s?\b|\bk?collection\b|\btrilogy\b|\btriple feature\b"
-                    r"|\bdouble feature\b|\b(?:I|1) ?& ?(?:II|2)\b|\bbox ?set\b|\btetralogy\b|\bquadrilogy\b|\bcomplete legacy\b", re.I)
+                    r"|\bdouble feature\b|\b(?:I|1) ?& ?(?:II|2)\b|\bbox ?set\b|\btetralogy\b|\bquadrilogy\b|\bcomplete legacy\b|\banthology\b(?!\s+[a-z])", re.I)
 
 
 def slash_parts(raw):
