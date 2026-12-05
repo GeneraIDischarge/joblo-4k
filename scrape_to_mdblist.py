@@ -17,6 +17,16 @@ BLURAY_LISTS = [   # blu-ray.com 4K lists used as a second source (newest releas
     "https://www.blu-ray.com/movies/movies.php?show=comingsoon&ultrahd=1",
 ]
 EXTRA_TAG = "[blu-ray.com] "
+RELEASES_URL = "https://www.releases.com/calendar/tv-series_movies_4k-blu-ray"   # third source
+RELEASES_TAG = "[releases.com] "
+HDD_URL = "https://ultrahd.highdefdigest.com/releasedates.html"                 # fourth source
+HDD_TAG = "[highdefdigest] "
+TMDB_TAG = "[tmdb] "                                                            # fifth source
+EXTRA_TAGS = [EXTRA_TAG, RELEASES_TAG, HDD_TAG, TMDB_TAG]                       # priority order
+# Releases you add yourself: ("YYYY-MM-DD", "Title (year)"). Treated exactly like a JoBlo listing.
+MANUAL_ADDS = [
+    ("2026-12-08", "Jerry Maguire (1996)"),
+]
 
 CACHE_FILE, OVERRIDE_FILE = "cache.json", "overrides.json"
 SYNCED = "__synced__"
@@ -273,8 +283,10 @@ def clean(raw):
     if m:
         year = int(m.group(1))
     t = re.sub(r"\([^)]*\)", " ", raw)
-    is_tv = bool(re.search(r"complete (series|\w+ season)|season", t, re.I))
+    num = r"(?:\d+|One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten)"
+    is_tv = bool(re.search(r"complete (series|\w+ season)|\bseasons?\s+" + num + r"\b|tv series", t, re.I))
     t = re.sub(r"[:\-–]?\s*(The )?Complete (Series|\w+ Season).*$", "", t, flags=re.I)
+    t = re.sub(r"\s*[:\-–,]?\s*Seasons?\s+" + num + r"(?:\s*(?:-|&|and|to)\s*" + num + r")?\b.*$", "", t, flags=re.I)
     if " - " in t:
         t = t.split(" - ")[0]
     t = re.sub(r"\b\d+(st|nd|rd|th)\s+Anniversary\b.*$", "", t, flags=re.I)
@@ -291,7 +303,7 @@ def tmdb(path, **params):
     return r.json()
 
 
-MATCH_VERSION = 4
+MATCH_VERSION = 5
 
 
 def norm(t):
@@ -487,8 +499,16 @@ def bluray_set_films(name):
     return films
 
 
-FULL_DATE_RE = re.compile(r"\b(January|February|March|April|May|June|July|August|September|October|"
-                          r"November|December) (\d{1,2}), (\d{4})\b")
+FULL_DATE_RE = re.compile(r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? (\d{1,2}),? (\d{4})\b")
+
+
+def date_heading(line):
+    """True when a line is only a date (e.g. '### Tuesday, December 8, 2026'), not a title's details."""
+    if not FULL_DATE_RE.search(line):
+        return False
+    rest = FULL_DATE_RE.sub("", line)
+    rest = re.sub(r"(monday|tuesday|wednesday|thursday|friday|saturday|sunday|release[sd]?|on)", "", rest, flags=re.I)
+    return not re.search(r"[A-Za-z0-9]", rest)
 
 
 def bluray_extras(start, cutoff):
@@ -501,23 +521,173 @@ def bluray_extras(start, cutoff):
             print("  blu-ray.com list unavailable:", url)
             continue
         lines = page.splitlines()
-        n = 0
+        n, heading = 0, None
+        link_re = re.compile(r"\[([^\]!]+?)\]\(https?://(?:www|m)\.blu-ray\.com/movies/[^)\s]*4K-Blu-ray/\d+/?\)")
         for i, line in enumerate(lines):
-            m = re.search(r"\[([^\]!]+?)\]\(https?://(?:www|m)\.blu-ray\.com/movies/[^)\s]*4K-Blu-ray/\d+/?\)", line)
+            m = link_re.search(line)
             if not m:
+                fd = FULL_DATE_RE.search(line)             # a date on its own line = heading for titles below
+                if date_heading(line):
+                    heading = dt.date(int(fd.group(3)), MONTHS[fd.group(1)[:3].lower()], int(fd.group(2)))
                 continue
-            title = re.sub(r"\s*4K( Blu-ray)?\s*$", "", m.group(1).strip(), flags=re.I).strip()
+            title = re.sub(r"\s*4K\b.*$", "", m.group(1).strip(), flags=re.I).strip()
             when = None
-            for nxt in lines[i:i + 8]:                     # the date follows the title
+            for nxt in [line[m.end():]] + lines[i + 1:i + 6]:   # a date right after the title
+                if link_re.search(nxt) or date_heading(nxt):
+                    break                                  # next title or next date heading: no date of its own
                 fd = FULL_DATE_RE.search(nxt)
                 if fd:
                     when = dt.date(int(fd.group(3)), MONTHS[fd.group(1)[:3].lower()], int(fd.group(2)))
                     break
+            when = when or heading
             if title and when and start <= when <= cutoff:
                 out.append((when, EXTRA_TAG + title))
                 n += 1
         print(f"  blu-ray.com list: {n} dated 4K titles in range")
+        if n == 0:                                         # show what the page looked like
+            links = [l.strip()[:140] for l in lines if "blu-ray.com/movies/" in l]
+            dates = [l.strip()[:80] for l in lines if FULL_DATE_RE.search(l)]
+            print(f"    (page length {len(page)}, {len(links)} film links, {len(dates)} date lines)")
+            for l in (links[:4] + dates[:4]):
+                print("    |", l)
     return dedupe(out)
+
+
+ORD_DAY_RE = re.compile(r"^(\d{1,2})(st|nd|rd|th)$")
+# Anything that means "no exact day yet": these releases are never added.
+UNSURE_RE = re.compile(r"^(estimated|anticipated|expected|tba|tbc|tbd|coming soon|this (year|month|quarter)"
+                       r"|next (year|month|quarter)|q[1-4]|\d{4}|(q[1-4]|h[12]|early|mid|late)\b.*\d{4}"
+                       r"|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d{4})\b", re.I)
+
+
+def releases_page(url):
+    lines = [re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", l).strip(" #*-\t") for l in reader(url).splitlines()]
+    return [l for l in lines if l]
+
+
+def releases_parse(lines, y, m):
+    """Each release is: title / '4K Blu-ray' / score / then either its day ('15th') or an
+    unsure marker ('2026', 'Q4', 'Estimated'). The calendar layout instead puts a day heading
+    (written twice, '3rd 3rd') above that day's releases. Only releases with an exact day count."""
+    out, day = [], None
+    for i, line in enumerate(lines):
+        low = line.lower()
+        if ORD_DAY_RE.match(line) and i + 1 < len(lines) and lines[i + 1] == line:
+            day = int(ORD_DAY_RE.match(line).group(1))       # calendar day heading
+            continue
+        if UNSURE_RE.match(line) and not (i + 1 < len(lines) and lines[i + 1].lower() == "4k blu-ray"):
+            if not (i >= 1 and lines[i - 1].isdigit()):      # a section like "Estimated Q4": no exact day below
+                day = None
+            continue
+        if low == "4k blu-ray" or line.isdigit() or i + 1 >= len(lines) or lines[i + 1].lower() != "4k blu-ray":
+            continue
+        j = i + 2                                            # skip the score after "4K Blu-ray"
+        while j < len(lines) and lines[j].isdigit():
+            j += 1
+        after = lines[j] if j < len(lines) else ""
+        nxt = lines[j + 1] if j + 1 < len(lines) else ""
+        if after.lower().startswith(("released", "out now")) or after.endswith("ago"):
+            after = nxt
+        heading = nxt == after                               # doubled line = next section's heading
+        when_day = None
+        if ORD_DAY_RE.match(after) and not heading:          # day written right after this release
+            when_day = int(ORD_DAY_RE.match(after).group(1))
+        elif UNSURE_RE.match(after) and not heading:         # '2026' / 'Q4' / 'Estimated': no exact day
+            continue
+        elif day:                                            # under a calendar day heading
+            when_day = day
+        if not when_day:
+            continue
+        try:
+            out.append((dt.date(y, m, when_day), line))
+        except ValueError:
+            pass
+    return out
+
+
+def releases_extras(start, cutoff):
+    """Third source: releases.com 4K Blu-ray (TV series + movies), one month at a time.
+    Releases with no exact day yet (TBA, 'Estimated', just a year or quarter) are left out."""
+    out = []
+    y, m = start.year, start.month
+    while (y, m) <= (cutoff.year, cutoff.month):
+        mon = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"][m - 1]
+        got = []
+        for kind in ("calendar", "hot"):
+            lines = releases_page(f"https://www.releases.com/{kind}/tv-series_movies_4k-blu-ray/{y}-{mon}")
+            items = [(d, t) for d, t in releases_parse(lines, y, m) if start <= d <= cutoff]
+            print(f"  releases.com {kind} {y}-{mon}: {len(items)} titles with an exact day")
+            if not items and lines:
+                print("    sample:", " | ".join(lines[:14])[:300])
+            got += items
+            time.sleep(1)
+        out += [(d, RELEASES_TAG + t) for d, t in got]
+        m += 1
+        if m > 12:
+            m, y = 1, y + 1
+    return dedupe(out)
+
+
+HDD_DAY_RE = re.compile(r"^(January|February|March|April|May|June|July|August|September|October|November|December)"
+                        r" (\d{1,2})(?:st|nd|rd|th)?,? (\d{4})$", re.I)
+
+
+def hdd_extras(start, cutoff):
+    """Fourth source: High-Def Digest 4K release dates. A heading like 'December 8th, 2026'
+    is followed by that day's releases ('Jerry Maguire - 30th Anniversary 4K Ultra HD Blu-ray')."""
+    out, day = [], None
+    lines = [re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", l).strip(" #*-\t") for l in reader(HDD_URL).splitlines()]
+    for line in lines:
+        if not line or line.startswith("!"):
+            continue
+        h = HDD_DAY_RE.match(line.rstrip(":"))
+        if h:
+            day = dt.date(int(h.group(3)), MONTHS[h.group(1)[:3].lower()], int(h.group(2)))
+            continue
+        if day and re.search(r"4K Ultra HD", line, re.I) and len(line) < 150:
+            title = re.split(r"\s+-\s+|\s+4K Ultra HD", line)[0].strip()
+            if title and start <= day <= cutoff:
+                out.append((day, HDD_TAG + title))
+        elif day and len(line) > 150:                      # long text = end of the date list
+            day = None
+    print(f"  highdefdigest: {len(out)} dated 4K titles in range")
+    return dedupe(out)
+
+
+def tmdb_extras(start, cutoff):
+    """Fifth source: popular films whose TMDB release dates include a physical 4K/UHD
+    release with an exact day inside the window."""
+    out = []
+    page, pages = 1, 1
+    while page <= min(pages, 10):
+        data = tmdb("discover/movie", with_release_type=5, sort_by="popularity.desc", page=page,
+                    **{"release_date.gte": start.isoformat(), "release_date.lte": cutoff.isoformat(),
+                       "vote_count.gte": EXTRA_MIN_VOTES})
+        pages = data.get("total_pages", 1)
+        for r in data.get("results", []):
+            try:
+                rel = tmdb(f"movie/{r['id']}/release_dates").get("results", [])
+            except Exception:
+                continue
+            for country in rel:
+                for x in country.get("release_dates", []):
+                    day = (x.get("release_date") or "")[:10]
+                    if x.get("type") == 5 and re.search(r"4k|uhd|ultra hd", (x.get("note") or "").lower()) \
+                            and day and start.isoformat() <= day <= cutoff.isoformat():
+                        y = (r.get("release_date") or "")[:4]
+                        out.append((dt.date.fromisoformat(day), TMDB_TAG + f"{r['title']} ({y})"))
+        page += 1
+    out.sort(key=lambda x: x[0], reverse=True)              # newest 4K date per film wins
+    print(f"  tmdb: {len(out)} 4K disc releases in range")
+    return dedupe(out)
+
+
+def is_extra(raw):
+    return any(raw.startswith(t) for t in EXTRA_TAGS)
+
+
+def extra_title(raw):
+    return raw.split("] ", 1)[1]
 
 
 def auto_set(raw, d):
@@ -625,12 +795,21 @@ def main():
     y0, m0 = map(int, START.split("-"))
     print("Checking blu-ray.com for popular 4K releases JoBlo missed...")
     found += bluray_extras(dt.date(y0, m0, 1), cutoff)
+    print("Checking releases.com for popular 4K releases both missed...")
+    found += releases_extras(dt.date(y0, m0, 1), cutoff)
+    print("Checking High-Def Digest and TMDB for any popular 4K releases still missing...")
+    for name, fn in (("highdefdigest", hdd_extras), ("tmdb", tmdb_extras)):
+        try:
+            found += fn(dt.date(y0, m0, 1), cutoff)
+        except Exception as e:
+            print(f"  {name} failed:", e)
+    found += [(dt.date.fromisoformat(d), t) for d, t in MANUAL_ADDS]
 
     found = [(d, t) for d, t in found if d <= cutoff]
     found.sort(key=lambda x: -x[0].toordinal())          # NEWEST FIRST (stable within a day)
     print(len(found), "releases dated up to", cutoff)
 
-    desired, seen, done = [], set(), set()
+    desired, seen, done, held = [], set(), set(), []
     for d, raw in found:
         if raw in done:            # JoBlo listed this title twice: keep the newest date
             continue
@@ -657,16 +836,16 @@ def main():
                     print("  fixed:", repr(raw), "->", entry["matched"], entry.get("imdb", ""))
             else:
                 entry = cache.get(raw)
-                if raw.startswith(EXTRA_TAG):        # blu-ray.com-only title: must be popular, no box sets
+                if is_extra(raw):                    # blu-ray.com / releases.com title: must be popular, no box sets
                     if not isinstance(entry, dict) or entry.get("v") != MATCH_VERSION:
-                        title = raw[len(EXTRA_TAG):]
+                        title = extra_title(raw)
                         entry = None if box_info(title) else match(title)
                         if not entry:
                             entry = {"v": MATCH_VERSION, "unused": "no match or box set"}
                         elif entry.get("votes", 0) < EXTRA_MIN_VOTES:
                             entry = {"v": MATCH_VERSION, "unused": f"not popular ({entry.get('votes', 0)} votes)"}
                         else:
-                            print("  extra from blu-ray.com:", repr(title), "->", entry["matched"], entry["imdb"])
+                            print("  extra from", raw.split("]")[0][1:] + ":", repr(title), "->", entry["matched"], entry["imdb"])
                         cache[raw] = entry
                     if entry.get("unused"):
                         continue
@@ -688,6 +867,9 @@ def main():
             continue
         entry["date"] = d.isoformat()
         cache[raw] = entry
+        if is_extra(raw):                              # decide after all JoBlo titles are known
+            held.append((raw, entry))
+            continue
         films = entry.get("films") or [entry]          # a box set adds every film in it
         for f in films:
             if f.get("anime"):
@@ -697,6 +879,16 @@ def main():
                 seen.add(f["imdb"])
                 title = raw if len(films) == 1 else f"{raw} -> {f['matched']}"
                 desired.append({"type": f["type"], "imdb": f["imdb"], "title": title, "date": entry["date"]})
+    held.sort(key=lambda h: next(i for i, t in enumerate(EXTRA_TAGS) if h[0].startswith(t)))   # source priority
+    for raw, entry in held:                            # extras that JoBlo (or blu-ray.com) doesn't have
+        if entry.get("anime"):
+            print("  skipped anime:", entry.get("matched"))
+        elif entry["imdb"] in seen:
+            print("  already listed, ignoring copy from", raw.split("]")[0][1:] + ":", extra_title(raw))
+        else:
+            seen.add(entry["imdb"])
+            desired.append({"type": entry["type"], "imdb": entry["imdb"], "title": raw, "date": entry["date"]})
+    desired.sort(key=lambda e: e["date"], reverse=True)  # newest first; box-set order kept within a day
     save(cache)
 
     keys = lambda L: [(e["type"], e["imdb"]) for e in L]
