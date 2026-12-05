@@ -870,3 +870,44 @@ def test_attention_file_for_issue_alerts(w):
     (w.tmp / "cache.json").write_text(json.dumps(c))
     w.run()
     assert (w.tmp / "attention.md").read_text() == ""     # all fine -> the alert issue gets closed
+
+
+def test_day_by_day_across_month_ends_lists_stay_correct(w):
+    """Many runs across month boundaries (days skipped too): the 12-month list always holds exactly the window,
+    the all-time list exactly what came before it, they never overlap, and both are newest first after a rebuild."""
+    w.have = {"1", "2", "3"}
+    dates = {}
+    for i, day in enumerate(["2025-10-15", "2025-12-02", "2026-01-06", "2026-01-27", "2026-02-10", "2026-03-03",
+                             "2026-06-16", "2026-11-24", "2026-12-08", "2026-12-29", "2027-01-12", "2027-02-02",
+                             "2027-03-02"]):
+        name = f"Film {chr(65 + i)}"
+        w.calendar.append((name + " 4K", day[:4], day))
+        w.tmdb_db[name] = movie(f"tt{chr(65 + i)}", year=int(day[:4]))
+        dates[f"tt{chr(65 + i)}"] = day
+    w.tmdb_db["Rolling Show"] = show("ttS", year=2019)
+    w.calendar.append(("Rolling Show: Season 1 4K", "2019", "2025-11-11"))
+    dates["ttS"] = "2025-11-11"
+    for today in ["2026-12-05", "2026-12-31", "2027-01-01", "2027-01-02", "2027-01-20", "2027-02-03", "2027-02-04",
+                  "2027-03-01", "2027-03-02"]:
+        w.run(today=today)
+        t = dt.date.fromisoformat(today)
+        start = dt.date(t.year - (t.month <= 11), (t.month - 12) % 12 + 1, 1).isoformat()   # first day, 11 months back
+        cutoff = (t + dt.timedelta(days=9)).isoformat()
+        latest, alltime = w.ids("1"), w.ids("3")
+        assert not set(latest) & set(alltime), today
+        assert set(latest) == {k for k, v in dates.items() if start <= v <= cutoff}, today
+        assert set(alltime) == {k for k, v in dates.items() if v < start}, today
+        assert latest == sorted(latest, key=lambda k: dates[k], reverse=True), today
+        if today.endswith(("-01", "-03")) or today == "2026-12-05":     # first run of a month: rebuilt in order
+            assert alltime == sorted(alltime, key=lambda k: dates[k], reverse=True), today
+
+
+def test_same_film_twice_from_one_site_keeps_its_first_4k_date_and_ages_out_on_time(w):
+    w.have = {"1", "2", "3"}
+    w.calendar = [("Film R 4K", "2026", "2026-01-06"), ("Film R 4K Steelbook", "2026", "2026-12-08"),
+                  ("Base 4K", "2026", "2026-12-01")]
+    w.tmdb_db = {"Film R": movie("ttR", year=2026), "Base": movie("ttB", year=2026)}
+    w.run()
+    assert "2026-01-06 — [blu-ray.com] Film R (2026)" in w.summary     # listed at its first 4K release
+    w.run(today="2027-02-03")                                          # January 2026 has left the window
+    assert "ttR" not in w.ids("1") and "ttR" in w.ids("3")

@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
-          python-version: "3.x"
+          python-version: "3.13"
       - run: pip install -r requirements.txt
       - name: Reuse TMDB lookups from the last Simulation (fresh whenever the script or fixes.json change)
         if: inputs.use_tmdb

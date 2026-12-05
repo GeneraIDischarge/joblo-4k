@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
-          python-version: "3.x"
+          python-version: "3.13"
       - run: pip install -r requirements.txt pytest
       - name: Check fixes.json is valid
         run: python -c "import json; json.load(open('fixes.json')); print('fixes.json OK')"

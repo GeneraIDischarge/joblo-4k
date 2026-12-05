@@ -1431,14 +1431,14 @@ def main():
             for f in entry.get("films") or [entry]:
                 if f.get("type") == "movie":
                     note(f.get("imdb"), entry["date"], raw)
-        for _, raw in found:
-            entry = cache.get(raw)
+        for d, raw in found:                          # every listing's own date: one site can list a film twice
+            entry = cache.get(raw)                     # (first release, then a Steelbook) under the same name
             if is_bd(raw) or not isinstance(entry, dict) or entry.get("unused") or not entry.get("date"):
                 continue
             films = entry.get("films") or [entry]
             for f in films:
                 if f.get("type") == "movie":
-                    note(f.get("imdb"), entry["date"], raw if len(films) == 1 else f"{raw} -> {f.get('matched')}")
+                    note(f.get("imdb"), d.isoformat(), raw if len(films) == 1 else f"{raw} -> {f.get('matched')}")
         keep = []
         for e in desired:
             fd = first.get(e["imdb"])
