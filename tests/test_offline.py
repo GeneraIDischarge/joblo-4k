@@ -347,6 +347,19 @@ def test_a_known_year_is_never_ignored_by_decades(w):
                                         # even though TMDB's year search finds it through a 1981 re-release
 
 
+def test_dash_titles_and_tv_season_years_match_the_right_thing(w):
+    w.strict_years = True
+    w.calendar = [("Mission: Impossible - Fallout 4K", "2018", "2026-12-09"),
+                  ("Fallout: Season Two 4K", "2025", "2026-12-08")]
+    w.tmdb_db = {"Mission: Impossible - Fallout": movie("ttMIF", year=2018),
+                 "Mission: Impossible": show("ttMI66", year=1966), "Fallout": show("ttFO", year=2024)}
+    asked = []
+    w.run_hook = lambda s: w.mp.setattr(s, "tmdb", lambda p, **k: asked.append((p, k)) or w._tmdb(p, **k))
+    w.run()
+    assert set(w.ids("1")) == {"ttMIF", "ttFO"}       # the film itself, not the 1966 TV show
+    assert not any(p == "search/tv" and "first_air_date_year" in k for p, k in asked)   # a season's year is not the show's
+
+
 def test_parallel_tmdb_lookups_give_exactly_the_same_lists(tmp_path, monkeypatch):
     def setup(world):
         world.joblo["2026-12"] = [(d(1), "Alien (4K)"), (d(2), "Memoris of a Geisha (4K)"), (d(3), "Heat (4K)")]

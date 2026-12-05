@@ -161,8 +161,10 @@ def simulate(out_path="simulation.md"):
             imdb = e["imdb"] if e["imdb"].startswith("sim:") else f"[{e['imdb']}](https://www.imdb.com/title/{e['imdb']}/)"
             out.append(f"| {n} | {e['date']} | {name.replace('|', '/')} | {src} | {imdb} |")
         out.append("")
-    left = sorted(((v.get("unused"), k) for k, v in cache.items()
-                   if not k.startswith("__") and isinstance(v, dict) and v.get("unused")), key=lambda x: (x[0], x[1]))
+    left = [(v.get("unused"), k) for k, v in cache.items()
+            if not k.startswith("__") and isinstance(v, dict) and v.get("unused")]
+    left += [(f"not popular ({n} votes, needs {need})", t) for t, n, need in s.REPORT.get("low", [])]
+    left = sorted(left, key=lambda x: (x[0], x[1]))
     out += [f"## Left out — {len(left)} titles", "", "| Reason | Title |", "|---|---|"]
     out += [f"| {r} | {t.replace('|', '/')} |" for r, t in left]
     out.append("")

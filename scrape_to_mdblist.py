@@ -224,7 +224,7 @@ def scrape_month(year, url):
     return []
 
 
-def clean(raw):
+def clean(raw, split=True):
     year = None
     m = re.search(r"\((\d{4})\)", raw)
     if m:
@@ -234,7 +234,7 @@ def clean(raw):
     is_tv = bool(re.search(r"complete (series|(\w+ )?season)|\bseasons?\s+" + num + r"\b|tv series", t, re.I))
     t = re.sub(r"[:\-–]?\s*(The )?Complete (Series|(\w+ )?Season).*$", "", t, flags=re.I)
     t = re.sub(r"\s*[:\-–,]?\s*Seasons?\s+" + num + r"(?:\s*(?:-|&|and|to)\s*" + num + r")?\b.*$", "", t, flags=re.I)
-    if " - " in t:
+    if split and " - " in t:
         t = t.split(" - ")[0]
     t = re.sub(r"\b\d+(st|nd|rd|th)\s+Anniversary\b.*$", "", t, flags=re.I)
     t = re.sub(r"\b(Collector.?s Edition|Limited Edition|Special Edition|Ultimate Edition|"
@@ -277,7 +277,7 @@ def tmdb_fetch(path, **params):
         return r.json()
 
 
-MATCH_VERSION = 12
+MATCH_VERSION = 13
 
 
 def norm(t):
@@ -318,15 +318,16 @@ def search_kinds(q, year, is_tv, kinds=None, years=None):
             inside = [r for r in res if (r.get("release_date") or r.get("first_air_date") or "0")[:4].isdigit()
                       and years[0] <= int((r.get("release_date") or r.get("first_air_date"))[:4]) <= years[1]]
             res = inside or res
-        if res and year and kind == "movie":
+        if res and year and (kind == "movie" or not is_tv):   # a film's year also rules out far-off TV shows
             # TMDB's year search also matches re-releases: 'Frankenstein (1981)' found Young Frankenstein (1974)
             # through a 1981 re-release. Keep only films made within a couple of years of the stated year.
             def near(r):
-                w = (r.get("release_date") or "")[:4]
+                w = (r.get("release_date") or r.get("first_air_date") or "")[:4]
                 return w.isdigit() and abs(int(w) - year) <= YEAR_SLACK
             res = [r for r in res if near(r)]
-            if not res and "year" in params:
-                params.pop("year")
+            if not res and ("year" in params or "first_air_date_year" in params):
+                params.pop("year", None)
+                params.pop("first_air_date_year", None)
                 res = [r for r in tmdb(f"search/{kind}", **params).get("results", []) if near(r)]
         if res:
             hit = pick(res, q, kind)
@@ -344,7 +345,13 @@ def match(raw):
     q, year, is_tv = clean(raw)
     if not q:
         return None
-    found = search_kinds(q, year, is_tv)
+    if is_tv:
+        year = None                  # a season's year isn't the show's: 'Fallout: Season Two (2025)' is the 2024 show
+    found = None
+    full = clean(raw, split=False)[0]
+    if full != q:                    # 'Mission: Impossible - Fallout' is a title, not 'Mission: Impossible' + extras
+        found = search_kinds(full, year, is_tv)
+    found = found or search_kinds(q, year, is_tv)
     if not found and ":" in q:
         found = search_kinds(q.split(":")[0].strip(), year, is_tv)
     if not found:
@@ -1340,6 +1347,8 @@ def main():
                 print("  already listed in 4K, ignoring copy from", raw.split("]")[0][1:] + ":", f.get("matched"))
             elif (f.get("votes") or 0) < min_votes(raw, f, entry["date"]):     # JoBlo has this month: the full bar
                 low[raw] = f["imdb"]
+                REPORT.setdefault("low", []).append((raw if len(films) == 1 else title, f.get("votes") or 0,
+                                                     min_votes(raw, f, entry["date"])))
             elif is_bd(raw) and known_4k(raw, f, keys4k, imdbs4k):
                 print("  has a 4K release, so not in the Blu-ray list:", f.get("matched"))
                 had4k[raw] = f["imdb"]
