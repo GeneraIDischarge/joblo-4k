@@ -69,7 +69,7 @@ SOURCE_ZERO = "__source_zero__"       # backup source -> runs in a row it gave n
 JOBLO_ALERT_DAYS = int(os.environ.get("JOBLO_ALERT_DAYS", "14"))   # alert only when JoBlo is unreadable this long
 SOURCE_ALERT_RUNS = int(os.environ.get("SOURCE_ALERT_RUNS", "3"))  # alert when a backup gives nothing this many runs
 FIRST_4K_ONLY = os.environ.get("FIRST_4K_ONLY", "1") == "1"   # Latest 4K: first-time 4K releases only, no re-issues
-NEW_EDITIONS = os.environ.get("NEW_EDITIONS", "1") != "0"   # 1: a plain new 4K release of a single film is listed
+NEW_EDITIONS = os.environ.get("NEW_EDITIONS", "0") != "0"   # 1: also list a plain new 4K release of a film already on 4K (off: only real upgrades, as manual adds)
 PACKAGING_RE = re.compile(r"steel ?book|anniversary|limited|repackage|collector|edition|slip ?cover|mondo", re.I)
 PACKAGED_KEY = "__packaged__"   # PACKAGED, saved: a day blu-ray.com is down still knows its Steelbooks
 PACKAGED = set()   # (date, title) of releases whose source name said Steelbook / edition before it was shortened

@@ -36,9 +36,9 @@ A title is never in both 4K lists at once.
 - No anime.
 - Your **manual adds** skip every rule.
 
-**Latest 4K lists first-time 4K releases, plus new 4K releases of single films.**
-- A film already on 4K that comes out on 4K **again as a plain release** (often a new label with a new scan) is listed at the new date.
-- A **Steelbook, limited, collector's or anniversary edition**, or a film inside a **box set**, is left out when the film was already on 4K. These are usually the same disc in new packaging. The film stays at its first 4K date.
+**Latest 4K lists first-time 4K releases only.**
+- A film already on 4K that comes out on 4K **again** (a re-release, Steelbook, limited, collector's or anniversary edition, or a box set) is left out. The sources can't tell a real upgrade from the same disc again, so the film stays at its first 4K date.
+- A re-release that **really is a big upgrade** (a new restoration, say): add it yourself under `manual_adds` in `fixes.json` and it goes in at its date.
 - TV shows (a new season is new) and manual adds are always listed.
 
 **Other details:**
@@ -187,7 +187,7 @@ Add any of these under `env:` in `.github/workflows/update.yml` to change the de
 | `VOTE_GRACE` | `400` | Lowers the three 1000 bars by this much. `0` for a strict 1000 |
 | `ENGLISH_ONLY` | `1` | `0` allows any language |
 | `FIRST_4K_ONLY` | `1` | `0` lists every 4K re-issue, Steelbooks and box sets too |
-| `NEW_EDITIONS` | `1` | `0` leaves out plain new 4K releases of films already on 4K as well |
+| `NEW_EDITIONS` | `0` | `1` also lists plain new 4K releases of films already on 4K (not Steelbooks or box sets) |
 | `BD_KEEP` | `1` | `0` drops Blu-ray titles after 12 months instead of keeping them until 4K |
 | `FUZZY_MIN` | `0.85` | How close (0–1) a title must be for a typo fix |
 

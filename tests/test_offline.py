@@ -308,6 +308,8 @@ def test_plain_new_4k_release_of_an_old_4k_film_is_listed(w):
     w.tmdb_db = {"Heat": movie("ttH", year=1995), "The Thing": movie("ttT", year=1982),
                  "Jaws": movie("ttJ", year=1975)}
     w.run()
+    assert "ttT" not in w.ids("1")                    # by default only first-time 4K: a plain re-release is left out
+    w.run(NEW_EDITIONS="1")                           # switched on, a plain new 4K release is listed
     latest = w.ids("1")
     assert "ttT" in latest                            # a plain new 4K release (new label, new scan): listed
     assert "ttH" not in latest and "ttJ" not in latest   # Steelbook, anniversary, box set: left out
@@ -321,17 +323,17 @@ def test_steelbook_stays_out_on_a_day_blu_ray_com_is_down_and_new_release_ages_o
                   ("The Thing 4K", "1982", "2026-12-03")]
     w.tmdb_db = {"Heat": movie("ttH", year=1995), "Fresh Cut": movie("ttF", year=1999),
                  "The Thing": movie("ttT", year=1982)}
-    w.run()
+    w.run(NEW_EDITIONS="1")
     assert "ttF" not in w.ids("1") and "ttT" in w.ids("1")
     w.calendar = []                                       # blu-ray.com down: its titles from last time are used
     w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
     w.tmdb_db["Alien"] = movie("ttA", year=1979)
-    w.run(today="2026-12-06")
+    w.run(today="2026-12-06", NEW_EDITIONS="1")
     assert "ttF" not in w.ids("1") and "ttT" in w.ids("1")   # the Steelbook is still known as one
     w.calendar = [("The Thing 4K", "1982", "2026-12-03"), ("Next Year 4K", "2027", "2028-01-04"),
                   ("Also New 4K", "2027", "2028-01-03")]
     w.tmdb_db.update({"Next Year": movie("ttN1", year=2027), "Also New": movie("ttN2", year=2027)})
-    w.run(today="2028-01-04")                             # long after: The Thing moves to the all-time list...
+    w.run(today="2028-01-04", NEW_EDITIONS="1")                             # long after: The Thing moves to the all-time list...
     assert "ttT" not in w.ids("1") and "ttT" in w.ids("3")
     assert "2021-09-07 — [blu-ray.com] The Thing (1982)" in w.summary     # ...at its first 4K date
 
