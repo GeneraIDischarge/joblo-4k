@@ -931,6 +931,12 @@ def recheck(entry, today):
     return bool(entry.get("unused")) and entry.get("checked", "") < (today - dt.timedelta(days=9)).isoformat()
 
 
+def missing_id(entry):
+    """A title left out for language or votes, saved before its IMDb id was kept: looked up once more, so it
+    counts as already on 4K for a later box set or re-release of it."""
+    return str(entry.get("unused", "")).startswith(("not English", "not popular")) and "imdb" not in entry
+
+
 def min_votes(raw, entry, day):
     """How many TMDB votes a title needs before it is added (every source, JoBlo included; not your manual adds).
     A new film (made the year of its disc release or the year before) needs fewer: it's still collecting votes.
@@ -1114,7 +1120,7 @@ def prefetch(found, cache, overrides, today):
             continue
         seen.add(raw)
         e = cache.get(raw)
-        if isinstance(e, dict) and e.get("v") == MATCH_VERSION and not recheck(e, today):
+        if isinstance(e, dict) and e.get("v") == MATCH_VERSION and not recheck(e, today) and not missing_id(e):
             continue
         title = extra_title(raw) if is_extra(raw) else raw
         if is_bd(raw) and box_info(title):
@@ -1322,7 +1328,7 @@ def main():
                         (str(entry.get("unused", "")).startswith(("not popular", "no match", "box set whose", "box set with no"))
                          and entry.get("checked", "") < (today - dt.timedelta(days=9)).isoformat())
                         # left out for too few votes, but the bar has changed since (a setting, or a new year): look again
-                        or (str(entry.get("unused", "")).startswith(("not English", "not popular")) and "imdb" not in entry)
+                        or missing_id(entry)
                         or (str(entry.get("unused", "")).startswith("not popular") and "type" in entry
                             and entry.get("votes", 0) >= min_votes(raw, entry, d)))
                     if not isinstance(entry, dict) or entry.get("v") != MATCH_VERSION or stale:

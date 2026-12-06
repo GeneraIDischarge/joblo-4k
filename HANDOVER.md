@@ -15,7 +15,7 @@ If something goes wrong, open a new Claude Code session on this repo and say: **
 
 | List | Holds |
 |---|---|
-| Latest 4K Blu-ray Releases | First-time 4K releases from the last 12 months (by calendar month), up to a week ahead (today and the next 6 days). A plain new 4K release of a film already on 4K (often a new label's new scan) is listed at its new date (`NEW_EDITIONS=1`, decided 5 Dec); Steelbook / limited / collector's / anniversary editions and box-set repeats of films already on 4K are left out, and the film stays at its **first** 4K date. TV shows and manual adds are exempt from the first-time rule. |
+| Latest 4K Blu-ray Releases | First-time 4K releases from the last 12 months (by calendar month), up to a week ahead (today and the next 6 days). A plain new 4K release of a film already on 4K (often a new label's new scan) is listed at its new date (`NEW_EDITIONS=1`, decided 5 Dec); anniversary editions stay out (decided 6 Dec); Steelbook / limited / collector's / anniversary editions and box-set repeats of films already on 4K are left out, and the film stays at its **first** 4K date. TV shows and manual adds are exempt from the first-time rule. |
 | Latest Blu-ray Releases (No 4K) | Regular Blu-rays of titles that have **no** 4K release, from January 2026 on. Titles **stay** after 12 months (it grows, newest first) until the title comes out on 4K; then it's taken off and shows in a 4K list instead. |
 | All 4K Blu-ray Releases (2016-) | 4K releases from **before** the 12-month window, back to 2016. Never overlaps Latest 4K. On the 1st of each month the oldest month leaves Latest 4K and moves in here (only titles still listed then). Rebuilt newest-first on the first run of each month; new titles otherwise go at the bottom. Titles are never removed, except one now back in Latest 4K. |
 
@@ -28,7 +28,17 @@ If something goes wrong, open a new Claude Code session on this repo and say: **
 - Same rules for JoBlo and the backups. Manual adds skip all filters.
 - Manual adds right now: **The Crippled Masters (1979)** on 2026-05-26 (cult film, 34 votes, Chinese-language on TMDB) and **Jerry Maguire (1996)** on 2026-12-08 (was already there).
 
-## What to expect from the first real run (night of 5→6 Dec 2026)
+## First real run: done (6 Dec 2026)
+
+GitHub's 00:17 schedule hadn't started by 00:19 (it often runs late at midnight UTC; that night it came at 07:36), so
+it was started by hand: 361 / 101 / 1,707 titles, 110 MDBList calls, 20 minutes, nothing needing attention.
+Bugs found and fixed that day: the tests failing once `cache.json` existed (stopped the 07:36 run), a JoBlo month
+that can't be read losing a title JoBlo lists in two months, and films left out for language (e.g. the Sergio
+Leone Kino 4Ks) not counting as "already on 4K", which let a box set of them in as first-time 4K. The night after,
+about 2,950 already-rejected titles are looked up once more to save their IMDb ids (adds roughly 10 minutes, once).
+Owner decided: no backup schedule; US dates; anniversary editions stay out.
+
+## What was expected from the first real run (night of 5→6 Dec 2026)
 
 `cache.json` was deleted on 5 Dec, so the first run starts from nothing. The lists were empty on mdblist.com.
 A fresh simulation (starting from nothing, like the real run) on 5 Dec gave:
@@ -55,7 +65,7 @@ A fresh simulation (starting from nothing, like the real run) on 5 Dec gave:
    - *"would drop from N to M titles"*: a big drop was held back. If it's real: Actions → Update MDBList → Run workflow → tick **Let a list shrink by more than half**.
    - *A title not found / box set*: add it to `fixes.json`.
    - *A wrong match or a missing cult film*: add a fix or a manual add to `fixes.json`.
-4. To preview without touching MDBList: **Actions → Simulation → Run workflow** (tick *use TMDB*; tick *fresh* to start from nothing).
+4. To preview without touching MDBList: **Actions → Simulation → Run workflow** (tick *use TMDB*; tick *fresh* to start from nothing; type a date in *today* to preview a coming week). Every Simulation report starts with **Coming up**: what qualifies over the next 30 days (shown only, never added early).
 
 ## Secrets (GitHub repo settings → Secrets → Actions)
 
@@ -63,5 +73,5 @@ A fresh simulation (starting from nothing, like the real run) on 5 Dec gave:
 
 ## Checks in place
 
-64 offline tests run before every nightly update (the lists only change if they pass). They cover the vote rules, first-time 4K, the all-time list (aging out, monthly rebuild, resuming after running out of calls, cache reset), many runs across month ends, sites being down, JoBlo retries, the Blu-ray list keeping titles until a 4K comes out, and the tools.
+67 offline tests run before every nightly update (the lists only change if they pass). They cover the vote rules, first-time 4K, the all-time list (aging out, monthly rebuild, resuming after running out of calls, cache reset), many runs across month ends, sites being down, JoBlo retries, the Blu-ray list keeping titles until a 4K comes out, and the tools.
 Python 3.13 and library versions are pinned so an upstream release can't break the nightly run.
