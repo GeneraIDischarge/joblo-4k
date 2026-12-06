@@ -771,6 +771,11 @@ NOT_NEW_RE = re.compile(
     r"(?:restoration|master|transfer)|carries over the|existing 4K (?:restoration|master)|recycl", re.I)
 
 
+def words(t):
+    """'Enemy at the Gates: 25th' -> 'enemy at the gates 25th' (whole words, for matching a name in a headline)."""
+    return " ".join(re.findall(r"[a-z0-9]+", (t or "").lower().replace("&", "and").replace("’", "").replace("'", "")))
+
+
 def new_restoration(cache, name, years, release, budget, today):
     """Checks physicalmedia.news for a re-release's announcement and whether it says the disc has a NEW 4K
     restoration or master. Several checks must all pass:
@@ -805,7 +810,7 @@ def new_restoration(cache, name, years, release, budget, today):
         body = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", (p.get("content") or {}).get("rendered", ""))))
         body = re.sub(r"We report on restorations[^.]*\.", " ", body)          # the site's standard blurb
         posted = str(p.get("date", ""))[:10]
-        if (norm(name) not in norm(head) or not re.search(r"\b4K\b", head + " " + body[:400])
+        if (f" {words(name)} " not in f" {words(head)} " or not re.search(r"\b4K\b", head + " " + body[:400])
                 or not (day - dt.timedelta(days=365)).isoformat() <= posted <= (day + dt.timedelta(days=30)).isoformat()
                 or (years and not any(y and re.search(rf"\b{y}\b", body) for y in years))):
             continue

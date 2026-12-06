@@ -397,7 +397,10 @@ def test_a_re_release_on_a_new_4k_restoration_is_listed_only_if_the_announcement
          "<p>The Ghost and the Darkness (1996) on 4K UHD, with a new 1080p master from a 4K scan on the Blu-ray.</p>"),
         ("2026-09-02", "Steven Spielberg: The Spotlight Collection 4K UHD SteelBook Set",
          "<p>Jaws (1975) and more, each with a new 4K restoration.</p>")]          # not Jaws' own announcement
-    w.tmdb_db = {"Enemy at the Gates": movie("ttE", year=2001), "My Bloody Valentine": movie("ttV", year=1981),
+    w.calendar += [("Heat 4K", "1995", "2019-05-14", "HDR10"), ("Heat 4K", "1995", "2026-11-03", "HDR10")]
+    w.pmn_posts.append(("2026-09-03", "Wheatley's Kill List (1995 cut) gets a new 4K restoration",   # 'heat' inside a word
+                        "<p>Kill List (1995) on 4K UHD with a new 4K restoration.</p>"))
+    w.tmdb_db = {"Heat": movie("ttH", year=1995), "Enemy at the Gates": movie("ttE", year=2001), "My Bloody Valentine": movie("ttV", year=1981),
                  "The Ghost and the Darkness": movie("ttG", year=1996), "Jaws": movie("ttJ", year=1975)}
     w.run(today="2026-12-05")
     latest = w.ids("1")
@@ -407,6 +410,7 @@ def test_a_re_release_on_a_new_4k_restoration_is_listed_only_if_the_announcement
     assert "ttV" not in latest                              # "already has the restoration": the same one again
     assert "ttG" not in latest                              # a new 1080p master from a 4K scan isn't a new 4K one
     assert "ttJ" not in latest                              # the article is about a box set, not Jaws' own disc
+    assert "ttH" not in latest                              # 'Wheatley' isn't 'Heat': whole words only
     searched = len(w.pmn_searches)
     w.run(today="2026-12-05")                               # answers are kept: only Jaws (no article of its own
     assert w.pmn_searches[searched:] == [w.pmn_searches[-1]] and "Jaws" in w.pmn_searches[-1]   # yet) is asked again
