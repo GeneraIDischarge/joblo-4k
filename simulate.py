@@ -7,9 +7,11 @@
   real TMDB gives an exact preview, with obscure titles filtered out as in the real run.
 - Nothing is saved or committed. At the end every title in each list, and every title left out, is shown.
 """
+import io
 import os
 import re
 import sys
+import contextlib
 import json
 import shutil
 import tempfile
@@ -80,7 +82,6 @@ def simulate(out_path="simulation.md"):
     upcoming_days = int(os.environ.get("SIM_UPCOMING_DAYS") or 30)
     sys.path.insert(0, here)
     import scrape_to_mdblist as s
-    s.LOOKAHEAD_DAYS = max(ahead, upcoming_days + 1)
     import datetime as dt
     today = dt.date.fromisoformat(os.environ["TODAY"]) if os.environ.get("TODAY") else dt.date.today()
     last_day = (today + dt.timedelta(days=ahead - 1)).isoformat()
@@ -133,20 +134,68 @@ def simulate(out_path="simulation.md"):
     wanted = {}
     real_sync = s.sync_list
 
+    ahead_pass = [False]
+
     def sync(cache, today, label, name, fixed_id, desired, key, required):
-        upcoming[label] = [e for e in desired if e["date"] > last_day]     # coming later: shown, not added
-        desired = [e for e in desired if e["date"] <= last_day]
-        wanted[label] = list(desired)
+        if ahead_pass[0]:                                   # the month-ahead pass: only "Coming up" is kept
+            upcoming[label] = [e for e in desired if e["date"] > last_day]
+        else:
+            wanted[label] = list(desired)
         return real_sync(cache, today, label, name, fixed_id, desired, key, required)
 
     s.sync_list = sync
     real_archive = s.sync_archive
 
     def archive(cache, today, name, fixed_id, desired, latest=()):
-        wanted["All-time 4K (2016-)"] = list(desired)
+        if not ahead_pass[0]:
+            wanted["All-time 4K (2016-)"] = list(desired)
         return real_archive(cache, today, name, fixed_id, desired, latest)
 
     s.sync_archive = archive
+
+    # pages are read once: the second pass gets exactly what the first one read (no extra requests to any site)
+    real_fetch, pages = s.fetch, {}
+
+    def fetch(url, headers=None, timeout=60):
+        if not ahead_pass[0] and url in pages:
+            return pages[url]
+        pages[url] = real_fetch(url, headers, timeout)
+        return pages[url]
+
+    s.fetch = fetch
+    real_scrape = s.scrape_month
+    months_read = {}
+
+    def scrape_month(year, url):
+        if not ahead_pass[0] and url in months_read:
+            return months_read[url]
+        months_read[url] = real_scrape(year, url)
+        return months_read[url]
+
+    s.scrape_month = scrape_month
+
+    # 1) a month ahead, only for the "Coming up" list. 2) the real run's window, for the lists themselves.
+    cache_file = os.path.join(work, "cache.json")
+    before = read_json(cache_file) if os.path.exists(cache_file) else {}
+    print(f"Reading {upcoming_days} days ahead for the Coming up list (quietly)...")
+    ahead_pass[0], s.LOOKAHEAD_DAYS = True, max(ahead, upcoming_days + 1)
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            s.main()
+    except SystemExit:
+        pass
+    except Exception as e:                                  # the lists below don't depend on it
+        print("  the month-ahead pass failed:", e)
+    learned = s.load(cache_file, {})                        # keep its TMDB lookups, forget everything else
+    before.update({k: v for k, v in learned.items() if not k.startswith("__") or k == "__4k_known__"})
+    with open(cache_file, "w") as f:
+        json.dump(before, f)
+    for lid in lists:
+        lists[lid] = []
+    calls["n"] = 0
+    s.REPORT.clear()
+    s.REPORT.update({"attention": [], "notes": []})
+    ahead_pass[0], s.LOOKAHEAD_DAYS = False, ahead
 
     exit_msg = None
     try:
