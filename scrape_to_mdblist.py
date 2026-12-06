@@ -743,7 +743,11 @@ def dv_upgrade(cache, entry, film_keys, first_date, budget):
     """A re-release of a film already on 4K counts as a real upgrade when blu-ray.com shows the new disc has
     Dolby Vision and every earlier 4K disc of the film did not. Returns a note for the report, or None."""
     day = dt.date.fromisoformat(entry["date"])
-    discs = sorted({d for k in film_keys for d in DISCS.get(k, ())})
+    latest = {}                         # a disc whose date moved is listed under both dates: keep its newest
+    for d in {d for k in film_keys for d in DISCS.get(k, ())}:
+        did = d.split("|")[1]
+        latest[did] = max(latest.get(did, d), d)
+    discs = sorted(latest.values())
     new = [d for d in discs if abs((dt.date.fromisoformat(d[:10]) - day).days) <= 14]
     old = [d for d in discs if d[:10] < (day - dt.timedelta(days=REISSUE_GRACE_DAYS)).isoformat()]
     if not new or not old:              # the earlier disc must be on blu-ray.com too, or nothing can be compared

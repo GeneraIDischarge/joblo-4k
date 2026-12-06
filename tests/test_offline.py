@@ -379,6 +379,11 @@ def test_dolby_vision_page_reader(w):
         assert s.disc_dolby_vision(cache, "2026-12-01|7|X-4K", [5]) is want, hdr
         cache.clear()
     assert s.disc_dolby_vision({}, "2026-12-01|7|X-4K", [0]) is None      # page limit reached: asked next run
+    # a disc delayed from March to December is one disc, not an earlier 4K release of the film
+    s.DISCS.clear()
+    s.DISCS["film2000"] = {"2018-01-09|1|Film-4K", "2026-03-03|2|Film-4K", "2026-12-01|2|Film-4K"}
+    cache = {s.DV_KEY: {"1": False, "2": True}}
+    assert s.dv_upgrade(cache, {"date": "2026-12-01"}, {"film2000"}, "2018-01-09", [0])
 
 
 def test_steelbook_stays_out_on_a_day_blu_ray_com_is_down_and_new_release_ages_out_at_first_date(w):
