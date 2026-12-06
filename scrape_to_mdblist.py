@@ -855,8 +855,7 @@ def parse_physicalmedia(page):
     for tag, body in re.findall(r"<(h[1-6]|li)[^>]*>(.*?)</\1>", page, re.S | re.I):
         text = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", body))).strip()
         if tag.lower().startswith("h"):
-            m = PMN_DATE.match(text)
-            day = dt.date(int(m.group(3)), MONTH_ABBR.index(m.group(1).lower()) + 1, int(m.group(2))) if m else None
+            day = parse_day(text) if PMN_DATE.match(text) else None   # an impossible date ('Sep 31') is skipped
             continue
         if not day:
             continue
@@ -1014,7 +1013,8 @@ def min_votes(raw, entry, day):
     Judged by the release date `day`, not today, so a title doesn't drop out when the calendar year changes."""
     near = lambda bar: max(bar - VOTE_GRACE, 0)       # 1000 with a 400 grace: 600+ gets in
     released = int(str(day)[:4]) if str(day)[:4].isdigit() else THIS_YEAR[0]
-    recent = int(entry.get("year") or 0) >= released - 1
+    year = str(entry.get("year") or "")[:4]
+    recent = year.isdigit() and int(year) >= released - 1
     if is_bd(raw):
         if entry.get("type") == "show":
             return near(BD_SHOW_MIN_VOTES)

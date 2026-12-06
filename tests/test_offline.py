@@ -992,6 +992,14 @@ PMN_PAGE = """<h2>December 2026 4K &amp; Blu-ray Releases</h2><h3>Dec 08, 2026</
 <h3>About Physical Media News</h3><ul><li>News</li></ul>"""
 
 
+def test_one_impossible_date_never_loses_a_whole_site(w):
+    w.run()
+    s = w.s
+    page = "<h3>Sep 31, 2026</h3><li>Bad Day 4K (2001)</li><h3>Dec 08, 2026</h3><li>Heat 4K (1995) – Label</li>"
+    assert s.parse_physicalmedia(page) == [(d(8), s.PMN_TAG + "Heat (1995)")]
+    assert s.min_votes("X", {"year": "?"}, "2026-12-01") == 600     # an odd year: treated as an older film
+
+
 def test_physicalmedia_parser_keeps_4k_entries_only(w):
     import scrape_to_mdblist as s
     assert s.parse_physicalmedia(PMN_PAGE) == [
