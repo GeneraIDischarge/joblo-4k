@@ -1,5 +1,6 @@
 """Source test: visits each candidate site FROM GITHUB and reports what it really gets.
 Changes nothing: no MDBList, no TMDB, no cache. Safe to run any time."""
+import html
 import re, time
 import requests
 
@@ -162,6 +163,22 @@ def dv_probe():
         dv += bool(hits)
         print(f"  ARTICLE {u} -> {a.status_code}; {hits[:3]}")
     print("articles mentioning HDR / restoration:", dv)
+    for q in ("The Host 4K", "Enemy at the Gates 4K", "Jaws 4K", "La La Land 4K"):    # its search, one film at a time
+        time.sleep(3)
+        r = requests.get("https://physicalmedia.news/wp-json/wp/v2/posts", headers=BROWSER, timeout=60,
+                         params={"search": q, "per_page": 5, "_fields": "link,title,date,content"})
+        print(f"SEARCH {q!r} -> {r.status_code} {r.headers.get('content-type')}")
+        try:
+            posts = r.json()
+        except ValueError:
+            print("   not JSON:", r.text[:200])
+            continue
+        for p in posts[:5]:
+            text = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", p.get("content", {}).get("rendered", ""))))
+            hits = [m.group(0) for m in re.finditer(r".{0,80}(restor|remaster|4K master|new 4K|scan).{0,80}", text, re.I)]
+            print(f"   {p.get('date', '')[:10]} {html.unescape(p.get('title', {}).get('rendered', ''))[:80]} | {len(text)} chars")
+            for h in hits[:4]:
+                print("      >", h)
 
 
 def main():
