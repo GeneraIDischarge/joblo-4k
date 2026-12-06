@@ -379,6 +379,22 @@ def test_a_passing_mdblist_hiccup_is_tried_again(w):
     w.run_hook = hook
     w.run()
     assert w.exit is None and set(w.ids("1")) == {"ttA", "ttH"}     # tried again, finished
+    w.joblo["2026-12"].append((d(3), "Brand New (4K)"))
+    w.tmdb_db["Brand New"] = movie("ttN", year=2026)
+    looked = []
+
+    def hook2(s):
+        real = s.requests.get
+
+        def get(url, *a, **k):
+            if url.endswith("/lists/user") and not looked:
+                looked.append(1)
+                return Resp(503, {"error": "Service unavailable"})
+            return real(url, *a, **k)
+        w.mp.setattr(s.requests, "get", get)
+    w.run_hook = hook2
+    w.run(today="2026-12-06")
+    assert w.exit is None and "ttN" in w.ids("1")                     # the list lookup too
 
 
 def test_uk_series_and_final_season_are_tv(w):

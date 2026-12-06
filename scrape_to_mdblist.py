@@ -1025,8 +1025,18 @@ def from_override(o):
 def find_list_id(name, fixed_id=None, required=True):
     if fixed_id:
         return fixed_id
-    r = requests.get(f"{MDB}/lists/user", params={"apikey": MDB_KEY}, timeout=30)
-    print("MDBList lists lookup:", r.status_code)
+    for attempt in range(3):                 # a passing MDBList hiccup (timeout, 5xx) is tried again
+        try:
+            r = requests.get(f"{MDB}/lists/user", params={"apikey": MDB_KEY}, timeout=30)
+        except requests.RequestException:
+            if attempt == 2:
+                raise
+            time.sleep(5 + attempt * 10)
+            continue
+        print("MDBList lists lookup:", r.status_code)
+        if r.status_code < 500 or attempt == 2:
+            break
+        time.sleep(5 + attempt * 10)
     r.raise_for_status()
     data = r.json()
     if isinstance(data, dict):
