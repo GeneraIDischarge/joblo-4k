@@ -424,6 +424,42 @@
     },
     "[hd-report] The Nutty Professor (2000)": {
       "skip": true
+    },
+    "The Cannonball Run Collection 4K": {
+      "films": [
+        {
+          "search": "The Cannonball Run",
+          "year": 1981
+        },
+        {
+          "search": "Cannonball Run II",
+          "year": 1984
+        }
+      ]
+    },
+    "[blu-ray.com] The Cannonball Run Collection (1981)": {
+      "films": [
+        {
+          "search": "The Cannonball Run",
+          "year": 1981
+        },
+        {
+          "search": "Cannonball Run II",
+          "year": 1984
+        }
+      ]
+    },
+    "[physicalmedia] The Cannonball Run Collection (1981-1984)": {
+      "films": [
+        {
+          "search": "The Cannonball Run",
+          "year": 1981
+        },
+        {
+          "search": "Cannonball Run II",
+          "year": 1984
+        }
+      ]
     }
   },
   "manual_adds": [
