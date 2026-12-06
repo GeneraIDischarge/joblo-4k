@@ -75,6 +75,8 @@ PACKAGED_KEY = "__packaged__"   # PACKAGED, saved: a day blu-ray.com is down sti
 PACKAGED = set()   # (date, title) of releases whose source name said Steelbook / edition before it was shortened
 REISSUE_GRACE_DAYS = int(os.environ.get("REISSUE_GRACE_DAYS", "60"))   # sources' dates may differ by this much
 DV_UPGRADES = os.environ.get("DV_UPGRADES", "1") != "0"   # 1: a re-release that adds Dolby Vision is listed
+RESTORATION_UPGRADES = os.environ.get("RESTORATION_UPGRADES", "1") != "0"   # 1: a re-release on a NEW 4K restoration is listed
+RESTORED_KEY = "__new_restoration__"   # "film key|release date" -> [true/false, the article's words, its link]
 DV_WAIT_DAYS = int(os.environ.get("DV_WAIT_DAYS", "7"))   # a Dolby Vision re-release goes in this long after it's out
 DV_MAX_PAGES = int(os.environ.get("DV_MAX_PAGES", "300"))   # blu-ray.com disc pages read per run at most
 DISCS_KEY = "__4k_discs__"   # film key -> blu-ray.com 4K discs of it, "date|id|keywords"
@@ -758,6 +760,68 @@ def dv_upgrade(cache, entry, film_keys, first_date, budget):
         if disc_dolby_vision(cache, d, budget) is not False:
             return None
     return f"adds Dolby Vision (first on 4K {first_date}, HDR10 only)"
+
+
+NEW_MASTER_RE = re.compile(
+    r"\b(?:brand[- ]new|new|newly(?:[- ]created| struck| made)?)\s+(?:\w+\s+){0,3}?4K\s+(?:\w+\s+){0,2}?"
+    r"(?:restoration|remaster|master|scan|transfer)\b|\bnewly\s+(?:restored|remastered)\s+(?:\w+\s+){0,3}?in\s+4K\b", re.I)
+NOT_NEW_RE = re.compile(
+    r"already (?:has|have|owns?|own) (?:the|this) (?:restoration|master|transfer|disc)|same (?:4K )?(?:restoration|master|"
+    r"transfer|disc) as (?:the|its) (?:earlier|previous|older|\d{4})|previously (?:released|available) (?:4K )?"
+    r"(?:restoration|master|transfer)|carries over the|existing 4K (?:restoration|master)|recycl", re.I)
+
+
+def new_restoration(cache, name, years, release, budget, today):
+    """Checks physicalmedia.news for a re-release's announcement and whether it says the disc has a NEW 4K
+    restoration or master. Several checks must all pass:
+      - an article whose headline names the film and is about a 4K disc,
+      - written within a year before the release (or soon after), and giving the film's year,
+      - saying 'new 4K restoration / new 4K master / newly restored in 4K' (not a 1080p disc 'from a 4K scan'),
+      - and not saying the restoration is the one already out ('already has the restoration', 'same master as').
+    Returns (True, words, link) / (False, why, "") once known, or None (not found yet, or not read): asked again
+    each run until a month after the release. Answers are kept."""
+    key = f"{norm(name)}|{release}"
+    saved = cache.setdefault(RESTORED_KEY, {})
+    if key in saved:
+        return tuple(saved[key])
+    if budget[0] <= 0 or not norm(name):
+        return None
+    budget[0] -= 1
+    code, text = fetch("https://physicalmedia.news/wp-json/wp/v2/posts?per_page=10&_fields=link,title,date,content"
+                       "&search=" + quote(f"{name} 4K"), BROWSER)
+    time.sleep(2)
+    try:
+        posts = json.loads(text) if code == 200 else None
+    except ValueError:
+        posts = None
+    if not isinstance(posts, list):
+        return None
+    day = dt.date.fromisoformat(release)
+    answer = None
+    for p in posts:
+        if not isinstance(p, dict):
+            continue
+        head = html.unescape(re.sub(r"<[^>]+>", " ", (p.get("title") or {}).get("rendered", "")))
+        body = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", (p.get("content") or {}).get("rendered", ""))))
+        body = re.sub(r"We report on restorations[^.]*\.", " ", body)          # the site's standard blurb
+        posted = str(p.get("date", ""))[:10]
+        if (norm(name) not in norm(head) or not re.search(r"\b4K\b", head + " " + body[:400])
+                or not (day - dt.timedelta(days=365)).isoformat() <= posted <= (day + dt.timedelta(days=30)).isoformat()
+                or (years and not any(y and re.search(rf"\b{y}\b", body) for y in years))):
+            continue
+        if NOT_NEW_RE.search(body):
+            answer = (False, "its announcement says it's the restoration already out", "")
+            break
+        m = next((m for m in NEW_MASTER_RE.finditer(body) if "1080p" not in body[max(0, m.start() - 40):m.end()]), None)
+        if m:
+            answer = (True, m.group(0), p.get("link", ""))
+            break
+        answer = (False, "its announcement doesn't say the 4K restoration is new", "")
+    if answer is None and today > day + dt.timedelta(days=30):
+        answer = (False, "no announcement found", "")
+    if answer is not None:
+        saved[key] = list(answer)
+    return answer
 
 
 def known_4k(raw, f, keys, imdbs):
@@ -1617,7 +1681,7 @@ def main():
             for f in films:
                 if f.get("type") == "movie":
                     note(f.get("imdb"), d.isoformat(), raw if len(films) == 1 else f"{raw} -> {f.get('matched')}")
-        keep, budget = [], [DV_MAX_PAGES]
+        keep, budget, searches = [], [DV_MAX_PAGES], [DV_MAX_PAGES]   # pages for each check, per run
         for e in desired:
             fd = first.get(e["imdb"])
             if e["type"] != "movie" or e["title"] in manual_titles or not fd or fd[0] >= e["date"]:
@@ -1634,6 +1698,20 @@ def main():
                     upgrade = dv_upgrade(cache, e, fkeys - {""}, fd[0], budget)
                 except Exception as ex:       # never let the Dolby Vision check break a run: left out, as before
                     print("  Dolby Vision check failed for", e["title"], ex)
+            if not upgrade and RESTORATION_UPGRADES and fd[0] < (
+                    dt.date.fromisoformat(e["date"]) - dt.timedelta(days=REISSUE_GRACE_DAYS)).isoformat():
+                raw = e["title"].split(" -> ")[0]
+                v = cache.get(raw) if isinstance(cache.get(raw), dict) else {}
+                f = next((f for f in (v.get("films") or [v]) if f.get("imdb") == e["imdb"]), {})
+                name = f.get("matched") or clean(extra_title(raw) if is_extra(raw) else raw)[0]
+                name = re.sub(r"^\((?:fix|box set)[^)]*\)\s*", "", name)
+                try:
+                    got = new_restoration(cache, name, [y for y in years_near(f.get("year")) if y], e["date"], searches, today)
+                except Exception as ex:       # never let this check break a run either
+                    print("  restoration check failed for", e["title"], ex)
+                    got = None
+                if got and got[0]:
+                    upgrade = f"has a new 4K restoration (first on 4K {fd[0]}; physicalmedia.news: \"{got[1]}\")"
             add_on = dt.date.fromisoformat(e["date"]) + dt.timedelta(days=DV_WAIT_DAYS)
             if upgrade and today < add_on:    # a real upgrade, but it goes in only a week after it's out
                 REPORT.setdefault("upgrade", []).append((e["title"], f"{upgrade}; goes in on {add_on}"))
@@ -1732,7 +1810,7 @@ def main():
         if imdb in joblo_out and imdb not in wanted["4K"]:
             return "JoBlo title, " + joblo_out[imdb]
         if label == "4K" and imdb in dv_waiting:
-            return f"Dolby Vision re-release: goes back in on {dv_waiting[imdb]}, a week after its release"
+            return f"upgraded re-release (Dolby Vision or a new restoration): goes back in on {dv_waiting[imdb]}, a week after its release"
         if label == "4K" and imdb in reissue:
             return f"re-issue: it was first on 4K {reissue[imdb]}"
         if imdb in low.values():
@@ -1772,7 +1850,7 @@ def main():
     if len(reissue) > len(dv_waiting):
         skipped["re-issue of an earlier 4K release (Latest 4K is first-time 4K only)"] = len(reissue) - len(dv_waiting)
     if dv_waiting:
-        skipped["Dolby Vision re-release, goes in a week after its release"] = len(dv_waiting)
+        skipped["upgraded re-release (Dolby Vision or a new restoration), goes in a week after its release"] = len(dv_waiting)
 
     if errors["tmdb"] > MAX_TMDB_ERRORS:
         msg = (f"TMDB failed for {errors['tmdb']} titles (TMDB down, or the TMDB_API_KEY secret is wrong/expired). "

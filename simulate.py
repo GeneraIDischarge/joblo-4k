@@ -45,7 +45,7 @@ def read_json(path):
         return json.load(f)
 
 
-KEEP_KEYS = ("__4k_known__", "__4k_discs__", "__4k_discs__done", "__dolby_vision__")   # memories a Simulation reuses
+KEEP_KEYS = ("__4k_known__", "__4k_discs__", "__4k_discs__done", "__dolby_vision__", "__new_restoration__")   # memories a Simulation reuses
 
 
 def simulate(out_path="simulation.md"):
@@ -246,8 +246,8 @@ def simulate(out_path="simulation.md"):
         out.append(f"| {dt.date.fromisoformat(e['date']).strftime('%a %b %d')} | {name.replace('|', '/')} | {label} | "
                    f"{src} | {s.votes_txt(e)} |")
     if soon_dv:
-        out += ["", "Dolby Vision re-releases (films already on 4K whose new disc adds Dolby Vision) go in a week "
-                "after their release:", "", "| Goes in | Title | Why |", "|---|---|---|"]
+        out += ["", "Upgraded re-releases (films already on 4K whose new disc adds Dolby Vision or has a new 4K "
+                "restoration) go in a week after their release:", "", "| Goes in | Title | Why |", "|---|---|---|"]
         out += [f"| {dt.date.fromisoformat(day).strftime('%a %b %d')} | {t.split('] ', 1)[-1].replace('|', '/')} | {why} |"
                 for day, t, why in soon_dv]
     out.append("")
@@ -263,7 +263,7 @@ def simulate(out_path="simulation.md"):
     ups = s.REPORT.get("upgrade", [])
     out += [f"## Re-releases listed as real upgrades — {len(ups)}", "",
             "A film already on 4K whose new disc adds Dolby Vision (blu-ray.com's specs; every earlier 4K disc "
-            "of it was HDR10 only).", ""] + [f"- {t} — {why}" for t, why in ups] + [""]
+            "of it was HDR10 only), or whose announcement on physicalmedia.news says it has a NEW 4K restoration.", ""] + [f"- {t} — {why}" for t, why in ups] + [""]
     left = [(v.get("unused"), k) for k, v in cache.items()
             if not k.startswith("__") and isinstance(v, dict) and v.get("unused")]
     left += [(f"not popular ({n} votes, needs {need})", t) for t, n, need in s.REPORT.get("low", [])]

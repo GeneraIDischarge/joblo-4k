@@ -38,6 +38,8 @@ class World:
         self.calendar = []         # blu-ray.com lines: (title, year, date[, its disc page's HDR line])
         self.disc_hdr = {}         # disc id -> 'Dolby Vision, HDR10' / 'HDR10' / 'SDR' / None (specs not posted)
         self.disc_pages = []       # disc pages read
+        self.pmn_posts = []        # physicalmedia.news articles: (date, headline, text)
+        self.pmn_searches = []
         self.hdreport = ""         # HD Report page html
         self.tmdb_db = {}          # search title -> dict(kind, imdb, votes, year, lang, anime)
         self.tmdb_down = False
@@ -108,6 +110,11 @@ class World:
                          + (f"HDR: {hdr}<br>" if hdr != "SDR" else "") + "Aspect ratio: 2.39:1<br><h3>Audio</h3>")
         if "hd-report.com/?p=" in url:
             return 200, self.hdreport
+        if "physicalmedia.news/wp-json/wp/v2/posts" in url:       # its article search
+            self.pmn_searches.append(url)
+            return 200, json.dumps([{"date": dd + "T09:00:00", "link": "https://physicalmedia.news/news/x/",
+                                     "title": {"rendered": head}, "content": {"rendered": body}}
+                                    for dd, head, body in self.pmn_posts])
         if "physicalmedia.news" in url:
             return 200, getattr(self, "pmn", "")
         return None, "offline"
@@ -349,7 +356,7 @@ def test_a_re_release_that_adds_dolby_vision_is_listed_at_its_own_date(w):
     w.run(today="2026-12-05")
     assert "ttH" not in w.ids("1") and "ttH" not in w.ids("3")   # out on Dec 1: waits a week, in neither 4K list
     assert "Re-release waiting: **[blu-ray.com] Heat (1995)**" in w.summary and "goes in on 2026-12-08" in w.summary
-    assert "1 × Dolby Vision re-release, goes in a week after its release" in w.summary
+    assert "1 × upgraded re-release (Dolby Vision or a new restoration), goes in a week after its release" in w.summary
     assert not (w.tmp / "cache.json.tmp").exists()        # the cache is written whole, then swapped in
     w.run(today="2026-12-08")
     latest = w.ids("1")
@@ -368,6 +375,47 @@ def test_a_re_release_that_adds_dolby_vision_is_listed_at_its_own_date(w):
     assert "ttH" in w.ids("1") and len(w.disc_pages) - read == 1
     w.run(today="2026-12-08", DV_UPGRADES="0")           # switched off: first-time 4K only, as before
     assert "ttH" not in w.ids("1")
+
+
+def test_a_re_release_on_a_new_4k_restoration_is_listed_only_if_the_announcement_says_so(w):
+    w.have = {"1", "2", "3"}
+    w.calendar = [("Enemy at the Gates 4K", "2001", "2019-05-07", "HDR10"),
+                  ("Enemy at the Gates 4K", "2001", "2026-08-25", "HDR10"),        # no Dolby Vision added...
+                  ("My Bloody Valentine 4K", "1981", "2020-02-11", "Dolby Vision, HDR10"),
+                  ("My Bloody Valentine 4K SteelBook", "1981", "2026-11-10", "Dolby Vision, HDR10"),
+                  ("The Ghost and the Darkness 4K", "1996", "2021-03-02", "HDR10"),
+                  ("The Ghost and the Darkness 4K", "1996", "2026-11-03", "HDR10"),
+                  ("Jaws 4K", "1975", "2020-06-02", "HDR10"), ("Jaws 4K", "1975", "2026-11-17", "HDR10")]
+    w.pmn_posts = [
+        ("2026-06-17", "Enemy at the Gates Gets a New 4K Restoration From Paramount for Its 25th Anniversary",
+         "<p>Paramount brings Enemy at the Gates (2001) on 4K UHD + Blu-ray in August. The 2-disc set is built on a "
+         "new 4K restoration struck from the original camera negative.</p>"),          # ...but a new restoration
+        ("2026-09-01", "The uncut My Bloody Valentine is on 4K UHD SteelBook",
+         "<p>My Bloody Valentine (1981), with the uncut version in a 4K restoration in Dolby Vision. The SteelBook is "
+         "the only new part, so a collector who owns the Collector's Edition already has the restoration.</p>"),
+         ("2026-09-20", "The Ghost and the Darkness makes its UK 4K debut",
+         "<p>The Ghost and the Darkness (1996) on 4K UHD, with a new 1080p master from a 4K scan on the Blu-ray.</p>"),
+        ("2026-09-02", "Steven Spielberg: The Spotlight Collection 4K UHD SteelBook Set",
+         "<p>Jaws (1975) and more, each with a new 4K restoration.</p>")]          # not Jaws' own announcement
+    w.tmdb_db = {"Enemy at the Gates": movie("ttE", year=2001), "My Bloody Valentine": movie("ttV", year=1981),
+                 "The Ghost and the Darkness": movie("ttG", year=1996), "Jaws": movie("ttJ", year=1975)}
+    w.run(today="2026-12-05")
+    latest = w.ids("1")
+    assert "ttE" in latest                                  # a new 4K restoration of a film already on 4K
+    assert "| 2026-08-25 | [blu-ray.com] Enemy at the Gates (2001) — *re-release: has a new 4K restoration" in w.summary
+    assert "new 4K restoration" in w.summary
+    assert "ttV" not in latest                              # "already has the restoration": the same one again
+    assert "ttG" not in latest                              # a new 1080p master from a 4K scan isn't a new 4K one
+    assert "ttJ" not in latest                              # the article is about a box set, not Jaws' own disc
+    searched = len(w.pmn_searches)
+    w.run(today="2026-12-05")                               # answers are kept: only Jaws (no article of its own
+    assert w.pmn_searches[searched:] == [w.pmn_searches[-1]] and "Jaws" in w.pmn_searches[-1]   # yet) is asked again
+    assert "ttE" in w.ids("1")
+    w.run(today="2026-12-20")                               # a month after its release with no article: settled
+    w.run(today="2026-12-21")
+    assert not any("Jaws" in u for u in w.pmn_searches[searched + 2:])
+    w.run(today="2026-12-05", RESTORATION_UPGRADES="0")
+    assert "ttE" not in w.ids("1")
 
 
 def test_dolby_vision_page_reader(w):

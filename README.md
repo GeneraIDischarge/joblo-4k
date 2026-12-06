@@ -38,8 +38,10 @@ A title is never in both 4K lists at once.
 
 **Latest 4K lists first-time 4K releases only.**
 - A film already on 4K that comes out on 4K **again** (a re-release, Steelbook, limited, collector's or anniversary edition, or a box set) is left out, and stays at its first 4K date.
-- **Except a Dolby Vision upgrade:** if blu-ray.com's specs show the new disc has **Dolby Vision** and every earlier 4K disc of the film was HDR10 only, it's a real upgrade. It goes in **a week after its release date** (not a week before, like new titles), at its release date, and the Summary marks it as a re-release. If either disc's specs aren't posted yet, it's checked again each night.
-- Any other real upgrade (a new restoration, say): add it yourself under `manual_adds` in `fixes.json` and it goes in at its date.
+- **Except a Dolby Vision upgrade:** if blu-ray.com's specs show the new disc has **Dolby Vision** and every earlier 4K disc of the film was HDR10 only, it's a real upgrade. If either disc's specs aren't posted yet, it's checked again each night.
+- **Or a new 4K restoration:** the film's own announcement on physicalmedia.news must say the disc has a **new** 4K restoration or master. Every check must pass: the headline names the film and is about a 4K disc, the article gives the film's year and was written within a year of the release, the wording is "new 4K restoration / new 4K master / newly restored in 4K" (a 1080p disc "from a 4K scan" doesn't count), and nothing says it's the restoration already out ("already has the restoration", "same master as"). Until an article is found, it's checked again each night, for up to a month after release.
+- Either kind of upgrade goes in **a week after its release date**, at its release date, and the Summary marks it as a re-release and says why.
+- Any other real upgrade: add it yourself under `manual_adds` in `fixes.json` and it goes in at its date.
 - TV shows (a new season is new) and manual adds are always listed.
 
 **Other details:**
@@ -189,8 +191,9 @@ Add any of these under `env:` in `.github/workflows/update.yml` to change the de
 | `ENGLISH_ONLY` | `1` | `0` allows any language |
 | `FIRST_4K_ONLY` | `1` | `0` lists every 4K re-issue, Steelbooks and box sets too |
 | `DV_UPGRADES` | `1` | `0` leaves out Dolby Vision upgrades too |
-| `DV_WAIT_DAYS` | `7` | Days after its release a Dolby Vision re-release goes in |
-| `DV_MAX_PAGES` | `300` | blu-ray.com disc pages read per run at most, for the Dolby Vision check |
+| `RESTORATION_UPGRADES` | `1` | `0` leaves out re-releases on a new 4K restoration |
+| `DV_WAIT_DAYS` | `7` | Days after its release an upgraded re-release goes in |
+| `DV_MAX_PAGES` | `300` | Pages read per run at most for the upgrade checks (blu-ray.com disc pages, physicalmedia.news searches) |
 | `NEW_EDITIONS` | `0` | `1` also lists plain new 4K releases of films already on 4K (not Steelbooks or box sets) |
 | `REISSUE_GRACE_DAYS` | `60` | Two 4K dates of a film this close count as one release (sites' dates differ) |
 | `YEAR_SLACK` | `2` | How far a TMDB match's year may be from the source's year |
