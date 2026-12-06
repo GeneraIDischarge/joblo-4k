@@ -70,6 +70,7 @@ SOURCE_ALERT_RUNS = int(os.environ.get("SOURCE_ALERT_RUNS", "3"))  # alert when 
 FIRST_4K_ONLY = os.environ.get("FIRST_4K_ONLY", "1") == "1"   # Latest 4K: first-time 4K releases only, no re-issues
 NEW_EDITIONS = os.environ.get("NEW_EDITIONS", "1") != "0"   # 1: a plain new 4K release of a single film is listed
 PACKAGING_RE = re.compile(r"steel ?book|anniversary|limited|repackage|collector|edition|slip ?cover|mondo", re.I)
+PACKAGED_KEY = "__packaged__"   # PACKAGED, saved: a day blu-ray.com is down still knows its Steelbooks
 PACKAGED = set()   # (date, title) of releases whose source name said Steelbook / edition before it was shortened
 REISSUE_GRACE_DAYS = int(os.environ.get("REISSUE_GRACE_DAYS", "60"))   # sources' dates may differ by this much
 VERIFIED = "__verified__"
@@ -1260,6 +1261,8 @@ def main():
         cache.pop(JOBLO_DOWN, None)
 
     found = [(d, t) for d, t in found if start <= d <= cutoff]
+    PACKAGED.update(tuple(x) for x in cache.get(PACKAGED_KEY, []) if isinstance(x, list) and len(x) == 2)
+    cache[PACKAGED_KEY] = sorted([d, t] for d, t in PACKAGED if d >= start.isoformat())
     if not found:
         sys.exit("Found 0 releases from every source - the lists were NOT changed. The next run tries again.")
     found += [(d, t) for d, t in manual_adds if start <= d <= cutoff]
@@ -1459,11 +1462,16 @@ def main():
             print(f"Checking {len(older)} older 4K releases (saved lookups make this quick after the first run)...")
             prefetch(older, cache, overrides, today)
         ARCHIVE_PASS[0] = True
+        keep_dates = {raw: cache[raw]["date"] for _, raw in found      # a name listed now and years ago keeps
+                      if isinstance(cache.get(raw), dict) and cache[raw].get("date")}   # today's date saved
         for dd, raw in older:
             entry = resolve(dd, raw)
             if entry:
-                older_entries.append((dd, raw, entry))
+                older_entries.append((dd, raw, dict(entry, date=dd.isoformat())))   # its own (old) date
         ARCHIVE_PASS[0] = False
+        for raw, kd in keep_dates.items():
+            if isinstance(cache.get(raw), dict):
+                cache[raw]["date"] = kd
         failed = errors["tmdb"] - errs
         errors["tmdb"] = errs                          # older titles never hold back the 12-month lists
         REPORT.clear()
@@ -1525,6 +1533,10 @@ def main():
             hist[e["imdb"]] = {"type": e["type"], "imdb": e["imdb"], "date": e["date"], "title": e["title"],
                                "votes": e.get("votes")}
         aged = sorted((h for h in hist.values() if h["date"] < start.isoformat()), key=lambda h: h["date"], reverse=True)
+        # a plain new 4K release ages out at its first 4K date, the date it held before it was re-released
+        aged = [dict(h, date=first[h["imdb"]][0], title=first[h["imdb"]][1])
+                if h["imdb"] in first and first[h["imdb"]][0] < h["date"] else h for h in aged]
+        aged.sort(key=lambda h: h["date"], reverse=True)
         archive_wanted = list(aged)
         seen_arch = {e["imdb"] for e in desired} | {e["imdb"] for e in aged}
         for _, raw, entry in older_entries:

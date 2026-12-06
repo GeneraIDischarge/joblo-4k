@@ -314,6 +314,28 @@ def test_plain_new_4k_release_of_an_old_4k_film_is_listed(w):
     assert "| 2026-12-02 | The Thing (4K) |" in w.summary
 
 
+def test_steelbook_stays_out_on_a_day_blu_ray_com_is_down_and_new_release_ages_out_at_first_date(w):
+    w.have = {"1", "2", "3"}
+    w.calendar = [("Heat 4K", "1995", "2019-05-14"), ("Fresh Cut 4K SteelBook", "1999", "2026-12-02"),
+                  ("Fresh Cut 4K", "1999", "2018-03-06"), ("The Thing 4K", "1982", "2021-09-07"),
+                  ("The Thing 4K", "1982", "2026-12-03")]
+    w.tmdb_db = {"Heat": movie("ttH", year=1995), "Fresh Cut": movie("ttF", year=1999),
+                 "The Thing": movie("ttT", year=1982)}
+    w.run()
+    assert "ttF" not in w.ids("1") and "ttT" in w.ids("1")
+    w.calendar = []                                       # blu-ray.com down: its titles from last time are used
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.tmdb_db["Alien"] = movie("ttA", year=1979)
+    w.run(today="2026-12-06")
+    assert "ttF" not in w.ids("1") and "ttT" in w.ids("1")   # the Steelbook is still known as one
+    w.calendar = [("The Thing 4K", "1982", "2026-12-03"), ("Next Year 4K", "2027", "2028-01-04"),
+                  ("Also New 4K", "2027", "2028-01-03")]
+    w.tmdb_db.update({"Next Year": movie("ttN1", year=2027), "Also New": movie("ttN2", year=2027)})
+    w.run(today="2028-01-04")                             # long after: The Thing moves to the all-time list...
+    assert "ttT" not in w.ids("1") and "ttT" in w.ids("3")
+    assert "2021-09-07 — [blu-ray.com] The Thing (1982)" in w.summary     # ...at its first 4K date
+
+
 def test_uk_series_and_final_season_are_tv(w):
     w.calendar = [("Midsomer Murders: Series 25", "2025", "2026-12-02"),
                   ("Tom Clancy's Jack Ryan: The Final Season 4K", "2023", "2026-12-03")]
