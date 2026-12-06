@@ -3587,7 +3587,23 @@
       "[releases.com] The Mechanic (1972)": "2026-01-13",
       "[releases.com] Thunderheart": "2026-01-13",
       "[releases.com] Tron: Ares": "2026-01-06",
-      "[releases.com] Bullet in the Head (1990)": "2026-01-06"
+      "[releases.com] Bullet in the Head (1990)": "2026-01-06",
+      "[releases.com] The Abominable Snowman": "2026-08-31",
+      "[releases.com] The Mandalorian & Grogu": "2026-08-25",
+      "[releases.com] Disclosure Day": "2026-08-25",
+      "[releases.com] Blades of the Guardians": "2026-08-25",
+      "[releases.com] The Fast and the Furious": "2026-08-25",
+      "[releases.com] The Saint (1997)": "2026-08-25",
+      "[releases.com] Mortal Kombat 2": "2026-07-28",
+      "[releases.com] Kill Bill: The Whole Bloody Affair": "2026-07-28",
+      "[releases.com] The Devil Wears Prada 2": "2026-07-28",
+      "[releases.com] Pressure (2026)": "2026-07-28",
+      "[releases.com] Stranger Things: The Complete Series": "2026-07-28",
+      "[releases.com] Soylent Green": "2026-07-28",
+      "[releases.com] Anyone But You": "2026-07-21",
+      "[releases.com] Falling Down": "2026-07-21",
+      "[releases.com] The 7th Voyage of Sinbad": "2026-07-21",
+      "[releases.com] The Man Who Haunted Himself": "2026-04-27"
     },
     "hd-report": {
       "[hd-report] A Better Tomorrow (1986)": "2026-12-01",
@@ -4751,6 +4767,7 @@
       "blade1998",
       "bladerunner1982",
       "bladerunner20492017",
+      "bladesoftheguardians",
       "bladesoftheguardianswindrisesinthedesert2026",
       "blaxploitationclassicsvol11972",
       "blaxploitationclassicsvol21970",
@@ -6218,6 +6235,7 @@
       "morgan2016",
       "mortalengines2018",
       "mortalkombat1995",
+      "mortalkombat2",
       "mortalkombat2021",
       "mortalkombat2filmcollection2021",
       "mortalkombatannihilation1997",
@@ -7085,7 +7103,9 @@
       "the40yearoldvirgin2005",
       "the430movie2024",
       "the5thwave2016",
+      "the7thvoyageofsinbad",
       "the7thvoyageofsinbad1958",
+      "theabominablesnowman",
       "theabyss1989",
       "theaccountant2016",
       "theaccountant22025",
@@ -7257,6 +7277,7 @@
       "thedevilsnightmare1971",
       "thedevilsrain1975",
       "thedevilsrejects2005",
+      "thedevilwearsprada2",
       "thedevilwearsprada22026",
       "thedirtydozen1967",
       "thedivergentseries2014",
@@ -7304,6 +7325,7 @@
       "thefamilyman",
       "thefamilyman2000",
       "thefantasticfourfirststeps2025",
+      "thefastandthefurious",
       "thefastandthefurious2001",
       "thefastandthefurioustokyodrift2006",
       "thefateofthefurious2017",
@@ -7523,6 +7545,7 @@
       "themanchuriancandidate1962",
       "themanchuriancandidate2004",
       "themandalorian",
+      "themandalorianandgrogu",
       "themandalorianandgrogu2026",
       "themanfromnowhere2010",
       "themanfromuncle2015",
@@ -7530,6 +7553,7 @@
       "themanintheironmask1998",
       "themanwhocouldcheatdeath1959",
       "themanwhofelltoearth1976",
+      "themanwhohauntedhimself",
       "themanwhokilledhitlerandthenthebigfoot2018",
       "themanwhoknewtoomuch1956",
       "themanwhoshotlibertyvalance1962",
@@ -81019,7 +81043,7 @@
     "tt36893729": {
       "type": "movie",
       "imdb": "tt36893729",
-      "date": "2026-09-29",
+      "date": "2026-10-20",
       "title": "Ice Cream Man (4K)",
       "votes": 377
     },
@@ -81138,7 +81162,7 @@
     "tt0427340": {
       "type": "movie",
       "imdb": "tt0427340",
-      "date": "2026-09-15",
+      "date": "2026-10-20",
       "title": "Masters of the Universe (4K)",
       "votes": 2406
     },
@@ -83954,7 +83978,7 @@
       "year": "2011"
     }
   },
-  "__last_run__": "2026-12-06T00:35:43+00:00",
+  "__last_run__": "2026-12-06T13:13:05+00:00",
   "__verified__": {
     "__synced__": "2026-12-06",
     "__synced_bd__": "2026-12-06",
@@ -84072,11 +84096,11 @@
     },
     {
       "type": "movie",
-      "imdb": "tt14173636"
+      "imdb": "tt0051554"
     },
     {
       "type": "movie",
-      "imdb": "tt0051554"
+      "imdb": "tt14173636"
     },
     {
       "type": "movie",
@@ -84256,6 +84280,14 @@
     },
     {
       "type": "movie",
+      "imdb": "tt36893729"
+    },
+    {
+      "type": "movie",
+      "imdb": "tt0427340"
+    },
+    {
+      "type": "movie",
       "imdb": "tt0102926"
     },
     {
@@ -84305,10 +84337,6 @@
     {
       "type": "movie",
       "imdb": "tt0120694"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt36893729"
     },
     {
       "type": "movie",
@@ -84373,10 +84401,6 @@
     {
       "type": "movie",
       "imdb": "tt0162661"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt0427340"
     },
     {
       "type": "movie",
@@ -96058,5 +96082,198 @@
     "tt9664108",
     "tt9775360",
     "tt9784798"
-  ]
+  ],
+  "[releases.com] The Abominable Snowman": {
+    "v": 14,
+    "unused": "not popular (127 votes)",
+    "checked": "2026-12-06",
+    "votes": 127,
+    "year": "1957",
+    "type": "movie",
+    "date": "2026-08-31"
+  },
+  "[releases.com] The Mandalorian & Grogu": {
+    "type": "movie",
+    "imdb": "tt30825738",
+    "tmdb": 1228710,
+    "matched": "The Mandalorian and Grogu",
+    "v": 14,
+    "year": "2026",
+    "votes": 2078,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-08-25"
+  },
+  "[releases.com] Disclosure Day": {
+    "type": "movie",
+    "imdb": "tt15047880",
+    "tmdb": 1275779,
+    "matched": "Disclosure Day",
+    "v": 14,
+    "year": "2026",
+    "votes": 4145,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-08-25"
+  },
+  "[releases.com] Blades of the Guardians": {
+    "v": 14,
+    "unused": "not English (zh)",
+    "checked": "2026-12-06",
+    "date": "2026-08-25"
+  },
+  "[releases.com] The Fast and the Furious": {
+    "v": 14,
+    "unused": "not popular (44 votes)",
+    "checked": "2026-12-06",
+    "votes": 44,
+    "year": "1954",
+    "type": "movie",
+    "date": "2026-08-25"
+  },
+  "[releases.com] The Saint (1997)": {
+    "type": "movie",
+    "imdb": "tt0120053",
+    "tmdb": 10003,
+    "matched": "The Saint",
+    "v": 14,
+    "year": "1997",
+    "votes": 1335,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-08-25"
+  },
+  "[releases.com] Mortal Kombat 2": {
+    "type": "movie",
+    "imdb": "tt17490712",
+    "tmdb": 931285,
+    "matched": "Mortal Kombat II",
+    "v": 14,
+    "year": "2026",
+    "votes": 2845,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-07-28"
+  },
+  "[releases.com] Kill Bill: The Whole Bloody Affair": {
+    "films": [
+      {
+        "type": "movie",
+        "imdb": "tt0378194",
+        "tmdb": 393,
+        "matched": "Kill Bill: Vol. 2",
+        "v": 14,
+        "year": "2004",
+        "votes": 15767,
+        "anime": false,
+        "lang": "en",
+        "k4": "2026-07-28"
+      },
+      {
+        "type": "movie",
+        "imdb": "tt0266697",
+        "tmdb": 24,
+        "matched": "Kill Bill: Vol. 1",
+        "v": 14,
+        "year": "2003",
+        "votes": 19830,
+        "anime": false,
+        "lang": "en",
+        "k4": "2026-07-28"
+      }
+    ],
+    "matched": "(box set) Kill Bill: Vol. 2 / Kill Bill: Vol. 1",
+    "ov": "{\"films\": [{\"search\": \"Kill Bill: Vol. 1\", \"year\": 2003}, {\"search\": \"Kill Bill: Vol. 2\", \"year\": 2004}]}",
+    "date": "2026-07-28"
+  },
+  "[releases.com] The Devil Wears Prada 2": {
+    "type": "movie",
+    "imdb": "tt33612209",
+    "tmdb": 1314481,
+    "matched": "The Devil Wears Prada 2",
+    "v": 14,
+    "year": "2026",
+    "votes": 2619,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-07-28"
+  },
+  "[releases.com] Pressure (2026)": {
+    "type": "movie",
+    "imdb": "tt32547691",
+    "tmdb": 1318413,
+    "matched": "Pressure",
+    "v": 14,
+    "year": "2026",
+    "votes": 589,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-07-28"
+  },
+  "[releases.com] Stranger Things: The Complete Series": {
+    "type": "show",
+    "imdb": "tt4574334",
+    "tmdb": 66732,
+    "matched": "Stranger Things",
+    "v": 14,
+    "year": "2016",
+    "votes": 22241,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-07-28"
+  },
+  "[releases.com] Soylent Green": {
+    "type": "movie",
+    "imdb": "tt0070723",
+    "tmdb": 12101,
+    "matched": "Soylent Green",
+    "v": 14,
+    "year": "1973",
+    "votes": 1541,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-07-28"
+  },
+  "[releases.com] Anyone But You": {
+    "type": "movie",
+    "imdb": "tt26047818",
+    "tmdb": 1072790,
+    "matched": "Anyone but You",
+    "v": 14,
+    "year": "2023",
+    "votes": 3347,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-07-21"
+  },
+  "[releases.com] Falling Down": {
+    "type": "movie",
+    "imdb": "tt0106856",
+    "tmdb": 37094,
+    "matched": "Falling Down",
+    "v": 14,
+    "year": "1993",
+    "votes": 4381,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-07-21"
+  },
+  "[releases.com] The 7th Voyage of Sinbad": {
+    "v": 14,
+    "unused": "not popular (341 votes)",
+    "checked": "2026-12-06",
+    "votes": 341,
+    "year": "1958",
+    "type": "movie",
+    "date": "2026-07-21"
+  },
+  "[releases.com] The Man Who Haunted Himself": {
+    "v": 14,
+    "unused": "not popular (77 votes)",
+    "checked": "2026-12-06",
+    "votes": 77,
+    "year": "1970",
+    "type": "movie",
+    "date": "2026-04-27"
+  }
 }
