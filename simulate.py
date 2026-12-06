@@ -46,7 +46,8 @@ def read_json(path):
 def simulate(out_path="simulation.md"):
     work = tempfile.mkdtemp(prefix="simulation-")
     here = os.path.dirname(os.path.abspath(__file__))
-    for name in ("fixes.json", "cache.json"):            # a copy: the real files are never changed
+    fresh = os.environ.get("SIM_FRESH") == "1"           # start from nothing: the real cache.json is not used
+    for name in ("fixes.json",) if fresh else ("fixes.json", "cache.json"):   # a copy: the real files never change
         if os.path.exists(os.path.join(here, name)):
             shutil.copy(os.path.join(here, name), work)
     # with real TMDB, reuse the lookups the last Simulation made (kept by the workflow; reset when the

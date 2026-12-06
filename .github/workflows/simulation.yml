@@ -7,7 +7,7 @@ on:
         type: boolean
         default: false
       fresh:
-        description: "Start from nothing, like a first real run: no saved TMDB lookups, blu-ray.com history read again"
+        description: "Start from nothing, like a first real run: no cache.json, no saved TMDB lookups, blu-ray.com history read again"
         type: boolean
         default: false
 permissions:
@@ -37,6 +37,7 @@ jobs:
           SIM_REAL_TMDB: ${{ inputs.use_tmdb && '1' || '0' }}
           TMDB_API_KEY: ${{ inputs.use_tmdb && secrets.TMDB_API_KEY || '' }}
           SIM_LOOKUPS: ${{ github.workspace }}/sim-lookups.json
+          SIM_FRESH: ${{ inputs.fresh && '1' || '0' }}
       - name: Keep the TMDB lookups for the next Simulation
         if: inputs.use_tmdb && success()
         uses: actions/cache/save@v4

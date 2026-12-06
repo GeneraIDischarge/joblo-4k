@@ -15,6 +15,7 @@ def test_simulation_shows_every_title_and_never_touches_real_files(tmp_path, mon
     monkeypatch.setenv("TMDB_API_KEY", "simulated")
     monkeypatch.setenv("MDBLIST_API_KEY", "simulated")
     monkeypatch.delenv("SIM_REAL_TMDB", raising=False)
+    monkeypatch.setenv("SIM_FRESH", "1")         # from nothing, whatever the real cache.json holds
     import scrape_to_mdblist as s
     s = importlib.reload(s)
     import simulate
@@ -28,6 +29,8 @@ def test_simulation_shows_every_title_and_never_touches_real_files(tmp_path, mon
     monkeypatch.setattr(s, "fetch", lambda u, h=None, timeout=60: (200, cal) if "blu-ray.com/movies/releasedates" in u
                         else (calls.append(u) or (None, "offline")))
     fixes_before = open(os.path.join(ROOT, "fixes.json")).read()
+    cache_file = os.path.join(ROOT, "cache.json")
+    cache_before = open(cache_file, "rb").read() if os.path.exists(cache_file) else None
     out = tmp_path / "sim.md"
     wanted, left, exit_msg = simulate.simulate(out_path=str(out))
     assert exit_msg is None
@@ -40,4 +43,4 @@ def test_simulation_shows_every_title_and_never_touches_real_files(tmp_path, mon
     assert "MDBList was never contacted" in report and "Heat (4K)" in report and "Euphoria" in report
     assert not any("mdblist" in u for u in calls)
     assert open(os.path.join(ROOT, "fixes.json")).read() == fixes_before
-    assert not os.path.exists(os.path.join(ROOT, "cache.json"))
+    assert (open(cache_file, "rb").read() if os.path.exists(cache_file) else None) == cache_before   # untouched
