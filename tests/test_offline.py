@@ -397,6 +397,19 @@ def test_a_passing_mdblist_hiccup_is_tried_again(w):
     assert w.exit is None and "ttN" in w.ids("1")                     # the list lookup too
 
 
+def test_all_time_list_has_each_film_at_its_first_4k_release(w):
+    w.have = {"1", "2", "3"}
+    w.calendar = [("Jurassic Park 4K", "1993", "2018-05-22"), ("Jurassic Trilogy 4K Steelbook", "1993", "2025-06-17"),
+                  ("Heat 4K", "1995", "2022-08-09")]
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.fixes["fixes"] = {"[blu-ray.com] Jurassic Trilogy (1993)": {"films": ["Jurassic Park", "Heat"]}}
+    w.tmdb_db = {"Jurassic Park": movie("ttJ", year=1993), "Heat": movie("ttH", year=1995), "Alien": movie("ttA")}
+    w.run()
+    assert "2018-05-22 — [blu-ray.com] Jurassic Park (1993)" in w.summary        # not at the 2025 Steelbook
+    assert "2022-08-09 — [blu-ray.com] Heat (1995)" in w.summary                 # its own first 4K, not the set's
+    assert w.ids("3") == ["ttH", "ttJ"]                                          # newest first
+
+
 def test_uk_series_and_final_season_are_tv(w):
     w.calendar = [("Midsomer Murders: Series 25", "2025", "2026-12-02"),
                   ("Tom Clancy's Jack Ryan: The Final Season 4K", "2023", "2026-12-03")]

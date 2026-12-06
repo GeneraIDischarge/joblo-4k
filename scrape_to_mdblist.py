@@ -1580,7 +1580,8 @@ def main():
         aged.sort(key=lambda h: h["date"], reverse=True)
         archive_wanted = list(aged)
         seen_arch = {e["imdb"] for e in desired} | {e["imdb"] for e in aged}
-        for _, raw, entry in older_entries:
+        for _, raw, entry in reversed(older_entries):     # oldest first: a film goes in at its FIRST 4K release,
+            #                                                  not a later Steelbook or box set of it
             films = entry.get("films") or [entry]
             for f in films:
                 if (f.get("anime") or f["imdb"] in seen_arch or not_english(f)
@@ -1589,6 +1590,7 @@ def main():
                 seen_arch.add(f["imdb"])
                 archive_wanted.append({"type": f["type"], "imdb": f["imdb"], "date": entry["date"], "votes": f.get("votes"),
                                        "title": raw if len(films) == 1 else f"{raw} -> {f['matched']}"})
+        archive_wanted.sort(key=lambda e: e["date"], reverse=True)     # newest first (same-day order kept)
 
     # ---- the Blu-ray (no 4K) list keeps its titles after they pass 12 months, until the title comes out on 4K
     # (then it's in a 4K list instead). A title that left it early (wrong match fixed, skipped...) doesn't stay.
