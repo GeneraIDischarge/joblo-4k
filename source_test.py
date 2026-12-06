@@ -129,8 +129,45 @@ def dump_pages():
         time.sleep(3)
 
 
+def dv_probe():
+    """Can a re-release's Dolby Vision be seen? Reads one blu-ray.com calendar page, prints what a 4K entry holds,
+    then opens a few 4K disc pages and a few physicalmedia.news articles and shows any HDR / Dolby Vision wording."""
+    code = requests.get("https://www.blu-ray.com/movies/releasedates.php?year=2026&month=12", headers=BROWSER, timeout=60)
+    print("blu-ray.com calendar:", code.status_code, len(code.text), "bytes")
+    lines = [l.strip() for l in code.text.splitlines() if l.strip().startswith("movies[") and " 4K" in l]
+    for l in lines[:3]:
+        print("  ENTRY>", l[:600])
+    urls = []
+    for l in lines[:40]:
+        urls += re.findall(r"https?://www\.blu-ray\.com/movies/[^'\"\s]+", l)
+        urls += ["https://www.blu-ray.com" + u for u in re.findall(r"'(/movies/[^']+)'", l)]
+    urls = list(dict.fromkeys(urls))
+    print("  disc page links found:", len(urls), urls[:3])
+    for u in urls[:4]:
+        time.sleep(3)
+        r = requests.get(u, headers=BROWSER, timeout=60)
+        text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", r.text))
+        hits = sorted(set(m.group(0) for m in re.finditer(r".{0,60}(Dolby Vision|HDR10\+?|HDR).{0,60}", text)))
+        print(f"  DISC {u} -> {r.status_code}; HDR mentions: {hits[:4]}")
+    time.sleep(3)
+    r = requests.get("https://physicalmedia.news/upcoming/", headers=BROWSER, timeout=60)
+    links = list(dict.fromkeys(re.findall(r'href="(https://physicalmedia\.news/news/[^"]+)"', r.text)))
+    print("physicalmedia.news upcoming:", r.status_code, "article links:", len(links))
+    dv = 0
+    for u in links[:6]:
+        time.sleep(3)
+        a = requests.get(u, headers=BROWSER, timeout=60)
+        text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", a.text))
+        hits = sorted(set(m.group(0) for m in re.finditer(r".{0,60}(Dolby Vision|HDR10\+?|new 4K|restoration|remaster).{0,60}", text, re.I)))
+        dv += bool(hits)
+        print(f"  ARTICLE {u} -> {a.status_code}; {hits[:3]}")
+    print("articles mentioning HDR / restoration:", dv)
+
+
 def main():
     import os
+    if os.environ.get("DV_PROBE") == "1":
+        return dv_probe()
     if os.environ.get("DUMP_ONLY") == "1":
         return dump_pages()
     try:

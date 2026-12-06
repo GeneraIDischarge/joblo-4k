@@ -6,6 +6,10 @@ on:
         description: "Only print the structure of the pages listed in DUMP (to write a reader for a new site)"
         type: boolean
         default: false
+      dv_probe:
+        description: "Only check whether Dolby Vision / restoration info can be read for 4K releases"
+        type: boolean
+        default: false
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -19,3 +23,4 @@ jobs:
       - run: python -u source_test.py
         env:
           DUMP_ONLY: ${{ inputs.dump_only && '1' || '0' }}
+          DV_PROBE: ${{ inputs.dv_probe && '1' || '0' }}
