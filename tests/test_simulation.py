@@ -25,7 +25,9 @@ def test_simulation_shows_every_title_and_never_touches_real_files(tmp_path, mon
     monkeypatch.setattr(s, "scrape_month", lambda y, u: [(dt.date(2026, 12, 1), "Alien (4K)"),
                                                          (dt.date(2026, 12, 3), "Heat (4K)")] if "2026/12" in u else [])
     cal = ("movies[1] = {title: 'Euphoria: Season Three', year: '2026', releasedate: 'December 09, 2026'};\n"
-           "movies[2] = {title: 'Obscure Thing 4K', year: '2001', releasedate: 'December 04, 2026'};")
+           "movies[2] = {title: 'Obscure Thing 4K', year: '2001', releasedate: 'December 04, 2026'};\n"
+           "movies[3] = {title: 'Later Film 4K', year: '2026', releasedate: 'December 22, 2026'};\n"
+           "movies[4] = {title: 'Too Far Film 4K', year: '2026', releasedate: 'January 12, 2027'};")
     monkeypatch.setattr(s, "fetch", lambda u, h=None, timeout=60: (200, cal) if "blu-ray.com/movies/releasedates" in u
                         else (calls.append(u) or (None, "offline")))
     fixes_before = open(os.path.join(ROOT, "fixes.json")).read()
@@ -41,6 +43,9 @@ def test_simulation_shows_every_title_and_never_touches_real_files(tmp_path, mon
     assert [e["title"] for e in wanted["Blu-ray (no 4K)"]] == ["[blu-ray.com BD] Euphoria: Season Three"]
     report = out.read_text()
     assert "MDBList was never contacted" in report and "Heat (4K)" in report and "Euphoria" in report
+    coming = report.split("## Coming up")[1].split("\n## ")[0]
+    assert "Tue Dec 22 | Later Film (2026) | 4K" in coming     # a month ahead: shown, but not in the lists
+    assert "Too Far Film" not in report.split("## 4K list")[0]  # beyond the month: not shown
     assert not any("mdblist" in u for u in calls)
     assert open(os.path.join(ROOT, "fixes.json")).read() == fixes_before
     assert (open(cache_file, "rb").read() if os.path.exists(cache_file) else None) == cache_before   # untouched

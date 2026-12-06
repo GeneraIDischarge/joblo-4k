@@ -116,8 +116,10 @@ A mistake in the file (a missing comma, say) doesn't break anything. The last go
 
 **Actions → Simulation → Run workflow** does a full run but **never touches MDBList**. Its Summary shows exactly what each list would hold, and what was left out and why.
 
+- Its report starts with **Coming up**: every release that qualifies over the next 30 days, with dates. These are only shown; each is added to your lists a week before its release, as usual.
 - Tick **use TMDB** for an exact preview.
 - Tick **fresh** to start from nothing, like a first run.
+- Type a date in **today** (e.g. `2026-12-20`) to preview a coming week.
 
 ---
 

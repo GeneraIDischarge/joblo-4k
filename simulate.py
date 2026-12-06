@@ -74,8 +74,17 @@ def simulate(out_path="simulation.md"):
     os.environ["ADD_DELAY"] = "0"
     os.environ["ATTENTION_FILE"] = os.path.join(work, "attention.md")
     summary_file = os.environ.pop("GITHUB_STEP_SUMMARY", None)   # we write our own, fuller page
+    # the sources are read a month ahead, so the report can show what's coming; the lists still only get what the
+    # real run would add (today and the next LOOKAHEAD_DAYS - 1 days)
+    ahead = int(os.environ.get("LOOKAHEAD_DAYS") or 7)
+    upcoming_days = int(os.environ.get("SIM_UPCOMING_DAYS") or 30)
     sys.path.insert(0, here)
     import scrape_to_mdblist as s
+    s.LOOKAHEAD_DAYS = max(ahead, upcoming_days + 1)
+    import datetime as dt
+    today = dt.date.fromisoformat(os.environ["TODAY"]) if os.environ.get("TODAY") else dt.date.today()
+    last_day = (today + dt.timedelta(days=ahead - 1)).isoformat()
+    upcoming = {}
 
     if not REAL_TMDB:
         s.tmdb = fake_tmdb
@@ -125,6 +134,8 @@ def simulate(out_path="simulation.md"):
     real_sync = s.sync_list
 
     def sync(cache, today, label, name, fixed_id, desired, key, required):
+        upcoming[label] = [e for e in desired if e["date"] > last_day]     # coming later: shown, not added
+        desired = [e for e in desired if e["date"] <= last_day]
         wanted[label] = list(desired)
         return real_sync(cache, today, label, name, fixed_id, desired, key, required)
 
@@ -159,6 +170,18 @@ def simulate(out_path="simulation.md"):
     if exit_msg:
         out += [f"**The run stopped:** {exit_msg}", ""]
     out.append(f"Simulated MDBList calls this run would use: **{calls['n']}**.")
+    out.append("")
+    end = (today + dt.timedelta(days=upcoming_days)).isoformat()
+    soon = sorted(((e, label) for label, rows in upcoming.items() for e in rows if e["date"] <= end),
+                  key=lambda x: (x[0]["date"], x[1]))
+    out += [f"## Coming up — {len(soon)} titles from {(today + dt.timedelta(days=ahead)).isoformat()} to {end}", "",
+            "Not in the lists yet: each one is added a week before its release date. Sources often add or move "
+            "titles, so this can change.", "", "| Date | Title | List | Source | TMDB votes |", "|---|---|---|---|---|"]
+    for e, label in soon:
+        src = e["title"].split("]")[0][1:] if e["title"].startswith("[") else "JoBlo / your fixes"
+        name = e["title"].split("] ", 1)[1] if e["title"].startswith("[") else e["title"]
+        out.append(f"| {dt.date.fromisoformat(e['date']).strftime('%a %b %d')} | {name.replace('|', '/')} | {label} | "
+                   f"{src} | {s.votes_txt(e)} |")
     out.append("")
     for label, rows in wanted.items():
         out += [f"## {label} list — {len(rows)} titles", "", "| # | Date | Title | Source | TMDB votes | IMDb |", "|---|---|---|---|---|---|"]
