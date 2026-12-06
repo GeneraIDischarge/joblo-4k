@@ -743,7 +743,7 @@ def dv_upgrade(cache, entry, film_keys, first_date, budget):
     for d in old:                       # oldest first: stop at the first earlier disc with Dolby Vision
         if disc_dolby_vision(cache, d, budget) is not False:
             return None
-    return f"adds Dolby Vision (earlier 4K, first {first_date}: HDR10 only)"
+    return f"adds Dolby Vision (first on 4K {first_date}, HDR10 only)"
 
 
 def known_4k(raw, f, keys, imdbs):
@@ -1617,6 +1617,7 @@ def main():
                                         if f.get("imdb") == e["imdb"] and f.get("matched")}
                 upgrade = dv_upgrade(cache, e, fkeys - {""}, fd[0], budget)
             if upgrade:                       # a real upgrade: listed at its own (new) date
+                e["upgrade"] = f"re-release: {upgrade}"
                 keep.append(e)
                 REPORT.setdefault("upgrade", []).append((e["title"], upgrade))
                 REPORT["notes"].append(f"Re-release listed as a real upgrade: **{e['title']}** ({e['date']}) {upgrade}.")
@@ -1956,7 +1957,8 @@ def write_summary(today, start, cutoff, results, skipped, archive=None):
                 f"**{len(want)}** titles · {len(new)} new · {len(gone)} removed · status: {status}", ""]
         if new:
             out += [f"**{'Added' if done else 'To add'} ({len(new)}):**", ""]
-            out += [f"- {e['date']} — {e['title']}" for e in new[:40]]
+            out += [f"- {e['date']} — {e['title']}" + (f" — *{e['upgrade']}*" if e.get("upgrade") else "")
+                    for e in new[:40]]
             if len(new) > 40:
                 out.append(f"- …and {len(new) - 40} more (all in the full list below)")
             out.append("")
@@ -1966,7 +1968,8 @@ def write_summary(today, start, cutoff, results, skipped, archive=None):
         if want:
             out += [f"<details><summary>Full {label} list — {len(want)} titles, newest first</summary>", "",
                     "| # | Date | Title | TMDB votes | IMDb |", "|---|---|---|---|---|"]
-            out += [f"| {n} | {e['date']} | {e['title'].replace('|', '/')} | {votes_txt(e)} | {e['imdb']} |"
+            out += [f"| {n} | {e['date']} | {e['title'].replace('|', '/')}"
+                    + (f" — *{e['upgrade']}*" if e.get("upgrade") else "") + f" | {votes_txt(e)} | {e['imdb']} |"
                     for n, e in enumerate(want, 1)]
             out += ["", "</details>", ""]
     if archive:

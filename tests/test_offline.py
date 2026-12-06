@@ -345,7 +345,9 @@ def test_a_re_release_that_adds_dolby_vision_is_listed_at_its_own_date(w):
     w.run(today="2026-12-05")
     latest = w.ids("1")
     assert "ttH" in latest                               # HDR10 -> Dolby Vision: a real upgrade, even as a Steelbook
-    assert "| 2026-12-01 | [blu-ray.com] Heat (1995) |" in w.summary   # at the new disc's date
+    assert ("| 2026-12-01 | [blu-ray.com] Heat (1995) — *re-release: adds Dolby Vision (first on 4K 2019-05-14, "
+            "HDR10 only)* |") in w.summary                # at the new disc's date, marked as a re-release
+    assert "- 2026-12-01 — [blu-ray.com] Heat (1995) — *re-release: adds Dolby Vision" in w.summary   # in Added too
     assert "ttH" not in w.ids("3")                       # never in both 4K lists
     assert "ttA" not in latest and "ttJ" not in latest   # already had Dolby Vision / no Dolby Vision: left out
     assert "ttF" not in latest                           # earlier disc's specs unknown: can't tell, left out

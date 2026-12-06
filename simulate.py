@@ -238,6 +238,7 @@ def simulate(out_path="simulation.md"):
     for e, label in soon:
         src = e["title"].split("]")[0][1:] if e["title"].startswith("[") else "JoBlo / your fixes"
         name = e["title"].split("] ", 1)[1] if e["title"].startswith("[") else e["title"]
+        name += f" — *{e['upgrade']}*" if e.get("upgrade") else ""
         out.append(f"| {dt.date.fromisoformat(e['date']).strftime('%a %b %d')} | {name.replace('|', '/')} | {label} | "
                    f"{src} | {s.votes_txt(e)} |")
     out.append("")
@@ -247,6 +248,7 @@ def simulate(out_path="simulation.md"):
             src = e["title"].split("]")[0][1:] if e["title"].startswith("[") else "JoBlo / your fixes"
             name = e["title"].split("] ", 1)[1] if e["title"].startswith("[") else e["title"]
             imdb = e["imdb"] if e["imdb"].startswith("sim:") else f"[{e['imdb']}](https://www.imdb.com/title/{e['imdb']}/)"
+            name += f" — *{e['upgrade']}*" if e.get("upgrade") else ""
             out.append(f"| {n} | {e['date']} | {name.replace('|', '/')} | {src} | {s.votes_txt(e)} | {imdb} |")
         out.append("")
     ups = s.REPORT.get("upgrade", [])
