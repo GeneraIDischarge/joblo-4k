@@ -192,6 +192,8 @@ Add any of these under `env:` in `.github/workflows/update.yml` to change the de
 | `DV_WAIT_DAYS` | `7` | Days after its release a Dolby Vision re-release goes in |
 | `DV_MAX_PAGES` | `300` | blu-ray.com disc pages read per run at most, for the Dolby Vision check |
 | `NEW_EDITIONS` | `0` | `1` also lists plain new 4K releases of films already on 4K (not Steelbooks or box sets) |
+| `REISSUE_GRACE_DAYS` | `60` | Two 4K dates of a film this close count as one release (sites' dates differ) |
+| `YEAR_SLACK` | `2` | How far a TMDB match's year may be from the source's year |
 | `BD_KEEP` | `1` | `0` drops Blu-ray titles after 12 months instead of keeping them until 4K |
 | `FUZZY_MIN` | `0.85` | How close (0–1) a title must be for a typo fix |
 
@@ -205,4 +207,5 @@ Add any of these under `env:` in `.github/workflows/update.yml` to change the de
 | `JOBLO_ALERT_DAYS` | `14` | Days JoBlo can be unreadable before an alert |
 | `SOURCE_ALERT_RUNS` | `3` | Empty runs from a backup site before an alert |
 | `ADD_BATCH` | `100` | Titles per MDBList call |
+| `TMDB_WORKERS` | `8` | TMDB lookups done at the same time |
 | `ADD_DELAY` | `1.1` | Seconds between MDBList calls |

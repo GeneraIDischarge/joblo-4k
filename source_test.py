@@ -142,9 +142,6 @@ def dv_probe():
         m_id, m_kw = re.search(r"\bid: (\d+)", l), re.search(r"title_keywords: '([^']*)'", l)
         if m_id and m_kw:
             urls.append(f"https://www.blu-ray.com/movies/{m_kw.group(1)}-Blu-ray/{m_id.group(1)}/")
-    # and two older 4K discs known to have / not have Dolby Vision, to see the difference on the page
-    urls += ["https://www.blu-ray.com/movies/The-Thing-4K-Blu-ray/295543/",
-             "https://www.blu-ray.com/movies/Midsommar-4K-Blu-ray/262916/"]
     print("  disc page links found:", len(urls), urls[:3])
     for u in urls[:6]:
         time.sleep(3)

@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
-      - run: pip install -r requirements.txt "pytest>=8,<10"
+      - run: pip install -r requirements.txt "pytest==9.2.0"
       - name: Check fixes.json is valid
         run: python -c "import json; json.load(open('fixes.json')); print('fixes.json OK')"
       - run: python -m pytest -q tests
