@@ -190,7 +190,7 @@ Add any of these under `env:` in `.github/workflows/update.yml` to change the de
 | `FIRST_4K_ONLY` | `1` | `0` lists every 4K re-issue, Steelbooks and box sets too |
 | `DV_UPGRADES` | `1` | `0` leaves out Dolby Vision upgrades too |
 | `DV_WAIT_DAYS` | `7` | Days after its release a Dolby Vision re-release goes in |
-| `DV_MAX_PAGES` | `150` | blu-ray.com disc pages read per run at most, for the Dolby Vision check |
+| `DV_MAX_PAGES` | `300` | blu-ray.com disc pages read per run at most, for the Dolby Vision check |
 | `NEW_EDITIONS` | `0` | `1` also lists plain new 4K releases of films already on 4K (not Steelbooks or box sets) |
 | `BD_KEEP` | `1` | `0` drops Blu-ray titles after 12 months instead of keeping them until 4K |
 | `FUZZY_MIN` | `0.85` | How close (0–1) a title must be for a typo fix |

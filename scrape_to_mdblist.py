@@ -76,7 +76,7 @@ PACKAGED = set()   # (date, title) of releases whose source name said Steelbook 
 REISSUE_GRACE_DAYS = int(os.environ.get("REISSUE_GRACE_DAYS", "60"))   # sources' dates may differ by this much
 DV_UPGRADES = os.environ.get("DV_UPGRADES", "1") != "0"   # 1: a re-release that adds Dolby Vision is listed
 DV_WAIT_DAYS = int(os.environ.get("DV_WAIT_DAYS", "7"))   # a Dolby Vision re-release goes in this long after it's out
-DV_MAX_PAGES = int(os.environ.get("DV_MAX_PAGES", "150"))   # blu-ray.com disc pages read per run at most
+DV_MAX_PAGES = int(os.environ.get("DV_MAX_PAGES", "300"))   # blu-ray.com disc pages read per run at most
 DISCS_KEY = "__4k_discs__"   # film key -> blu-ray.com 4K discs of it, "date|id|keywords"
 DISCS = {}
 DV_KEY = "__dolby_vision__"   # blu-ray.com disc id -> true / false (has Dolby Vision), once its specs are posted
