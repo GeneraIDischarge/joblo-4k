@@ -421,6 +421,9 @@
           "year": 1968
         }
       ]
+    },
+    "[hd-report] The Nutty Professor (2000)": {
+      "skip": true
     }
   },
   "manual_adds": [
