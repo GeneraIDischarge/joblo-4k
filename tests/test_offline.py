@@ -350,6 +350,19 @@ def test_a_title_joblo_lists_in_two_months_keeps_its_date_when_one_month_is_refu
     assert "status: same" in w.summary.split("### 4K list")[1].split("###")[0]
 
 
+def test_box_set_of_films_already_on_4k_in_another_language_is_not_first_time(w):
+    w.calendar = [("For a Few Dollars More 4K", "1965", "2022-05-31"),          # left out: Italian
+                  ("Leone Set 4K", "1964", "2026-12-01")]
+    w.joblo["2026-12"] = [(d(2), "Alien (4K)")]
+    w.fixes["fixes"] = {"[blu-ray.com] Leone Set (1964)": {"films": [{"search": "For a Few Dollars More", "year": 1965},
+                                                                     {"search": "New One", "year": 1966}]}}
+    w.tmdb_db = {"For a Few Dollars More": movie("ttF", year=1965, lang="it"), "Alien": movie("ttA"),
+                 "New One": movie("ttN", year=1966, lang="it")}
+    w.run()
+    assert "ttF" not in w.ids("1") and "ttA" in w.ids("1")   # already on 4K in 2022: not a first-time 4K
+    assert "ttN" in w.ids("1")                               # never on 4K before: a first-time 4K
+
+
 def test_uk_series_and_final_season_are_tv(w):
     w.calendar = [("Midsomer Murders: Series 25", "2025", "2026-12-02"),
                   ("Tom Clancy's Jack Ryan: The Final Season 4K", "2023", "2026-12-03")]

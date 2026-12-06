@@ -1322,6 +1322,7 @@ def main():
                         (str(entry.get("unused", "")).startswith(("not popular", "no match", "box set whose", "box set with no"))
                          and entry.get("checked", "") < (today - dt.timedelta(days=9)).isoformat())
                         # left out for too few votes, but the bar has changed since (a setting, or a new year): look again
+                        or (str(entry.get("unused", "")).startswith(("not English", "not popular")) and "imdb" not in entry)
                         or (str(entry.get("unused", "")).startswith("not popular") and "type" in entry
                             and entry.get("votes", 0) >= min_votes(raw, entry, d)))
                     if not isinstance(entry, dict) or entry.get("v") != MATCH_VERSION or stale:
@@ -1348,11 +1349,11 @@ def main():
                             entry = {"v": MATCH_VERSION, "unused": "no match", "checked": today.isoformat()}
                         elif not_english(entry):
                             entry = {"v": MATCH_VERSION, "unused": f"not English ({entry.get('lang')})",
-                                     "checked": today.isoformat()}
+                                     "checked": today.isoformat(), "imdb": entry.get("imdb"), "type": entry.get("type")}
                         elif entry.get("votes", 0) < min_votes(raw, entry, d):
                             entry = {"v": MATCH_VERSION, "unused": f"not popular ({entry.get('votes', 0)} votes)",
                                      "checked": today.isoformat(), "votes": entry.get("votes", 0),
-                                     "year": entry.get("year"), "type": entry.get("type")}
+                                     "year": entry.get("year"), "type": entry.get("type"), "imdb": entry.get("imdb")}
                         elif is_bd(raw) and entry["type"] == "movie" and has_4k(entry):
                             entry = {"v": MATCH_VERSION, "unused": "already has a 4K release"}
                         else:
@@ -1501,8 +1502,15 @@ def main():
             for f in entry.get("films") or [entry]:
                 if f.get("type") == "movie":
                     note(f.get("imdb"), entry["date"], raw)
+        for dd, raw in older:                         # older 4K releases left out of the lists (not English, not
+            v = cache.get(raw)                         # popular) still count: a box set of them isn't a first 4K
+            if isinstance(v, dict) and v.get("unused") and v.get("imdb") and v.get("type") == "movie":
+                note(v["imdb"], dd.isoformat(), raw)
         for d, raw in found:                          # every listing's own date: one site can list a film twice
             entry = cache.get(raw)                     # (first release, then a Steelbook) under the same name
+            if (not is_bd(raw) and isinstance(entry, dict) and entry.get("unused") and entry.get("imdb")
+                    and entry.get("type") == "movie"):
+                note(entry["imdb"], d.isoformat(), raw)
             if is_bd(raw) or not isinstance(entry, dict) or entry.get("unused") or not entry.get("date"):
                 continue
             films = entry.get("films") or [entry]
