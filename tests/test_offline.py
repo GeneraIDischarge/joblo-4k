@@ -343,6 +343,9 @@ def test_a_re_release_that_adds_dolby_vision_is_listed_at_its_own_date(w):
     w.tmdb_db = {"Heat": movie("ttH", year=1995), "Alien": movie("ttA", year=1979), "Jaws": movie("ttJ", year=1975),
                  "Fargo": movie("ttF", year=1996), "The Thing": movie("ttT", year=1982)}
     w.run(today="2026-12-05")
+    assert "ttH" not in w.ids("1") and "ttH" not in w.ids("3")   # out on Dec 1: waits a week, in neither 4K list
+    assert "Re-release waiting: **[blu-ray.com] Heat (1995)**" in w.summary and "goes in on 2026-12-08" in w.summary
+    w.run(today="2026-12-08")
     latest = w.ids("1")
     assert "ttH" in latest                               # HDR10 -> Dolby Vision: a real upgrade, even as a Steelbook
     assert ("| 2026-12-01 | [blu-ray.com] Heat (1995) — *re-release: adds Dolby Vision (first on 4K 2019-05-14, "
@@ -354,9 +357,9 @@ def test_a_re_release_that_adds_dolby_vision_is_listed_at_its_own_date(w):
     assert "ttT" in latest
     assert "Re-release listed as a real upgrade: **[blu-ray.com] Heat (1995)**" in w.summary
     read = len(w.disc_pages)
-    w.run(today="2026-12-05")                            # known answers are kept: only the unknown page is read again
+    w.run(today="2026-12-08")                            # known answers are kept: only the unknown page is read again
     assert "ttH" in w.ids("1") and len(w.disc_pages) - read == 1
-    w.run(today="2026-12-05", DV_UPGRADES="0")           # switched off: first-time 4K only, as before
+    w.run(today="2026-12-08", DV_UPGRADES="0")           # switched off: first-time 4K only, as before
     assert "ttH" not in w.ids("1")
 
 

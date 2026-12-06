@@ -75,6 +75,7 @@ PACKAGED_KEY = "__packaged__"   # PACKAGED, saved: a day blu-ray.com is down sti
 PACKAGED = set()   # (date, title) of releases whose source name said Steelbook / edition before it was shortened
 REISSUE_GRACE_DAYS = int(os.environ.get("REISSUE_GRACE_DAYS", "60"))   # sources' dates may differ by this much
 DV_UPGRADES = os.environ.get("DV_UPGRADES", "1") != "0"   # 1: a re-release that adds Dolby Vision is listed
+DV_WAIT_DAYS = int(os.environ.get("DV_WAIT_DAYS", "7"))   # a Dolby Vision re-release goes in this long after it's out
 DV_MAX_PAGES = int(os.environ.get("DV_MAX_PAGES", "150"))   # blu-ray.com disc pages read per run at most
 DISCS_KEY = "__4k_discs__"   # film key -> blu-ray.com 4K discs of it, "date|id|keywords"
 DISCS = {}
@@ -1578,7 +1579,7 @@ def main():
     # ---- Latest 4K: first-time 4K releases only. A film that was already out on 4K (a new Steelbook, a limited or
     # anniversary edition...) is left out; if its first 4K release is inside the window, it is listed at that date.
     # TV shows are exempt (a new season is new), and so are your own manual adds.
-    reissue, first = {}, {}
+    reissue, first, dv_waiting = {}, {}, set()
     if FIRST_4K_ONLY:
 
         def note(imdb, date, title):
@@ -1616,6 +1617,14 @@ def main():
                 fkeys = {key4k(raw)} | {key4k(f["matched"], f.get("year")) for f in (v.get("films") or [v])
                                         if f.get("imdb") == e["imdb"] and f.get("matched")}
                 upgrade = dv_upgrade(cache, e, fkeys - {""}, fd[0], budget)
+            add_on = dt.date.fromisoformat(e["date"]) + dt.timedelta(days=DV_WAIT_DAYS)
+            if upgrade and today < add_on:    # a real upgrade, but it goes in only a week after it's out
+                REPORT.setdefault("upgrade", []).append((e["title"], f"{upgrade}; goes in on {add_on}"))
+                REPORT["notes"].append(f"Re-release waiting: **{e['title']}** ({e['date']}) {upgrade}. "
+                                       f"It goes in on {add_on}, a week after its release.")
+                reissue[e["imdb"]] = fd[0]
+                dv_waiting.add(e["imdb"])     # and stays out of the all-time list meanwhile (never in both)
+                continue
             if upgrade:                       # a real upgrade: listed at its own (new) date
                 e["upgrade"] = f"re-release: {upgrade}"
                 keep.append(e)
@@ -1656,7 +1665,7 @@ def main():
                 if h["imdb"] in first and first[h["imdb"]][0] < h["date"] else h for h in aged]
         aged.sort(key=lambda h: h["date"], reverse=True)
         archive_wanted = list(aged)
-        seen_arch = {e["imdb"] for e in desired} | {e["imdb"] for e in aged}
+        seen_arch = {e["imdb"] for e in desired} | {e["imdb"] for e in aged} | dv_waiting
         for _, raw, entry in reversed(older_entries):     # oldest first: a film goes in at its FIRST 4K release,
             #                                                  not a later Steelbook or box set of it
             films = entry.get("films") or [entry]
