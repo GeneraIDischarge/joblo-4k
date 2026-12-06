@@ -1,7 +1,9 @@
 import json
 """The Simulation workflow: real code path, stand-in TMDB and MDBList, nothing saved."""
 import importlib
+import importlib.util
 import os
+import shutil
 import sys
 import datetime as dt
 
@@ -18,8 +20,15 @@ def test_simulation_shows_every_title_and_never_touches_real_files(tmp_path, mon
     monkeypatch.setenv("SIM_FRESH", "1")         # from nothing, whatever the real cache.json holds
     import scrape_to_mdblist as s
     s = importlib.reload(s)
-    import simulate
-    simulate = importlib.reload(simulate)
+    # the Simulation run from a copy, with its own fixes.json: a slip in your real fixes.json never fails the tests
+    # (which would stop the nightly update) and your own fixes and manual adds can't change what's expected here
+    src = tmp_path / "src"
+    src.mkdir()
+    shutil.copy(os.path.join(ROOT, "simulate.py"), src)
+    (src / "fixes.json").write_text(json.dumps({"fixes": {}, "manual_adds": []}))
+    spec = importlib.util.spec_from_file_location("simulate", src / "simulate.py")
+    simulate = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(simulate)
     calls = []
     monkeypatch.setattr(s.time, "sleep", lambda *_: None)
     monkeypatch.setattr(s, "scrape_month", lambda y, u: [(dt.date(2026, 12, 1), "Alien (4K)"),
@@ -37,9 +46,7 @@ def test_simulation_shows_every_title_and_never_touches_real_files(tmp_path, mon
     wanted, left, exit_msg = simulate.simulate(out_path=str(out))
     assert exit_msg is None
     titles = [e["title"] for e in wanted["4K"]]
-    manual = {a["title"] for a in json.load(open(os.path.join(ROOT, "fixes.json")))["manual_adds"]}
-    assert [t for t in titles if t not in manual] == [    # your manual adds (fixes.json) also appear
-        "[blu-ray.com] Obscure Thing (2001)", "Heat (4K)", "Alien (4K)"]   # newest first, every candidate
+    assert titles == ["[blu-ray.com] Obscure Thing (2001)", "Heat (4K)", "Alien (4K)"]   # newest first, every candidate
     assert [e["title"] for e in wanted["Blu-ray (no 4K)"]] == ["[blu-ray.com BD] Euphoria: Season Three"]
     report = out.read_text()
     assert "MDBList was never contacted" in report and "Heat (4K)" in report and "Euphoria" in report
