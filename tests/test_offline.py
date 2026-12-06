@@ -363,6 +363,24 @@ def test_box_set_of_films_already_on_4k_in_another_language_is_not_first_time(w)
     assert "ttN" in w.ids("1")                               # never on 4K before: a first-time 4K
 
 
+def test_a_passing_mdblist_hiccup_is_tried_again(w):
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)"), (d(2), "Heat (4K)")]
+    w.tmdb_db = {"Alien": movie("ttA"), "Heat": movie("ttH")}
+    hiccups = [502]
+
+    def hook(s):
+        real = s.requests.post
+
+        def post(url, *a, **k):
+            if hiccups:
+                return Resp(hiccups.pop(), {"error": "Bad gateway"})
+            return real(url, *a, **k)
+        w.mp.setattr(s.requests, "post", post)
+    w.run_hook = hook
+    w.run()
+    assert w.exit is None and set(w.ids("1")) == {"ttA", "ttH"}     # tried again, finished
+
+
 def test_uk_series_and_final_season_are_tv(w):
     w.calendar = [("Midsomer Murders: Series 25", "2025", "2026-12-02"),
                   ("Tom Clancy's Jack Ryan: The Final Season 4K", "2023", "2026-12-03")]

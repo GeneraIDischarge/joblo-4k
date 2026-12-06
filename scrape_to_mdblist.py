@@ -1054,14 +1054,22 @@ def mdb_items_call(list_id, action, entries):
     """One MDBList call for many titles (counts once against the daily limit)."""
     body = {"movies": [{"imdb": e["imdb"]} for e in entries if e["type"] == "movie"],
             "shows": [{"imdb": e["imdb"]} for e in entries if e["type"] == "show"]}
-    try:
-        r = requests.post(f"{MDB}/lists/{list_id}/items/{action}", params={"apikey": MDB_KEY},
-                          json=body, timeout=60)
-    except requests.RequestException as e:
-        print(f"   MDBList {action}: error {e}")
-        return False
-    print(f"   MDBList {action} ({len(entries)}):", r.status_code, r.text[:160])
-    return r.status_code in (200, 201)
+    for attempt in range(3):              # a passing MDBList hiccup (timeout, 5xx) is tried again; the daily limit isn't
+        try:
+            r = requests.post(f"{MDB}/lists/{list_id}/items/{action}", params={"apikey": MDB_KEY},
+                              json=body, timeout=60)
+        except requests.RequestException as e:
+            print(f"   MDBList {action}: error {e}")
+            if attempt < 2:
+                time.sleep(5 + attempt * 10)
+                continue
+            return False
+        print(f"   MDBList {action} ({len(entries)}):", r.status_code, r.text[:160])
+        if r.status_code >= 500 and attempt < 2:
+            time.sleep(5 + attempt * 10)
+            continue
+        return r.status_code in (200, 201)
+    return False
 
 
 def mdb_list_items(list_id):
@@ -1664,7 +1672,7 @@ def main():
         status = "not run (stopped earlier)" if stopped else sync_list(cache, today, label, name, fixed_id, want, key, required)
         if status == "limit":
             stopped = True
-            status = "stopped: MDBList daily limit reached (the next run carries on)"
+            status = "stopped: MDBList refused a call - its daily limit, or MDBList was down (the next run carries on)"
         if status == "missing":
             status = f"skipped: create a static list named '{name}' on mdblist.com to use it"
         results.append((label, name, status, want, before, removed[label]))
@@ -1676,7 +1684,7 @@ def main():
             status, added = sync_archive(cache, today, ARCHIVE_LIST_NAME, None, archive_wanted, wanted["4K"])
             if status == "limit":
                 stopped = True
-                status = "stopped: MDBList daily limit reached (the next run carries on)"
+                status = "stopped: MDBList refused a call - its daily limit, or MDBList was down (the next run carries on)"
             if status == "missing":
                 status = f"skipped: create a static list named '{ARCHIVE_LIST_NAME}' on mdblist.com to use it"
             archive = (status, added, len(cache.get(SYNCED_ARCHIVE, [])))
