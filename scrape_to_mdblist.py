@@ -39,6 +39,7 @@ BD_TAGS = (PMN_BD_TAG, BD_TAG)   # regular Blu-ray sources (the "no 4K" list)
 # priority order when sources disagree; JoBlo always comes first
 EXTRA_TAGS = [PMN_TAG, BLURAY_TAG, RELEASES_TAG, HDREPORT_TAG, PMN_BD_TAG, BD_TAG]
 PMN_SEEN = "__physicalmedia_seen__"   # physicalmedia.news only lists upcoming releases: remember what it listed
+JOBLO_MONTHS = "__joblo_months__"     # each JoBlo month's own listings, for a day that month can't be read
 PAST_SEEN = "__past_releases_seen__"  # other backups: releases already out, so a half-loaded page can't drop them
 # Regular Blu-rays are only added when the title has NO 4K release, and only for very popular
 # TV shows and very popular new movies (so old catalog reissues stay out).
@@ -1225,13 +1226,21 @@ def main():
         joblo[url] = scrape_month(year, url)
         print("  ->", len(joblo[url]), "titles")
         time.sleep(1)
+    saved_months = cache.setdefault(JOBLO_MONTHS, {})
+    for m in [m for m in saved_months if m < start.isoformat()[:7]]:
+        del saved_months[m]
     for year, month, url in months:
         items = joblo[url]
-        if not items:
-            prefix = f"{year}-{month:02d}"
-            old = [(dt.date.fromisoformat(v["date"]), k) for k, v in cache.items()
-                   if not k.startswith("__") and not is_extra(k) and k not in manual_titles
-                   and isinstance(v, dict) and str(v.get("date", "")).startswith(prefix)]
+        prefix = f"{year}-{month:02d}"
+        if items:
+            saved_months[prefix] = [[d.isoformat(), raw] for d, raw in items]
+        else:
+            if prefix in saved_months:          # exactly what this month listed (a title JoBlo lists in two
+                old = [(dt.date.fromisoformat(d), raw) for d, raw in saved_months[prefix]]   # months keeps both)
+            else:
+                old = [(dt.date.fromisoformat(v["date"]), k) for k, v in cache.items()
+                       if not k.startswith("__") and not is_extra(k) and k not in manual_titles
+                       and isinstance(v, dict) and str(v.get("date", "")).startswith(prefix)]
             old.sort(key=lambda x: x[0])
             if old:
                 print("  0 titles this time - keeping", len(old), "items already saved for this month")

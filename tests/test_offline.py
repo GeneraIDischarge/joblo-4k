@@ -336,6 +336,20 @@ def test_steelbook_stays_out_on_a_day_blu_ray_com_is_down_and_new_release_ages_o
     assert "2021-09-07 — [blu-ray.com] The Thing (1982)" in w.summary     # ...at its first 4K date
 
 
+def test_a_title_joblo_lists_in_two_months_keeps_its_date_when_one_month_is_refused(w):
+    w.joblo["2026-09"] = [(d(15, 9), "Masters (4K)"), (d(16, 9), "Other (4K)")]
+    w.joblo["2026-10"] = [(d(20, 10), "Masters (4K)")]
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.tmdb_db = {"Masters": movie("ttM", year=2026), "Other": movie("ttO", year=2026), "Alien": movie("ttA")}
+    w.run()
+    first = w.ids("1")
+    assert "| 2026-09-15 | Masters (4K) |" in w.summary
+    w.joblo["2026-09"] = []                                     # JoBlo refuses September today
+    w.run(today="2026-12-06")
+    assert w.ids("1") == first and "| 2026-09-15 | Masters (4K) |" in w.summary   # same date, nothing rebuilt
+    assert "status: same" in w.summary.split("### 4K list")[1].split("###")[0]
+
+
 def test_uk_series_and_final_season_are_tv(w):
     w.calendar = [("Midsomer Murders: Series 25", "2025", "2026-12-02"),
                   ("Tom Clancy's Jack Ryan: The Final Season 4K", "2023", "2026-12-03")]
