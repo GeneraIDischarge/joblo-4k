@@ -10,6 +10,10 @@ on:
         description: "Start from nothing, like a first real run: no cache.json, no saved TMDB lookups, blu-ray.com history read again"
         type: boolean
         default: false
+      today:
+        description: "Pretend today is this date (YYYY-MM-DD), e.g. to preview next week. Empty = today"
+        type: string
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -38,6 +42,7 @@ jobs:
           TMDB_API_KEY: ${{ inputs.use_tmdb && secrets.TMDB_API_KEY || '' }}
           SIM_LOOKUPS: ${{ github.workspace }}/sim-lookups.json
           SIM_FRESH: ${{ inputs.fresh && '1' || '0' }}
+          TODAY: ${{ inputs.today }}
       - name: Keep the TMDB lookups for the next Simulation
         if: inputs.use_tmdb && success()
         uses: actions/cache/save@v4
