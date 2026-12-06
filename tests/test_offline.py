@@ -3,6 +3,8 @@ Run with:  pytest -q"""
 import importlib
 import json
 import os
+import re
+import zlib
 import sys
 import datetime as dt
 
@@ -33,7 +35,9 @@ class World:
     def __init__(self, tmp, monkeypatch):
         self.tmp, self.mp = tmp, monkeypatch
         self.joblo = {}            # "YYYY-MM" -> [(date, title)]
-        self.calendar = []         # blu-ray.com lines: (title, year, date)
+        self.calendar = []         # blu-ray.com lines: (title, year, date[, its disc page's HDR line])
+        self.disc_hdr = {}         # disc id -> 'Dolby Vision, HDR10' / 'HDR10' / 'SDR' / None (specs not posted)
+        self.disc_pages = []       # disc pages read
         self.hdreport = ""         # HD Report page html
         self.tmdb_db = {}          # search title -> dict(kind, imdb, votes, year, lang, anime)
         self.tmdb_down = False
@@ -87,12 +91,21 @@ class World:
         if "blu-ray.com/movies/releasedates" in url:
             y, m = int(url.split("year=")[1].split("&")[0]), int(url.split("month=")[1])
             lines = []
-            for t, yr, d in self.calendar:
+            for t, yr, d, *hdr in self.calendar:
                 d = dt.date.fromisoformat(d)
                 if (d.year, d.month) == (y, m):
-                    lines.append("movies[1] = {title: '%s', year: '%s', releasedate: '%s'};"
-                                 % (t.replace("'", "\\'"), yr, d.strftime("%B %d, %Y")))
+                    did = zlib.crc32(f"{t}|{d}".encode())       # a disc id, like blu-ray.com's
+                    self.disc_hdr[str(did)] = hdr[0] if hdr else None
+                    lines.append("movies[1] = {id: %d, title: '%s', title_keywords: '%s', year: '%s', releasedate: '%s'};"
+                                 % (did, t.replace("'", "\\'"), re.sub(r"\W+", "-", t), yr, d.strftime("%B %d, %Y")))
             return 200, "\n".join(lines)
+        if re.search(r"blu-ray\.com/movies/.+-Blu-ray/\d+/$", url):     # a disc page: its spec line
+            self.disc_pages.append(url)
+            hdr = self.disc_hdr.get(url.rstrip("/").rsplit("/", 1)[1])
+            if hdr is None:
+                return 200, "<h3>Video</h3>Codec: HEVC / H.265<br>Specs not posted yet"
+            return 200, ("<h3>Video</h3>Codec: HEVC / H.265<br>Resolution: Native 4K (2160p)<br>"
+                         + (f"HDR: {hdr}<br>" if hdr != "SDR" else "") + "Aspect ratio: 2.39:1<br><h3>Audio</h3>")
         if "hd-report.com/?p=" in url:
             return 200, self.hdreport
         if "physicalmedia.news" in url:
@@ -314,6 +327,46 @@ def test_plain_new_4k_release_of_an_old_4k_film_is_listed(w):
     assert "ttT" in latest                            # a plain new 4K release (new label, new scan): listed
     assert "ttH" not in latest and "ttJ" not in latest   # Steelbook, anniversary, box set: left out
     assert "| 2026-12-02 | The Thing (4K) |" in w.summary
+
+
+def test_a_re_release_that_adds_dolby_vision_is_listed_at_its_own_date(w):
+    w.have = {"1", "2", "3"}
+    w.calendar = [("Heat 4K", "1995", "2019-05-14", "HDR10"),                    # first 4K: HDR10 only
+                  ("Heat 4K SteelBook", "1995", "2026-12-01", "Dolby Vision, HDR10"),   # new disc adds Dolby Vision
+                  ("Alien 4K", "1979", "2019-04-23", "Dolby Vision, HDR10"),     # first 4K already had it
+                  ("Alien 4K", "1979", "2026-12-02", "Dolby Vision, HDR10"),
+                  ("Jaws 4K", "1975", "2020-06-02", "HDR10"),
+                  ("Jaws 4K", "1975", "2026-12-03", "HDR10"),                    # the same HDR10 again
+                  ("Fargo 4K", "1996", "2021-11-09"),                            # earlier disc: specs not known
+                  ("Fargo 4K", "1996", "2026-12-04", "Dolby Vision, HDR10"),
+                  ("The Thing 4K", "1982", "2026-12-04", "Dolby Vision, HDR10")]   # its first 4K: listed as usual
+    w.tmdb_db = {"Heat": movie("ttH", year=1995), "Alien": movie("ttA", year=1979), "Jaws": movie("ttJ", year=1975),
+                 "Fargo": movie("ttF", year=1996), "The Thing": movie("ttT", year=1982)}
+    w.run(today="2026-12-05")
+    latest = w.ids("1")
+    assert "ttH" in latest                               # HDR10 -> Dolby Vision: a real upgrade, even as a Steelbook
+    assert "| 2026-12-01 | [blu-ray.com] Heat (1995) |" in w.summary   # at the new disc's date
+    assert "ttH" not in w.ids("3")                       # never in both 4K lists
+    assert "ttA" not in latest and "ttJ" not in latest   # already had Dolby Vision / no Dolby Vision: left out
+    assert "ttF" not in latest                           # earlier disc's specs unknown: can't tell, left out
+    assert "ttT" in latest
+    assert "Re-release listed as a real upgrade: **[blu-ray.com] Heat (1995)**" in w.summary
+    read = len(w.disc_pages)
+    w.run(today="2026-12-05")                            # known answers are kept: only the unknown page is read again
+    assert "ttH" in w.ids("1") and len(w.disc_pages) - read == 1
+    w.run(today="2026-12-05", DV_UPGRADES="0")           # switched off: first-time 4K only, as before
+    assert "ttH" not in w.ids("1")
+
+
+def test_dolby_vision_page_reader(w):
+    w.run()
+    s, cache = w.s, {}
+    for hdr, want in [("Dolby Vision, HDR10", True), ("HDR10", False), ("HDR10+, HDR10", False), ("SDR", False),
+                      (None, None)]:
+        w.disc_hdr["7"] = hdr
+        assert s.disc_dolby_vision(cache, "2026-12-01|7|X-4K", [5]) is want, hdr
+        cache.clear()
+    assert s.disc_dolby_vision({}, "2026-12-01|7|X-4K", [0]) is None      # page limit reached: asked next run
 
 
 def test_steelbook_stays_out_on_a_day_blu_ray_com_is_down_and_new_release_ages_out_at_first_date(w):

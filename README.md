@@ -37,8 +37,9 @@ A title is never in both 4K lists at once.
 - Your **manual adds** skip every rule.
 
 **Latest 4K lists first-time 4K releases only.**
-- A film already on 4K that comes out on 4K **again** (a re-release, Steelbook, limited, collector's or anniversary edition, or a box set) is left out. The sources can't tell a real upgrade from the same disc again, so the film stays at its first 4K date.
-- A re-release that **really is a big upgrade** (a new restoration, say): add it yourself under `manual_adds` in `fixes.json` and it goes in at its date.
+- A film already on 4K that comes out on 4K **again** (a re-release, Steelbook, limited, collector's or anniversary edition, or a box set) is left out, and stays at its first 4K date.
+- **Except a Dolby Vision upgrade:** if blu-ray.com's specs show the new disc has **Dolby Vision** and every earlier 4K disc of the film was HDR10 only, it's a real upgrade and is listed at its new date. If either disc's specs aren't posted yet, it's checked again each night.
+- Any other real upgrade (a new restoration, say): add it yourself under `manual_adds` in `fixes.json` and it goes in at its date.
 - TV shows (a new season is new) and manual adds are always listed.
 
 **Other details:**
@@ -187,6 +188,8 @@ Add any of these under `env:` in `.github/workflows/update.yml` to change the de
 | `VOTE_GRACE` | `400` | Lowers the three 1000 bars by this much. `0` for a strict 1000 |
 | `ENGLISH_ONLY` | `1` | `0` allows any language |
 | `FIRST_4K_ONLY` | `1` | `0` lists every 4K re-issue, Steelbooks and box sets too |
+| `DV_UPGRADES` | `1` | `0` leaves out Dolby Vision upgrades too |
+| `DV_MAX_PAGES` | `150` | blu-ray.com disc pages read per run at most, for the Dolby Vision check |
 | `NEW_EDITIONS` | `0` | `1` also lists plain new 4K releases of films already on 4K (not Steelbooks or box sets) |
 | `BD_KEEP` | `1` | `0` drops Blu-ray titles after 12 months instead of keeping them until 4K |
 | `FUZZY_MIN` | `0.85` | How close (0–1) a title must be for a typo fix |

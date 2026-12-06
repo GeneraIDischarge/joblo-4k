@@ -45,6 +45,9 @@ def read_json(path):
         return json.load(f)
 
 
+KEEP_KEYS = ("__4k_known__", "__4k_discs__", "__4k_discs__done", "__dolby_vision__")   # memories a Simulation reuses
+
+
 def simulate(out_path="simulation.md"):
     work = tempfile.mkdtemp(prefix="simulation-")
     here = os.path.dirname(os.path.abspath(__file__))
@@ -64,7 +67,7 @@ def simulate(out_path="simulation.md"):
             saved = {}
         added = 0
         for k, v in saved.items():
-            if (not k.startswith("__") or k == "__4k_known__") and k not in cache:
+            if (not k.startswith("__") or k in KEEP_KEYS) and k not in cache:
                 cache[k] = v
                 added += 1
         with open(cache_path, "w") as f:
@@ -194,7 +197,7 @@ def simulate(out_path="simulation.md"):
     except Exception as e:                                  # the lists below don't depend on it
         print("  the month-ahead pass failed:", e)
     learned = s.load(cache_file, {})                        # keep its TMDB lookups, forget everything else
-    before.update({k: v for k, v in learned.items() if not k.startswith("__") or k == "__4k_known__"})
+    before.update({k: v for k, v in learned.items() if not k.startswith("__") or k in KEEP_KEYS})
     with open(cache_file, "w") as f:
         json.dump(before, f)
     lists.update(real_lists(before))
@@ -213,7 +216,7 @@ def simulate(out_path="simulation.md"):
     cache = s.load(os.path.join(work, "cache.json"), {})
     if lookups:
         with open(lookups, "w") as f:
-            json.dump({k: v for k, v in cache.items() if not k.startswith("__") or k == "__4k_known__"}, f)
+            json.dump({k: v for k, v in cache.items() if not k.startswith("__") or k in KEEP_KEYS}, f)
     out = ["# Simulation", "",
            "A full run of the daily update. **MDBList was never contacted** (stand-in lists were used), "
            "and nothing was saved.", "",
@@ -246,6 +249,10 @@ def simulate(out_path="simulation.md"):
             imdb = e["imdb"] if e["imdb"].startswith("sim:") else f"[{e['imdb']}](https://www.imdb.com/title/{e['imdb']}/)"
             out.append(f"| {n} | {e['date']} | {name.replace('|', '/')} | {src} | {s.votes_txt(e)} | {imdb} |")
         out.append("")
+    ups = s.REPORT.get("upgrade", [])
+    out += [f"## Re-releases listed as real upgrades — {len(ups)}", "",
+            "A film already on 4K whose new disc adds Dolby Vision (blu-ray.com's specs; every earlier 4K disc "
+            "of it was HDR10 only).", ""] + [f"- {t} — {why}" for t, why in ups] + [""]
     left = [(v.get("unused"), k) for k, v in cache.items()
             if not k.startswith("__") and isinstance(v, dict) and v.get("unused")]
     left += [(f"not popular ({n} votes, needs {need})", t) for t, n, need in s.REPORT.get("low", [])]

@@ -74,6 +74,11 @@ PACKAGING_RE = re.compile(r"steel ?book|anniversary|limited|repackage|collector|
 PACKAGED_KEY = "__packaged__"   # PACKAGED, saved: a day blu-ray.com is down still knows its Steelbooks
 PACKAGED = set()   # (date, title) of releases whose source name said Steelbook / edition before it was shortened
 REISSUE_GRACE_DAYS = int(os.environ.get("REISSUE_GRACE_DAYS", "60"))   # sources' dates may differ by this much
+DV_UPGRADES = os.environ.get("DV_UPGRADES", "1") != "0"   # 1: a re-release that adds Dolby Vision is listed
+DV_MAX_PAGES = int(os.environ.get("DV_MAX_PAGES", "150"))   # blu-ray.com disc pages read per run at most
+DISCS_KEY = "__4k_discs__"   # film key -> blu-ray.com 4K discs of it, "date|id|keywords"
+DISCS = {}
+DV_KEY = "__dolby_vision__"   # blu-ray.com disc id -> true / false (has Dolby Vision), once its specs are posted
 VERIFIED = "__verified__"
 REPORT = {"attention": [], "notes": []}   # shown on the run's summary page
 LAST_RUN = "__last_run__"   # changes every run, so every run commits and GitHub keeps the schedule on
@@ -632,7 +637,12 @@ def bluray_month(page):
         line = line.strip()
         if line.startswith("movies["):
             f = dict((k, v.replace("\\'", "'")) for k, v in re.findall(r"(\w+): '((?:[^'\\]|\\.)*)'", line))
-            out.append((parse_day(f.get("releasedate", "")), html.unescape(f.get("title", "")), f.get("year", "")))
+            day, title = parse_day(f.get("releasedate", "")), html.unescape(f.get("title", ""))
+            out.append((day, title, f.get("year", "")))
+            m_id = re.search(r"\bid: (\d+)", line)
+            if day and m_id and f.get("title_keywords") and re.search(r"\b4K\b", title):   # remember the disc, so
+                DISCS.setdefault(key4k(title, f.get("year", "")), set()).add(          # its specs can be read
+                    f"{day.isoformat()}|{m_id.group(1)}|{f['title_keywords']}")
     return out
 
 
@@ -656,8 +666,10 @@ def remember_4k(cache, today, start, found, all_entries):
     if "titles" not in known:                   # older memory without dated titles: read the months again
         known["titles"], known["done"] = {}, []
     keys, imdbs, done, titles = set(known["keys"]), set(known["imdb"]), set(known["done"]), dict(known["titles"])
+    disc_done = set(cache.get(DISCS_KEY + "done", []))   # months whose disc ids are kept (read once more for them)
     todo = [(y, m) for y, m in each_month(dt.date(*FIRST_4K_MONTH, 1), start - dt.timedelta(days=1))
-            if f"{y}-{m:02d}" not in done]                # months before the window: read once, keep forever
+            if f"{y}-{m:02d}" not in done or f"{y}-{m:02d}" not in disc_done]   # months before the window: read
+    #                                                                              once, keep forever
     if todo:
         print(f"Reading {len(todo)} past months of blu-ray.com's calendar once, to remember every 4K release...")
     for y, m in todo:
@@ -671,7 +683,9 @@ def remember_4k(cache, today, start, found, all_entries):
                     if day and name:
                         titles.setdefault(BLURAY_TAG + name, day.isoformat())
             done.add(f"{y}-{m:02d}")
+            disc_done.add(f"{y}-{m:02d}")
         time.sleep(1)
+    cache[DISCS_KEY + "done"] = sorted(disc_done)
     for _, raw in found:                                  # every 4K title from every source this run
         if not is_bd(raw):
             keys.add(key4k(extra_title(raw) if is_extra(raw) else raw))
@@ -687,6 +701,49 @@ def remember_4k(cache, today, start, found, all_entries):
     if todo:
         print(f"  4K memory: {len(keys)} titles, {len(done)} months read")
     return keys, imdbs
+
+
+def disc_dolby_vision(cache, disc, budget):
+    """True / False: the blu-ray.com disc page's spec line says 'HDR: Dolby Vision, HDR10' / 'HDR: HDR10' (or the
+    specs are posted with no HDR line). None: not known yet (specs not posted, page not read, or the per-run page
+    limit reached); asked again next run. Known answers are kept for good."""
+    _, did, kw = disc.split("|", 2)
+    dv = cache.setdefault(DV_KEY, {})
+    if did in dv:
+        return dv[did]
+    if budget[0] <= 0:
+        return None
+    budget[0] -= 1
+    code, page = fetch(f"https://www.blu-ray.com/movies/{kw}-Blu-ray/{did}/", BROWSER)
+    time.sleep(2)
+    if code != 200 or not page:
+        return None
+    text = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", page)))
+    m = re.search(r"\bHDR: ([^:]{0,80})", text)
+    if m:
+        dv[did] = "dolby vision" in m.group(1).lower()
+    elif re.search(r"\bResolution: [^:]{0,40}\b2160p", text):      # specs posted, no HDR line: no Dolby Vision
+        dv[did] = False
+    else:
+        return None
+    return dv[did]
+
+
+def dv_upgrade(cache, entry, film_keys, first_date, budget):
+    """A re-release of a film already on 4K counts as a real upgrade when blu-ray.com shows the new disc has
+    Dolby Vision and every earlier 4K disc of the film did not. Returns a note for the report, or None."""
+    day = dt.date.fromisoformat(entry["date"])
+    discs = sorted({d for k in film_keys for d in DISCS.get(k, ())})
+    new = [d for d in discs if abs((dt.date.fromisoformat(d[:10]) - day).days) <= 14]
+    old = [d for d in discs if d[:10] < (day - dt.timedelta(days=REISSUE_GRACE_DAYS)).isoformat()]
+    if not new or not old:              # the earlier disc must be on blu-ray.com too, or nothing can be compared
+        return None
+    if not any(disc_dolby_vision(cache, d, budget) is True for d in new):
+        return None
+    for d in old:                       # oldest first: stop at the first earlier disc with Dolby Vision
+        if disc_dolby_vision(cache, d, budget) is not False:
+            return None
+    return f"adds Dolby Vision (earlier 4K, first {first_date}: HDR10 only)"
 
 
 def known_4k(raw, f, keys, imdbs):
@@ -1175,11 +1232,15 @@ def main():
     today = dt.date.fromisoformat(os.environ["TODAY"]) if os.environ.get("TODAY") else dt.date.today()
     THIS_YEAR[0] = today.year
     PACKAGED.clear()
+    DISCS.clear()
     cutoff = today + dt.timedelta(days=LOOKAHEAD_DAYS - 1)   # 7-day window incl. today
     start = start_date(today)
     print("Today:", today, "| showing releases from", start, "up to:", cutoff)
 
     cache = load(CACHE_FILE, {})
+    for k, v in (cache.get(DISCS_KEY) or {}).items():          # 4K discs seen before (blu-ray.com may be down today)
+        if isinstance(v, list):
+            DISCS.setdefault(k, set()).update(x for x in v if isinstance(x, str))
     fixes, manual_adds = load_fixes(cache)
     overrides = {**fixes, **load(OVERRIDE_FILE, {})}
     found, total, unread = [], 0, []
@@ -1308,6 +1369,7 @@ def main():
     except Exception as e:                                  # never let the 4K memory break a run
         print("  4K memory not updated:", e)
         keys4k, imdbs4k = set(cache.get(FOURK, {}).get("keys", [])), set(cache.get(FOURK, {}).get("imdb", []))
+    cache[DISCS_KEY] = {k: sorted(v) for k, v in sorted(DISCS.items())}
     was = {}                                           # imdb -> (raw title, date, film name) before this run
     for k, v in cache.items():
         if not k.startswith("__") and isinstance(v, dict):
@@ -1541,11 +1603,25 @@ def main():
             for f in films:
                 if f.get("type") == "movie":
                     note(f.get("imdb"), d.isoformat(), raw if len(films) == 1 else f"{raw} -> {f.get('matched')}")
-        keep = []
+        keep, budget = [], [DV_MAX_PAGES]
         for e in desired:
             fd = first.get(e["imdb"])
             if e["type"] != "movie" or e["title"] in manual_titles or not fd or fd[0] >= e["date"]:
                 keep.append(e)
+                continue
+            upgrade = None
+            if DV_UPGRADES and fd[0] < (dt.date.fromisoformat(e["date"]) - dt.timedelta(days=REISSUE_GRACE_DAYS)).isoformat():
+                raw = e["title"].split(" -> ")[0]
+                v = cache.get(raw) if isinstance(cache.get(raw), dict) else {}
+                fkeys = {key4k(raw)} | {key4k(f["matched"], f.get("year")) for f in (v.get("films") or [v])
+                                        if f.get("imdb") == e["imdb"] and f.get("matched")}
+                upgrade = dv_upgrade(cache, e, fkeys - {""}, fd[0], budget)
+            if upgrade:                       # a real upgrade: listed at its own (new) date
+                keep.append(e)
+                REPORT.setdefault("upgrade", []).append((e["title"], upgrade))
+                REPORT["notes"].append(f"Re-release listed as a real upgrade: **{e['title']}** ({e['date']}) {upgrade}.")
+            if upgrade:
+                pass
             elif fd[0] >= start.isoformat():          # first 4K release is in the window: list it at that date
                 e["date"], e["title"] = fd
                 keep.append(e)
