@@ -36,9 +36,19 @@ def test_simulation_shows_every_title_and_never_touches_real_files(tmp_path, mon
     cal = ("movies[1] = {title: 'Euphoria: Season Three', year: '2026', releasedate: 'December 09, 2026'};\n"
            "movies[2] = {title: 'Obscure Thing 4K', year: '2001', releasedate: 'December 04, 2026'};\n"
            "movies[3] = {title: 'Later Film 4K', year: '2026', releasedate: 'December 22, 2026'};\n"
-           "movies[4] = {title: 'Too Far Film 4K', year: '2026', releasedate: 'January 12, 2027'};")
-    monkeypatch.setattr(s, "fetch", lambda u, h=None, timeout=60: (200, cal) if "blu-ray.com/movies/releasedates" in u
-                        else (calls.append(u) or (None, "offline")))
+           "movies[4] = {title: 'Too Far Film 4K', year: '2026', releasedate: 'January 12, 2027'};\n"
+           "movies[5] = {id: 10, title: 'Old Film 4K', title_keywords: 'Old-Film-4K', year: '1990', releasedate: 'March 06, 2018'};\n"
+           "movies[6] = {id: 11, title: 'Old Film 4K', title_keywords: 'Old-Film-4K', year: '1990', releasedate: 'December 20, 2026'};")
+    specs = {"10": "HDR: HDR10", "11": "HDR: Dolby Vision, HDR10"}   # the new disc adds Dolby Vision
+
+    def fetch(u, h=None, timeout=60):
+        if "blu-ray.com/movies/releasedates" in u:
+            return 200, cal
+        if "-Blu-ray/" in u:
+            return 200, "Resolution: Native 4K (2160p) " + specs[u.rstrip("/").rsplit("/", 1)[1]] + " Aspect ratio: 2.39:1"
+        calls.append(u)
+        return None, "offline"
+    monkeypatch.setattr(s, "fetch", fetch)
     fixes_before = open(os.path.join(ROOT, "fixes.json")).read()
     cache_file = os.path.join(ROOT, "cache.json")
     cache_before = open(cache_file, "rb").read() if os.path.exists(cache_file) else None
@@ -53,6 +63,7 @@ def test_simulation_shows_every_title_and_never_touches_real_files(tmp_path, mon
     coming = report.split("## Coming up")[1].split("\n## ")[0]
     assert "Tue Dec 22 | Later Film (2026) | 4K" in coming     # a month ahead: shown, but not in the lists
     assert "Too Far Film" not in report.split("## 4K list")[0]  # beyond the month: not shown
+    assert "| Sun Dec 27 | Old Film (1990) | adds Dolby Vision" in coming   # out Dec 20, goes in a week later
     assert not any("mdblist" in u for u in calls)
     assert open(os.path.join(ROOT, "fixes.json")).read() == fixes_before
     assert (open(cache_file, "rb").read() if os.path.exists(cache_file) else None) == cache_before   # untouched

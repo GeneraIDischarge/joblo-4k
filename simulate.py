@@ -196,6 +196,9 @@ def simulate(out_path="simulation.md"):
         pass
     except Exception as e:                                  # the lists below don't depend on it
         print("  the month-ahead pass failed:", e)
+    # Dolby Vision re-releases wait a week after release: the month-ahead pass knows when each one goes in
+    waiting = [(t, why.split("goes in on ")[1][:10], why.split(";")[0]) for t, why in s.REPORT.get("upgrade", [])
+               if "goes in on " in why]
     learned = s.load(cache_file, {})                        # keep its TMDB lookups, forget everything else
     before.update({k: v for k, v in learned.items() if not k.startswith("__") or k in KEEP_KEYS})
     with open(cache_file, "w") as f:
@@ -235,12 +238,18 @@ def simulate(out_path="simulation.md"):
     out += [f"## Coming up — {len(soon)} titles from {(today + dt.timedelta(days=ahead)).isoformat()} to {end}", "",
             "Not in the lists yet: each one is added a week before its release date. Sources often add or move "
             "titles, so this can change.", "", "| Date | Title | List | Source | TMDB votes |", "|---|---|---|---|---|"]
+    soon_dv = sorted((day, t, why) for t, day, why in waiting if last_day < day <= end)
     for e, label in soon:
         src = e["title"].split("]")[0][1:] if e["title"].startswith("[") else "JoBlo / your fixes"
         name = e["title"].split("] ", 1)[1] if e["title"].startswith("[") else e["title"]
         name += f" — *{e['upgrade']}*" if e.get("upgrade") else ""
         out.append(f"| {dt.date.fromisoformat(e['date']).strftime('%a %b %d')} | {name.replace('|', '/')} | {label} | "
                    f"{src} | {s.votes_txt(e)} |")
+    if soon_dv:
+        out += ["", "Dolby Vision re-releases (films already on 4K whose new disc adds Dolby Vision) go in a week "
+                "after their release:", "", "| Goes in | Title | Why |", "|---|---|---|"]
+        out += [f"| {dt.date.fromisoformat(day).strftime('%a %b %d')} | {t.split('] ', 1)[-1].replace('|', '/')} | {why} |"
+                for day, t, why in soon_dv]
     out.append("")
     for label, rows in wanted.items():
         out += [f"## {label} list — {len(rows)} titles", "", "| # | Date | Title | Source | TMDB votes | IMDb |", "|---|---|---|---|---|---|"]
