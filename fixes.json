@@ -341,6 +341,86 @@
           "year": 2004
         }
       ]
+    },
+    "[blu-ray.com] Sergio Leone Masterworks (1964)": {
+      "films": [
+        {
+          "search": "A Fistful of Dollars",
+          "year": 1964
+        },
+        {
+          "search": "For a Few Dollars More",
+          "year": 1965
+        },
+        {
+          "search": "The Good, the Bad and the Ugly",
+          "year": 1966
+        },
+        {
+          "search": "Once Upon a Time in the West",
+          "year": 1968
+        }
+      ]
+    },
+    "[hd-report] Sergio Leone Masterworks (1963-1968)": {
+      "films": [
+        {
+          "search": "A Fistful of Dollars",
+          "year": 1964
+        },
+        {
+          "search": "For a Few Dollars More",
+          "year": 1965
+        },
+        {
+          "search": "The Good, the Bad and the Ugly",
+          "year": 1966
+        },
+        {
+          "search": "Once Upon a Time in the West",
+          "year": 1968
+        }
+      ]
+    },
+    "[physicalmedia] Sergio Leone Masterworks (1964-1968)": {
+      "films": [
+        {
+          "search": "A Fistful of Dollars",
+          "year": 1964
+        },
+        {
+          "search": "For a Few Dollars More",
+          "year": 1965
+        },
+        {
+          "search": "The Good, the Bad and the Ugly",
+          "year": 1966
+        },
+        {
+          "search": "Once Upon a Time in the West",
+          "year": 1968
+        }
+      ]
+    },
+    "Sergio Leone Masterworks 4K": {
+      "films": [
+        {
+          "search": "A Fistful of Dollars",
+          "year": 1964
+        },
+        {
+          "search": "For a Few Dollars More",
+          "year": 1965
+        },
+        {
+          "search": "The Good, the Bad and the Ugly",
+          "year": 1966
+        },
+        {
+          "search": "Once Upon a Time in the West",
+          "year": 1968
+        }
+      ]
     }
   },
   "manual_adds": [
