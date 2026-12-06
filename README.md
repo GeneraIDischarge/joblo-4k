@@ -70,7 +70,7 @@ If a site is down, the titles it gave last time are kept. A release that's alrea
 
 1. **Tests** run first. If any fail, the lists aren't touched.
 2. The sources are read and every title is matched on TMDB.
-3. The lists on MDBList are updated, **only if something changed**. A quiet day uses no MDBList calls.
+3. The lists on MDBList are updated, **only if something changed**. A quiet day uses no MDBList calls. A list that changes is rebuilt in order (MDBList adds new titles at the bottom), which takes a few dozen calls.
 4. A report is written on the run's **Summary** page.
 5. What was learned is saved in `cache.json`, so later runs are quick.
 

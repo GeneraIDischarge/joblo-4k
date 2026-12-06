@@ -52,7 +52,7 @@ A fresh simulation (starting from nothing, like the real run) on 5 Dec gave:
 - About **120 MDBList calls**. Every list newest-first, no overlap between Latest 4K and All-time.
 - About 17–25 minutes (a fresh simulation took 17; every TMDB lookup is new and blu-ray.com history back to 2016 is read once).
 - JoBlo usually refuses a few months; the backups cover them. That's normal.
-- Later nights: only the changes, a handful of calls. Weekly: each list is checked against mdblist.com. First run of each month: All-time rebuild (about 130 calls).
+- Later nights: a list with no changes uses no calls. A list that changes is rebuilt so it stays newest first (MDBList adds at the bottom): about 26 calls for Latest 4K, and for the Blu-ray list about one call per run of films or shows in a row (38 at 101 titles; it grows as that list grows). All-time only adds at the bottom (about 1 call). Weekly: each list is checked against mdblist.com. First run of each month: All-time rebuild (about 130 calls).
 
 ## If it doesn't work: where to look
 
