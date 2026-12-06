@@ -1616,7 +1616,10 @@ def main():
                 v = cache.get(raw) if isinstance(cache.get(raw), dict) else {}
                 fkeys = {key4k(raw)} | {key4k(f["matched"], f.get("year")) for f in (v.get("films") or [v])
                                         if f.get("imdb") == e["imdb"] and f.get("matched")}
-                upgrade = dv_upgrade(cache, e, fkeys - {""}, fd[0], budget)
+                try:
+                    upgrade = dv_upgrade(cache, e, fkeys - {""}, fd[0], budget)
+                except Exception as ex:       # never let the Dolby Vision check break a run: left out, as before
+                    print("  Dolby Vision check failed for", e["title"], ex)
             add_on = dt.date.fromisoformat(e["date"]) + dt.timedelta(days=DV_WAIT_DAYS)
             if upgrade and today < add_on:    # a real upgrade, but it goes in only a week after it's out
                 REPORT.setdefault("upgrade", []).append((e["title"], f"{upgrade}; goes in on {add_on}"))
