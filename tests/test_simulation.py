@@ -56,3 +56,13 @@ def test_simulation_shows_every_title_and_never_touches_real_files(tmp_path, mon
     assert not any("mdblist" in u for u in calls)
     assert open(os.path.join(ROOT, "fixes.json")).read() == fixes_before
     assert (open(cache_file, "rb").read() if os.path.exists(cache_file) else None) == cache_before   # untouched
+    # run again with a cache.json saying the lists already hold exactly this: the stand-in lists start as those
+    # real lists, so the preview shows no rebuild and only the calls a real run would make
+    (src / "cache.json").write_text(json.dumps({
+        "__synced__": [{"type": e["type"], "imdb": e["imdb"]} for e in wanted["4K"]],
+        "__synced_bd__": [{"type": e["type"], "imdb": e["imdb"]} for e in wanted["Blu-ray (no 4K)"]]}))
+    monkeypatch.setenv("SIM_FRESH", "0")
+    spec.loader.exec_module(simulate)
+    wanted2, _, exit2 = simulate.simulate(out_path=str(out))
+    assert exit2 is None and [e["imdb"] for e in wanted2["4K"]] == [e["imdb"] for e in wanted["4K"]]
+    assert not any("didn't match what was saved" in n for n in s.REPORT["notes"])

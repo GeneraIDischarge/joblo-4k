@@ -92,7 +92,14 @@ def simulate(out_path="simulation.md"):
 
     # stand-in MDBList: both lists exist and start empty; every call is counted
     real_get, real_post = s.requests.get, s.requests.post
-    lists = {"1": [], "2": [], "3": []}
+    def real_lists(saved):
+        """The stand-in lists start as your real ones (what cache.json says is in them), so the preview shows
+        only real changes and the true number of calls. With no cache.json (fresh), they start empty."""
+        return {lid: [(e["type"], e["imdb"]) for e in saved.get(key, []) if isinstance(e, dict)]
+                for lid, key in (("1", s.SYNCED), ("2", s.SYNCED_BD), ("3", s.SYNCED_ARCHIVE))}
+
+    start_cache = os.path.join(work, "cache.json")
+    lists = real_lists(read_json(start_cache) if os.path.exists(start_cache) else {})
     names = {"1": s.LIST_NAME, "2": s.BD_LIST_NAME, "3": s.ARCHIVE_LIST_NAME}
     calls = {"n": 0}
 
@@ -190,8 +197,7 @@ def simulate(out_path="simulation.md"):
     before.update({k: v for k, v in learned.items() if not k.startswith("__") or k == "__4k_known__"})
     with open(cache_file, "w") as f:
         json.dump(before, f)
-    for lid in lists:
-        lists[lid] = []
+    lists.update(real_lists(before))
     calls["n"] = 0
     s.REPORT.clear()
     s.REPORT.update({"attention": [], "notes": []})
