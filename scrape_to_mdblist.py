@@ -103,8 +103,12 @@ def load(path, default):
 
 
 def save(cache):
-    with open(CACHE_FILE, "w") as f:
+    """Written to a temporary file first, then swapped in: a run stopped mid-write (timeout, cancel) can never
+    leave a half-written cache.json behind for the next run."""
+    tmp = CACHE_FILE + ".tmp"
+    with open(tmp, "w") as f:
         json.dump(cache, f, indent=2, ensure_ascii=False)
+    os.replace(tmp, CACHE_FILE)
 
 
 def start_date(today):
@@ -728,6 +732,11 @@ def disc_dolby_vision(cache, disc, budget):
     else:
         return None
     return dv[did]
+
+
+def years_near(year):
+    """A film's year and the years either side ('1995' -> ['1994', '1995', '1996']); [None] if unknown."""
+    return [str(int(year) + d) for d in (-1, 0, 1)] if str(year or "").isdigit() else [None]
 
 
 def dv_upgrade(cache, entry, film_keys, first_date, budget):
@@ -1579,7 +1588,7 @@ def main():
     # ---- Latest 4K: first-time 4K releases only. A film that was already out on 4K (a new Steelbook, a limited or
     # anniversary edition...) is left out; if its first 4K release is inside the window, it is listed at that date.
     # TV shows are exempt (a new season is new), and so are your own manual adds.
-    reissue, first, dv_waiting = {}, {}, set()
+    reissue, first, dv_waiting = {}, {}, {}
     if FIRST_4K_ONLY:
 
         def note(imdb, date, title):
@@ -1614,8 +1623,9 @@ def main():
             if DV_UPGRADES and fd[0] < (dt.date.fromisoformat(e["date"]) - dt.timedelta(days=REISSUE_GRACE_DAYS)).isoformat():
                 raw = e["title"].split(" -> ")[0]
                 v = cache.get(raw) if isinstance(cache.get(raw), dict) else {}
-                fkeys = {key4k(raw)} | {key4k(f["matched"], f.get("year")) for f in (v.get("films") or [v])
-                                        if f.get("imdb") == e["imdb"] and f.get("matched")}
+                fkeys = {key4k(extra_title(raw) if is_extra(raw) else raw)} | {key4k(f["matched"], y) for f in (v.get("films") or [v])   # blu-ray.com's year
+                                        if f.get("imdb") == e["imdb"] and f.get("matched")         # can be a year off
+                                        for y in years_near(f.get("year"))}
                 try:
                     upgrade = dv_upgrade(cache, e, fkeys - {""}, fd[0], budget)
                 except Exception as ex:       # never let the Dolby Vision check break a run: left out, as before
@@ -1626,15 +1636,13 @@ def main():
                 REPORT["notes"].append(f"Re-release waiting: **{e['title']}** ({e['date']}) {upgrade}. "
                                        f"It goes in on {add_on}, a week after its release.")
                 reissue[e["imdb"]] = fd[0]
-                dv_waiting.add(e["imdb"])     # and stays out of the all-time list meanwhile (never in both)
+                dv_waiting[e["imdb"]] = add_on.isoformat()   # and stays out of the all-time list meanwhile
                 continue
             if upgrade:                       # a real upgrade: listed at its own (new) date
                 e["upgrade"] = f"re-release: {upgrade}"
                 keep.append(e)
                 REPORT.setdefault("upgrade", []).append((e["title"], upgrade))
                 REPORT["notes"].append(f"Re-release listed as a real upgrade: **{e['title']}** ({e['date']}) {upgrade}.")
-            if upgrade:
-                pass
             elif fd[0] >= start.isoformat():          # first 4K release is in the window: list it at that date
                 e["date"], e["title"] = fd
                 keep.append(e)
@@ -1668,7 +1676,7 @@ def main():
                 if h["imdb"] in first and first[h["imdb"]][0] < h["date"] else h for h in aged]
         aged.sort(key=lambda h: h["date"], reverse=True)
         archive_wanted = list(aged)
-        seen_arch = {e["imdb"] for e in desired} | {e["imdb"] for e in aged} | dv_waiting
+        seen_arch = {e["imdb"] for e in desired} | {e["imdb"] for e in aged} | set(dv_waiting)
         for _, raw, entry in reversed(older_entries):     # oldest first: a film goes in at its FIRST 4K release,
             #                                                  not a later Steelbook or box set of it
             films = entry.get("films") or [entry]
@@ -1719,6 +1727,8 @@ def main():
             return "has a 4K release"
         if imdb in joblo_out and imdb not in wanted["4K"]:
             return "JoBlo title, " + joblo_out[imdb]
+        if label == "4K" and imdb in dv_waiting:
+            return f"Dolby Vision re-release: goes back in on {dv_waiting[imdb]}, a week after its release"
         if label == "4K" and imdb in reissue:
             return f"re-issue: it was first on 4K {reissue[imdb]}"
         if imdb in low.values():
@@ -1755,8 +1765,10 @@ def main():
     skipped["already has a 4K release"] += len(had4k)
     skipped.update("JoBlo title " + re.sub(r" \(.*", "", why) for why in joblo_out.values())
     skipped = {k: n for k, n in skipped.items() if n}
-    if reissue:
-        skipped["re-issue of an earlier 4K release (Latest 4K is first-time 4K only)"] = len(reissue)
+    if len(reissue) > len(dv_waiting):
+        skipped["re-issue of an earlier 4K release (Latest 4K is first-time 4K only)"] = len(reissue) - len(dv_waiting)
+    if dv_waiting:
+        skipped["Dolby Vision re-release, goes in a week after its release"] = len(dv_waiting)
 
     if errors["tmdb"] > MAX_TMDB_ERRORS:
         msg = (f"TMDB failed for {errors['tmdb']} titles (TMDB down, or the TMDB_API_KEY secret is wrong/expired). "

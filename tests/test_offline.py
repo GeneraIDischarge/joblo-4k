@@ -339,12 +339,18 @@ def test_a_re_release_that_adds_dolby_vision_is_listed_at_its_own_date(w):
                   ("Jaws 4K", "1975", "2026-12-03", "HDR10"),                    # the same HDR10 again
                   ("Fargo 4K", "1996", "2021-11-09"),                            # earlier disc: specs not known
                   ("Fargo 4K", "1996", "2026-12-04", "Dolby Vision, HDR10"),
-                  ("The Thing 4K", "1982", "2026-12-04", "Dolby Vision, HDR10")]   # its first 4K: listed as usual
+                  ("The Thing 4K", "1982", "2026-12-04", "Dolby Vision, HDR10"),   # its first 4K: listed as usual
+                  ("Hook 4K", "1991", "2018-10-09", "HDR10"),
+                  ("Hook 4K", "1991", "2026-11-17", "Dolby Vision, HDR10")]   # JoBlo lists it too, TMDB says 1992
+    w.joblo["2026-11"] = [(d(17, 11), "Hook (4K)")]
     w.tmdb_db = {"Heat": movie("ttH", year=1995), "Alien": movie("ttA", year=1979), "Jaws": movie("ttJ", year=1975),
-                 "Fargo": movie("ttF", year=1996), "The Thing": movie("ttT", year=1982)}
+                 "Fargo": movie("ttF", year=1996), "The Thing": movie("ttT", year=1982),
+                 "Hook": movie("ttK", year=1992)}
     w.run(today="2026-12-05")
     assert "ttH" not in w.ids("1") and "ttH" not in w.ids("3")   # out on Dec 1: waits a week, in neither 4K list
     assert "Re-release waiting: **[blu-ray.com] Heat (1995)**" in w.summary and "goes in on 2026-12-08" in w.summary
+    assert "1 × Dolby Vision re-release, goes in a week after its release" in w.summary
+    assert not (w.tmp / "cache.json.tmp").exists()        # the cache is written whole, then swapped in
     w.run(today="2026-12-08")
     latest = w.ids("1")
     assert "ttH" in latest                               # HDR10 -> Dolby Vision: a real upgrade, even as a Steelbook
@@ -355,6 +361,7 @@ def test_a_re_release_that_adds_dolby_vision_is_listed_at_its_own_date(w):
     assert "ttA" not in latest and "ttJ" not in latest   # already had Dolby Vision / no Dolby Vision: left out
     assert "ttF" not in latest                           # earlier disc's specs unknown: can't tell, left out
     assert "ttT" in latest
+    assert "ttK" in latest and "| 2026-11-17 | Hook (4K) — *re-release: adds Dolby Vision" in w.summary   # JoBlo's
     assert "Re-release listed as a real upgrade: **[blu-ray.com] Heat (1995)**" in w.summary
     read = len(w.disc_pages)
     w.run(today="2026-12-08")                            # known answers are kept: only the unknown page is read again
