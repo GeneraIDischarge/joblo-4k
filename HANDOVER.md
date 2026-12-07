@@ -73,5 +73,5 @@ A fresh simulation (starting from nothing, like the real run) on 5 Dec gave:
 
 ## Checks in place
 
-73 offline tests run before every nightly update (the lists only change if they pass). They cover the vote rules, first-time 4K, the all-time list (aging out, monthly rebuild, resuming after running out of calls, cache reset), many runs across month ends, sites being down, JoBlo retries, the Blu-ray list keeping titles until a 4K comes out, Dolby Vision upgrades, and the tools.
+74 offline tests run before every nightly update (the lists only change if they pass). They cover the vote rules, first-time 4K, the all-time list (aging out, monthly rebuild, resuming after running out of calls, cache reset), many runs across month ends, sites being down, JoBlo retries, the Blu-ray list keeping titles until a 4K comes out, Dolby Vision upgrades, and the tools.
 Python 3.13 and library versions are pinned so an upstream release can't break the nightly run.

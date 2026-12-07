@@ -1459,7 +1459,8 @@ def main():
             for f in v.get("films") or [v]:
                 if f.get("imdb"):
                     shown = f"{k} -> {f.get('matched')}" if v.get("films") else k   # as it was listed
-                    was.setdefault(f["imdb"], (k, str(v.get("date", "")), shown))
+                    if f["imdb"] not in was or (is_bd(was[f["imdb"]][0]) and not is_bd(k)):   # its 4K listing first
+                        was[f["imdb"]] = (k, str(v.get("date", "")), shown)
 
     def resolve(d, raw):
         """Look a title up (saved matches first). Returns its entry with date d, or None if unusable."""
@@ -1898,6 +1899,12 @@ def sync_list(cache, today, label, name, fixed_id, desired, key, required):
     """Make one MDBList list match `desired`, newest first. Returns 'same', 'changed', 'missing' or 'limit'."""
     keys = lambda L: [(e["type"], e["imdb"]) for e in L]
     synced = cache.get(key, [])
+    # titles out the same day keep the order they already have in the list: sites change the order of a day's
+    # releases from one day to the next, and a new order alone would rebuild the whole list for nothing
+    pos = {(e["type"], e["imdb"]): i for i, e in enumerate(synced)}
+    order = {id(e): pos.get((e["type"], e["imdb"]), len(synced) + i) for i, e in enumerate(desired)}
+    desired.sort(key=lambda e: order[id(e)])
+    desired.sort(key=lambda e: e["date"], reverse=True)
     checked = cache.setdefault(VERIFIED, {})
     due = checked.get(key, "") < (today - dt.timedelta(days=LIST_CHECK_DAYS)).isoformat()
     if not desired and not synced and (key in checked or not required):

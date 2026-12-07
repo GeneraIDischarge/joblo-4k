@@ -336,6 +336,18 @@ def test_plain_new_4k_release_of_an_old_4k_film_is_listed(w):
     assert "| 2026-12-02 | The Thing (4K) |" in w.summary
 
 
+def test_a_site_reordering_one_day_s_releases_never_rebuilds_a_list(w):
+    w.calendar = [("Alpha 4K", "2026", "2026-12-01"), ("Bravo 4K", "2026", "2026-12-01"), ("Charlie 4K", "2026", "2026-12-01"),
+                  ("Delta", "2026", "2026-12-02"), ("Echo", "2026", "2026-12-02")]
+    w.tmdb_db = {n: movie("tt" + n, year=2026) for n in ("Alpha", "Bravo", "Charlie", "Delta", "Echo")}
+    w.run()
+    first_4k, first_bd = w.ids("1"), w.ids("2")
+    w.calendar.reverse()                                   # same releases, the site lists each day the other way round
+    w.run()
+    assert w.calls == 0                                    # nothing changed, so MDBList isn't called at all
+    assert w.ids("1") == first_4k and w.ids("2") == first_bd
+
+
 def test_a_re_release_that_adds_dolby_vision_is_listed_at_its_own_date(w):
     w.have = {"1", "2", "3"}
     w.calendar = [("Heat 4K", "1995", "2019-05-14", "HDR10"),                    # first 4K: HDR10 only
