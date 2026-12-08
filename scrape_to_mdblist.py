@@ -131,6 +131,11 @@ def each_month(start, last):
         y, m = (y + 1, 1) if m == 12 else (y, m + 1)
 
 
+FULL_READ_DAYS = int(os.environ.get("FULL_READ_DAYS", "7"))       # every month re-read this often
+RECENT_READ_DAYS = int(os.environ.get("RECENT_READ_DAYS", "21"))  # other nights: from this many days back
+LAST_FULL_READ = "__last_full_read__"
+
+
 def month_urls(start, cutoff):
     for y, m in each_month(start, cutoff):
         yield y, m, f"https://www.joblo.com/new-movies/{y}/{m:02d}/4k-blu-ray/date/"
@@ -2389,16 +2394,30 @@ def main():
     cutoff = cutoff + dt.timedelta(days=WORLD_AHEAD_DAYS)   # so read the sources a bit further ahead (a US date after
     #   the window can be earlier abroad), then move each to its earliest date anywhere and cut at `ahead` (below)
     months = list(reversed(list(month_urls(start, cutoff))))   # newest month first
+    # Past months hardly change, so most nights only the recent weeks and ahead are read (saves Actions minutes);
+    # the whole window is read again once a week, on the 1st, or when nothing is saved for a month yet.
+    full = (os.environ.get("FULL_READ") == "1" or today.day == 1
+            or (cache.get(LAST_FULL_READ) or "") <= (today - dt.timedelta(days=FULL_READ_DAYS)).isoformat())
+    recent = today - dt.timedelta(days=RECENT_READ_DAYS)
+    read_from = start if full else max(start, dt.date(recent.year, recent.month, 1))
+    if full:
+        cache[LAST_FULL_READ] = today.isoformat()
+        print("Reading every month this run (the weekly full read)")
+    else:
+        print(f"Reading from {read_from} on (past months are saved; the full read is weekly)")
     joblo = {}
-    for year, _, url in months:                        # JoBlo is the main source: every month is always tried
+    for year, month, url in months:                    # JoBlo is the main source: every month it's asked for
+        if (year, month) < (read_from.year, read_from.month):
+            joblo[url] = None                          # not read tonight: last read is used (below)
+            continue
         print(url)
         joblo[url] = scrape_month(year, url)
         print("  ->", len(joblo[url]), "titles")
         time.sleep(1)
     print("Checking physicalmedia.news, blu-ray.com, releases.com and HD Report for popular releases JoBlo missed (4K, plus shows and big movies on regular Blu-ray)...")
     for name, fn, tags in (("physicalmedia.news", lambda: physicalmedia(start, cutoff), (PMN_TAG, PMN_BD_TAG)),
-                           ("blu-ray.com", lambda: bluray_calendar(start, cutoff), (BLURAY_TAG, BD_TAG)),
-                           ("releases.com", lambda: releases_calendar(start, cutoff), (RELEASES_TAG,)),
+                           ("blu-ray.com", lambda: bluray_calendar(read_from, cutoff), (BLURAY_TAG, BD_TAG)),
+                           ("releases.com", lambda: releases_calendar(read_from, cutoff), (RELEASES_TAG,)),
                            ("hd-report", lambda: hdreport(start, cutoff), (HDREPORT_TAG,))):
         try:
             got = fn()
@@ -2446,7 +2465,7 @@ def main():
         found += got
     # JoBlo lets some requests through and refuses others, so the months it refused get one more try now,
     # a few minutes later (the backups took that long). Same request, nothing else: its block isn't worked around.
-    again = [(y, m, u) for y, m, u in months if not joblo[u] and (y, m) <= (today.year, today.month)]
+    again = [(y, m, u) for y, m, u in months if joblo[u] == [] and (y, m) <= (today.year, today.month)]
     if again:
         print(f"JoBlo: trying the {len(again)} unread months once more...")
     for year, _, url in again:
@@ -2460,6 +2479,14 @@ def main():
     for year, month, url in months:
         items = joblo[url]
         prefix = f"{year}-{month:02d}"
+        if items is None:                       # not read tonight (past month): what was saved for it
+            items = [(dt.date.fromisoformat(d), raw) for d, raw in saved_months.get(prefix, [])] or sorted(
+                (dt.date.fromisoformat(v["date"]), k) for k, v in cache.items()
+                if not k.startswith("__") and not is_extra(k) and k not in manual_titles
+                and isinstance(v, dict) and str(v.get("date", "")).startswith(prefix))
+            total += len(items)
+            found += items
+            continue
         if items:
             saved_months[prefix] = [[d.isoformat(), raw] for d, raw in items]
         else:

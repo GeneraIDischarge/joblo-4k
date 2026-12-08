@@ -77,3 +77,8 @@ A fresh simulation (starting from nothing, like the real run) on 5 Dec gave:
 
 103 offline tests run before every update (the lists only change if they pass). They cover the vote rules, first-time 4K, the all-time list (aging out, monthly rebuild, resuming after running out of calls, cache reset), many runs across month ends, sites being down, JoBlo retries, the Blu-ray list keeping titles until a 4K comes out, Dolby Vision upgrades, the VOD list, and the tools.
 Python 3.13 and library versions are pinned so an upstream release can't break the nightly run.
+
+## Reading less on most nights (9 Dec 2026)
+
+Past months hardly change, so most nights JoBlo and blu-ray.com's calendar are read only from **21 days back** onwards (`RECENT_READ_DAYS`); older months use what was saved (`__joblo_months__`, `__past_seen__`). **Every month is read again once a week** (`FULL_READ_DAYS=7`, `__last_full_read__`), on the 1st of each month, or by hand with the env `FULL_READ=1`. Saves several minutes of Actions time a night (owner: "what's the point of reading it every day if we already know them"). The midday VOD run is off in December (cron month field `1-11`) to save the private repo's free minutes; it comes back on 1 January.
+

@@ -725,7 +725,7 @@ def test_joblo_refusing_keeps_cached_titles(w):
     w.joblo = {}
     asked = []
     w.run_hook = lambda s: w.mp.setattr(s, "scrape_month", lambda y, u: asked.append(u) or [])
-    w.run()
+    w.run(FULL_READ="1")                  # the weekly full read
     assert len(set(asked)) == 12 and len(asked) == 24      # every month tried, refused ones once more
     assert len(w.ids("1")) == 30          # December's titles kept from the last run
 
@@ -1978,3 +1978,21 @@ def test_a_source_blocked_for_good_is_a_quiet_note_not_an_alert(w):
         w.run(today=day)
     assert "releases.com has given no releases" not in (w.tmp / "attention.md").read_text()
     assert "releases.com has given no releases" in w.summary
+
+
+def test_past_months_are_read_once_a_week_and_their_titles_kept_in_between(w):
+    w.joblo["2026-06"] = [(dt.date(2026, 6, 9), "June Film (4K)")]
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.tmdb_db = {"June Film": movie("tt6"), "Alien": movie("tt1")}
+    w.run(today="2026-12-08")                         # first run: every month read
+    asked = []
+    real = w.joblo
+    w.run_hook = lambda s: w.mp.setattr(s, "scrape_month",
+                                        lambda y, u: asked.append(u.split("new-movies/")[1][:7])
+                                        or real.get(u.split("new-movies/")[1][:7].replace("/", "-"), []))
+    w.run(today="2026-12-09")                         # next night: only the recent weeks and ahead
+    assert sorted(set(asked)) == ["2026/11", "2026/12"]
+    assert sorted(w.ids("1")) == ["tt1", "tt6"]       # June's title kept from the saved read
+    asked.clear()
+    w.run(today="2026-12-15")                         # a week on: every month again
+    assert "2026/06" in asked and sorted(w.ids("1")) == ["tt1", "tt6"]
