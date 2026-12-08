@@ -1473,7 +1473,9 @@ VOD_ORIGINAL_MAKERS = [
     ("Hulu", r"^hulu"),
     ("Paramount+", r"^paramount\+|^paramount plus"),
     ("Peacock", r"^peacock"),
-    ("Sky Cinema", r"^sky (cinema|original|studios)"),
+    ("Sky", r"^sky( (cinema|originals?|studios|uk|deutschland|italia|nordic|arts|kids|max|showcase)\b|$)"),
+    #   Sky's own films come from several Sky arms: Sky / Sky Cinema / Sky Original / Sky Studios / Sky UK /
+    #   Sky Deutschland / Sky Italia... (not Skydance, a separate company)
     # Smaller services: their own films go in once they have 5,000+ IMDb votes AND a 7.0+ IMDb rating, so not on
     # the day itself (owner: "originals that get 5000 votes and 7+ ... it just won't be instant").
     # Lionsgate+ has no exclusive films.
