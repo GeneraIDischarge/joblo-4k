@@ -1630,11 +1630,13 @@ _WIKI_LOCK = threading.Lock()                                            # one W
 def wiki_get(url):
     """A Wikipedia/Wikimedia request, one at a time, retried when it refuses or fails: (status, text)."""
     with _WIKI_LOCK:
-        for attempt in range(4):
-            code, page = fetch(url, WIKI_HEADERS)
+        for attempt in range(6):
+            code, page = fetch(url, WIKI_HEADERS, timeout=30)
             if code in (200, 404):
+                time.sleep(0.2)                       # gentle on Wikimedia
                 return code, page
-            time.sleep(2 * (attempt + 1))
+            print(f"  Wikipedia: status {code} for {url[:120]} ({str(page)[:120]!r}), try {attempt + 1}")
+            time.sleep(5 * (attempt + 1))
         return code, page
 
 
