@@ -71,7 +71,7 @@ If a site is down, what it gave last time is kept.
 | Time (UTC) | What |
 |---|---|
 | **00:17** every night (backups 02:17, 04:17) | Everything: all four lists |
-| **12:23** every day (backups 14:23, 16:23) | The VOD list only, to catch the day's releases |
+| **12:23** every day except in December (backups 14:23, 16:23) | The VOD list only, to catch the day's releases |
 
 GitHub sometimes starts scheduled runs late, so there are backup times. Whichever starts first does the work, and the others stop within a minute.
 
