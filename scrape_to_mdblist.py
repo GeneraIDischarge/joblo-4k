@@ -1928,6 +1928,12 @@ def vod_wanted(today, keep=()):
         elif not why and e["votes"] < VOD_IMDB_MIN_VOTES:
             got[i] = (e, f"not popular ({e['votes']} IMDb votes, needs {VOD_IMDB_MIN_VOTES}"
                          + (f"; {e['pickup']}" if e.get("pickup") else "") + ")")
+    let_in = vod_skip("vod_add")
+    for i, (e, why) in enumerate(got):                          # the owner's own picks (fixes.json vod_add)
+        if why and e.get("imdb") in let_in and start.isoformat() <= (e.get("date") or "") <= today.isoformat():
+            e["where"] = (e.get("where") or "") + f"; let in by you (fixes.json vod_add; rules said: {why})"
+            e["kind"] = e.get("kind") or "Streaming"
+            got[i] = (e, None)
     for i, (e, why) in enumerate(got):                        # last check, only for films that would go in:
         if not why:                                             # already out on disc (blu-ray.com)?
             disc = disc_before(e, start, today)
@@ -1979,11 +1985,12 @@ def english_titles(want, hist):
             e["title"] = f"{t} ({e['year']})" if e.get("year") else t
 
 
-def vod_skip():
-    """IMDb ids the owner keeps off the VOD list (fixes.json "vod_skip"). A broken file means none."""
+def vod_skip(key="vod_skip"):
+    """IMDb ids the owner keeps off the VOD list (fixes.json "vod_skip"), or lets in whatever the rules say
+    ("vod_add"; still only while it's in the 30-day window). A broken file means none."""
     try:
         with open(FIXES_FILE, encoding="utf-8") as f:
-            ids = json.load(f).get("vod_skip") or []
+            ids = json.load(f).get(key) or []
     except Exception:
         return set()
     return {i.strip() for i in ids if isinstance(i, str) and i.strip().startswith("tt")}

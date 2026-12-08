@@ -8,7 +8,11 @@
     "  {\"skip\": true}                                                  never add it",
     "manual_adds: releases you want added: {\"date\": \"YYYY-MM-DD\", \"title\": \"Title (year)\"}",
     "vod_skip: IMDb ids kept off the Latest VOD Releases list, e.g. \"tt44810179\"",
+    "vod_add: IMDb ids let into the VOD list whatever the rules say (while within its 30 days), e.g. \"tt41593493\"",
     "If this file ever has a mistake, the run keeps using the last good version and says so on the run summary."
+  ],
+  "vod_add": [
+    "tt41593493"
   ],
   "vod_skip": [
     "tt44810179"

@@ -1803,3 +1803,16 @@ def test_vod_a_film_tmdbs_search_misses_one_night_stays_in_the_list(w):
     w.vod["tt1080"]["hidden"] = True
     w.run(today="2026-12-09", VOD_ONLY="1", VOD_LIVE="1")
     assert w.ids("4") == ["tt1080"]
+
+
+def test_vod_a_film_let_in_by_hand_goes_in_while_it_is_in_its_30_days(w):
+    w.have.add("4")
+    w.vod = {"tt1090": vod("Avedon Like", "2026-12-01", votes=806, limited="2026-10-01", cinema=False,
+                           doc=True, note="Netflix", on="Netflix", original=False, cast=["Someone"])}
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
+    assert w.ids("4") == []
+    w.fixes["vod_add"] = ["tt1090"]
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
+    assert w.ids("4") == ["tt1090"]
+    w.run(today="2027-01-05", VOD_ONLY="1", VOD_LIVE="1")     # past its 30 days: leaves as usual
+    assert w.ids("4") == []
