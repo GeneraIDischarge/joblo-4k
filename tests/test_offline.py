@@ -84,6 +84,10 @@ class World:
             parts = self.collections[path.split("/", 1)[1]]
             return {"parts": [{"id": i, "title": t, "release_date": r, "vote_count": v, "original_language": "en",
                                "genre_ids": []} for t, r, i, v in parts]}
+        if path.startswith("person/"):               # an actor's films: known ones are in w.stars
+            pid = int(path.split("/")[1])
+            star = any(zlib.crc32(a.encode()) == pid for a in getattr(self, "stars", set()))
+            return {"cast": [{"vote_count": 5000 if star else 50}] * 5}
         if path == "discover/movie":                  # VOD: films with a US digital date in the window
             lo, hi = k["release_date.gte"], k["release_date.lte"]
             hits = [m for m, v in getattr(self, "vod", {}).items()
@@ -95,7 +99,7 @@ class World:
             return {"results": [{"id": m} for m in hits], "total_pages": 1}
         if path.startswith("movie/") and "append_to_response" in k:
             v = getattr(self, "vod", {})[path.split("/")[1]]
-            rd = [{"type": 4, "release_date": dd + "T00:00:00.000Z"} for dd in v["digital"]]
+            rd = [{"type": 4, "release_date": dd + "T00:00:00.000Z", "note": v.get("note", "")} for dd in v["digital"]]
             rd += [{"type": 3, "release_date": "2026-01-01T00:00:00.000Z"}] if v.get("cinema", True) else []
             res = [{"iso_3166_1": "US", "release_dates": rd}]
             res += [{"iso_3166_1": c, "release_dates": [{"type": 4, "release_date": dd + "T00:00:00.000Z"}]}
@@ -111,6 +115,7 @@ class World:
                     "keywords": {"keywords": [{"name": "stand-up comedy"}] if v.get("standup") else
                                  [{"name": k} for k in v.get("keywords", [])]},
                     "runtime": v.get("runtime", 100), "origin_country": [v.get("country", "US")],
+                    "credits": {"cast": [{"id": zlib.crc32(a.encode()), "name": a} for a in v.get("cast", [])]},
                     "production_companies": [{"name": v["on"]}] if v.get("on") and v.get("original", True) else []}
         if path.endswith("external_ids"):
             return {"imdb_id": path.split("/")[1]}
@@ -1489,3 +1494,16 @@ def test_vod_smaller_services_own_films_need_5000_votes_and_7_rating_sky_cinema_
              "tt989": vod("Skydance Film", "2026-12-04", votes=0, cinema=False, on="Skydance Media")}
     w.run(today="2026-12-08", VOD_LIVE="1")
     assert w.ids("4") == ["tt981", "tt987", "tt982", "tt988"]
+
+
+def test_vod_a_pickup_on_a_major_service_goes_in_on_day_one_only_with_a_known_actor(w):
+    w.have.add("4")
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1")}
+    w.stars = {"Natalie Portman"}
+    w.vod = {"tt991": vod("The Gallerist", "2026-12-04", votes=0, cinema=False, note="Netflix", on="Netflix", original=False,
+                          cast=["Natalie Portman", "Somebody"]),
+             "tt992": vod("Sidelined 3", "2026-12-04", votes=256, cinema=False, note="Prime Video",
+                          cast=["Unknown A", "Unknown B"])}
+    w.run(today="2026-12-08", VOD_LIVE="1")
+    assert w.ids("4") == ["tt991"]

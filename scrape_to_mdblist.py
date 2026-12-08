@@ -1413,7 +1413,7 @@ def vod_entry(mid, start, today, site=None, original=None):
     """One TMDB film -> (entry, why). `why` is None if it qualifies so far (IMDb votes are checked after), else why
     it's left out (entry is then still filled in as far as known, for the report). `site`: (date, site name) from a
     release-date site; the film's VOD date is the EARLIEST of TMDB's (any country) and the sites'."""
-    f = tmdb(f"movie/{mid}", append_to_response="release_dates,external_ids,keywords")
+    f = tmdb(f"movie/{mid}", append_to_response="release_dates,external_ids,keywords,credits")
     if not f:
         return {"title": str(mid), "date": (site or ("",))[0], "votes": 0}, "no TMDB details"
     title = f.get("title") or f.get("original_title") or str(mid)
@@ -1535,6 +1535,30 @@ def streaming_service(f, day, original=None):
     for service, pattern in VOD_ORIGINAL_MAKERS:
         if any(re.match(pattern, n.strip(), re.I) for n in names if n):
             return service
+    notes = [r.get("note", "") for c in (f.get("release_dates") or {}).get("results") or []
+             for r in c.get("release_dates") or [] if r.get("type") == 4]
+    for service, pattern in VOD_ORIGINAL_MAKERS:   # only streaming there (a pickup, e.g. The Gallerist on Netflix):
+        if service not in VOD_SMALL_SERVICES and any(re.search(pattern.replace("^", r"\b"), n.strip(), re.I) for n in notes if n):
+            star = known_actor(f)                    # day one too, if a known actor leads it; otherwise votes
+            return f"{service}, with {star}" if star else None
+    return None
+
+
+VOD_KNOWN_FILMS = int(os.environ.get("VOD_KNOWN_FILMS", "3"))      # a "known actor": in this many films
+VOD_KNOWN_VOTES = int(os.environ.get("VOD_KNOWN_VOTES", "1000"))   # with this many TMDB votes each
+KNOWN_ACTORS = {}                                                  # TMDB person id -> True/False, this run
+
+
+def known_actor(f, top=3):
+    """The first of the film's top-billed actors who is well known (in VOD_KNOWN_FILMS+ films with
+    VOD_KNOWN_VOTES+ TMDB votes each), or None."""
+    for a in ((f.get("credits") or {}).get("cast") or [])[:top]:
+        pid = a.get("id")
+        if pid not in KNOWN_ACTORS:
+            films = (tmdb(f"person/{pid}/movie_credits") or {}).get("cast") or []
+            KNOWN_ACTORS[pid] = sum((m.get("vote_count") or 0) >= VOD_KNOWN_VOTES for m in films) >= VOD_KNOWN_FILMS
+        if KNOWN_ACTORS[pid]:
+            return a.get("name") or "a known actor"
     return None
 
 
