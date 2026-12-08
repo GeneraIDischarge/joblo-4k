@@ -119,7 +119,7 @@ class World:
             return {"title": v["title"], "release_date": f"{v.get('year', 2026)}-01-01", "vote_count": v["votes"],
                     "original_language": v.get("lang", "en"), "external_ids": {"imdb_id": path.split("/")[1]},
                     "release_dates": {"results": res},
-                    "genres": [{"id": 99}] if v.get("doc") else [],
+                    "genres": ([{"id": 99}] if v.get("doc") else []) + ([{"id": 80}] if v.get("crime") else []),
                     "keywords": {"keywords": [{"name": "stand-up comedy"}] if v.get("standup") else
                                  [{"name": k} for k in v.get("keywords", [])]},
                     "runtime": v.get("runtime", 100), "origin_country": [v.get("country", "US")],
@@ -1777,3 +1777,17 @@ def test_vod_a_famous_interviewee_doesnt_make_a_small_documentary_big(w):
                            note="Disney+", on="Disney+", original=False, cast=["Derek Hough", "A Dancer"])}
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
     assert w.ids("4") == ["tt1061"]                  # its first-billed subject is famous enough (700k+)
+
+
+def test_vod_a_services_own_true_crime_documentary_goes_in_on_day_one(w):
+    w.have.add("4")
+    w.vod = {"tt1070": vod("American Murder: A Small Case", "2026-12-05", votes=0, cinema=False, doc=True, crime=True,
+                           makers=["Netflix"], cast=["A Detective"]),
+             "tt1071": vod("The Vanishing Trail", "2026-12-05", votes=0, cinema=False, doc=True,
+                           keywords=["true crime"], makers=["Netflix"], cast=["A Sister"]),
+             "tt1072": vod("A Licensed Crime Doc", "2026-12-05", votes=0, cinema=False, doc=True, crime=True,
+                           note="Prime Video", on="Prime Video", original=False, cast=["A Lawyer"]),   # only streams there
+             "tt1073": vod("A Nature Doc", "2026-12-05", votes=0, cinema=False, doc=True, makers=["Netflix"],
+                           cast=["A Narrator"])}
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
+    assert sorted(w.ids("4")) == ["tt1070", "tt1071"]

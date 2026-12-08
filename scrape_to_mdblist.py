@@ -1591,6 +1591,8 @@ def streaming_service(f, day, original=None):
     for service, pattern in VOD_ORIGINAL_MAKERS:
         if any(re.match(pattern, n.strip(), re.I) for n in names if n):
             if doc and service not in VOD_SMALL_SERVICES:
+                if true_crime(f):            # its own true-crime doc: popular, so day one with no fame test (owner)
+                    return f"{service} true-crime documentary"
                 star, best = famous_doc(f)
                 f["_pickup"] = f"{service} documentary; most famous subject: {best}"
                 f["_service"] = service
@@ -1610,6 +1612,8 @@ def streaming_service(f, day, original=None):
             f["_service"] = service
             return f"{service}{' documentary' if doc else ''}, with {star}" if star else None
     if original and doc:                             # What's on Netflix says it's Netflix's: a big one only
+        if true_crime(f):                            # (its own true-crime docs always: popular, owner)
+            return f"{original} true-crime documentary"
         star, best = famous_doc(f)
         f["_pickup"] = f"{original} documentary; most famous subject: {best}"
         f["_service"] = original
@@ -1669,6 +1673,15 @@ def wiki_views(name):
             return None
     FAMOUS[name] = views
     return views
+
+
+def true_crime(f):
+    """A true-crime documentary: TMDB's Crime genre or a crime keyword (murder, serial killer, true crime...)."""
+    if 80 in [g.get("id") for g in f.get("genres") or []]:
+        return True
+    words = " ".join(k.get("name", "") for k in (f.get("keywords") or {}).get("keywords") or []).lower()
+    return bool(re.search(r"true crime|murder|serial killer|homicide|kidnapping|cold case|con artist|fraud|"
+                          r"scam|cult\b|heist|missing person|disappearance|crime", words))
 
 
 def famous_doc(f, top=1):
