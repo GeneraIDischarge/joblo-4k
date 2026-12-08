@@ -73,6 +73,7 @@ jobs:
           MDBLIST_API_KEY: ${{ secrets.MDBLIST_API_KEY }}
           MAX_SHRINK: ${{ inputs.allow_big_drop && '1' || '0.5' }}
           VOD_LIVE: ${{ vars.VOD_LIVE || '0' }}
+          VOD_TV: ${{ vars.VOD_TV || '0' }}
           VOD_ONLY: ${{ needs.check.outputs.midday }}
       - name: Save cache
         if: always()
