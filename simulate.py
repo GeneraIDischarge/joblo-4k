@@ -417,9 +417,15 @@ def simulate_vod():
            "day before it drops). Anywhere, any service; English-language films only; new films only; "
            f"{s.VOD_IMDB_MIN_VOTES:,}+ IMDb votes, except a major streaming service's own film (no votes needed). "
            "MDBList was never contacted.", "",
-           f"## VOD list — {len(want)} films", "", "| # | Date | Film | Date from | IMDb votes |", "|---|---|---|---|---|"]
-    out += [f"| {n} | {e['date']} | {e['title'].replace('|', '/')} | {e.get('where') or '?'} | {e['votes']:,} |"
+           f"## VOD list — {len(want)} films", "", "| # | Date | Film | Kind | Date from | IMDb votes |", "|---|---|---|---|---|---|"]
+    out += [f"| {n} | {e['date']} | {e['title'].replace('|', '/')} | {e.get('kind') or '?'} | {e.get('where') or '?'} | {e['votes']:,} |"
             for n, e in enumerate(want, 1)]
+    up = s.REPORT.get("vod_upcoming") or []
+    for head, pick in (("Cinema → VOD", lambda k: k.startswith("Cinema")), ("Streaming", lambda k: not k.startswith("Cinema"))):
+        rows = [x for x in up if pick(x[2])]
+        out += ["", f"## Coming in the next {s.VOD_UPCOMING_DAYS} days — {head} ({len(rows)})", "",
+                "| Date | Film | Kind | Status |", "|---|---|---|---|"]
+        out += [f"| {d} | {t.replace('|', '/')} | {k} | {w} |" for d, t, k, w in rows]
     out += ["", "## Left out, by reason", ""] + [f"- {n} × {k}" for k, n in sorted(counts.items(), key=lambda x: -x[1])]
     out += ["", f"## Every film left out — {len(vod_out)}", "", "| First at home | Film | IMDb votes | Why |", "|---|---|---|---|"]
     out += [f"| {d or '?'} | {t.replace('|', '/')} | {v:,} | {why} |" for d, t, v, why in vod_out]

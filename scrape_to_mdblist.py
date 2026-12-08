@@ -1461,6 +1461,10 @@ def vod_entry(mid, start, today, site=None, original=None):
         return entry, kind
     entry["streaming"] = streaming_service(f, day, original)
     entry["pickup"] = f.get("_pickup")
+    cinema = any(r.get("type") in (2, 3) and (r.get("release_date") or "9")[:10] < day
+                 for c in (f.get("release_dates") or {}).get("results") or [] for r in c.get("release_dates") or [])
+    svc = (entry["streaming"] or f.get("_service") or "").split(",")[0].replace(" original", "")
+    entry["kind"] = "Cinema → VOD" if cinema else (f"Streaming ({svc})" if svc else "Straight to VOD")
     return entry, None
 
 
@@ -1488,6 +1492,7 @@ VOD_ORIGINAL_MAKERS = [
 ]
 # Smaller services (AMC+ isn't one: no votes, owner): their own film goes in on day one only with a known lead
 # actor, in this many well-known films/shows (Tubi 2: Siena Agudong, Sidelined 3); otherwise it's left out.
+VOD_UPCOMING_DAYS = int(os.environ.get("VOD_UPCOMING_DAYS", "7"))   # the summary also shows films coming this soon
 VOD_SMALL_SERVICES = {"The Roku Channel": 3, "Shudder": 3, "MUBI": 3, "Starz": 3, "Tubi": 2}
 IMDB_RATING = {}        # IMDb id -> average rating, filled by imdb_votes
 WON_ORIGINALS = set()   # (day, lower-case title) of films What's on Netflix calls Netflix originals
@@ -1545,6 +1550,7 @@ def streaming_service(f, day, original=None):
         if service not in VOD_SMALL_SERVICES and any(re.search(pattern.replace("^", r"\b"), n.strip(), re.I) for n in notes if n):
             star, best = known_actor(f)              # day one too, if a known actor leads it; otherwise votes
             f["_pickup"] = f"streams on {service}; best-known lead: {best}"
+            f["_service"] = service
             return f"{service}, with {star}" if star else None
     return None
 
@@ -1676,7 +1682,8 @@ def vod_wanted(today):
     """Every film that qualifies for the VOD list today, newest first. Raises if TMDB fails.
     A film goes in VOD_AHEAD_DAYS before its release date (the run the day before), so it's there when it drops."""
     start = today - dt.timedelta(days=VOD_DAYS - 1)
-    today = today + dt.timedelta(days=VOD_AHEAD_DAYS)          # the last release date taken this run
+    last = today + dt.timedelta(days=VOD_AHEAD_DAYS)           # the last release date taken this run
+    today = max(last, today + dt.timedelta(days=VOD_UPCOMING_DAYS))   # checked up to here: the rest is "coming up"
     print(f"--- VOD: films first out to watch at home (any country, any service) from {start} to {today} (TMDB)...")
     ids, page, pages = [], 1, 1
     params = {"with_release_type": 4, "release_date.gte": start.isoformat(),
@@ -1741,14 +1748,20 @@ def vod_wanted(today):
             if disc and disc < start.isoformat():
                 got[i] = (e, f"already out at home before (on disc {disc}, blu-ray.com)")
     want, out = {}, Counter()
-    REPORT["vod_out"] = []
+    REPORT["vod_out"], REPORT["vod_upcoming"] = [], []
     for entry, why in got:
+        if (entry.get("date") or "") > last.isoformat():           # coming in the next days: shown, not added yet
+            if not why or why.startswith("not popular"):
+                REPORT["vod_upcoming"].append((entry["date"], entry.get("title", "?"), entry.get("kind") or "?",
+                                               "goes in the day before" if not why else why))
+            continue
         if not why and entry["imdb"] not in want:
             want[entry["imdb"]] = entry
         elif why:
             out[re.sub(r" \(.*", "", why)] += 1
             REPORT["vod_out"].append((entry.get("date") or "", entry.get("title", "?"), entry.get("votes") or 0, why))
     REPORT["vod_out"].sort(reverse=True)
+    REPORT["vod_upcoming"] = sorted(set(REPORT["vod_upcoming"]))
     print(f"  {len(ids)} films (TMDB + release-date sites), {len(want)} qualify")
     return sorted(want.values(), key=lambda e: e["date"], reverse=True), dict(out), start
 
@@ -2544,6 +2557,19 @@ def votes_txt(e):
     return f"{e['votes']:,}" if isinstance(e.get("votes"), int) else "—"
 
 
+def vod_upcoming_lines():
+    """The summary's "coming in the next 7 days" for the VOD list."""
+    up = REPORT.get("vod_upcoming") or []
+    out = []
+    for head, pick in (("Cinema → VOD", lambda k: k.startswith("Cinema")),
+                       ("Streaming", lambda k: not k.startswith("Cinema"))):   # incl. straight-to-VOD rentals
+        rows = [x for x in up if pick(x[2])]
+        out += [f"**Coming in the next {VOD_UPCOMING_DAYS} days — {head} ({len(rows)}):**", ""]
+        out += [f"- {d} — {t}" + ("" if k == head else f" — {k}") + f" — *{w}*" for d, t, k, w in rows] or ["- none known yet"]
+        out.append("")
+    return out
+
+
 def write_summary(today, start, cutoff, results, skipped, archive=None):
     """A short report for the run's page on GitHub (Actions -> the run -> Summary), also printed to the log."""
     out = [f"## MDBList update — {today}", "",
@@ -2556,7 +2582,7 @@ def write_summary(today, start, cutoff, results, skipped, archive=None):
         if new:
             out += [f"**{'Added' if done else 'To add'} ({len(new)}):**", ""]
             out += [f"- {e['date']} — {e['title']}" + (f" — *{e['upgrade']}*" if e.get("upgrade") else "")
-                    for e in new[:40]]
+                    + (f" — {e['kind']}" if e.get("kind") else "") for e in new[:40]]
             if len(new) > 40:
                 out.append(f"- …and {len(new) - 40} more (all in the full list below)")
             out.append("")
@@ -2567,9 +2593,12 @@ def write_summary(today, start, cutoff, results, skipped, archive=None):
             out += [f"<details><summary>Full {label} list — {len(want)} titles, newest first</summary>", "",
                     "| # | Date | Title | TMDB votes | IMDb |", "|---|---|---|---|---|"]
             out += [f"| {n} | {e['date']} | {e['title'].replace('|', '/')}"
-                    + (f" — *{e['upgrade']}*" if e.get("upgrade") else "") + f" | {votes_txt(e)} | {e['imdb']} |"
+                    + (f" — *{e['upgrade']}*" if e.get("upgrade") else "") + (f" — {e['kind']}" if e.get("kind") else "")
+                    + f" | {votes_txt(e)} | {e['imdb']} |"
                     for n, e in enumerate(want, 1)]
             out += ["", "</details>", ""]
+        if label == "VOD":
+            out += vod_upcoming_lines()
     if archive:
         status, added, total = archive
         out += [f"### All-time 4K list — {ARCHIVE_LIST_NAME}", "",

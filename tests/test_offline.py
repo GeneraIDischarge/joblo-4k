@@ -1522,3 +1522,21 @@ def test_vod_a_pickup_on_a_major_service_goes_in_on_day_one_only_with_a_known_ac
                           cast=["Unknown A", "Unknown B"])}
     w.run(today="2026-12-08", VOD_LIVE="1")
     assert w.ids("4") == ["tt991"]
+
+
+def test_vod_summary_shows_the_next_7_days_split_cinema_and_streaming_and_each_film_s_kind(w):
+    w.have.add("4")
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1")}
+    w.vod = {"tt995": vod("Out Now Cinema", "2026-12-05"),                                   # cinema 2026-01-01
+             "tt996": vod("Next Week Cinema", "2026-12-12"),
+             "tt997": vod("Next Week Netflix", "2026-12-13", votes=0, cinema=False, on="Netflix"),
+             "tt998": vod("Too Far Off", "2026-12-20")}
+    w.run(today="2026-12-08", VOD_LIVE="1")
+    assert w.ids("4") == ["tt995"]                                  # coming films are shown, not added
+    assert "- 2026-12-05 — Out Now Cinema (2026) — Cinema → VOD" in w.summary
+    assert "Coming in the next 7 days — Cinema → VOD (1)" in w.summary
+    assert "- 2026-12-12 — Next Week Cinema (2026) — *goes in the day before*" in w.summary
+    assert "Coming in the next 7 days — Streaming (1)" in w.summary
+    assert "- 2026-12-13 — Next Week Netflix (2026) — Streaming (Netflix) — *goes in the day before*" in w.summary
+    assert "Too Far Off" not in w.summary
