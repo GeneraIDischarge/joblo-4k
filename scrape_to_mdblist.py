@@ -1360,7 +1360,10 @@ def bluray_digital(start, today):
     return out
 
 
-VOD_FOREIGN_MIN_VOTES = 10000  # a non-English cinema film (not from Asia) needs this many IMDb votes
+VOD_FOREIGN_MIN_VOTES = 10000  # a non-English cinema film needs this many IMDb votes,
+VOD_ASIAN_MIN_VOTES = 25000    # one from Asia this many, and a US/UK cinema release first (owner; Hope, Neon).
+SOUTH_ASIAN_LANGS = set("hi ta te ml kn bn mr pa gu ur si ne or as".split())   # left out completely (fan
+SOUTH_ASIAN_COUNTRIES = set("IN PK BD LK NP BT MV".split())                    # vote campaigns inflate votes)
 ASIAN_COUNTRIES = set("AF AM AZ BD BH BN BT CN CY GE HK ID IL IN IQ IR JO JP KG KH KP KR KW KZ LA LB LK MM MN MO MV "
                       "MY NP OM PH PK PS QA SA SG SY TH TJ TL TM TR TW UZ VN YE AE".split())
 VOD_DISCS = "__vod_discs__"   # TMDB id -> "disc date" (blu-ray.com) or "none|day checked"
@@ -1451,9 +1454,14 @@ def vod_entry(mid, start, today, site=None, original=None):
             return entry, "not English"
         origin = f.get("origin_country") or [c.get("iso_3166_1") for c in f.get("production_countries") or []]
         asian = sorted(set(origin) & ASIAN_COUNTRIES)
-        if asian:
-            return entry, f"not English (from {', '.join(asian)})"
+        if entry.get("lang") in SOUTH_ASIAN_LANGS or set(origin) & SOUTH_ASIAN_COUNTRIES:
+            return entry, f"not English (South Asian: {entry.get('lang')}, {', '.join(sorted(origin)) or '?'})"
+        if asian and not any(r.get("type") in (2, 3) and (r.get("release_date") or "9")[:10] < day
+                             for c in (f.get("release_dates") or {}).get("results") or [] if c.get("iso_3166_1") in ("US", "GB")
+                             for r in c.get("release_dates") or []):
+            return entry, f"not English (from {', '.join(asian)}, no US/UK cinema release first)"
         entry["foreign"] = True
+        entry["asian"] = bool(asian)
     if is_anime(f):
         return entry, "anime"
     for kind, label in ((5, "on disc"), (6, "on TV")):          # out on DVD/Blu-ray, or shown on TV, before the
@@ -1879,10 +1887,11 @@ def vod_wanted(today):
         elif not why and e.get("studio"):
             e["where"] += f"; {e['studio']} straight-to-VOD film: no votes needed"
         elif not why and e.get("foreign"):
-            if e["votes"] < VOD_FOREIGN_MIN_VOTES:
-                got[i] = (e, f"not English (cinema film, {e['votes']} IMDb votes, needs {VOD_FOREIGN_MIN_VOTES})")
+            need = VOD_ASIAN_MIN_VOTES if e.get("asian") else VOD_FOREIGN_MIN_VOTES
+            if e["votes"] < need:
+                got[i] = (e, f"not English (cinema film, {e['votes']} IMDb votes, needs {need})")
             else:
-                e["where"] += f"; not English ({e.get('lang')}), cinema film with {VOD_FOREIGN_MIN_VOTES:,}+ votes"
+                e["where"] += f"; not English ({e.get('lang')}), cinema film with {need:,}+ votes"
         elif not why and not ((e.get("kind") or "").startswith("Cinema") or e.get("streaming_after_limited")):
             #   votes are only for cinema films (a limited run counts, if not the service's own film):
             got[i] = (e, "straight to VOD, not a major studio's or a service's own film"   # no late entry (owner)
@@ -1900,7 +1909,8 @@ def vod_wanted(today):
     for entry, why in got:
         if (entry.get("date") or "") > last.isoformat():           # coming in the next days: shown, not added yet
             if not why or why.startswith("not popular"):
-                need = VOD_FOREIGN_MIN_VOTES if entry.get("foreign") else VOD_IMDB_MIN_VOTES
+                need = ((VOD_ASIAN_MIN_VOTES if entry.get("asian") else VOD_FOREIGN_MIN_VOTES) if entry.get("foreign")
+                        else VOD_IMDB_MIN_VOTES)
                 REPORT["vod_upcoming"].append((entry["date"], entry.get("title", "?"), entry.get("kind") or "?",
                                                "goes in the day before" if not why else
                                                f"waiting for votes: goes in once it has {need:,} IMDb votes "

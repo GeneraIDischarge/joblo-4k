@@ -1484,16 +1484,18 @@ def test_vod_leaves_out_concerts_wrestling_and_tv_specials_but_lets_in_a_festiva
     assert not any("Eureka" in u for u in w.br_searches[n:])
 
 
-def test_vod_lets_in_a_well_known_foreign_cinema_film_but_not_from_asia(w):
+def test_vod_lets_in_a_well_known_foreign_cinema_film_asia_needs_25k_and_south_asia_never(w):
     w.have.add("4")
     w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
     w.tmdb_db = {"Alien": movie("tt1")}
     w.vod = {"tt971": vod("French Hit", "2026-12-05", votes=12000, lang="fr", country="FR"),
              "tt972": vod("French Small", "2026-12-05", votes=9000, lang="fr", country="FR"),
-             "tt973": vod("Korean Hit", "2026-12-05", votes=50000, lang="ko", country="KR"),
+             "tt973": vod("Korean Hit", "2026-12-05", votes=50000, lang="ko", country="KR"),   # US cinema first
+             "tt975": vod("Korean Middling", "2026-12-05", votes=20000, lang="ko", country="KR"),
+             "tt976": vod("Hindi Blockbuster", "2026-12-05", votes=90000, lang="hi", country="IN"),
              "tt974": vod("Spanish Streaming Film", "2026-12-05", votes=40000, lang="es", country="ES", cinema=False)}
     w.run(today="2026-12-08", VOD_LIVE="1")
-    assert w.ids("4") == ["tt971"]
+    assert sorted(w.ids("4")) == ["tt971", "tt973"]
 
 
 def test_vod_smaller_services_own_films_go_in_on_day_one_only_with_a_known_lead_sky_and_amc_need_nothing(w):
