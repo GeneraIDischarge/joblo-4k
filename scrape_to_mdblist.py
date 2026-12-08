@@ -1471,6 +1471,7 @@ def vod_entry(mid, start, today, site=None, original=None):
     entry["studio"] = None if entry["streaming"] else studio_film(f, day)
     cinema = any(r.get("type") in (2, 3) and (r.get("release_date") or "9")[:10] < day
                  for c in (f.get("release_dates") or {}).get("results") or [] for r in c.get("release_dates") or [])
+    cinema = cinema and not entry["streaming"]          # a service's own film after a limited run: streaming
     svc = (entry["streaming"] or f.get("_service") or "").split(",")[0].replace(" original", "")
     entry["kind"] = ("Cinema → VOD" if cinema else f"Streaming ({svc})" if svc else
                      f"Straight to VOD ({entry['studio']})" if entry["studio"] else "Straight to VOD")
@@ -1547,9 +1548,13 @@ def streaming_service(f, day, original=None):
     names it; `original`: a site already says so, e.g. What's on Netflix), be feature length
     (TV specials and shorts are out; a runtime not known yet is let through), and not be a documentary or a
     stand-up special. Being merely available on a service isn't enough."""
-    if any(r.get("type") in (2, 3) and (r.get("release_date") or "9")[:10] < day
-           for c in (f.get("release_dates") or {}).get("results") or [] for r in c.get("release_dates") or []):
-        return None                                                       # a cinema film coming home
+    before = [r.get("type") for c in (f.get("release_dates") or {}).get("results") or []
+              for r in c.get("release_dates") or [] if r.get("type") in (2, 3) and (r.get("release_date") or "9")[:10] < day]
+    names = [c.get("name", "") for c in f.get("production_companies") or []]
+    made_by = next((svc for svc, pat in VOD_ORIGINAL_MAKERS if any(re.match(pat, n.strip(), re.I) for n in names if n)), None)
+    if 3 in before or (before and not (made_by or original)):
+        return None              # a cinema film coming home. (A service's own film with only a LIMITED cinema run
+    #                              first, e.g. Netflix's The Mosquito Bowl for awards, is still a streaming film.)
     doc = 99 in [g.get("id") for g in f.get("genres") or []]   # a documentary: only a big one, about or with a
     #   well-known person (TMDB lists them as its cast: Rob Lowe: The Outsider), goes in (owner: "big docs")
     words = " ".join(k.get("name", "") for k in (f.get("keywords") or {}).get("keywords") or []).lower()

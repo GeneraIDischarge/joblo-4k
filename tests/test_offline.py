@@ -108,6 +108,7 @@ class World:
             v = getattr(self, "vod", {})[path.split("/")[1]]
             rd = [{"type": 4, "release_date": dd + "T00:00:00.000Z", "note": v.get("note", "")} for dd in v["digital"]]
             rd += [{"type": 3, "release_date": "2026-01-01T00:00:00.000Z"}] if v.get("cinema", True) else []
+            rd += [{"type": 2, "release_date": v["limited"] + "T00:00:00.000Z"}] if v.get("limited") else []
             res = [{"iso_3166_1": "US", "release_dates": rd}]
             res += [{"iso_3166_1": c, "release_dates": [{"type": 4, "release_date": dd + "T00:00:00.000Z"}]}
                     for c, dd in v.get("abroad", {}).items()]          # e.g. Netflix outside the US
@@ -1649,3 +1650,14 @@ def test_vod_a_documentary_about_something_famous_on_wikipedia_goes_in_person_ba
     w.famous["Star Striker"] = 800_000
     w.run(today="2026-12-08", VOD_LIVE="1")
     assert w.ids("4") == ["tt1012", "tt1014", "tt1015"]
+
+
+def test_vod_a_service_s_own_film_with_only_a_limited_cinema_run_first_is_streaming_not_cinema(w):
+    w.have.add("4")
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1")}
+    w.vod = {"tt1020": vod("The Mosquito Bowl", "2026-11-25", votes=11611, cinema=False, limited="2026-11-13",
+                           on="Netflix")}
+    w.run(today="2026-12-08", VOD_LIVE="1")
+    assert w.ids("4") == ["tt1020"]
+    assert "The Mosquito Bowl (2026) — Streaming (Netflix)" in w.summary
