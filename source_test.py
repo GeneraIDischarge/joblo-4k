@@ -327,8 +327,31 @@ def person_probe(name):
                   "| order:", w.get("order"), "| episodes:", w.get("episode_count"))
 
 
+def show_probe(names):
+    """Read-only: for each TV show name, what TMDB says (networks, makers, genres, keywords, cast, votes)."""
+    import os
+    key = os.environ.get("TMDB_API_KEY", "")
+    for name in names:
+        r = requests.get("https://api.themoviedb.org/3/search/tv", params={"api_key": key, "query": name}, timeout=30).json()
+        for t in (r.get("results") or [])[:1]:
+            d = requests.get(f"https://api.themoviedb.org/3/tv/{t['id']}", timeout=30, params={
+                "api_key": key, "append_to_response": "keywords,credits,external_ids"}).json()
+            print(f"== {d.get('name')} (tmdb {d.get('id')}, imdb {(d.get('external_ids') or {}).get('imdb_id')})")
+            print("   networks:", [n.get("name") for n in d.get("networks") or []])
+            print("   made by:", [c.get("name") for c in d.get("production_companies") or []])
+            print("   genres:", [g.get("name") for g in d.get("genres") or []], "| type:", d.get("type"))
+            print("   seasons:", d.get("number_of_seasons"), "episodes:", d.get("number_of_episodes"),
+                  "| first aired:", d.get("first_air_date"), "| votes:", d.get("vote_count"))
+            print("   keywords:", [k.get("name") for k in (d.get("keywords") or {}).get("results") or []])
+            print("   cast:", [(c.get("name"), c.get("character")) for c in (d.get("credits") or {}).get("cast", [])[:5]])
+            print("   created by:", [c.get("name") for c in d.get("created_by") or []])
+            print("   overview:", (d.get("overview") or "")[:300])
+
+
 def main():
     import os
+    if os.environ.get("SHOW_PROBE"):
+        return show_probe([n.strip() for n in os.environ["SHOW_PROBE"].split(";")])
     if os.environ.get("PERSON_PROBE"):
         for n in os.environ["PERSON_PROBE"].split(","):
             person_probe(n.strip())
