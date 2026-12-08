@@ -38,7 +38,7 @@ Bugs found and fixed that day: the tests failing once `cache.json` existed (stop
 that can't be read losing a title JoBlo lists in two months, and films left out for language (e.g. the Sergio
 Leone Kino 4Ks) not counting as "already on 4K", which let a box set of them in as first-time 4K. The night after,
 about 2,950 already-rejected titles are looked up once more to save their IMDb ids (adds roughly 10 minutes, once).
-4K and Blu-ray dates: the **earliest official date in any country** (blu-ray.com's calendars for UK, CA, AU, DE, FR, ES, IT; owner, 8 Dec: Spider-Man: Brand New Day UK 14 Dec, US 15 Dec), still added 7 days before. Owner decided then: no backup schedule (changed 8 Dec: backup times, see VOD row); US dates; anniversary editions stay out.
+releases.com blocks GitHub ("Just a moment..." check, since 7 Dec 2026): only a quiet note on the run summary now, not the "needs attention" issue (`QUIET_SOURCES`); the other sources cover it. 4K and Blu-ray dates: the **earliest official date in any country** (blu-ray.com's calendars for UK, CA, AU, DE, FR, ES, IT; owner, 8 Dec: Spider-Man: Brand New Day UK 14 Dec, US 15 Dec), still added 7 days before. Owner decided then: no backup schedule (changed 8 Dec: backup times, see VOD row); US dates; anniversary editions stay out.
 
 ## What was expected from the first real run (night of 5→6 Dec 2026)
 

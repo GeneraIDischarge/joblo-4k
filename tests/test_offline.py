@@ -1929,3 +1929,12 @@ def test_a_release_out_earlier_in_another_country_goes_by_that_date(w):
     w.world = {"UK": [("Spider-Man: Brand New Day 4K", "2026", "2026-12-14")]}
     w.run(today="2026-12-08")                     # the window runs to Dec 14: the UK date brings it in
     assert w.ids("1") == ["ttS"]
+
+
+def test_a_source_blocked_for_good_is_a_quiet_note_not_an_alert(w):
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1")}
+    for day in ("2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11"):
+        w.run(today=day)
+    assert "releases.com has given no releases" not in (w.tmp / "attention.md").read_text()
+    assert "releases.com has given no releases" in w.summary

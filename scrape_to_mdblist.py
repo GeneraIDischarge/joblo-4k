@@ -840,6 +840,8 @@ def known_4k(raw, f, keys, imdbs):
     return bool(names & keys)
 
 
+QUIET_SOURCES = set(os.environ.get("QUIET_SOURCES", "releases.com").split(","))   # blocked for good (releases.com
+#   shows GitHub a "Just a moment..." check since 7 Dec 2026): a note on the summary, not the "needs attention" issue
 WORLD_COUNTRIES = os.environ.get("WORLD_COUNTRIES", "UK,CA,AU,DE,FR,ES,IT").split(",")   # blu-ray.com calendars
 WORLD_AHEAD_DAYS = 14   # a release up to this many days after the window is checked for an earlier date abroad
 
@@ -2340,7 +2342,7 @@ def main():
         old_zero = zero.get(name) if isinstance(zero.get(name), dict) else {}
         zero[name] = {} if fresh else {"runs": old_zero.get("runs", 0) + 1, "since": old_zero.get("since", today.isoformat())}
         if zero[name].get("runs", 0) >= SOURCE_ALERT_RUNS:     # same wording every day, so the alert isn't re-sent daily
-            REPORT["attention"].append(f"{name} has given no releases since {zero[name]['since']} "
+            (REPORT["notes"] if name in QUIET_SOURCES else REPORT["attention"]).append(f"{name} has given no releases since {zero[name]['since']} "
                                        f"({SOURCE_ALERT_RUNS}+ runs in a row). Its page may have changed or it may be "
                                        "blocking GitHub; the other sources are covering meanwhile.")
         if not got:                                    # site down today: keep what it gave last time
