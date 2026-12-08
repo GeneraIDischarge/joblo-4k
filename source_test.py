@@ -318,7 +318,7 @@ def person_probe(name):
     key = os.environ.get("TMDB_API_KEY", "")
     r = requests.get("https://api.themoviedb.org/3/search/person", params={"api_key": key, "query": name}, timeout=30).json()
     for p in (r.get("results") or [])[:1]:
-        print(f"== {p.get('name')} id {p.get('id')} dept {p.get('known_for_department')}")
+        print(f"== {p.get('name')} id {p.get('id')} dept {p.get('known_for_department')} | popularity {p.get('popularity')}")
         c = requests.get(f"https://api.themoviedb.org/3/person/{p['id']}/combined_credits",
                          params={"api_key": key}, timeout=30).json()
         for w in sorted(c.get("cast") or [], key=lambda w: -(w.get("vote_count") or 0))[:15]:
