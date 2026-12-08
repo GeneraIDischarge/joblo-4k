@@ -99,11 +99,11 @@ def simulate(out_path="simulation.md"):
         """The stand-in lists start as your real ones (what cache.json says is in them), so the preview shows
         only real changes and the true number of calls. With no cache.json (fresh), they start empty."""
         return {lid: [(e["type"], e["imdb"]) for e in saved.get(key, []) if isinstance(e, dict)]
-                for lid, key in (("1", s.SYNCED), ("2", s.SYNCED_BD), ("3", s.SYNCED_ARCHIVE))}
+                for lid, key in (("1", s.SYNCED), ("2", s.SYNCED_BD), ("3", s.SYNCED_ARCHIVE), ("4", s.SYNCED_VOD))}
 
     start_cache = os.path.join(work, "cache.json")
     lists = real_lists(read_json(start_cache) if os.path.exists(start_cache) else {})
-    names = {"1": s.LIST_NAME, "2": s.BD_LIST_NAME, "3": s.ARCHIVE_LIST_NAME}
+    names = {"1": s.LIST_NAME, "2": s.BD_LIST_NAME, "3": s.ARCHIVE_LIST_NAME, "4": s.VOD_LIST_NAME}
     calls = {"n": 0}
 
     class Resp:
