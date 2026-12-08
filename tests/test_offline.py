@@ -1875,3 +1875,12 @@ def test_vod_tv_big_channel_and_non_english_shows(w):
     w.stars = {"Famous Lead"}
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="1")
     assert sorted(w.ids("4")) == ["tt91", "tt93", "tt98"]
+
+
+def test_vod_britbox_own_film_and_show_go_in_on_day_one(w):
+    w.have.add("4")
+    w.vod = {"tt1100": vod("A BritBox Original", "2026-12-05", votes=0, cinema=False, makers=["BritBox"])}
+    w.tv = {"1": {"name": "BritBox Drama", "seasons": [(1, "2026-12-05")], "network": "BritBox"}}
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="1")
+    assert sorted(w.ids("4")) == ["tt1100", "tt91"]
+    assert "Streaming (BritBox)" in w.summary and "TV series (BritBox)" in w.summary

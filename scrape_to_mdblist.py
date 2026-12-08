@@ -1511,6 +1511,7 @@ VOD_ORIGINAL_MAKERS = [
     ("Paramount+", r"^paramount\+|^paramount plus"),
     ("Peacock", r"^peacock"),
     ("Sky", r"^sky( (cinema|originals?|studios|uk|deutschland|italia|nordic|arts|kids|max|showcase)\b|$)"),
+    ("BritBox", r"^britbox"),   # UK shows and films (BBC, ITV, Channel 4): its own are in (owner)
     #   Sky's own films come from several Sky arms: Sky / Sky Cinema / Sky Original / Sky Studios / Sky UK /
     #   Sky Deutschland / Sky Italia... (not Skydance, a separate company)
     # Smaller services: their own film goes in on day one only if a known actor leads it (see VOD_SMALL_SERVICES);
@@ -1869,7 +1870,7 @@ def vod_wanted(today, keep=()):
         params["with_original_language"] = "en"
     passes = [params]
     for region in ("US", "GB"):          # streaming services' own films can have 0 votes on day one: found by service,
-        for pid in VOD_STREAMER_IDS.split("|"):   # one service at a time (all at once overflowed the page limit),
+        for pid in streamer_ids():   # one service at a time (all at once overflowed the page limit),
             passes.append(dict(params, **{"vote_count.gte": 0, "watch_region": region, "with_watch_providers": pid,
                                           "with_watch_monetization_types": "flatrate|free|ads"}))   # Tubi: free
     passes.append(dict(params, **{"vote_count.gte": 0, "with_companies": VOD_STUDIO_IDS}))   # studios' straight-to-VOD
@@ -2004,7 +2005,7 @@ VOD_TV_NETWORKS = [   # TMDB network name -> service whose own show it is
     ("Hulu", r"^hulu"), ("Paramount+", r"^paramount\+"), ("Peacock", r"^peacock"),
     ("Sky", r"^sky( (atlantic|one|max|showcase|comedy|documentaries|crime|witness|history|nature|kids|arts|"
             r"uk|deutschland|italia|nordic))?$|^now$"),
-    ("AMC+", r"^amc\+"), ("The Roku Channel", r"^(the )?roku"), ("Shudder", r"^shudder"),
+    ("AMC+", r"^amc\+"), ("BritBox", r"^britbox"), ("The Roku Channel", r"^(the )?roku"), ("Shudder", r"^shudder"),
     ("MUBI", r"^mubi"), ("Starz", r"^starz"), ("Tubi", r"^tubi"),
 ]
 VOD_TV_NETWORK_IDS = "213|49|3186|2739|2552|1024|453|4330|3353|1063|214|318"   # Netflix, HBO, Max, Disney+,
@@ -2017,6 +2018,22 @@ TV_CHANNEL_VOTES = int(os.environ.get("TV_CHANNEL_VOTES", "10000"))   # a channe
 TV_KIDS_VOTES = 1000          # a kids' show not from a big franchise: a new season only if the show has this many
 
 
+VOD_EXTRA_PROVIDERS = r"^britbox"   # services found by name in TMDB's provider list (their ids aren't fixed here)
+
+
+def streamer_ids():
+    """The streaming services searched one by one: the fixed ids, plus BritBox etc. looked up by name."""
+    ids = VOD_STREAMER_IDS.split("|")
+    for region in ("US", "GB"):
+        try:
+            got = (tmdb("watch/providers/movie", watch_region=region) or {}).get("results") or []
+        except Exception:
+            continue
+        ids += [str(p["provider_id"]) for p in got if re.match(VOD_EXTRA_PROVIDERS, p.get("provider_name", ""), re.I)
+                and str(p["provider_id"]) not in ids]
+    return ids
+
+
 def tv_season_entries(today, start, last):
     """[(entry, why)] for TV seasons first out from `start` to `today` (incl. the days ahead)."""
     ids = []
@@ -2026,7 +2043,7 @@ def tv_season_entries(today, start, last):
         base["with_original_language"] = "en"
     passes = [dict(base, with_networks=VOD_TV_NETWORK_IDS)]
     for region in ("US", "GB"):
-        for pid in VOD_STREAMER_IDS.split("|"):
+        for pid in streamer_ids():
             passes.append(dict(base, watch_region=region, with_watch_providers=pid,
                                with_watch_monetization_types="flatrate|free|ads"))
     passes.append({k: v for k, v in base.items() if k != "with_original_language"} | {"vote_count.gte": TV_SCAN_VOTES})
