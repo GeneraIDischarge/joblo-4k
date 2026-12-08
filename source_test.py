@@ -91,16 +91,19 @@ def real_sources():
 
 
 # Pages to print in full (first 400 lines), to write or fix a reader for them.
-DUMP = [
-    ("Physical Media News - robots.txt", "https://physicalmedia.news/robots.txt"),
-    ("Physical Media News - upcoming", "https://physicalmedia.news/upcoming/"),
-    ("Physical Media News - home", "https://physicalmedia.news/"),
+DUMP = [   # (name, url[, word: also print the raw HTML around each mention of it])
+    ("blu-ray.com search - Eureka (Blu-ray, all countries)",
+     "https://www.blu-ray.com/search/?quicksearch=1&quicksearch_country=all&quicksearch_keyword=Eureka&section=bluraymovies", "Eureka"),
+    ("blu-ray.com search - Eureka (DVD, all countries)",
+     "https://www.blu-ray.com/search/?quicksearch=1&quicksearch_country=all&quicksearch_keyword=Eureka&section=dvdmovies", "Eureka"),
+    ("blu-ray.com search - Wildwood (should have no disc yet)",
+     "https://www.blu-ray.com/search/?quicksearch=1&quicksearch_country=all&quicksearch_keyword=Wildwood&section=bluraymovies", "Wildwood"),
 ]
 
 
 def dump_pages():
     """Print the structure of each page: headings, list entries and links that look like archives."""
-    for name, url in DUMP:
+    for name, url, *word in DUMP:
         print("=" * 70)
         print("PAGE DUMP:", name)
         try:
@@ -112,6 +115,9 @@ def dump_pages():
                     print("  >", l[:200])
                 continue
             parts = re.findall(r"<h[1-6][^>]*>.*?</h[1-6]>|<li[^>]*>.*?</li>", text, re.S | re.I)
+            for w in word:
+                for m in list(re.finditer(re.escape(w), text))[:25]:
+                    print("  RAW>", re.sub(r"\s+", " ", text[max(0, m.start() - 250):m.end() + 250]))
             print(f"  {len(parts)} headings/list entries")
             heads = [p for p in parts if p.lower().startswith("<h")]
             print("  headings:", len(heads))
