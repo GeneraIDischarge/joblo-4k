@@ -636,7 +636,7 @@ def parse_day(text):
         return None
 
 
-def bluray_month(page):
+def bluray_month(page, discs=True):
     """The releases on one blu-ray.com calendar page: [(day, title, year)]. Each is a line like
     movies[61] = {... title: 'Jerry Maguire 4K', ... year: '1996', ... releasedate: 'December 08, 2026', ...};"""
     out = []
@@ -647,7 +647,7 @@ def bluray_month(page):
             day, title = parse_day(f.get("releasedate", "")), html.unescape(f.get("title", ""))
             out.append((day, title, f.get("year", "")))
             m_id = re.search(r"\bid: (\d+)", line)
-            if day and m_id and f.get("title_keywords") and re.search(r"\b4K\b", title):   # remember the disc, so
+            if discs and day and m_id and f.get("title_keywords") and re.search(r"\b4K\b", title):   # remember the disc, so
                 DISCS.setdefault(key4k(title, f.get("year", "")), set()).add(          # its specs can be read
                     f"{day.isoformat()}|{m_id.group(1)}|{f['title_keywords']}")
     return out
@@ -1311,6 +1311,165 @@ def prefetch(found, cache, overrides, today):
     REPORT.update(report)
 
 
+# ---- the VOD list: films out to watch at home (digital: any streaming service, rent or buy) for the FIRST time,
+# anywhere in the world, in the last VOD_DAYS days. Not JoBlo or disc sites: TMDB's "Digital" release dates (every
+# country) are the main source; blu-ray.com's digital calendar is the backup, for films TMDB hasn't dated yet.
+# PREVIEW ONLY until VOD_LIVE=1: the nightly run leaves it alone, the Simulation shows it in full.
+VOD_LIST_NAME = os.environ.get("MDBLIST_VOD_LIST_NAME", "Latest VOD Releases")
+VOD_LIVE = os.environ.get("VOD_LIVE", "0") != "0"
+VOD_DAYS = max(1, int(os.environ.get("VOD_DAYS", "30")))        # rolling window: today and the 29 days before
+VOD_MAX_PAGES = int(os.environ.get("VOD_MAX_PAGES", "25"))      # TMDB result pages read at most (20 films a page)
+VOD_SCAN_VOTES = int(os.environ.get("VOD_SCAN_VOTES", "50"))    # films looked at (the report shows near misses too)
+SYNCED_VOD = "__synced_vod__"
+VOD_HIST = "__vod_history__"   # imdb -> date and title of what the VOD list held, for the removal reasons
+
+
+def first_digital(release_dates):
+    """The first Digital (type 4) release TMDB knows, in any country: (date, country) or (None, None)."""
+    days = sorted((r["release_date"][:10], c.get("iso_3166_1") or "?") for c in (release_dates or {}).get("results") or []
+                  for r in c.get("release_dates") or [] if r.get("type") == 4 and r.get("release_date"))
+    return days[0] if days else (None, None)
+
+
+VOD_BACKUP_TAG = "[blu-ray.com digital] "
+
+
+def bluray_digital(start, today):
+    """Backup VOD source: blu-ray.com's digital release calendar (the same page format as its disc calendar).
+    New films only (made the year of release or the year before); TV is left out. [(day, title, year)]"""
+    out = []
+    for y, m in each_month(start, today):
+        code, page = fetch(f"https://www.blu-ray.com/digital/releasedates.php?year={y}&month={m}", BROWSER)
+        n = total = 0
+        for day, title, yr in bluray_month(page if code == 200 else "", discs=False):
+            total += 1
+            q, _, is_tv = clean(title)
+            if not day or not (start <= day <= today) or is_tv or not q or not yr.isdigit() or int(yr) < day.year - 1:
+                continue
+            out.append((day, q, int(yr)))
+            n += 1
+        print(f"  blu-ray.com digital {y}-{m:02d}: status {code}, {total} releases, {n} new films in range")
+        time.sleep(3)
+    return out
+
+
+def vod_entry(mid, start, today, backup_day=None):
+    """One TMDB film -> (entry, why). `why` is None if it belongs in the VOD list, else why it's left out
+    (entry is then still filled in as far as known, for the report). `backup_day`: the date a backup site gives,
+    used when TMDB has no digital date yet (or only a later one)."""
+    f = tmdb(f"movie/{mid}", append_to_response="release_dates,external_ids")
+    if not f:
+        return {"title": str(mid), "date": backup_day or "", "votes": 0}, "no TMDB details"
+    title = f.get("title") or f.get("original_title") or str(mid)
+    day, where = first_digital(f.get("release_dates"))
+    tag = ""
+    if backup_day and (not day or day > today.isoformat()):
+        day, where, tag = backup_day, "US", VOD_BACKUP_TAG
+    year = (f.get("release_date") or "")[:4]
+    entry = {"type": "movie", "imdb": (f.get("external_ids") or {}).get("imdb_id") or f.get("imdb_id"),
+             "date": day or "", "where": where, "tmdb": mid,
+             "title": tag + (f"{title} ({year})" if year else title), "votes": f.get("vote_count") or 0,
+             "year": int(year) if year.isdigit() else None, "lang": f.get("original_language")}
+    if not day:
+        return entry, "no digital release date yet"
+    if day < start.isoformat():
+        return entry, f"already on VOD before ({day}, {where})"
+    if day > today.isoformat():
+        return entry, f"not out yet ({day}, {where})"
+    if not entry["imdb"]:
+        return entry, "no IMDb id on TMDB"
+    if not_english(entry):
+        return entry, "not English"
+    if is_anime(f):
+        return entry, "anime"
+    if not entry["year"] or entry["year"] < int(day[:4]) - 1:   # an old film's "first" digital date on TMDB is a
+        return entry, "older film (on digital long before)"     # data slip (A Christmas Story, 1983): new films only
+    need = min_votes("", entry, day)
+    if entry["votes"] < need:
+        return entry, f"not popular ({entry['votes']} votes, needs {need})"
+    return entry, None
+
+
+def vod_wanted(today):
+    """Every film that qualifies for the VOD list today, newest first. Raises if TMDB fails."""
+    start = today - dt.timedelta(days=VOD_DAYS - 1)
+    print(f"--- VOD: films first out to watch at home (any country, any service) from {start} to {today} (TMDB)...")
+    ids, page, pages = [], 1, 1
+    params = {"with_release_type": 4, "release_date.gte": start.isoformat(),
+              "release_date.lte": today.isoformat(), "vote_count.gte": VOD_SCAN_VOTES,
+              "sort_by": "primary_release_date.desc", "include_adult": "false"}
+    if ENGLISH_ONLY:
+        params["with_original_language"] = "en"
+    while page <= min(pages, VOD_MAX_PAGES):
+        data = tmdb("discover/movie", page=page, **params)
+        pages = data.get("total_pages") or 1
+        ids += [r["id"] for r in data.get("results") or [] if r.get("id") not in ids]
+        page += 1
+    backup = {}                                  # TMDB id -> the backup site's date
+    try:
+        films = bluray_digital(start, today)
+    except Exception as e:
+        print("  blu-ray.com digital failed:", e)
+        films = []
+    if not films:
+        REPORT["notes"].append("VOD list: blu-ray.com's digital calendar gave nothing today; TMDB alone was used.")
+
+    def find(item):
+        day, q, yr = item
+        try:
+            hit = search_kinds(q, yr, False, ["movie"])
+        except Exception:
+            return None
+        return (hit["tmdb"], day.isoformat()) if hit and hit.get("tmdb") else None
+
+    with ThreadPoolExecutor(max(1, TMDB_WORKERS)) as pool:
+        for got in pool.map(find, films):
+            if got:
+                backup[got[0]] = min(got[1], backup.get(got[0], got[1]))
+    ids += [i for i in backup if i not in ids]
+    with ThreadPoolExecutor(max(1, TMDB_WORKERS)) as pool:
+        got = list(pool.map(lambda i: vod_entry(i, start, today, backup.get(i)), ids))
+    want, out = {}, Counter()
+    REPORT["vod_out"] = []
+    for entry, why in got:
+        if not why and entry["imdb"] not in want:
+            want[entry["imdb"]] = entry
+        elif why:
+            out[re.sub(r" \(.*", "", why)] += 1
+            REPORT["vod_out"].append((entry.get("date") or "", entry.get("title", "?"), entry.get("votes") or 0, why))
+    REPORT["vod_out"].sort(reverse=True)
+    print(f"  {len(ids)} films (TMDB + blu-ray.com digital), {len(want)} qualify")
+    return sorted(want.values(), key=lambda e: e["date"], reverse=True), dict(out), start
+
+
+def update_vod(cache, today):
+    """Builds and syncs the VOD list. Returns its summary row, or None when it's switched off."""
+    if not VOD_LIST_NAME:
+        return None
+    before = {e["imdb"] for e in cache.get(SYNCED_VOD, [])}
+    hist = cache.setdefault(VOD_HIST, {})
+    try:
+        want, out, start = vod_wanted(today)
+    except Exception as e:
+        print("  VOD: TMDB failed:", e)
+        REPORT["notes"].append("VOD list: TMDB couldn't be read today, so the list was left as it is.")
+        return ("VOD", VOD_LIST_NAME, "left as it is (TMDB failed)", [dict(hist[i], imdb=i) for i in before if i in hist], before, []), {}
+    status = sync_list(cache, today, "VOD", VOD_LIST_NAME, os.environ.get("MDBLIST_VOD_LIST_ID"), want, SYNCED_VOD, False)
+    if status == "missing":
+        status = f"skipped: create a static list named '{VOD_LIST_NAME}' on mdblist.com to use it"
+    now = {e["imdb"] for e in want}
+    gone = []
+    for i in before - now:
+        h = hist.get(i, {})
+        why = (f"older than {VOD_DAYS} days" if h.get("date", "9") < start.isoformat()
+               else "no longer qualifies (TMDB's date, votes or details changed)")
+        gone.append((h.get("date", ""), h.get("title", i), why))
+    if status in ("changed", "same"):
+        cache[VOD_HIST] = {e["imdb"]: {"date": e["date"], "title": e["title"], "votes": e["votes"]} for e in want}
+        save(cache)
+    return ("VOD", VOD_LIST_NAME, status, want, before, sorted(gone, reverse=True)), out
+
+
 def main():
     today = dt.date.fromisoformat(os.environ["TODAY"]) if os.environ.get("TODAY") else dt.date.today()
     THIS_YEAR[0] = today.year
@@ -1889,7 +2048,14 @@ def main():
             if status == "missing":
                 status = f"skipped: create a static list named '{ARCHIVE_LIST_NAME}' on mdblist.com to use it"
             archive = (status, added, len(cache.get(SYNCED_ARCHIVE, [])))
-    write_summary(today, start, cutoff, results, skipped, archive)
+    vod = None
+    if VOD_LIST_NAME and VOD_LIVE and not stopped:
+        vod, vod_out = update_vod(cache, today)
+        if vod[2] == "limit":
+            stopped = True
+            vod = vod[:2] + ("stopped: MDBList refused a call - its daily limit, or MDBList was down (the next run carries on)",) + vod[3:]
+        skipped.update({f"VOD: {k}": n for k, n in vod_out.items()})
+    write_summary(today, start, cutoff, results + ([vod] if vod else []), skipped, archive)
     if stopped:
         sys.exit("MDBList add/remove failed - see the MDBList lines above. " + LIMIT_HELP)
     print("DONE")

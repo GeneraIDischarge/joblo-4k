@@ -43,8 +43,8 @@ class World:
         self.hdreport = ""         # HD Report page html
         self.tmdb_db = {}          # search title -> dict(kind, imdb, votes, year, lang, anime)
         self.tmdb_down = False
-        self.lists = {"1": [], "2": [], "3": []}
-        self.names = {"1": None, "2": None, "3": None}   # filled in run()
+        self.lists = {"1": [], "2": [], "3": [], "4": []}
+        self.names = {"1": None, "2": None, "3": None, "4": None}   # filled in run()
         self.have = {"1", "2"}
         self.limit = 10 ** 9
         self.page = None           # set to N: list reads return N items at a time
@@ -81,6 +81,22 @@ class World:
             parts = self.collections[path.split("/", 1)[1]]
             return {"parts": [{"id": i, "title": t, "release_date": r, "vote_count": v, "original_language": "en",
                                "genre_ids": []} for t, r, i, v in parts]}
+        if path == "discover/movie":                  # VOD: films with a US digital date in the window
+            lo, hi = k["release_date.gte"], k["release_date.lte"]
+            hits = [m for m, v in getattr(self, "vod", {}).items()
+                    if any(lo <= dd <= hi for dd in v["digital"] + list(v.get("abroad", {}).values())) and v["votes"] >= k.get("vote_count.gte", 0)
+                    and (k.get("with_original_language") in (None, v.get("lang", "en")))]
+            return {"results": [{"id": m} for m in hits], "total_pages": 1}
+        if path.startswith("movie/") and "append_to_response" in k:
+            v = getattr(self, "vod", {})[path.split("/")[1]]
+            rd = [{"type": 4, "release_date": dd + "T00:00:00.000Z"} for dd in v["digital"]]
+            rd += [{"type": 3, "release_date": "2026-01-01T00:00:00.000Z"}] if v.get("cinema", True) else []
+            res = [{"iso_3166_1": "US", "release_dates": rd}]
+            res += [{"iso_3166_1": c, "release_dates": [{"type": 4, "release_date": dd + "T00:00:00.000Z"}]}
+                    for c, dd in v.get("abroad", {}).items()]          # e.g. Netflix outside the US
+            return {"title": v["title"], "release_date": f"{v.get('year', 2026)}-01-01", "vote_count": v["votes"],
+                    "original_language": v.get("lang", "en"), "genres": [], "external_ids": {"imdb_id": path.split("/")[1]},
+                    "release_dates": {"results": res}}
         if path.endswith("external_ids"):
             return {"imdb_id": path.split("/")[1]}
         if path.endswith("release_dates"):
@@ -108,6 +124,12 @@ class World:
                 return 200, "<h3>Video</h3>Codec: HEVC / H.265<br>Specs not posted yet"
             return 200, ("<h3>Video</h3>Codec: HEVC / H.265<br>Resolution: Native 4K (2160p)<br>"
                          + (f"HDR: {hdr}<br>" if hdr != "SDR" else "") + "Aspect ratio: 2.39:1<br><h3>Audio</h3>")
+        if "blu-ray.com/digital/releasedates" in url:        # its digital calendar: (title, year, date)
+            y, m = int(url.split("year=")[1].split("&")[0]), int(url.split("month=")[1])
+            return 200, "\n".join("movies[1] = {id: 1, title: '%s', year: '%s', releasedate: '%s'};"
+                                  % (t, yr, dt.date.fromisoformat(dd).strftime("%B %d, %Y"))
+                                  for t, yr, dd in getattr(self, "digital", [])
+                                  if (dt.date.fromisoformat(dd).year, dt.date.fromisoformat(dd).month) == (y, m))
         if "hd-report.com/?p=" in url:
             return 200, self.hdreport
         if "physicalmedia.news/wp-json/wp/v2/posts" in url:       # its article search
@@ -162,7 +184,7 @@ class World:
         import scrape_to_mdblist as s
         s = importlib.reload(s)
         self.s = s
-        self.names = {"1": s.LIST_NAME, "2": s.BD_LIST_NAME, "3": s.ARCHIVE_LIST_NAME}
+        self.names = {"1": s.LIST_NAME, "2": s.BD_LIST_NAME, "3": s.ARCHIVE_LIST_NAME, "4": s.VOD_LIST_NAME}
         self.calls = 0
         self.mp.setattr(s.time, "sleep", lambda *_: None)
         self.mp.setattr(s, "tmdb", self._tmdb)
@@ -1256,3 +1278,79 @@ def test_day_by_day_bluray_list_grows_and_never_overlaps_a_4k_list(w):
         assert set(blu) == want, today                              # grows; leaves only when a 4K comes out
         assert blu == sorted(blu, key=lambda k: bd[k], reverse=True), today
         assert not set(blu) & (set(w.ids("1")) | set(w.ids("3"))), today
+
+
+# ---------------------------------------------------------------- VOD list
+def vod(title, digital, votes=5000, year=2026, **k):
+    return {"title": title, "digital": digital if isinstance(digital, list) else [digital], "votes": votes,
+            "year": year, **k}
+
+
+def test_vod_list_holds_first_time_home_releases_anywhere_of_the_last_30_days_newest_first(w):
+    w.have.add("4")
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1")}
+    w.vod = {"tt901": vod("Wildwood", "2026-12-08"),
+             "tt902": vod("Older Hit", "2026-11-20"),
+             "tt903": vod("Too Old", "2026-11-01"),                              # out more than 30 days ago
+             "tt904": vod("Back Again", ["2025-03-01", "2026-12-01"]),         # first on VOD last year
+             "tt905": vod("Small Film", "2026-12-02", votes=120),              # not popular
+             "tt906": vod("Netflix Film", "2026-12-03", cinema=False),         # any service counts
+             "tt907": vod("The Gallerist", [], abroad={"GB": "2026-12-04"}),   # Netflix outside the US: counts
+             "tt910": vod("Out Abroad First", "2026-12-07", abroad={"GB": "2026-10-01"}),   # first anywhere: October
+             "tt908": vod("Old Classic", "2026-12-05", votes=5000, year=1983),  # old film: TMDB's date is a slip
+             "tt909": vod("Last Year's Film", "2026-12-06", votes=400, year=2025)}
+    w.run(today="2026-12-08", VOD_LIVE="1")
+    assert w.exit is None
+    assert w.ids("4") == ["tt901", "tt909", "tt907", "tt906", "tt902"]
+    assert "### VOD list — Latest VOD Releases" in w.summary
+    w.run(today="2026-12-08", VOD_LIVE="1")
+    assert w.calls == 0                                      # nothing changed: no MDBList calls
+    w.run(today="2026-12-20", VOD_LIVE="1")                  # "Older Hit" is now more than 30 days old
+    assert w.ids("4") == ["tt901", "tt909", "tt907", "tt906"]
+    assert "older than 30 days" in w.summary
+
+
+def test_vod_list_is_preview_only_until_switched_on(w):
+    w.have.add("4")
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1")}
+    w.vod = {"tt901": vod("Wildwood", "2026-12-08")}
+    w.run(today="2026-12-08")
+    assert w.ids("1") == ["tt1"] and w.ids("4") == [] and "VOD" not in w.summary
+
+
+def test_vod_list_missing_on_mdblist_never_breaks_the_other_lists(w):
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1")}
+    w.vod = {"tt901": vod("Wildwood", "2026-12-05")}
+    w.run(VOD_LIVE="1")
+    assert w.exit is None and w.ids("1") == ["tt1"] and w.ids("4") == []
+    assert "create a static list named 'Latest VOD Releases'" in w.summary
+
+
+def test_vod_tmdb_failing_leaves_the_vod_list_alone(w):
+    w.have.add("4")
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1")}
+    w.vod = {"tt901": vod("Wildwood", "2026-12-05")}
+    w.run(VOD_LIVE="1")
+    assert w.ids("4") == ["tt901"]
+    w.vod = None                                              # TMDB answers nothing sensible: an error
+    w.run(today="2026-12-06", VOD_LIVE="1")
+    assert w.ids("4") == ["tt901"]
+
+
+def test_vod_backup_site_adds_a_film_tmdb_has_not_dated_yet_but_never_an_old_vod_film(w):
+    w.have.add("4")
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1"), "Klara and the Sun": movie("tt921", year=2026),
+                 "Back Again": movie("tt922", year=2026), "Old Film": movie("tt923", year=1999)}
+    w.vod = {"tt921": vod("Klara and the Sun", []),                       # TMDB: no digital date yet
+             "tt922": vod("Back Again", "2026-06-02"),                    # TMDB: on VOD since June
+             "tt923": vod("Old Film", [], year=1999)}
+    w.digital = [("Klara and the Sun", "2026", "2026-12-08"), ("Back Again", "2026", "2026-12-08"),
+                 ("Old Film", "1999", "2026-12-08"), ("Some Show: Season 2", "2026", "2026-12-08")]
+    w.run(today="2026-12-08", VOD_LIVE="1")
+    assert w.ids("4") == ["tt921"]
+    assert "[blu-ray.com digital] Klara and the Sun" in w.summary

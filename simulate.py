@@ -77,6 +77,7 @@ def simulate(out_path="simulation.md"):
     os.environ.setdefault("TMDB_API_KEY", "simulated")
     os.environ["MDBLIST_API_KEY"] = "simulated"
     os.environ["ADD_DELAY"] = "0"
+    os.environ["VOD_LIVE"] = "1"          # the VOD list is preview-only: the Simulation (stand-in MDBList) shows it
     os.environ["ATTENTION_FILE"] = os.path.join(work, "attention.md")
     summary_file = os.environ.pop("GITHUB_STEP_SUMMARY", None)   # we write our own, fuller page
     # the sources are read a month ahead, so the report can show what's coming; the lists still only get what the
@@ -99,11 +100,11 @@ def simulate(out_path="simulation.md"):
         """The stand-in lists start as your real ones (what cache.json says is in them), so the preview shows
         only real changes and the true number of calls. With no cache.json (fresh), they start empty."""
         return {lid: [(e["type"], e["imdb"]) for e in saved.get(key, []) if isinstance(e, dict)]
-                for lid, key in (("1", s.SYNCED), ("2", s.SYNCED_BD), ("3", s.SYNCED_ARCHIVE))}
+                for lid, key in (("1", s.SYNCED), ("2", s.SYNCED_BD), ("3", s.SYNCED_ARCHIVE), ("4", s.SYNCED_VOD))}
 
     start_cache = os.path.join(work, "cache.json")
     lists = real_lists(read_json(start_cache) if os.path.exists(start_cache) else {})
-    names = {"1": s.LIST_NAME, "2": s.BD_LIST_NAME, "3": s.ARCHIVE_LIST_NAME}
+    names = {"1": s.LIST_NAME, "2": s.BD_LIST_NAME, "3": s.ARCHIVE_LIST_NAME, "4": s.VOD_LIST_NAME}
     calls = {"n": 0}
 
     class Resp:
@@ -258,7 +259,17 @@ def simulate(out_path="simulation.md"):
             name = e["title"].split("] ", 1)[1] if e["title"].startswith("[") else e["title"]
             imdb = e["imdb"] if e["imdb"].startswith("sim:") else f"[{e['imdb']}](https://www.imdb.com/title/{e['imdb']}/)"
             name += f" — *{e['upgrade']}*" if e.get("upgrade") else ""
+            if label == "VOD":
+                src = ("blu-ray.com digital" if e["title"].startswith("[") else "TMDB") + f", first in {e.get('where') or '?'}"
             out.append(f"| {n} | {e['date']} | {name.replace('|', '/')} | {src} | {s.votes_txt(e)} | {imdb} |")
+        out.append("")
+    vod_out = s.REPORT.get("vod_out", [])
+    if "VOD" in wanted or vod_out:
+        out += [f"## VOD: every film checked and left out — {len(vod_out)}", "",
+                "The VOD list is the first time a film can be watched at home, anywhere, on any service (streaming, "
+                f"rent or buy), in the last {s.VOD_DAYS} days. Preview only: the nightly run doesn't touch it yet.", "",
+                "| First at home | Film | TMDB votes | Why left out |", "|---|---|---|---|"]
+        out += [f"| {day or '?'} | {t.replace('|', '/')} | {v:,} | {why} |" for day, t, v, why in vod_out]
         out.append("")
     ups = s.REPORT.get("upgrade", [])
     out += [f"## Re-releases listed as real upgrades — {len(ups)}", "",

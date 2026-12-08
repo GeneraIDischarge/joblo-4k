@@ -181,8 +181,71 @@ def dv_probe():
                 print("      >", h)
 
 
+# Candidate backup sources for the VOD list (films first out to buy / rent digitally). Add any site here.
+VOD_CANDIDATES = [
+    ("blu-ray.com - digital release dates Dec 2026", "https://www.blu-ray.com/digital/releasedates.php?year=2026&month=12"),
+    ("DVDsReleaseDates - digital releases", "https://www.dvdsreleasedates.com/digital-releases/"),
+    ("When To Stream - home", "https://www.whentostream.com/"),
+    ("Rotten Tomatoes - at home, newest", "https://www.rottentomatoes.com/browse/movies_at_home/sort:newest"),
+    ("JustWatch US - new", "https://www.justwatch.com/us/new"),
+    ("Movie Insider - VOD", "https://www.movieinsider.com/movies/vod"),
+    ("releases.com - digital calendar", "https://www.releases.com/calendar/movies_digital"),
+    ("HD Report - digital release dates", "https://hd-report.com/?s=digital+release+dates"),
+    ("Apple iTunes - top movies (RSS)", "https://itunes.apple.com/us/rss/topmovies/limit=100/json"),
+]
+VOD_CHECK_TITLES = ("Wildwood",)    # out on VOD Tue 8 Dec 2026: a good source should name it
+
+
+def vod_probe():
+    """What each VOD candidate site gives from GitHub, and what TMDB's US digital dates give right now."""
+    import os, datetime as dt
+    rows = []
+    for name, url in VOD_CANDIDATES:
+        print("=" * 70)
+        print(name, "\n  ", url)
+        best = "FAILED"
+        for way, make in WAYS:
+            u, h = make(url)
+            try:
+                r = requests.get(u, headers=h, timeout=60)
+                text = r.text
+            except Exception as e:
+                print(f"  {way}: error {e}")
+                continue
+            blocked = any(b in text.lower()[:3000] for b in BLOCK_WORDS)
+            dates = len(DATE_RE.findall(text))
+            found = [t for t in VOD_CHECK_TITLES if t.lower() in text.lower()]
+            print(f"  {way}: status {r.status_code}, {len(text)} bytes, {dates} dates, blocked={blocked}, names {found or 'none'}")
+            if r.status_code == 200 and not blocked and (found or dates > 5):
+                show(text)
+                best = f"OK via {way} ({dates} dates, {'names ' + ', '.join(found) if found else 'check title missing'})"
+                break
+            time.sleep(2)
+        rows.append((name, best))
+        time.sleep(3)
+    if os.environ.get("TMDB_API_KEY") and os.environ["TMDB_API_KEY"] != "not-needed":
+        print("=" * 70)
+        print("TMDB - US digital releases, last 30 days (what the VOD list is built from)")
+        os.environ.setdefault("MDBLIST_API_KEY", "not-needed")
+        import scrape_to_mdblist as s
+        try:
+            want, out, start = s.vod_wanted(dt.date.today())
+            for e in want:
+                print(f"  {e['date']}  {e['title']}  ({e['votes']} votes)")
+            print("  left out:", out)
+            rows.append(("TMDB US digital dates", f"{len(want)} films qualify"))
+        except Exception as e:
+            rows.append(("TMDB US digital dates", f"error: {e}"))
+    print("=" * 70)
+    print("VOD SOURCES SUMMARY")
+    for name, best in rows:
+        print(f"  {name}: {best}")
+
+
 def main():
     import os
+    if os.environ.get("VOD_PROBE") == "1":
+        return vod_probe()
     if os.environ.get("DV_PROBE") == "1":
         return dv_probe()
     if os.environ.get("DUMP_ONLY") == "1":
