@@ -1671,14 +1671,16 @@ def wiki_views(name):
     return views
 
 
-def famous_doc(f, top=3):
+def famous_doc(f, top=1):
     """A documentary is big if what it's about is famous: the name before the colon in its title ("Russell Brand:
     Open Secret", or a band, an event...) or one of its top-billed people has VOD_FAMOUS_VIEWS+ Wikipedia views
     a year. Works for athletes, musicians and others who aren't actors. Returns (name or None, best "name (views)")."""
     names = []
     subject = re.split(r"\s*[:–—]\s*|\s+-\s+", f.get("title") or "", maxsplit=1)[0].strip()
-    if subject and subject != (f.get("title") or "").strip():
+    if subject:                      # the title, or the name before its colon (Tyson Fury; Russell Brand: ...)
         names.append(subject)
+    #   then only the FIRST billed person: famous interviewees further down (AOC in 14TH, Woody Harrelson in the
+    #   Darius Rucker doc, his wife in Breaking Spencer Matthews) don't make a small documentary big (owner)
     names += [a.get("name") for a in ((f.get("credits") or {}).get("cast") or [])[:top] if a.get("name")]
     best, failed = (None, -1), []
     for n in names:

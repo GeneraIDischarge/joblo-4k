@@ -1766,3 +1766,14 @@ def test_vod_a_film_kept_off_in_fixes_json_is_removed_and_stays_out(w):
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
     assert w.ids("4") == ["tt1050"]
     assert "kept off by you (fixes.json vod_skip)" in w.summary
+
+
+def test_vod_a_famous_interviewee_doesnt_make_a_small_documentary_big(w):
+    w.have.add("4")
+    w.famous = {"Woody Harrelson": 3_000_000, "Darius Rucker": 650_000, "Derek Hough": 734_000}
+    w.vod = {"tt1060": vod("Darius Rucker: They Called Me Hootie", "2026-12-05", votes=0, cinema=False, doc=True,
+                           note="Disney+", on="Disney+", original=False, cast=["Darius Rucker", "Woody Harrelson"]),
+             "tt1061": vod("The Symphony of Dance", "2026-12-05", votes=0, cinema=False, doc=True,
+                           note="Disney+", on="Disney+", original=False, cast=["Derek Hough", "A Dancer"])}
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
+    assert w.ids("4") == ["tt1061"]                  # its first-billed subject is famous enough (700k+)
