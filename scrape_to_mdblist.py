@@ -1644,10 +1644,11 @@ def streaming_service(f, day, original=None):
             if doc and service not in VOD_SMALL_SERVICES:
                 if service in TRUE_CRIME_SERVICES and true_crime(f):   # its own true-crime doc: day one (owner)
                     return f"{service} true-crime documentary"
-                star, best = famous_doc(f)
-                f["_pickup"] = f"{service} documentary; {best}"
+                if big_service_doc(f, service):
+                    return f"{service} documentary"
+                f["_pickup"] = f"{service} documentary; {DOC_RULE}"
                 f["_service"] = service
-                return f"{service} documentary, with {star}" if star else None
+                return None
             if service in VOD_SMALL_SERVICES:
                 star, best = known_actor(f, need=VOD_SMALL_SERVICES[service])
                 f["_pickup"] = f"{service} original; best-known lead: {best}"
@@ -1659,18 +1660,24 @@ def streaming_service(f, day, original=None):
         if service not in VOD_SMALL_SERVICES and any(re.search(pattern.replace("^", r"\b"), n.strip(), re.I) for n in notes if n):
             if doc and service in TRUE_CRIME_SERVICES and true_crime(f):   # a Netflix true-crime doc: day one
                 return f"{service} true-crime documentary"
-            star, best = famous_doc(f) if doc else known_actor(f)   # day one, if a known actor leads it (a
-            #   documentary: only with critic reviews, checked later); otherwise it stays out
-            f["_pickup"] = f"streams on {service}; {best if doc else 'best-known lead: ' + best}"
+            if doc:
+                if big_service_doc(f, service):
+                    return f"{service} documentary"
+                f["_pickup"] = f"streams on {service}; {DOC_RULE}"
+                f["_service"] = service
+                return None
+            star, best = known_actor(f)              # day one, if a known actor leads it; otherwise it stays out
+            f["_pickup"] = f"streams on {service}; best-known lead: {best}"
             f["_service"] = service
-            return f"{service}{' documentary' if doc else ''}, with {star}" if star else None
-    if original and doc:                             # What's on Netflix says it's Netflix's: a big one only
+            return f"{service}, with {star}" if star else None
+    if original and doc:                             # What's on Netflix says it's Netflix's
         if true_crime(f):                            # (its own true-crime docs always: popular, owner)
             return f"{original} true-crime documentary"
-        star, best = famous_doc(f)
-        f["_pickup"] = f"{original} documentary; {best}"
+        if big_service_doc(f, original):
+            return f"{original} documentary"
+        f["_pickup"] = f"{original} documentary; {DOC_RULE}"
         f["_service"] = original
-        return f"{original} documentary, with {star}" if star else None
+        return None
     return None
 
 
@@ -1708,11 +1715,16 @@ def true_crime(f):
                           r"scam|cult\b|heist|missing person|disappearance|crime", words))
 
 
-def famous_doc(f, top=1):
-    """No fame test for documentaries any more (owner, 9 Dec: Wikipedia isn't used as a source; TMDB's
-    popularity score was no substitute). A documentary goes in only as a Netflix true-crime doc, with critic
-    reviews by its release day (critic_reviews), or by fixes.json vod_add. Returns (None, why)."""
-    return None, "no famous-subject test: needs critic reviews, Netflix true crime or vod_add"
+DOC_SERVICES = {"Netflix", "Disney+", "Prime Video", "Apple TV+"}   # their documentaries go in on day one
+#   (owner, 9 Dec: popular docs like Tyson Fury, Rob Lowe: The Outsider and Stephen Curry can't be lost; no free
+#   source says how famous a subject is: Wikipedia isn't used, TMDB's popularity score is useless)
+DOC_RULE = "a documentary goes in from Netflix, Disney+, Prime Video or Apple TV+, with critic reviews, or by vod_add"
+
+
+def big_service_doc(f, service):
+    """A documentary from one of the big services (DOC_SERVICES): day one, no votes. Not a podcast, live-tour or
+    comedy personality show (host_led: My Favorite Murder, OOBAH on Max)."""
+    return service in DOC_SERVICES and not host_led(f)
 
 
 SELF_ROLE = re.compile(r"\b(self|himself|herself|themselves|narrator|host)\b", re.I)
@@ -2228,8 +2240,10 @@ def tv_entry(f, name, n, day):
         if svc in TRUE_CRIME_SERVICES and true_crime(f):
             e["kind"] = f"{what} ({svc} true-crime documentary)"
             return e, None
-        star, best = famous_doc(f)
-        return (e, None) if star else (e, f"documentary series ({best})")
+        if big_service_doc(f, svc):
+            e["kind"] = f"{what} ({svc} documentary)"
+            return e, None
+        return e, f"documentary series ({svc or 'TV'}; {DOC_RULE})"
     if svc in VOD_SMALL_SERVICES and n == 1:     # a returning season has votes: its vote bar decides (P-Valley)
         star, best = known_actor(f, need=VOD_SMALL_SERVICES[svc])
         return (e, None) if star else (e, f"no known lead ({svc} show; best-known lead: {best})")

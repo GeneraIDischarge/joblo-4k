@@ -86,3 +86,5 @@ Past months hardly change, so most nights JoBlo and blu-ray.com's calendar are r
 
 Owner: Wikipedia is no longer used as a source (it refused the year simulation's hundreds of lookups; TMDB's person popularity was tested as a substitute and is useless: Tyson Fury 0.6, Derek Hough 1.3, Beyoncé 1.5). The famous-subject test is gone (`famous_doc` now always says no). A documentary, film or series, goes in only: as a **Netflix true-crime** doc (day one), with **10+ critic reviews** (Rotten Tomatoes or Metacritic, via MDBList) by its release day, or by `vod_add`. Everything above about Wikipedia views (700k, 2M, `__vod_famous__`) is history.
 
+Later the same day (owner: popular docs like Tyson Fury, Rob Lowe: The Outsider and Stephen Curry can't be lost): **every documentary from Netflix, Disney+, Prime Video or Apple TV+ goes in on day one** (`DOC_SERVICES`; Max was left out by the owner), except podcast, live-tour or comedy personality shows (`host_led`). Docs from anywhere else need 10+ critic reviews by release day, or `vod_add`.
+

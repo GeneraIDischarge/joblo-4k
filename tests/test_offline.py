@@ -1471,7 +1471,7 @@ def test_vod_a_streaming_service_s_own_film_goes_in_on_day_one_without_votes(w):
              "tt936": vod("Bought-in Film On Netflix", [], on="Netflix", original=False, **out),   # not its own film
              "tt937": vod("Netflix Holiday Special", [], on="Netflix", runtime=44, **out)}         # not feature length
     w.run(today="2026-12-08", VOD_LIVE="1")
-    assert w.ids("4") == ["tt931"]
+    assert w.ids("4") == ["tt931", "tt932"]           # its own documentary too (big services' docs: day one)
 
 
 def test_whats_on_netflix_reader_keeps_films_and_knows_originals(w):
@@ -1661,9 +1661,9 @@ def test_vod_a_documentary_goes_in_with_critic_reviews_not_fame_and_wikipedia_is
     w.have.add("4")
     w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
     w.tmdb_db = {"Alien": movie("tt1")}
-    w.vod = {"tt1010": vod("Rob Lowe: The Outsider", "2026-12-08", votes=0, cinema=False, doc=True, note="Netflix",
-                           on="Netflix", original=False, cast=["Rob Lowe"]),
-             "tt1011": vod("Small Local Doc", "2026-12-08", votes=0, cinema=False, doc=True, on="Netflix",
+    w.vod = {"tt1010": vod("Rob Lowe: The Outsider", "2026-12-08", votes=0, cinema=False, doc=True, note="Hulu",
+                           on="Hulu", original=False, cast=["Rob Lowe"]),
+             "tt1011": vod("Small Local Doc", "2026-12-08", votes=0, cinema=False, doc=True, note="Hulu", on="Hulu",
                            cast=["A Detective"])}
     w.critics = {"tt1010": 12, "tt1011": 2}
     w.famous = {"A Detective": 50_000_000}                    # Wikipedia would say famous: never asked
@@ -1764,15 +1764,20 @@ def test_vod_a_film_kept_off_in_fixes_json_is_removed_and_stays_out(w):
     assert "kept off by you (fixes.json vod_skip)" in w.summary
 
 
-def test_vod_a_famous_interviewee_doesnt_make_a_small_documentary_big(w):
+def test_vod_docs_from_netflix_disney_prime_and_apple_go_in_on_day_one_others_need_critics(w):
     w.have.add("4")
-    w.famous = {"Woody Harrelson": 3_000_000, "Darius Rucker": 650_000, "Derek Hough": 734_000}
-    w.vod = {"tt1060": vod("Darius Rucker: They Called Me Hootie", "2026-12-05", votes=0, cinema=False, doc=True,
-                           note="Disney+", on="Disney+", original=False, cast=["Darius Rucker", "Woody Harrelson"]),
-             "tt1061": vod("The Symphony of Dance", "2026-12-05", votes=0, cinema=False, doc=True,
-                           note="Disney+", on="Disney+", original=False, cast=["Derek Hough", "A Dancer"])}
+    def doc(t, svc, **k):
+        return vod(t, "2026-12-08", votes=0, cinema=False, doc=True, note=svc, on=svc, original=False,
+                   cast=["Someone"], **k)
+    w.vod = {"tt1060": doc("Darius Rucker: They Called Me Hootie", "Disney+"),
+             "tt1061": doc("A Prime Doc", "Prime Video"),
+             "tt1062": doc("An Apple Doc", "Apple TV+"),
+             "tt1063": doc("A Max Doc", "Max"),                  # Max: not day one (owner)
+             "tt1064": doc("A Hulu Doc", "Hulu"),
+             "tt1065": doc("A Podcast Live Doc", "Netflix", keywords=["podcast"])}   # a podcast show: never
+    w.critics = {"tt1063": 3, "tt1064": 14}                      # the Hulu one had critics: in
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
-    assert w.ids("4") == []        # Derek Hough is billed first but the doc isn't named after him: 2M+ needed
+    assert sorted(w.ids("4")) == ["tt1060", "tt1061", "tt1062", "tt1064"]
 
 
 def test_vod_a_services_own_true_crime_documentary_goes_in_on_day_one(w):
@@ -1788,17 +1793,17 @@ def test_vod_a_services_own_true_crime_documentary_goes_in_on_day_one(w):
              "tt1074": vod("A Netflix Pickup Crime Doc", "2026-12-05", votes=0, cinema=False, doc=True, crime=True,
                            note="Netflix", on="Netflix", original=False, cast=["A Lawyer"])}   # streams on Netflix: in
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
-    assert sorted(w.ids("4")) == ["tt1070", "tt1071", "tt1074"]       # true crime on day one: Netflix only
+    assert sorted(w.ids("4")) == ["tt1070", "tt1071", "tt1073", "tt1074"]   # Netflix docs in; Hulu's needs critics
 
 
 def test_vod_a_documentary_critics_reviewed_before_it_streams_goes_in_but_later_reviews_dont_count(w):
     w.have.add("4")
     w.vod = {"tt1080": vod("Give Me the Thing!", "2026-12-08", votes=0, cinema=False, doc=True,
-                           note="Disney+", on="Disney+", original=False, cast=["Semi Famous"]),   # 16 reviews: in
+                           note="Hulu", on="Hulu", original=False, cast=["Semi Famous"]),   # 16 reviews: in
              "tt1081": vod("Small Doc", "2026-12-08", votes=0, cinema=False, doc=True,
-                           note="Disney+", on="Disney+", original=False, cast=["Nobody"]),        # 3 reviews: out
+                           note="Hulu", on="Hulu", original=False, cast=["Nobody"]),        # 3 reviews: out
              "tt1082": vod("Old Doc", "2026-11-20", votes=0, cinema=False, doc=True,
-                           note="Disney+", on="Disney+", original=False, cast=["Nobody"])}         # out a while: never
+                           note="Hulu", on="Hulu", original=False, cast=["Nobody"])}         # out a while: never
     w.critics = {"tt1080": 16, "tt1081": 3, "tt1082": 40}
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
     assert w.ids("4") == ["tt1080"]
@@ -1821,7 +1826,7 @@ def test_vod_a_film_tmdbs_search_misses_one_night_stays_in_the_list(w):
 def test_vod_a_film_let_in_by_hand_goes_in_while_it_is_in_its_30_days(w):
     w.have.add("4")
     w.vod = {"tt1090": vod("Avedon Like", "2026-12-01", votes=806, limited="2026-10-01", cinema=False,
-                           doc=True, note="Netflix", on="Netflix", original=False, cast=["Someone"])}
+                           doc=True, note="Hulu", on="Hulu", original=False, cast=["Someone"])}
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
     assert w.ids("4") == []
     w.fixes["vod_add"] = ["tt1090"]
