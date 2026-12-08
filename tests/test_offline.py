@@ -103,7 +103,8 @@ class World:
                     "release_dates": {"results": res},
                     "genres": [{"id": 99}] if v.get("doc") else [],
                     "keywords": {"keywords": [{"name": "stand-up comedy"}] if v.get("standup") else []},
-                    "watch/providers": {"results": {"GB": {"flatrate": [{"provider_name": v["on"]}]}} if v.get("on") else {}}}
+                    "runtime": v.get("runtime", 100),
+                    "production_companies": [{"name": v["on"]}] if v.get("on") and v.get("original", True) else []}
         if path.endswith("external_ids"):
             return {"imdb_id": path.split("/")[1]}
         if path.endswith("release_dates"):
@@ -1389,13 +1390,26 @@ def test_vod_a_streaming_service_s_own_film_goes_in_on_day_one_without_votes(w):
     w.have.add("4")
     w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
     w.tmdb_db = {"Alien": movie("tt1")}
-    w.vod = {"tt931": vod("Netflix Original", [], votes=0, cinema=False, on="Netflix", abroad={"GB": "2026-12-08"}),
-             "tt932": vod("Netflix Doc", [], votes=0, cinema=False, on="Netflix", doc=True, abroad={"GB": "2026-12-08"}),
-             "tt933": vod("Netflix Stand-up", [], votes=0, cinema=False, on="Netflix", standup=True, abroad={"GB": "2026-12-08"}),
+    out = {"abroad": {"GB": "2026-12-08"}, "cinema": False, "votes": 0}
+    w.vod = {"tt931": vod("Netflix Original", [], on="Netflix", **out),
+             "tt932": vod("Netflix Doc", [], on="Netflix", doc=True, **out),
+             "tt933": vod("Netflix Stand-up", [], on="Netflix", standup=True, **out),
              "tt934": vod("Cinema Film On Netflix", "2026-12-08", votes=0, on="Netflix"),   # was in cinemas first
-             "tt935": vod("Small Service Film", "2026-12-08", votes=0, cinema=False, on="Tubi")}
+             "tt935": vod("Small Service Film", [], on="Tubi", **out),
+             "tt936": vod("Bought-in Film On Netflix", [], on="Netflix", original=False, **out),   # not its own film
+             "tt937": vod("Netflix Holiday Special", [], on="Netflix", runtime=44, **out)}         # not feature length
     w.run(today="2026-12-08", VOD_LIVE="1")
     assert w.ids("4") == ["tt931"]
+
+
+def test_whats_on_netflix_reader_keeps_films_and_knows_originals(w):
+    s = w.run().s
+    page = ('<section class="won-upcoming__day" data-release-day="2026-12-13"><ul>'
+            '<article class="won-upcoming__card" data-release-origin="licensed" data-release-kind="series" data-release-title="good morning starto">'
+            '<article class="won-upcoming__card" data-release-origin="original" data-release-kind="movie" data-release-title="the big heist">'
+            '</ul></section><section class="won-upcoming__day" data-release-day="2026-12-18">'
+            '<article class="won-upcoming__card" data-release-origin="licensed" data-release-kind="movie" data-release-title="old hit">')
+    assert s.parse_whats_on_netflix(page) == [(d(13), "the big heist", None, True), (d(18), "old hit", None, False)]
 
 
 def test_vod_film_goes_in_the_day_before_it_drops_never_earlier(w):

@@ -1324,14 +1324,13 @@ VOD_MAX_PAGES = int(os.environ.get("VOD_MAX_PAGES", "25"))      # TMDB result pa
 VOD_SCAN_VOTES = int(os.environ.get("VOD_SCAN_VOTES", "10"))    # TMDB films looked at (tiny ones skipped)
 VOD_IMDB_MIN_VOTES = int(os.environ.get("VOD_IMDB_MIN_VOTES", "1000"))   # popularity: IMDb votes (they come in far
 IMDB_RATINGS_URL = "https://datasets.imdbws.com/title.ratings.tsv.gz"     # sooner than TMDB's), IMDb's public file
-VOD_STREAMER_IDS = "8|9|350|337|1899|384|15|531|386|387"   # TMDB's ids: Netflix, Prime Video, Apple TV+, Disney+, Max,
-#                                                         HBO Max, Hulu, Paramount+, Peacock (Premium / Plus)
-# A streaming service's own film (no cinema release before it came out at home, on one of these) needs NO votes:
-# it goes in on its first day. Its documentaries and stand-up specials still need the votes.
-VOD_STREAMERS = re.compile(r"^(netflix|amazon prime video|prime video|apple tv\+|apple tv plus|apple tv$|disney\+|disney plus"
-                           r"|max$|hbo max|hulu|paramount\+|paramount plus|peacock)", re.I)
 SYNCED_VOD = "__synced_vod__"
 VOD_HIST = "__vod_history__"   # imdb -> date and title of what the VOD list held, for the removal reasons
+VOD_STREAMER_IDS = "8|9|350|337|1899|384|15|531|386|387"   # TMDB's ids: Netflix, Prime Video, Apple TV+, Disney+, Max,
+#                                                         HBO Max, Hulu, Paramount+, Peacock (Premium / Plus)
+# A streaming service's OWN film (made by it, no cinema release first, feature length) needs NO votes:
+# it goes in on its first day. Its documentaries and stand-up specials still need the votes.
+
 
 
 def first_digital(release_dates):
@@ -1360,11 +1359,11 @@ def bluray_digital(start, today):
     return out
 
 
-def vod_entry(mid, start, today, site=None):
+def vod_entry(mid, start, today, site=None, original=None):
     """One TMDB film -> (entry, why). `why` is None if it qualifies so far (IMDb votes are checked after), else why
     it's left out (entry is then still filled in as far as known, for the report). `site`: (date, site name) from a
     release-date site; the film's VOD date is the EARLIEST of TMDB's (any country) and the sites'."""
-    f = tmdb(f"movie/{mid}", append_to_response="release_dates,external_ids,watch/providers,keywords")
+    f = tmdb(f"movie/{mid}", append_to_response="release_dates,external_ids,keywords")
     if not f:
         return {"title": str(mid), "date": (site or ("",))[0], "votes": 0}, "no TMDB details"
     title = f.get("title") or f.get("original_title") or str(mid)
@@ -1391,14 +1390,31 @@ def vod_entry(mid, start, today, site=None):
         return entry, "anime"
     if not entry["year"] or entry["year"] < int(day[:4]) - 1:   # an old film's "first" home date is a data slip
         return entry, "older film (at home long before)"        # (A Christmas Story, 1983): new films only
-    entry["streaming"] = streaming_service(f, day)
+    entry["streaming"] = streaming_service(f, day, original)
     return entry, None
 
 
-def streaming_service(f, day):
-    """The major streaming service whose own film this is, or None: it had no cinema release before it came out at
-    home (a festival premiere doesn't count), it's on that service in some country, and it isn't a documentary or
-    a stand-up special."""
+# a streaming service's own films: its name in the film's production companies or in a release-date note
+VOD_ORIGINAL_MAKERS = [
+    ("Netflix", r"^netflix"),
+    ("Prime Video", r"^amazon (mgm )?studios|^amazon prime video|^prime video|^amazon content services"),
+    ("Apple TV+", r"^apple (studios|original films|tv\+?)"),
+    ("Disney+", r"^disney\+|^disney plus|^disney branded television"),
+    ("Max", r"^hbo max|^max original|^max$"),
+    ("Hulu", r"^hulu"),
+    ("Paramount+", r"^paramount\+|^paramount plus"),
+    ("Peacock", r"^peacock"),
+]
+WON_ORIGINALS = set()   # (day, lower-case title) of films What's on Netflix calls Netflix originals
+VOD_MIN_MINUTES = int(os.environ.get("VOD_MIN_MINUTES", "70"))   # a streaming original must be feature length
+
+
+def streaming_service(f, day, original=None):
+    """The major streaming service whose OWN film (original) this is, or None. It must have had no cinema release
+    before it came out at home (a festival premiere doesn't count), be made by the service (its production company
+    or a release-date note names it; `original`: a site already says so, e.g. What's on Netflix), be feature length
+    (TV specials and shorts are out; a runtime not known yet is let through), and not be a documentary or a
+    stand-up special. Being merely available on a service isn't enough."""
     if any(r.get("type") in (2, 3) and (r.get("release_date") or "9")[:10] < day
            for c in (f.get("release_dates") or {}).get("results") or [] for r in c.get("release_dates") or []):
         return None                                                       # a cinema film coming home
@@ -1407,9 +1423,17 @@ def streaming_service(f, day):
     words = " ".join(k.get("name", "") for k in (f.get("keywords") or {}).get("keywords") or []).lower()
     if "stand-up" in words or "stand up comedy" in words:
         return None                                                       # stand-up special
-    names = Counter(p.get("provider_name", "") for c in ((f.get("watch/providers") or {}).get("results") or {}).values()
-                    for p in c.get("flatrate") or [] if VOD_STREAMERS.match(p.get("provider_name", "")))
-    return names.most_common(1)[0][0] if names else None
+    if f.get("runtime") and f["runtime"] < VOD_MIN_MINUTES:
+        return None                                                       # a TV special or a short
+    if original:
+        return original
+    names = [c.get("name", "") for c in f.get("production_companies") or []]
+    names += [r.get("note", "") for c in (f.get("release_dates") or {}).get("results") or []
+              for r in c.get("release_dates") or [] if r.get("type") == 4]
+    for service, pattern in VOD_ORIGINAL_MAKERS:
+        if any(re.match(pattern, n.strip(), re.I) for n in names if n):
+            return service
+    return None
 
 
 def imdb_votes(ids):
@@ -1455,6 +1479,22 @@ def parse_rt_at_home(page):
     return out
 
 
+def parse_whats_on_netflix(page):
+    """What's on Netflix 'coming soon': a section per day (data-release-day="2026-12-13"), a card per title with
+    data-release-kind (movie / series), data-release-origin (original / licensed) and data-release-title.
+    [(day, title, None, is_original)] for films only."""
+    out, day = [], None
+    for m in re.finditer(r'data-release-day="(\d{4}-\d\d-\d\d)"|<article[^>]*won-upcoming__card[^>]*>', page):
+        if m.group(1):
+            day = dt.date.fromisoformat(m.group(1))
+            continue
+        tag = m.group(0)
+        attr = dict(re.findall(r'data-release-(\w+)="([^"]*)"', tag))
+        if day and attr.get("kind") == "movie" and attr.get("title"):
+            out.append((day, html.unescape(attr["title"]), None, attr.get("origin") == "original"))
+    return out
+
+
 def vod_sites(start, today):
     """Release-date sites for VOD (every one is tried; one being down never stops the others).
     Returns {site name: [(day, title, year or None)]} for films in the window."""
@@ -1468,13 +1508,19 @@ def vod_sites(start, today):
                 time.sleep(2)
         return got
 
+    def won():
+        code, page = fetch("https://www.whats-on-netflix.com/coming-soon/", BROWSER)
+        got = parse_whats_on_netflix(page if code == 200 else "")
+        WON_ORIGINALS.update((d, t.lower()) for d, t, _, orig in got if orig)
+        return [(d, t, y) for d, t, y, _ in got]
+
     def rt():
         code, page = fetch("https://www.rottentomatoes.com/browse/movies_at_home/sort:newest?page=5", BROWSER)
         return parse_rt_at_home(page if code == 200 else "")
 
     out = {}
     for name, fn in (("blu-ray.com digital", lambda: bluray_digital(start, today)),
-                     ("DVDsReleaseDates", dvdsrd), ("Rotten Tomatoes", rt)):
+                     ("DVDsReleaseDates", dvdsrd), ("Rotten Tomatoes", rt), ("What's on Netflix", won)):
         try:
             got = fn()
         except Exception as e:
@@ -1521,14 +1567,18 @@ def vod_wanted(today):
             return None
         return hit["tmdb"] if hit and hit.get("tmdb") else None
 
+    originals = set()                            # TMDB ids a site says are a streaming service's own films
+    WON_ORIGINALS.clear()
     for name, films in vod_sites(start, today).items():
         with ThreadPoolExecutor(max(1, TMDB_WORKERS)) as pool:
-            for (day, _, _), mid in zip(films, pool.map(find, films)):
+            for (day, t, _), mid in zip(films, pool.map(find, films)):
                 if mid and (mid not in sites or day.isoformat() < sites[mid][0]):
                     sites[mid] = (day.isoformat(), name)
+                if mid and name == "What's on Netflix" and (day, t.lower()) in WON_ORIGINALS:
+                    originals.add(mid)
     ids += [i for i in sites if i not in ids]
     with ThreadPoolExecutor(max(1, TMDB_WORKERS)) as pool:
-        got = list(pool.map(lambda i: vod_entry(i, start, today, sites.get(i)), ids))
+        got = list(pool.map(lambda i: vod_entry(i, start, today, sites.get(i), "Netflix" if i in originals else None), ids))
     votes = imdb_votes(e["imdb"] for e, _ in got if e.get("imdb"))
     for i, (e, why) in enumerate(got):
         e["votes"] = votes.get(e.get("imdb"), 0)
