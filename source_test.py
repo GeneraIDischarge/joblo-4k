@@ -92,12 +92,9 @@ def real_sources():
 
 # Pages to print in full (first 400 lines), to write or fix a reader for them.
 DUMP = [   # (name, url[, word: also print the raw HTML around each mention of it])
-    ("blu-ray.com search - Eureka (Blu-ray, all countries)",
-     "https://www.blu-ray.com/search/?quicksearch=1&quicksearch_country=all&quicksearch_keyword=Eureka&section=bluraymovies", "Eureka"),
-    ("blu-ray.com search - Eureka (DVD, all countries)",
-     "https://www.blu-ray.com/search/?quicksearch=1&quicksearch_country=all&quicksearch_keyword=Eureka&section=dvdmovies", "Eureka"),
-    ("blu-ray.com search - Wildwood (should have no disc yet)",
-     "https://www.blu-ray.com/search/?quicksearch=1&quicksearch_country=all&quicksearch_keyword=Wildwood&section=bluraymovies", "Wildwood"),
+    ("blu-ray.com - Eureka (2023) Blu-ray page", "https://www.blu-ray.com/movies/Eureka-Blu-ray/391714/", "elease"),
+    ("blu-ray.com search - Eureka, simple layout",
+     "https://www.blu-ray.com/search/?quicksearch=1&quicksearch_country=all&quicksearch_keyword=Eureka&section=bluraymovies&sortby=relevance", "391714"),
 ]
 
 
