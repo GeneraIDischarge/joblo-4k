@@ -1392,12 +1392,10 @@ def vod_entry(mid, start, today, site=None, original=None):
              for r in c.get("release_dates") or [] if r.get("type") == 6 and r.get("release_date")]
     if aired and min(aired) < start.isoformat():                # a TV film shown on TV before: already at home
         return entry, f"already out at home before (on TV {min(aired)})"
-    first = min([d for d in [f.get("release_date") or ""] + [r.get("release_date", "")[:10]
-                 for c in (f.get("release_dates") or {}).get("results") or [] for r in c.get("release_dates") or []] if d]
-                or [day])
-    if not entry["year"] or first < (dt.date.fromisoformat(day) - dt.timedelta(days=365 * VOD_MAX_AGE_YEARS)).isoformat():
+    if not entry["year"] or entry["year"] < int(day[:4]) - VOD_MAX_AGE_YEARS:
         return entry, "older film (at home long before)"        # an old film's "first" home date is a data slip
-    #   (A Christmas Story, 1983). A festival film first out at home a year or two after its premiere is let in.
+    #   (A Christmas Story, 1983). A festival film first out at home a year or two after its premiere is let in;
+    #   judged by the film's year, not its earliest premiere (some festival dates on TMDB are far too early).
     kind = not_a_film(f)
     if kind:
         return entry, kind
