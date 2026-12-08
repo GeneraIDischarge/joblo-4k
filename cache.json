@@ -115150,6 +115150,12 @@
       "votes": 1010,
       "tmdb": 1559980
     },
+    "tt41593493": {
+      "date": "2026-11-11",
+      "title": "Avedon (2026)",
+      "votes": 806,
+      "tmdb": 1666787
+    },
     "tt36586020": {
       "date": "2026-11-10",
       "title": "Other Mommy (2026)",
@@ -115549,6 +115555,10 @@
     },
     {
       "type": "movie",
+      "imdb": "tt41593493"
+    },
+    {
+      "type": "movie",
       "imdb": "tt36586020"
     },
     {
@@ -115568,7 +115578,7 @@
       "imdb": "tt39850240"
     }
   ],
-  "__last_vod_run__": "2026-12-08T13:46:58+00:00",
+  "__last_vod_run__": "2026-12-08T13:51:37+00:00",
   "[blu-ray.com BD] The Devil's Bath (2024)": {
     "v": 14,
     "unused": "not English (de)",
