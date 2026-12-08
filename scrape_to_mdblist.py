@@ -2008,7 +2008,9 @@ VOD_TV_NETWORKS = [   # TMDB network name -> service whose own show it is
     ("Sky", r"^sky( (atlantic|one|max|showcase|comedy|documentaries|crime|witness|history|nature|kids|arts|"
             r"uk|deutschland|italia|nordic))?$|^now$"),
     ("AMC+", r"^amc\+"), ("BritBox", r"^britbox"),
-    ("BBC", r"^bbc( (one|two|three|four|scotland|wales|alba|iplayer))?$"),   # BBC's own shows: day one (owner)
+    ("BBC", r"^bbc( (one|two|three|four|scotland|wales|alba|iplayer))?$|^(u ?& ?|uktv )(alibi|dave|w|drama|gold|"
+            r"eden|yesterday)$|^(alibi|dave|w|drama|gold)$"),   # BBC's own shows, and BBC-owned UKTV's: day one (owner)
+    ("Channel 4", r"^(channel 4|e4|more4|4seven)$"),                     # Channel 4's too (owner)
     ("ITV", r"^itv ?(1|2|3|4|x|be|encore)?$|^stv$"),                    # ITV's too (owner)
     ("The Roku Channel", r"^(the )?roku"), ("Shudder", r"^shudder"),
     ("MUBI", r"^mubi"), ("Starz", r"^starz"), ("Tubi", r"^tubi"),
