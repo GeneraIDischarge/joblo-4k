@@ -366,8 +366,29 @@ def ratings_probe(items):
                                                                    "production_companies", "genres", "streams")))
 
 
+def trakt_probe(ids):
+    """Read-only: Trakt's most anticipated shows and films (how many people list them before release), and the
+    stats of these IMDb ids ("show:tt..." / "movie:tt...")."""
+    import os
+    h = {"trakt-api-version": "2", "trakt-api-key": os.environ.get("TRAKT_CLIENT_ID", ""), "Content-Type": "application/json"}
+    for kind in ("shows", "movies"):
+        r = requests.get(f"https://api.trakt.tv/{kind}/anticipated", params={"limit": 40, "extended": "full"},
+                         headers=h, timeout=30)
+        print(f"== anticipated {kind}: status {r.status_code}")
+        for x in (r.json() if r.status_code == 200 else []):
+            t = x.get("show") or x.get("movie") or {}
+            print(f"   {x.get('list_count'):>6} lists | {t.get('title')} ({t.get('year')}) | "
+                  f"{t.get('first_aired') or t.get('released')} | {t.get('network') or ''} | {(t.get('ids') or {}).get('imdb')}")
+    for it in ids:
+        kind, imdb = it.split(":", 1)
+        r = requests.get(f"https://api.trakt.tv/{kind}s/{imdb}/stats", headers=h, timeout=30)
+        print(f"== stats {it}: status {r.status_code} {r.text[:300]}")
+
+
 def main():
     import os
+    if os.environ.get("TRAKT_PROBE"):
+        return trakt_probe([x.strip() for x in os.environ["TRAKT_PROBE"].split(",") if ":" in x])
     if os.environ.get("RATINGS_PROBE"):
         return ratings_probe([x.strip() for x in os.environ["RATINGS_PROBE"].split(",")])
     if os.environ.get("SHOW_PROBE"):

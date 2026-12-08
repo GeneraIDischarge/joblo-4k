@@ -14,6 +14,10 @@ on:
         description: "Only list every blu-ray.com disc (all countries, with dates) for this title"
         type: string
         default: ""
+      trakt_probe:
+        description: "Only show Trakt's anticipated shows/films, plus stats for show:tt.../movie:tt... (read-only); 'x' for lists only"
+        type: string
+        default: ""
       ratings_probe:
         description: "Only show MDBList ratings for these items, e.g. movie:tt123,show:tt456 (read-only, a few MDBList calls)"
         type: string
@@ -51,6 +55,8 @@ jobs:
           DV_PROBE: ${{ inputs.dv_probe && '1' || '0' }}
           LIST_PROBE: ${{ inputs.list_probe && '1' || '0' }}
           RATINGS_PROBE: ${{ inputs.ratings_probe }}
+          TRAKT_PROBE: ${{ inputs.trakt_probe }}
+          TRAKT_CLIENT_ID: ${{ inputs.trakt_probe != '' && secrets.TRAKT_CLIENT_ID || '' }}
           MDBLIST_API_KEY: ${{ (inputs.list_probe || inputs.ratings_probe != '') && secrets.MDBLIST_API_KEY || '' }}
           VOD_PROBE: ${{ inputs.vod_probe && '1' || '0' }}
           PERSON_PROBE: ${{ inputs.person_probe }}
