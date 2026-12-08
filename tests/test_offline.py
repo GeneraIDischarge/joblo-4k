@@ -108,7 +108,9 @@ class World:
                     "seasons": [{"season_number": n, "air_date": dd} for n, dd in v["seasons"]],
                     "external_ids": {"imdb_id": v.get("imdb", "tt9" + tid)},
                     "keywords": {"results": [{"name": x} for x in v.get("keywords", [])]},
-                    "credits": {"cast": [{"id": zlib.crc32(c.encode()), "name": c} for c in v.get("cast", [])]}}
+                    "overview": v.get("overview", ""),
+                    "credits": {"cast": [{"id": zlib.crc32(c.encode()), "name": c, "character": v.get("role", "")}
+                                         for c in v.get("cast", [])]}}
         if path == "discover/movie":                  # VOD: films with a US digital date in the window
             lo, hi = k["release_date.gte"], k["release_date.lte"]
             hits = [m for m, v in getattr(self, "vod", {}).items()
@@ -1926,9 +1928,13 @@ def test_vod_tv_only_a_shows_newest_season_counts(w):
 
 def test_vod_a_documentary_whose_title_says_murder_is_true_crime(w):
     w.have.add("4")
-    w.tv = {"1": {"name": "The Jigsaw Puzzle Murder", "seasons": [(1, "2026-12-05")], "genres": [99]}}
+    w.tv = {"1": {"name": "The Jigsaw Puzzle Murder", "seasons": [(1, "2026-12-05")], "genres": [99]},
+            "2": {"name": "My Favorite Murder", "seasons": [(1, "2026-12-03")], "genres": [99, 80], "network": "HBO",
+                  "cast": ["Karen K"], "role": "Self - Host", "keywords": ["true crime", "podcaster"]},
+            "3": {"name": "Murder Tour Live", "seasons": [(1, "2026-12-03")], "genres": [99, 80],
+                  "overview": "The hosts take their podcast on tour."}}
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="1")
-    assert w.ids("4") == ["tt91"]
+    assert w.ids("4") == ["tt91"]                    # host-led podcast shows aren't true-crime docs
 
 
 def test_a_release_out_earlier_in_another_country_goes_by_that_date(w):

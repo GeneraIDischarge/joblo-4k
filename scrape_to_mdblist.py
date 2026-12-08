@@ -1722,8 +1722,22 @@ def wiki_views(name):
     return views
 
 
+def host_led(f):
+    """A podcast or comedy personality show dressed as true crime, not a documentary about a case (My Favorite
+    Murder: two podcasters on tour, keyword "podcaster"): about a podcast or a live tour, or billed as comedy.
+    Being hosted alone doesn't count: Dateline-style case specials have a host too."""
+    kw = (f.get("keywords") or {})
+    words = " ".join(k.get("name", "") for k in (kw.get("keywords") or kw.get("results") or [])).lower()
+    return bool(re.search(r"podcast|stand-up|live tour", words)
+                or re.search(r"\bpodcast\b|\bon tour\b|\blive tour\b", f.get("overview") or "", re.I)
+                or 35 in [g.get("id") for g in f.get("genres") or []])
+
+
 def true_crime(f):
-    """A true-crime documentary: TMDB's Crime genre or a crime keyword (murder, serial killer, true crime...)."""
+    """A true-crime documentary: TMDB's Crime genre or a crime keyword (murder, serial killer, true crime...).
+    Never a host-led personality show (host_led): those must pass the famous-subject test like any doc."""
+    if host_led(f):
+        return False
     if 80 in [g.get("id") for g in f.get("genres") or []]:
         return True
     words = " ".join(k.get("name", "") for k in (f.get("keywords") or {}).get("keywords") or []).lower()
