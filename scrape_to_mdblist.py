@@ -1460,6 +1460,7 @@ def vod_entry(mid, start, today, site=None, original=None):
     if kind:
         return entry, kind
     entry["streaming"] = streaming_service(f, day, original)
+    entry["pickup"] = f.get("_pickup")
     return entry, None
 
 
@@ -1539,27 +1540,33 @@ def streaming_service(f, day, original=None):
              for r in c.get("release_dates") or [] if r.get("type") == 4]
     for service, pattern in VOD_ORIGINAL_MAKERS:   # only streaming there (a pickup, e.g. The Gallerist on Netflix):
         if service not in VOD_SMALL_SERVICES and any(re.search(pattern.replace("^", r"\b"), n.strip(), re.I) for n in notes if n):
-            star = known_actor(f)                    # day one too, if a known actor leads it; otherwise votes
+            star, best = known_actor(f)              # day one too, if a known actor leads it; otherwise votes
+            f["_pickup"] = f"streams on {service}; best-known lead: {best}"
             return f"{service}, with {star}" if star else None
     return None
 
 
-VOD_KNOWN_FILMS = int(os.environ.get("VOD_KNOWN_FILMS", "3"))      # a "known actor": in this many films
+VOD_KNOWN_FILMS = int(os.environ.get("VOD_KNOWN_FILMS", "3"))      # a "known actor": in this many films or shows
 VOD_KNOWN_VOTES = int(os.environ.get("VOD_KNOWN_VOTES", "1000"))   # with this many TMDB votes each
-KNOWN_ACTORS = {}                                                  # TMDB person id -> True/False, this run
+KNOWN_ACTORS = {}                                                  # TMDB person id -> how many such films/shows
 
 
 def known_actor(f, top=3):
-    """The first of the film's top-billed actors who is well known (in VOD_KNOWN_FILMS+ films with
-    VOD_KNOWN_VOTES+ TMDB votes each), or None."""
+    """(the first of the film's top-billed actors who is well known, or None; "name (n)" of the best-known lead).
+    Well known: in VOD_KNOWN_FILMS+ films or TV shows with VOD_KNOWN_VOTES+ TMDB votes each (TV counts:
+    Charlie Gillespie, Julie and the Phantoms)."""
+    best, star = (None, -1), None
     for a in ((f.get("credits") or {}).get("cast") or [])[:top]:
         pid = a.get("id")
         if pid not in KNOWN_ACTORS:
-            films = (tmdb(f"person/{pid}/movie_credits") or {}).get("cast") or []
-            KNOWN_ACTORS[pid] = sum((m.get("vote_count") or 0) >= VOD_KNOWN_VOTES for m in films) >= VOD_KNOWN_FILMS
-        if KNOWN_ACTORS[pid]:
-            return a.get("name") or "a known actor"
-    return None
+            work = (tmdb(f"person/{pid}/combined_credits") or {}).get("cast") or []
+            KNOWN_ACTORS[pid] = len({(w.get("media_type"), w.get("id")) for w in work
+                                     if (w.get("vote_count") or 0) >= VOD_KNOWN_VOTES})
+        if KNOWN_ACTORS[pid] > best[1]:
+            best = (a.get("name") or "?", KNOWN_ACTORS[pid])
+        if not star and KNOWN_ACTORS[pid] >= VOD_KNOWN_FILMS:
+            star = a.get("name") or "a known actor"
+    return star, (f"{best[0]} ({best[1]} well-known films/shows)" if best[0] else "no cast listed")
 
 
 def imdb_votes(ids):
@@ -1728,7 +1735,8 @@ def vod_wanted(today):
             else:
                 e["where"] += f"; not English ({e.get('lang')}), cinema film with {VOD_FOREIGN_MIN_VOTES:,}+ votes"
         elif not why and e["votes"] < VOD_IMDB_MIN_VOTES:
-            got[i] = (e, f"not popular ({e['votes']} IMDb votes, needs {VOD_IMDB_MIN_VOTES})")
+            got[i] = (e, f"not popular ({e['votes']} IMDb votes, needs {VOD_IMDB_MIN_VOTES}"
+                         + (f"; {e['pickup']}" if e.get("pickup") else "") + ")")
     for i, (e, why) in enumerate(got):                        # last check, only for films that would go in:
         if not why:                                             # already out on disc (blu-ray.com)?
             disc = disc_before(e, start, today)

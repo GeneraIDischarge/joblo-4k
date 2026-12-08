@@ -84,10 +84,10 @@ class World:
             parts = self.collections[path.split("/", 1)[1]]
             return {"parts": [{"id": i, "title": t, "release_date": r, "vote_count": v, "original_language": "en",
                                "genre_ids": []} for t, r, i, v in parts]}
-        if path.startswith("person/"):               # an actor's films: known ones are in w.stars
+        if path.startswith("person/"):               # an actor's films and shows: known ones are in w.stars
             pid = int(path.split("/")[1])
             star = any(zlib.crc32(a.encode()) == pid for a in getattr(self, "stars", set()))
-            return {"cast": [{"vote_count": 5000 if star else 50}] * 5}
+            return {"cast": [{"vote_count": 5000 if star else 50, "media_type": "movie", "id": n} for n in range(5)]}
         if path == "discover/movie":                  # VOD: films with a US digital date in the window
             lo, hi = k["release_date.gte"], k["release_date.lte"]
             hits = [m for m, v in getattr(self, "vod", {}).items()
