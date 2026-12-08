@@ -1777,6 +1777,9 @@ def vod_wanted(today):
                 got[i] = (e, f"not English (cinema film, {e['votes']} IMDb votes, needs {VOD_FOREIGN_MIN_VOTES})")
             else:
                 e["where"] += f"; not English ({e.get('lang')}), cinema film with {VOD_FOREIGN_MIN_VOTES:,}+ votes"
+        elif not why and not (e.get("kind") or "").startswith("Cinema"):   # votes are only for cinema films:
+            got[i] = (e, "straight to VOD, not a major studio's or a service's own film"   # no late entry (owner)
+                         + (f" ({e['pickup']})" if e.get("pickup") else ""))
         elif not why and e["votes"] < VOD_IMDB_MIN_VOTES:
             got[i] = (e, f"not popular ({e['votes']} IMDb votes, needs {VOD_IMDB_MIN_VOTES}"
                          + (f"; {e['pickup']}" if e.get("pickup") else "") + ")")

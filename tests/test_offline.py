@@ -1339,7 +1339,7 @@ def test_vod_list_holds_first_time_home_releases_anywhere_of_the_last_30_days_ne
              "tt903": vod("Too Old", "2026-11-01"),                              # out more than 30 days ago
              "tt904": vod("Back Again", ["2025-03-01", "2026-12-01"]),         # first on VOD last year
              "tt905": vod("Small Film", "2026-12-02", votes=120),              # not popular (IMDb votes)
-             "tt906": vod("Netflix Film", "2026-12-03", cinema=False),         # any service counts
+             "tt906": vod("Netflix Film", "2026-12-03", cinema=False, on="Netflix"),   # any service counts
              "tt907": vod("The Gallerist", [], abroad={"GB": "2026-12-04"}),   # Netflix outside the US: counts
              "tt910": vod("Out Abroad First", "2026-12-07", abroad={"GB": "2026-10-01"}),   # first anywhere: October
              "tt908": vod("Old Classic", "2026-12-05", votes=5000, year=1983),  # old film: TMDB's date is a slip
@@ -1592,6 +1592,18 @@ def test_vod_a_coming_film_without_votes_shows_waiting_for_votes_not_not_popular
     w.have.add("4")
     w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
     w.tmdb_db = {"Alien": movie("tt1")}
-    w.vod = {"tt1004": vod("Indie Next Week", "2026-12-12", votes=12, cinema=False)}
+    w.vod = {"tt1004": vod("Cinema Next Week", "2026-12-12", votes=12),
+             "tt1005": vod("Indie Next Week", "2026-12-12", votes=12, cinema=False)}     # straight to VOD: out
     w.run(today="2026-12-08", VOD_LIVE="1")
-    assert "- 2026-12-12 — Indie Next Week (2026) — Straight to VOD — *waiting for votes: goes in once it has 1,000 IMDb votes (12 so far)*" in w.summary
+    assert "- 2026-12-12 — Cinema Next Week (2026) — *waiting for votes: goes in once it has 1,000 IMDb votes (12 so far)*" in w.summary
+    assert "Indie Next Week" not in w.summary
+
+
+def test_vod_votes_are_only_for_cinema_films_a_straight_to_vod_hit_without_a_studio_or_service_stays_out(w):
+    w.have.add("4")
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1")}
+    w.vod = {"tt1006": vod("Cinema Hit", "2026-12-05", votes=5000),
+             "tt1007": vod("Rental Hit", "2026-12-05", votes=5000, cinema=False)}
+    w.run(today="2026-12-08", VOD_LIVE="1")
+    assert w.ids("4") == ["tt1006"]
