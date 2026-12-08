@@ -202,6 +202,9 @@ class World:
         self.calls += 1
         if self.calls > self.limit:
             return Resp(429, {"error": "Daily API limit exceeded"})
+        if "/imdb/movie/" in url:                     # MDBList's own title for one film
+            t = getattr(self, "mdb_titles", {}).get(url.rsplit("/", 1)[1])
+            return Resp(200, {"title": t}) if t else Resp(404, {})
         if url.endswith("/lists/user"):
             return Resp(200, [{"id": int(i), "name": self.names[i]} for i in sorted(self.have)])
         lid = url.split("/lists/")[1].split("/")[0]
@@ -1738,3 +1741,17 @@ def test_vod_a_night_wikipedia_cant_be_read_doesnt_drop_a_big_documentary(w):
     assert w.ids("4") == ["tt1012"]                     # remembered from the night before
     w.run(today="2027-01-08", VOD_LIVE="1")             # 30+ days later: out of the window anyway
     assert w.ids("4") == []
+
+
+def test_vod_a_film_with_no_english_title_on_tmdb_gets_mdblists(w):
+    w.have.add("4")
+    w.vod = {"tt1040": vod("לשבור את ספנסר מתיוס", "2026-12-04", votes=0, cinema=False, doc=True,
+                           note="Disney+", on="Disney+", original=False, cast=["Spencer Matthews"])}
+    w.famous = {"Spencer Matthews": 900_000}
+    w.mdb_titles = {"tt1040": "Breaking Spencer Matthews"}
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
+    assert w.ids("4") == ["tt1040"]
+    assert "Breaking Spencer Matthews (2026)" in w.summary and "ספנסר" not in w.summary
+    w.mdb_titles = {}
+    w.run(today="2026-12-09", VOD_ONLY="1", VOD_LIVE="1")   # remembered: no lookup needed again
+    assert "Breaking Spencer Matthews (2026)" in w.summary

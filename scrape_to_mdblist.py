@@ -1936,6 +1936,29 @@ def vod_wanted(today):
     return sorted(want.values(), key=lambda e: e["date"], reverse=True), dict(out), start
 
 
+def mdb_title(imdb):
+    """MDBList's own (English) title for a film, or None: for the rare film TMDB has no English title for at all
+    (a Disney+ doc about Spencer Matthews came back in Hebrew). One MDBList call."""
+    try:
+        r = requests.get(f"{MDB}/imdb/movie/{imdb}", params={"apikey": MDB_KEY}, timeout=30)
+        t = r.json().get("title") if r.status_code == 200 else None
+    except Exception:
+        return None
+    return t if isinstance(t, str) and re.search(r"[A-Za-z]", t) else None
+
+
+def english_titles(want, hist):
+    """A film still under a non-English title (no English one on TMDB) gets the one it had before, or MDBList's."""
+    for e in want:
+        if re.search(r"[A-Za-z]", re.sub(r"\(\d{4}\)$", "", e["title"])):
+            continue
+        old = (hist.get(e["imdb"]) or {}).get("title") or ""
+        if re.search(r"[A-Za-z]", re.sub(r"\(\d{4}\)$", "", old)):
+            e["title"] = old
+        elif e.get("imdb") and (t := mdb_title(e["imdb"])):
+            e["title"] = f"{t} ({e['year']})" if e.get("year") else t
+
+
 def update_vod(cache, today):
     """Builds and syncs the VOD list. Returns its summary row, or None when it's switched off."""
     if not VOD_LIST_NAME:
@@ -1951,6 +1974,7 @@ def update_vod(cache, today):
     try:
         want, out, start = vod_wanted(today)
         cache[VOD_DISCS] = dict(DISC_MEMO)
+        english_titles(want, hist)
         cache[VOD_FAMOUS] = {**famous, **{n: [v, today.isoformat()] for n, v in FAMOUS.items() if n not in famous}}
     except Exception as e:
         print("  VOD: TMDB failed:", e)
