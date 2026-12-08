@@ -81,6 +81,11 @@ def real_sources():
     cal = s.bluray_calendar(first, cutoff)
     print("  blu-ray.com sample:", [t for _, t in cal[:8]])
     out.append(("blu-ray.com calendar", len(cal)))
+    code, page = s.fetch(f"https://www.releases.com/calendar/tv-series_movies_4k-blu-ray/{today.year}-"
+                         f"{s.MONTH_ABBR[today.month - 1]}", s.BROWSER)
+    import re as _re
+    print("  releases.com page:", code, len(page or ""), "chars,", (_re.findall(r"<title>([^<]*)", page or "") or ["no title"])[0][:100])
+    print("  releases.com start:", (page or "")[:300].replace("\n", " "))
     rel = s.releases_calendar(first, cutoff)
     print("  releases.com sample:", [t for _, t in rel[:10]])
     out.append(("releases.com", len(rel)))
