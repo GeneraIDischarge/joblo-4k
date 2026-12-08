@@ -183,15 +183,20 @@ def dv_probe():
 
 # Candidate backup sources for the VOD list (films first out to buy / rent digitally). Add any site here.
 VOD_CANDIDATES = [
+    ("releases.com - VOD calendar", "https://www.releases.com/calendar/movies_vod"),
+    ("releases.com - VOD calendar Dec 2026", "https://www.releases.com/calendar/movies_vod/2026-dec"),
+    ("releases.com - VOD coming in 6 weeks", "https://www.releases.com/hot/movies_vod/in-6-weeks/dy"),
     ("blu-ray.com - digital release dates Dec 2026", "https://www.blu-ray.com/digital/releasedates.php?year=2026&month=12"),
-    ("DVDsReleaseDates - digital releases", "https://www.dvdsreleasedates.com/digital-releases/"),
-    ("When To Stream - home", "https://www.whentostream.com/"),
+    ("What's on Netflix - coming soon", "https://www.whats-on-netflix.com/coming-soon/"),
+    ("Netflix Tudum - new on Netflix", "https://www.netflix.com/tudum/articles/new-on-netflix"),
+    ("When To Stream - VOD/Digital", "https://whentostream.com/category/streaming-film/vod-digital/"),
+    ("When To Stream - streaming films", "https://whentostream.com/category/streaming-film/"),
+    ("JustWatch US - upcoming", "https://www.justwatch.com/us/upcoming"),
     ("Rotten Tomatoes - at home, newest", "https://www.rottentomatoes.com/browse/movies_at_home/sort:newest"),
-    ("JustWatch US - new", "https://www.justwatch.com/us/new"),
-    ("Movie Insider - VOD", "https://www.movieinsider.com/movies/vod"),
-    ("releases.com - digital calendar", "https://www.releases.com/calendar/movies_digital"),
-    ("HD Report - digital release dates", "https://hd-report.com/?s=digital+release+dates"),
-    ("Apple iTunes - top movies (RSS)", "https://itunes.apple.com/us/rss/topmovies/limit=100/json"),
+    ("Rotten Tomatoes - coming soon", "https://www.rottentomatoes.com/browse/movies_coming_soon/"),
+    ("Movie Insider - streaming", "https://www.movieinsider.com/movies/streaming"),
+    ("DVDsReleaseDates - digital releases", "https://www.dvdsreleasedates.com/digital-releases/"),
+    ("Decider - new on streaming this week", "https://decider.com/category/new-on-streaming/"),
 ]
 VOD_CHECK_TITLES = ("Wildwood",)    # out on VOD Tue 8 Dec 2026: a good source should name it
 
