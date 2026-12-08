@@ -1749,12 +1749,17 @@ def studio_film(f, day):
     return None
 
 
+_IMDB_FILE = []
+
+
 def imdb_votes(ids):
     """IMDb vote counts for these IMDb ids, from IMDb's public ratings file (updated daily). Raises if unreadable."""
-    r = requests.get(IMDB_RATINGS_URL, timeout=180)
-    r.raise_for_status()
+    if not _IMDB_FILE:                       # read once a run (films and TV both ask)
+        r = requests.get(IMDB_RATINGS_URL, timeout=180)
+        r.raise_for_status()
+        _IMDB_FILE.append(gzip.decompress(r.content).decode("utf-8"))
     ids, out = set(ids), {}
-    for line in gzip.decompress(r.content).decode("utf-8").splitlines():
+    for line in _IMDB_FILE[0].splitlines():
         k = line.split("\t", 1)[0]
         if k in ids:
             parts = line.split("\t")
@@ -2007,6 +2012,8 @@ VOD_TV_NETWORK_IDS = "213|49|3186|2739|2552|1024|453|4330|3353|1063|214|318"   #
 KIDS_FRANCHISES = (r"star wars|marvel|spider-man|avengers|x-men|pixar|toy story|frozen|moana|lion king|"
                    r"jurassic|harry potter|pokemon|pokémon|lego|transformers|batman|superman|dc\b|bluey|"
                    r"shrek|kung fu panda|how to train your dragon|minions|despicable me|sonic|mario|minecraft")
+TV_SCAN_VOTES = int(os.environ.get("TV_SCAN_VOTES", "50"))      # TV channels' and non-English shows looked at
+TV_CHANNEL_VOTES = int(os.environ.get("TV_CHANNEL_VOTES", "10000"))   # a channel show's new season: a big show
 TV_KIDS_VOTES = 1000          # a kids' show not from a big franchise: a new season only if the show has this many
 
 
@@ -2022,6 +2029,8 @@ def tv_season_entries(today, start, last):
         for pid in VOD_STREAMER_IDS.split("|"):
             passes.append(dict(base, watch_region=region, with_watch_providers=pid,
                                with_watch_monetization_types="flatrate|free|ads"))
+    passes.append({k: v for k, v in base.items() if k != "with_original_language"} | {"vote_count.gte": TV_SCAN_VOTES})
+    #   ^ popular shows on any channel (BBC, ITV, NBC...) and in any language: only big ones go in (below)
     for p in passes:
         page, pages = 1, 1
         while page <= min(pages, VOD_MAX_PAGES):
@@ -2045,6 +2054,13 @@ def tv_season_entries(today, start, last):
     with ThreadPoolExecutor(max(1, TMDB_WORKERS)) as pool:
         for found in pool.map(one, ids):
             got += found
+    need = [e for e, why in got if why is None and e.get("need_votes")]
+    votes = imdb_votes(e["imdb"] for e in need) if need else {}
+    for i, (e, why) in enumerate(got):
+        if why is None and e.get("need_votes"):
+            e["votes"] = votes.get(e["imdb"], 0)
+            if e["votes"] < e["need_votes"]:
+                got[i] = (e, f"{e['need_why']}: the show has {e['votes']:,} IMDb votes, needs {e['need_votes']:,}")
     return got
 
 
@@ -2063,14 +2079,37 @@ def tv_entry(f, name, n, day):
     e["kind"] = f"{what} ({svc or ', '.join(nets) or '?'})"
     if not imdb:
         return e, "no IMDb id on TMDB"
-    if ENGLISH_ONLY and f.get("original_language") != "en":
-        return e, f"not English ({f.get('original_language')})"
+    origin = set(f.get("origin_country") or [])
+    foreign = ENGLISH_ONLY and f.get("original_language") != "en"
+    if foreign and (f.get("original_language") in SOUTH_ASIAN_LANGS or origin & SOUTH_ASIAN_COUNTRIES):
+        return e, f"not English ({f.get('original_language')}; South Asian shows are never added)"
+    if f.get("original_language") == "ja" and 16 in genres:
+        return e, "anime"
     if 10764 in genres:
         return e, "reality / game show"
     if re.search(r"\bpodcast\b|\bparade\b|\bawards?\b|\bceremony\b|\bpageant\b|\btelethon\b|\bcountdown\b", name, re.I):
         return e, "not a series (an event, awards show or podcast)"
-    if not svc:
-        return e, f"not a streaming service's own show ({', '.join(nets) or 'no network on TMDB'})"
+    if foreign:                  # a big non-English show only (Squid Game, Money Heist): a new season of a show
+        if n == 1:               # with 10,000+ IMDb votes (from Asia 25,000), like non-English cinema films; a NEW
+            if not svc or svc in VOD_SMALL_SERVICES:   # one (no votes yet): a major service's, with a known lead
+                return e, f"not English ({f.get('original_language')}): a new series not from a major service"
+            star, best = known_actor(f)
+            return (e, None) if star else (e, f"not English ({f.get('original_language')}): new series without "
+                                                f"a known lead ({best})")
+        asian = origin & ASIAN_COUNTRIES
+        e.update(need_votes=VOD_ASIAN_MIN_VOTES if asian else VOD_FOREIGN_MIN_VOTES,
+                 need_why=f"not English ({f.get('original_language')})")
+    if not svc:                  # a TV channel's show (BBC, ITV, Channel 4, NBC...): a big one only (owner)
+        if 99 in genres or 10762 in genres:
+            return e, f"not a streaming service's own show ({', '.join(nets) or 'no network on TMDB'})"
+        if n > 1:
+            e.update(need_votes=max(e.get("need_votes", 0), TV_CHANNEL_VOTES),
+                     need_why=f"{', '.join(nets) or 'TV channel'} show")
+            return e, None
+        if foreign:
+            return e, None
+        star, best = known_actor(f)
+        return (e, None) if star else (e, f"new {', '.join(nets) or 'TV channel'} series without a known lead ({best})")
     if 10762 in genres and not (re.search(KIDS_FRANCHISES, name, re.I) or (n > 1 and e["tmdb_votes"] >= TV_KIDS_VOTES)):
         return e, (f"kids' show, not a big one ({e['tmdb_votes']} TMDB votes; needs a big franchise"
                    + (f" or {TV_KIDS_VOTES:,}+ votes)" if n > 1 else ")"))

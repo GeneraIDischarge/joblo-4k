@@ -100,6 +100,7 @@ class World:
             tid = path.split("/")[1]
             v = self.tv[tid]
             return {"id": tid, "name": v["name"], "original_language": v.get("lang", "en"),
+                    "origin_country": v.get("country", ["US"]),
                     "networks": [{"name": v.get("network", "Netflix")}], "vote_count": v.get("votes", 0),
                     "genres": [{"id": g} for g in v.get("genres", [])],
                     "seasons": [{"season_number": n, "air_date": dd} for n, dd in v["seasons"]],
@@ -211,6 +212,7 @@ class World:
             if getattr(self, "imdb_down", False):
                 raise RuntimeError("IMDb down")
             rows = ["tconst\taverageRating\tnumVotes"] + [f"{m}\t{v.get('rating', 7.5)}\t{v['votes']}" for m, v in (getattr(self, "vod", None) or {}).items()]
+            rows += [f"tt9{i}\t8.0\t{v['imdb_votes']}" for i, v in getattr(self, "tv", {}).items() if v.get("imdb_votes")]
             r = Resp(200, {})
             r.content = gzip.compress("\n".join(rows).encode())
             return r
@@ -1853,3 +1855,23 @@ def test_vod_tv_new_series_and_seasons_follow_the_film_rules(w):
     assert "Next Week Show" in w.summary                       # coming up: shown, not added yet
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="0")   # TV off (the real runs, for now)
     assert all(not i.startswith("tt9") for i in w.ids("4"))
+
+
+def test_vod_tv_big_channel_and_non_english_shows(w):
+    w.have.add("4")
+    w.tv = {"1": {"name": "Strike", "seasons": [(7, "2026-12-06")], "network": "BBC One", "imdb_votes": 30000},
+            "2": {"name": "Small BBC Show", "seasons": [(3, "2026-12-06")], "network": "BBC One", "imdb_votes": 900},
+            "3": {"name": "Money Raid", "seasons": [(3, "2026-12-05")], "lang": "es", "country": ["ES"],
+                  "imdb_votes": 50000},
+            "4": {"name": "Seoul Game", "seasons": [(3, "2026-12-05")], "lang": "ko", "country": ["KR"],
+                  "imdb_votes": 20000},                                   # Asian: needs 25,000
+            "5": {"name": "Brand New Foreign", "seasons": [(1, "2026-12-05")], "lang": "de", "country": ["DE"]},
+            "8": {"name": "New Foreign With Star", "seasons": [(1, "2026-12-05")], "lang": "es", "country": ["ES"],
+                  "cast": ["Famous Lead"]},
+            "6": {"name": "Mumbai Show", "seasons": [(2, "2026-12-05")], "lang": "hi", "country": ["IN"],
+                  "imdb_votes": 90000},
+            "7": {"name": "Anime Show", "seasons": [(2, "2026-12-05")], "lang": "ja", "country": ["JP"],
+                  "genres": [16], "imdb_votes": 90000}}
+    w.stars = {"Famous Lead"}
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="1")
+    assert sorted(w.ids("4")) == ["tt91", "tt93", "tt98"]
