@@ -1483,6 +1483,7 @@ def test_vod_smaller_services_own_films_need_5000_votes_and_7_rating_sky_cinema_
              "tt983": vod("Shudder Small", "2026-12-05", votes=3000, cinema=False, on="Shudder"),
              "tt986": vod("Shudder Poorly Rated", "2026-12-05", votes=9000, rating=6.4, cinema=False, on="Shudder"),
              "tt984": vod("Roku New", "2026-12-07", votes=2, cinema=False, on="The Roku Channel"),
-             "tt985": vod("Lionsgate Film", "2026-12-05", votes=40, cinema=False, on="Lionsgate")}
+             "tt985": vod("Lionsgate Film", "2026-12-05", votes=40, cinema=False, on="Lionsgate"),
+             "tt987": vod("AMC+ Original", "2026-12-06", votes=0, cinema=False, on="AMC+")}
     w.run(today="2026-12-08", VOD_LIVE="1")
-    assert w.ids("4") == ["tt981", "tt982"]
+    assert w.ids("4") == ["tt981", "tt987", "tt982"]
