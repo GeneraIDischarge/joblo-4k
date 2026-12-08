@@ -1895,3 +1895,11 @@ def test_vod_tv_a_new_bbc_show_goes_in_like_a_services_own(w):
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="1")
     assert sorted(w.ids("4")) == ["tt91", "tt93"]
     assert "TV series (BBC)" in w.summary and "TV series (ITV)" in w.summary
+
+
+def test_vod_tv_only_a_shows_newest_season_counts(w):
+    w.have.add("4")
+    w.tv = {"1": {"name": "Long Runner", "seasons": [(8, "2026-12-05"), (9, "2026-12-05"), (32, "2026-09-01")],
+                  "imdb_votes": 50000}}
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="1")
+    assert w.ids("4") == []                       # its newest season (32) came out in September

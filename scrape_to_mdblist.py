@@ -2063,7 +2063,9 @@ def tv_season_entries(today, start, last):
         f = tmdb(f"tv/{tid}", append_to_response="external_ids,keywords,credits") or {}
         name = f.get("name") or str(tid)
         out = []
-        for season in f.get("seasons") or []:
+        seasons = [x for x in f.get("seasons") or [] if (x.get("season_number") or 0) >= 1]
+        for season in sorted(seasons, key=lambda x: x["season_number"])[-1:]:   # only its newest season: TMDB
+            #   sometimes dates old seasons wrongly (60 Minutes: six old seasons all "11 Nov 2026")
             n, day = season.get("season_number") or 0, (season.get("air_date") or "")[:10]
             if n < 1 or not day or not (start.isoformat() <= day <= today.isoformat()):
                 continue
