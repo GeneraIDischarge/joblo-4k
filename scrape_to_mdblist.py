@@ -2071,6 +2071,8 @@ TV_SCAN_VOTES = int(os.environ.get("TV_SCAN_VOTES", "50"))      # TV channels' a
 TV_CHANNEL_VOTES = int(os.environ.get("TV_CHANNEL_VOTES", "10000"))   # a channel show's new season: a big show
 TV_KIDS_VOTES = 1000
 TV_RETURNING_VOTES = int(os.environ.get("TV_RETURNING_VOTES", "10000"))   # a new season of a show: a big show only
+TV_REALITY_VOTES = int(os.environ.get("TV_REALITY_VOTES", "20000"))     # a returning big-franchise reality show
+TV_UK_REALITY_VOTES = int(os.environ.get("TV_UK_REALITY_VOTES", "10000"))  # ...on BBC, ITV or Channel 4
 TV_UK_RETURNING_VOTES = int(os.environ.get("TV_UK_RETURNING_VOTES", "3000"))   # BBC, ITV, Channel 4: mostly UK
 #   viewers, so fewer IMDb votes (owner: I, Jack Wright, 4,371)          # a kids' show not from a big franchise: a new season only if the show has this many
 
@@ -2132,7 +2134,11 @@ def tv_season_entries(today, start, last):
             got += found
     for e, why in got:                 # a returning season: only a big show's (owner: not "small returnings"),
         if why is None and e.get("season", 1) > 1:     # whoever makes it; a brand-new series follows the rules above
-            bar = TV_UK_RETURNING_VOTES if e.get("service") in ("BBC", "ITV", "Channel 4") else TV_RETURNING_VOTES
+            uk = e.get("service") in ("BBC", "ITV", "Channel 4")
+            if e.get("reality"):          # a returning reality show: only the very biggest (owner)
+                bar = TV_UK_REALITY_VOTES if uk else TV_REALITY_VOTES
+            else:
+                bar = TV_UK_RETURNING_VOTES if uk else TV_RETURNING_VOTES
             e["need_votes"] = max(e.get("need_votes") or 0, bar)
             e.setdefault("need_why", "returning show")
     need = [e for e, why in got if why is None and e.get("need_votes")]
@@ -2157,6 +2163,7 @@ def tv_entry(f, name, n, day):
     svc = next((sv for sv, pat in VOD_TV_NETWORKS if any(re.match(pat, x.strip(), re.I) for x in nets if x)), None)
     genres = [g.get("id") for g in f.get("genres") or []]
     e["service"] = svc
+    e["reality"] = 10764 in genres
     what = "TV series" if n == 1 else f"TV season {n}"
     e["kind"] = f"{what} ({svc or ', '.join(nets) or '?'})"
     if not imdb:
