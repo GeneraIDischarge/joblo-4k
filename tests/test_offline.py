@@ -98,11 +98,14 @@ class World:
             res = [{"iso_3166_1": "US", "release_dates": rd}]
             res += [{"iso_3166_1": c, "release_dates": [{"type": 4, "release_date": dd + "T00:00:00.000Z"}]}
                     for c, dd in v.get("abroad", {}).items()]          # e.g. Netflix outside the US
+            if v.get("aired"):                                          # shown on TV
+                res.append({"iso_3166_1": "US", "release_dates": [{"type": 6, "release_date": v["aired"] + "T00:00:00.000Z"}]})
             return {"title": v["title"], "release_date": f"{v.get('year', 2026)}-01-01", "vote_count": v["votes"],
                     "original_language": v.get("lang", "en"), "external_ids": {"imdb_id": path.split("/")[1]},
                     "release_dates": {"results": res},
                     "genres": [{"id": 99}] if v.get("doc") else [],
-                    "keywords": {"keywords": [{"name": "stand-up comedy"}] if v.get("standup") else []},
+                    "keywords": {"keywords": [{"name": "stand-up comedy"}] if v.get("standup") else
+                                 [{"name": k} for k in v.get("keywords", [])]},
                     "runtime": v.get("runtime", 100),
                     "production_companies": [{"name": v["on"]}] if v.get("on") and v.get("original", True) else []}
         if path.endswith("external_ids"):
@@ -1421,3 +1424,18 @@ def test_vod_film_goes_in_the_day_before_it_drops_never_earlier(w):
     assert w.ids("4") == ["tt941"]
     w.run(today="2026-12-09", VOD_LIVE="1")
     assert w.ids("4") == ["tt942", "tt941"]
+
+
+def test_vod_leaves_out_concerts_wrestling_and_tv_specials_but_lets_in_a_festival_film(w):
+    w.have.add("4")
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1")}
+    w.vod = {"tt951": vod("Alan Jackson: The Last Show", "2026-12-05"),
+             "tt952": vod("WWE Survivor Series: WarGames 2026", "2026-12-05"),
+             "tt953": vod("The JLO Show", "2026-12-05"),
+             "tt954": vod("Pop Star Live", "2026-12-05", keywords=["concert film"]),
+             "tt955": vod("Festival Film", "2026-12-05", year=2024),                          # premiered 2024
+             "tt956": vod("TV Christmas Film", "2026-12-05", year=2025, aired="2025-11-20"),  # on TV last year
+             "tt957": vod("The Truman Show Again", "2026-12-05", keywords=["satire"])}
+    w.run(today="2026-12-08", VOD_LIVE="1")
+    assert sorted(w.ids("4")) == ["tt955", "tt957"]

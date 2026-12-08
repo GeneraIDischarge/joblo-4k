@@ -1388,8 +1388,19 @@ def vod_entry(mid, start, today, site=None, original=None):
         return entry, "not English"
     if is_anime(f):
         return entry, "anime"
-    if not entry["year"] or entry["year"] < int(day[:4]) - 1:   # an old film's "first" home date is a data slip
-        return entry, "older film (at home long before)"        # (A Christmas Story, 1983): new films only
+    aired = [r["release_date"][:10] for c in (f.get("release_dates") or {}).get("results") or []
+             for r in c.get("release_dates") or [] if r.get("type") == 6 and r.get("release_date")]
+    if aired and min(aired) < start.isoformat():                # a TV film shown on TV before: already at home
+        return entry, f"already out at home before (on TV {min(aired)})"
+    first = min([d for d in [f.get("release_date") or ""] + [r.get("release_date", "")[:10]
+                 for c in (f.get("release_dates") or {}).get("results") or [] for r in c.get("release_dates") or []] if d]
+                or [day])
+    if not entry["year"] or first < (dt.date.fromisoformat(day) - dt.timedelta(days=365 * VOD_MAX_AGE_YEARS)).isoformat():
+        return entry, "older film (at home long before)"        # an old film's "first" home date is a data slip
+    #   (A Christmas Story, 1983). A festival film first out at home a year or two after its premiere is let in.
+    kind = not_a_film(f)
+    if kind:
+        return entry, kind
     entry["streaming"] = streaming_service(f, day, original)
     return entry, None
 
@@ -1406,7 +1417,25 @@ VOD_ORIGINAL_MAKERS = [
     ("Peacock", r"^peacock"),
 ]
 WON_ORIGINALS = set()   # (day, lower-case title) of films What's on Netflix calls Netflix originals
+VOD_MAX_AGE_YEARS = int(os.environ.get("VOD_MAX_AGE_YEARS", "3"))   # first released more than this long before its
+#   "first" home date: TMDB's date is a slip, not a real first release (festival films often wait a year or two)
 VOD_MIN_MINUTES = int(os.environ.get("VOD_MIN_MINUTES", "70"))   # a streaming original must be feature length
+
+
+NOT_FILM_WORDS = re.compile(r"\bconcert|live performance|music tour|wrestling|\bwwe\b|\baew\b|\bufc\b|boxing match|"
+                            r"pay-per-view|sports event|television special|tv special|holiday special|christmas special|"
+                            r"variety show|award show|awards ceremony|talk show|telethon|parade", re.I)
+NOT_FILM_TITLE = re.compile(r"^(WWE|AEW|UFC|NBA|NFL|NHL|MLB|WNBA|NJPW|TNA)\b|\bLive (in|at|from)\b|\b(the )?(last|final|farewell) "
+                            r"(show|concert|tour)\b|\bin concert\b|\bthe tour\b|\bholiday spectacular\b|\bspecial$|^the [\w.'&-]+ show$", re.I)
+
+
+def not_a_film(f):
+    """Concerts, wrestling and other sports events, and TV specials (variety shows, holiday specials) are left out."""
+    title = f.get("title") or f.get("original_title") or ""
+    words = " ".join(k.get("name", "") for k in (f.get("keywords") or {}).get("keywords") or [])
+    if NOT_FILM_TITLE.search(title) or NOT_FILM_WORDS.search(words):
+        return "not a film (concert, sports event or TV special)"
+    return None
 
 
 def streaming_service(f, day, original=None):
