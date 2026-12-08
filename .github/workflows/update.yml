@@ -15,6 +15,10 @@ on:
         description: "Let a list shrink by more than half in this run (only after an alert says a big drop was held back and the drop is real)"
         type: boolean
         default: false
+      vod_only:
+        description: "VOD list only (about 8 minutes): like the midday run"
+        type: boolean
+        default: false
 permissions:
   contents: write
   issues: write
@@ -38,11 +42,13 @@ jobs:
       - id: done
         env:
           SCHEDULE: ${{ github.event.schedule }}
+          VOD_ONLY_INPUT: ${{ inputs.vod_only && '1' || '0' }}
         run: |
+          [ "$VOD_ONLY_INPUT" = 1 ] && SCHEDULE="23 12 * * *" && MANUAL=1
           case "$SCHEDULE" in "23 12 * * *"|"23 14 * * *"|"23 16 * * *") key=__last_vod_run__; echo "midday=1" >> "$GITHUB_OUTPUT";; *) key=__last_run__; echo "midday=0" >> "$GITHUB_OUTPUT";; esac
           last=$(python3 -c "import json,sys; print((json.load(open('cache.json')).get(sys.argv[1]) or '')[:10])" "$key" 2>/dev/null || true)
           today=$(date -u +%F)
-          if [ -n "$SCHEDULE" ] && [ "$last" = "$today" ]; then
+          if [ -z "$MANUAL" ] && [ -n "$SCHEDULE" ] && [ "$last" = "$today" ]; then
             echo "Already ran today ($key = $last): this backup time does nothing."
             echo "go=0" >> "$GITHUB_OUTPUT"
           else
