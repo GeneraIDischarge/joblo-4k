@@ -1417,6 +1417,8 @@ def vod_entry(mid, start, today, site=None, original=None):
     if not f:
         return {"title": str(mid), "date": (site or ("",))[0], "votes": 0}, "no TMDB details"
     title = f.get("title") or f.get("original_title") or str(mid)
+    if not re.search(r"[A-Za-z]", title) and re.search(r"[A-Za-z]", f.get("original_title") or ""):
+        title = f["original_title"]                     # TMDB gave a translated title (Hebrew...): use the original
     day, where = first_digital(f.get("release_dates"))
     src = f"TMDB, {where}" if day else ""
     if site and (not day or site[0] < day):
@@ -1591,6 +1593,18 @@ KNOWN_ACTORS = {}                                                  # TMDB person
 VOD_FAMOUS_VIEWS = int(os.environ.get("VOD_FAMOUS_VIEWS", "300000"))   # Wikipedia views in the last 12 months
 WIKI_HEADERS = {"User-Agent": "mdblist-list-updater/1.0 (GitHub Actions; list maintenance)"}
 FAMOUS = {}                                                              # name -> Wikipedia views, this run
+_WIKI_LOCK = threading.Lock()                                            # one Wikipedia request at a time
+
+
+def wiki_get(url):
+    """A Wikipedia/Wikimedia request, one at a time, retried when it refuses or fails: (status, text)."""
+    with _WIKI_LOCK:
+        for attempt in range(4):
+            code, page = fetch(url, WIKI_HEADERS)
+            if code in (200, 404):
+                return code, page
+            time.sleep(2 * (attempt + 1))
+        return code, page
 
 
 def wiki_views(name):
@@ -1599,7 +1613,9 @@ def wiki_views(name):
     if name in FAMOUS:
         return FAMOUS[name]
     views = 0
-    code, page = fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + quote(name.replace(" ", "_")), WIKI_HEADERS)
+    code, page = wiki_get("https://en.wikipedia.org/api/rest_v1/page/summary/" + quote(name.replace(" ", "_"), safe=""))
+    if code not in (200, 404):
+        return None                                                      # couldn't be read: unknown, not 0
     try:
         info = json.loads(page) if code == 200 else {}
     except ValueError:
@@ -1607,12 +1623,14 @@ def wiki_views(name):
     if info.get("type") == "standard" and info.get("titles", {}).get("canonical"):
         end = dt.date.today().replace(day=1)
         start = (end - dt.timedelta(days=365)).replace(day=1)
-        code, page = fetch("https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/"
-                           f"user/{quote(info['titles']['canonical'])}/monthly/{start:%Y%m%d}00/{end:%Y%m%d}00", WIKI_HEADERS)
+        code, page = wiki_get("https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/"
+                              f"user/{quote(info['titles']['canonical'], safe='')}/monthly/{start:%Y%m%d}00/{end:%Y%m%d}00")
+        if code != 200:
+            return None
         try:
-            views = sum(x.get("views", 0) for x in (json.loads(page).get("items") or [])) if code == 200 else 0
+            views = sum(x.get("views", 0) for x in (json.loads(page).get("items") or []))
         except ValueError:
-            views = 0
+            return None
     FAMOUS[name] = views
     return views
 
@@ -1626,14 +1644,20 @@ def famous_doc(f, top=3):
     if subject and subject != (f.get("title") or "").strip():
         names.append(subject)
     names += [a.get("name") for a in ((f.get("credits") or {}).get("cast") or [])[:top] if a.get("name")]
-    best = (None, -1)
+    best, failed = (None, -1), []
     for n in names:
         v = wiki_views(n)
+        if v is None:
+            failed.append(n)
+            continue
         if v > best[1]:
             best = (n, v)
         if v >= VOD_FAMOUS_VIEWS:
             return n, f"{n} ({v:,} Wikipedia views a year)"
-    return None, (f"{best[0]} ({best[1]:,} Wikipedia views a year)" if best[0] else "nothing famous found")
+    if failed:
+        REPORT["notes"].append("VOD list: Wikipedia couldn't be read for some documentaries; they're checked again next run.")
+    return None, ((f"{best[0]} ({best[1]:,} Wikipedia views a year)" if best[0] else "nothing famous found")
+                  + (f"; Wikipedia couldn't be read for {', '.join(failed)}" if failed else ""))
 
 
 def known_actor(f, top=3, need=None):
