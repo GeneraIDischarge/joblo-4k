@@ -1667,10 +1667,14 @@ def test_vod_a_limited_cinema_run_then_a_service_that_didn_t_make_it_is_also_lim
     w.have.add("4")
     w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
     w.tmdb_db = {"Alien": movie("tt1")}
-    w.vod = {"tt1021": vod("Pickup After Limited", "2026-11-25", votes=11611, cinema=False, limited="2026-11-13",
+    w.stars = {"Famous Lead"}
+    w.vod = {"tt1023": vod("Netflix With Star After Limited", "2026-11-26", votes=0, cinema=False,
+                           limited="2026-11-13", note="Netflix", on="Netflix", original=False, cast=["Famous Lead"]),
+             "tt1021": vod("Pickup After Limited", "2026-11-25", votes=11611, cinema=False, limited="2026-11-13",
                            note="Netflix"),
              "tt1022": vod("Small Pickup After Limited", "2026-11-25", votes=300, cinema=False, limited="2026-11-13",
                            note="Netflix")}
     w.run(today="2026-12-08", VOD_LIVE="1")
-    assert w.ids("4") == ["tt1021"]                     # a cinema film still: votes count
+    assert w.ids("4") == ["tt1023", "tt1021"]          # with a known lead: day one; else votes, as a cinema film
+    assert "Netflix With Star After Limited (2026) — Limited cinema → Streaming (Netflix)" in w.summary
     assert "Pickup After Limited (2026) — Limited cinema → Streaming (Netflix)" in w.summary

@@ -1565,9 +1565,9 @@ def streaming_service(f, day, original=None):
               for r in c.get("release_dates") or [] if r.get("type") in (2, 3) and (r.get("release_date") or "9")[:10] < day]
     names = [c.get("name", "") for c in f.get("production_companies") or []]
     made_by = next((svc for svc, pat in VOD_ORIGINAL_MAKERS if any(re.match(pat, n.strip(), re.I) for n in names if n)), None)
-    if 3 in before or (before and not (made_by or original)):
-        return None              # a cinema film coming home. (A service's own film with only a LIMITED cinema run
-    #                              first, e.g. Netflix's The Mosquito Bowl for awards, is still a streaming film.)
+    if 3 in before:
+        return None              # a cinema film coming home. (Only a LIMITED cinema run first, e.g. Netflix's
+    #                              The Mosquito Bowl for awards, then a service: still a streaming film; below.)
     doc = 99 in [g.get("id") for g in f.get("genres") or []]   # a documentary: only a big one, about or with a
     #   well-known person (TMDB lists them as its cast: Rob Lowe: The Outsider), goes in (owner: "big docs")
     words = " ".join(k.get("name", "") for k in (f.get("keywords") or {}).get("keywords") or []).lower()
