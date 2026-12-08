@@ -636,7 +636,7 @@ def parse_day(text):
         return None
 
 
-def bluray_month(page):
+def bluray_month(page, discs=True):
     """The releases on one blu-ray.com calendar page: [(day, title, year)]. Each is a line like
     movies[61] = {... title: 'Jerry Maguire 4K', ... year: '1996', ... releasedate: 'December 08, 2026', ...};"""
     out = []
@@ -647,7 +647,7 @@ def bluray_month(page):
             day, title = parse_day(f.get("releasedate", "")), html.unescape(f.get("title", ""))
             out.append((day, title, f.get("year", "")))
             m_id = re.search(r"\bid: (\d+)", line)
-            if day and m_id and f.get("title_keywords") and re.search(r"\b4K\b", title):   # remember the disc, so
+            if discs and day and m_id and f.get("title_keywords") and re.search(r"\b4K\b", title):   # remember the disc, so
                 DISCS.setdefault(key4k(title, f.get("year", "")), set()).add(          # its specs can be read
                     f"{day.isoformat()}|{m_id.group(1)}|{f['title_keywords']}")
     return out
@@ -1312,7 +1312,8 @@ def prefetch(found, cache, overrides, today):
 
 
 # ---- the VOD list: films out on US digital (buy / rent) for the first time in the last VOD_DAYS days.
-# Not JoBlo or disc sites: TMDB's US "Digital" release dates are the source (an API, never blocked).
+# Not JoBlo or disc sites: TMDB's US "Digital" release dates are the main source (an API, never blocked);
+# blu-ray.com's digital calendar is the backup, for films TMDB hasn't dated yet.
 VOD_LIST_NAME = os.environ.get("MDBLIST_VOD_LIST_NAME", "Latest VOD Releases")
 VOD_DAYS = max(1, int(os.environ.get("VOD_DAYS", "30")))        # rolling window: today and the 29 days before
 VOD_MAX_PAGES = int(os.environ.get("VOD_MAX_PAGES", "25"))      # TMDB result pages read at most (20 films a page)
@@ -1327,18 +1328,44 @@ def us_digital(release_dates):
     return min(days) if days else None
 
 
-def vod_entry(mid, start, today):
-    """One TMDB film -> (entry, None) if it belongs in the VOD list, or (None, why it's left out)."""
+VOD_BACKUP_TAG = "[blu-ray.com digital] "
+
+
+def bluray_digital(start, today):
+    """Backup VOD source: blu-ray.com's digital release calendar (the same page format as its disc calendar).
+    New films only (made the year of release or the year before); TV is left out. [(day, title, year)]"""
+    out = []
+    for y, m in each_month(start, today):
+        code, page = fetch(f"https://www.blu-ray.com/digital/releasedates.php?year={y}&month={m}", BROWSER)
+        n = total = 0
+        for day, title, yr in bluray_month(page if code == 200 else "", discs=False):
+            total += 1
+            q, _, is_tv = clean(title)
+            if not day or not (start <= day <= today) or is_tv or not q or not yr.isdigit() or int(yr) < day.year - 1:
+                continue
+            out.append((day, q, int(yr)))
+            n += 1
+        print(f"  blu-ray.com digital {y}-{m:02d}: status {code}, {total} releases, {n} new films in range")
+        time.sleep(3)
+    return out
+
+
+def vod_entry(mid, start, today, backup_day=None):
+    """One TMDB film -> (entry, None) if it belongs in the VOD list, or (None, why it's left out).
+    `backup_day`: the date a backup site gives, used when TMDB has no US digital date yet (or only a later one)."""
     f = tmdb(f"movie/{mid}", append_to_response="release_dates,external_ids,watch/providers")
     if not f:
         return None, "no TMDB details"
     title = f.get("title") or f.get("original_title") or str(mid)
     day = us_digital(f.get("release_dates"))
+    tag = ""
+    if backup_day and (not day or day > today.isoformat()):
+        day, tag = backup_day, VOD_BACKUP_TAG
     if not day or not (start.isoformat() <= day <= today.isoformat()):
         return None, f"first on US digital {day or 'unknown'}, not in the last {VOD_DAYS} days"
     year = (f.get("release_date") or "")[:4]
     entry = {"type": "movie", "imdb": (f.get("external_ids") or {}).get("imdb_id") or f.get("imdb_id"),
-             "date": day, "title": f"{title} ({year})" if year else title, "votes": f.get("vote_count") or 0,
+             "date": day, "title": tag + (f"{title} ({year})" if year else title), "votes": f.get("vote_count") or 0,
              "year": int(year) if year.isdigit() else None, "lang": f.get("original_language")}
     if not entry["imdb"]:
         return None, "no IMDb id on TMDB"
@@ -1346,6 +1373,8 @@ def vod_entry(mid, start, today):
         return None, "not English"
     if is_anime(f):
         return None, "anime"
+    if not entry["year"] or entry["year"] < int(day[:4]) - 1:   # an old film's "first" digital date on TMDB is a
+        return None, "older film (on digital long before)"     # data slip (A Christmas Story, 1983): new films only
     need = min_votes("", entry, day)
     if entry["votes"] < need:
         return None, f"not popular ({entry['votes']} votes, needs {need})"
@@ -1373,15 +1402,37 @@ def vod_wanted(today):
         pages = data.get("total_pages") or 1
         ids += [r["id"] for r in data.get("results") or [] if r.get("id") not in ids]
         page += 1
+    backup = {}                                  # TMDB id -> the backup site's date
+    try:
+        films = bluray_digital(start, today)
+    except Exception as e:
+        print("  blu-ray.com digital failed:", e)
+        films = []
+    if not films:
+        REPORT["notes"].append("VOD list: blu-ray.com's digital calendar gave nothing today; TMDB alone was used.")
+
+    def find(item):
+        day, q, yr = item
+        try:
+            hit = search_kinds(q, yr, False, ["movie"])
+        except Exception:
+            return None
+        return (hit["tmdb"], day.isoformat()) if hit and hit.get("tmdb") else None
+
     with ThreadPoolExecutor(max(1, TMDB_WORKERS)) as pool:
-        got = list(pool.map(lambda i: vod_entry(i, start, today), ids))
+        for got in pool.map(find, films):
+            if got:
+                backup[got[0]] = min(got[1], backup.get(got[0], got[1]))
+    ids += [i for i in backup if i not in ids]
+    with ThreadPoolExecutor(max(1, TMDB_WORKERS)) as pool:
+        got = list(pool.map(lambda i: vod_entry(i, start, today, backup.get(i)), ids))
     want, out = {}, Counter()
     for entry, why in got:
         if entry and entry["imdb"] not in want:
             want[entry["imdb"]] = entry
         elif why:
             out[re.sub(r" \(.*", "", why)] += 1
-    print(f"  {len(ids)} films on TMDB, {len(want)} qualify")
+    print(f"  {len(ids)} films (TMDB + blu-ray.com digital), {len(want)} qualify")
     return sorted(want.values(), key=lambda e: e["date"], reverse=True), dict(out), start
 
 

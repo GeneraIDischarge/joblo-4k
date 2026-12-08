@@ -122,6 +122,12 @@ class World:
                 return 200, "<h3>Video</h3>Codec: HEVC / H.265<br>Specs not posted yet"
             return 200, ("<h3>Video</h3>Codec: HEVC / H.265<br>Resolution: Native 4K (2160p)<br>"
                          + (f"HDR: {hdr}<br>" if hdr != "SDR" else "") + "Aspect ratio: 2.39:1<br><h3>Audio</h3>")
+        if "blu-ray.com/digital/releasedates" in url:        # its digital calendar: (title, year, date)
+            y, m = int(url.split("year=")[1].split("&")[0]), int(url.split("month=")[1])
+            return 200, "\n".join("movies[1] = {id: 1, title: '%s', year: '%s', releasedate: '%s'};"
+                                  % (t, yr, dt.date.fromisoformat(dd).strftime("%B %d, %Y"))
+                                  for t, yr, dd in getattr(self, "digital", [])
+                                  if (dt.date.fromisoformat(dd).year, dt.date.fromisoformat(dd).month) == (y, m))
         if "hd-report.com/?p=" in url:
             return 200, self.hdreport
         if "physicalmedia.news/wp-json/wp/v2/posts" in url:       # its article search
@@ -1289,15 +1295,16 @@ def test_vod_list_holds_first_time_digital_releases_of_the_last_30_days_newest_f
              "tt905": vod("Small Film", "2026-12-02", votes=120),              # not popular
              "tt906": vod("Netflix Film", "2026-12-03", cinema=False),         # streaming film, not for sale or rent
              "tt907": vod("Rentable Indie", "2026-12-04", cinema=False, providers={"rent": [{}]}),
-             "tt908": vod("Old Classic", "2026-12-05", votes=500, year=1990)}  # older film: needs 600
+             "tt908": vod("Old Classic", "2026-12-05", votes=5000, year=1983),  # old film: TMDB's date is a slip
+             "tt909": vod("Last Year's Film", "2026-12-06", votes=400, year=2025)}
     w.run(today="2026-12-08")
     assert w.exit is None
-    assert w.ids("4") == ["tt901", "tt907", "tt902"]
+    assert w.ids("4") == ["tt901", "tt909", "tt907", "tt902"]
     assert "### VOD list — Latest VOD Releases" in w.summary
     w.run(today="2026-12-08")
     assert w.calls == 0                                      # nothing changed: no MDBList calls
     w.run(today="2026-12-20")                                # "Older Hit" is now more than 30 days old
-    assert w.ids("4") == ["tt901", "tt907"]
+    assert w.ids("4") == ["tt901", "tt909", "tt907"]
     assert "older than 30 days" in w.summary
 
 
@@ -1320,3 +1327,18 @@ def test_vod_tmdb_failing_leaves_the_vod_list_alone(w):
     w.vod = None                                              # TMDB answers nothing sensible: an error
     w.run(today="2026-12-06")
     assert w.ids("4") == ["tt901"]
+
+
+def test_vod_backup_site_adds_a_film_tmdb_has_not_dated_yet_but_never_an_old_vod_film(w):
+    w.have.add("4")
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1"), "Klara and the Sun": movie("tt921", year=2026),
+                 "Back Again": movie("tt922", year=2026), "Old Film": movie("tt923", year=1999)}
+    w.vod = {"tt921": vod("Klara and the Sun", []),                       # TMDB: no digital date yet
+             "tt922": vod("Back Again", "2026-06-02"),                    # TMDB: on VOD since June
+             "tt923": vod("Old Film", [], year=1999)}
+    w.digital = [("Klara and the Sun", "2026", "2026-12-08"), ("Back Again", "2026", "2026-12-08"),
+                 ("Old Film", "1999", "2026-12-08"), ("Some Show: Season 2", "2026", "2026-12-08")]
+    w.run(today="2026-12-08")
+    assert w.ids("4") == ["tt921"]
+    assert "[blu-ray.com digital] Klara and the Sun" in w.summary
