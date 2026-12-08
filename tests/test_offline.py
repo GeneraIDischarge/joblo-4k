@@ -92,7 +92,8 @@ class World:
             n_known = 2 if any(zlib.crc32(a.encode()) == pid for a in getattr(self, "two", set())) else 5
             me = any(zlib.crc32(a.encode()) == pid for a in getattr(self, "selves", set()))
             return {"cast": [{"vote_count": 5000 if (star or me) and n < n_known else 50, "media_type": "movie",
-                              "id": n, "character": "Self" if me else "Someone"} for n in range(5)]}
+                              "id": n, "character": "" if me else "Someone", "genre_ids": [99] if me else [18]}
+                             for n in range(5)]}
         if path == "discover/tv":                     # TV: shows with an episode in the window
             lo, hi = k["air_date.gte"], k["air_date.lte"]
             return {"results": [{"id": i} for i, v in getattr(self, "tv", {}).items()

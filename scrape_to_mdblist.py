@@ -1761,8 +1761,10 @@ def famous_doc(f, top=1):
 
 
 SELF_ROLE = re.compile(r"\b(self|himself|herself|themselves|narrator|host)\b", re.I)
+NOT_ACTING = {99, 10763, 10764, 10767}     # documentary, news, reality, talk: not acting work
 # Appearing as yourself (a documentary, a talk show) doesn't make you a known ACTOR: Eric Goode is in Tiger
-# King as himself, which let the low-budget Prime Video pickup KILL/SAVE in.
+# King as himself (TMDB often leaves the character empty there), which let the low-budget Prime Video pickup
+# KILL/SAVE in.
 
 
 def known_actor(f, top=3, need=None):
@@ -1776,7 +1778,8 @@ def known_actor(f, top=3, need=None):
             work = (tmdb(f"person/{pid}/combined_credits") or {}).get("cast") or []
             KNOWN_ACTORS[pid] = len({(w.get("media_type"), w.get("id")) for w in work
                                      if (w.get("vote_count") or 0) >= VOD_KNOWN_VOTES
-                                     and not SELF_ROLE.search(w.get("character") or "")})
+                                     and not SELF_ROLE.search(w.get("character") or "")
+                                     and not NOT_ACTING & set(w.get("genre_ids") or [])})
         if KNOWN_ACTORS[pid] > best[1]:
             best = (a.get("name") or "?", KNOWN_ACTORS[pid])
         if not star and KNOWN_ACTORS[pid] >= (need or VOD_KNOWN_FILMS):
