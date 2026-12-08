@@ -349,8 +349,27 @@ def show_probe(names):
             print("   overview:", (d.get("overview") or "")[:300])
 
 
+def ratings_probe(items):
+    """Read-only: MDBList's ratings (critics and audiences) for these "movie:tt..." / "show:tt..." items."""
+    import os
+    key = os.environ.get("MDBLIST_API_KEY", "")
+    for it in items:
+        kind, imdb = it.split(":", 1)
+        r = requests.get(f"https://api.mdblist.com/imdb/{kind}/{imdb}", params={"apikey": key}, timeout=30)
+        d = r.json() if r.status_code == 200 else {}
+        print(f"== {d.get('title')} ({imdb}, {kind}) status {r.status_code} | released {d.get('released')}"
+              f" | score {d.get('score')} | reviews {d.get('reviews')}")
+        for x in d.get("ratings") or []:
+            if x.get("value") is not None or x.get("votes"):
+                print(f"    {x.get('source')}: value {x.get('value')} score {x.get('score')} votes {x.get('votes')}")
+        print("    other keys:", sorted(k for k in d if k not in ("ratings", "description", "trailer", "keywords",
+                                                                   "production_companies", "genres", "streams")))
+
+
 def main():
     import os
+    if os.environ.get("RATINGS_PROBE"):
+        return ratings_probe([x.strip() for x in os.environ["RATINGS_PROBE"].split(",")])
     if os.environ.get("SHOW_PROBE"):
         return show_probe([n.strip() for n in os.environ["SHOW_PROBE"].split(";")])
     if os.environ.get("PERSON_PROBE"):

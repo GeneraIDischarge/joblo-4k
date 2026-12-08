@@ -14,6 +14,10 @@ on:
         description: "Only list every blu-ray.com disc (all countries, with dates) for this title"
         type: string
         default: ""
+      ratings_probe:
+        description: "Only show MDBList ratings for these items, e.g. movie:tt123,show:tt456 (read-only, a few MDBList calls)"
+        type: string
+        default: ""
       show_probe:
         description: "Only show what TMDB says about these TV shows, separated by ; (read-only)"
         type: string
@@ -46,7 +50,8 @@ jobs:
           DISC_PROBE: ${{ inputs.disc_probe }}
           DV_PROBE: ${{ inputs.dv_probe && '1' || '0' }}
           LIST_PROBE: ${{ inputs.list_probe && '1' || '0' }}
-          MDBLIST_API_KEY: ${{ inputs.list_probe && secrets.MDBLIST_API_KEY || '' }}
+          RATINGS_PROBE: ${{ inputs.ratings_probe }}
+          MDBLIST_API_KEY: ${{ (inputs.list_probe || inputs.ratings_probe != '') && secrets.MDBLIST_API_KEY || '' }}
           VOD_PROBE: ${{ inputs.vod_probe && '1' || '0' }}
           PERSON_PROBE: ${{ inputs.person_probe }}
           SHOW_PROBE: ${{ inputs.show_probe }}
