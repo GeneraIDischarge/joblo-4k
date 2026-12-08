@@ -317,19 +317,22 @@ def person_probe(name):
     import os
     key = os.environ.get("TMDB_API_KEY", "")
     r = requests.get("https://api.themoviedb.org/3/search/person", params={"api_key": key, "query": name}, timeout=30).json()
-    for p in (r.get("results") or [])[:2]:
+    for p in (r.get("results") or [])[:1]:
         print(f"== {p.get('name')} id {p.get('id')} dept {p.get('known_for_department')}")
         c = requests.get(f"https://api.themoviedb.org/3/person/{p['id']}/combined_credits",
                          params={"api_key": key}, timeout=30).json()
         for w in sorted(c.get("cast") or [], key=lambda w: -(w.get("vote_count") or 0))[:15]:
             print("   ", w.get("vote_count"), w.get("media_type"), w.get("title") or w.get("name"),
-                  "| character:", repr(w.get("character")), "| genres:", w.get("genre_ids"))
+                  "| character:", repr(w.get("character")), "| genres:", w.get("genre_ids"),
+                  "| order:", w.get("order"), "| episodes:", w.get("episode_count"))
 
 
 def main():
     import os
     if os.environ.get("PERSON_PROBE"):
-        return person_probe(os.environ["PERSON_PROBE"])
+        for n in os.environ["PERSON_PROBE"].split(","):
+            person_probe(n.strip())
+        return
     if os.environ.get("LIST_PROBE") == "1":
         return list_probe()
     if os.environ.get("DISC_PROBE"):
