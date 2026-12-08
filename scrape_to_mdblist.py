@@ -1972,6 +1972,8 @@ def main():
     cutoff = today + dt.timedelta(days=LOOKAHEAD_DAYS - 1)   # 7-day window incl. today
     start = start_date(today)
     print("Today:", today, "| showing releases from", start, "up to:", cutoff)
+    if os.environ.get("VOD_ONLY") == "1":                      # the short midday run: the VOD list only
+        return main_vod_only(today, start, cutoff)
 
     cache = load(CACHE_FILE, {})
     for k, v in (cache.get(DISCS_KEY) or {}).items():          # 4K discs seen before (blu-ray.com may be down today)
@@ -2551,6 +2553,22 @@ def main():
         skipped.update({f"VOD: {k}": n for k, n in vod_out.items()})
     write_summary(today, start, cutoff, results + ([vod] if vod else []), skipped, archive)
     if stopped:
+        sys.exit("MDBList add/remove failed - see the MDBList lines above. " + LIMIT_HELP)
+    print("DONE")
+
+
+def main_vod_only(today, start, cutoff):
+    """The midday run: refreshes only the VOD list (catches films out since the night run). The disc lists are
+    left alone."""
+    if not (VOD_LIST_NAME and VOD_LIVE):
+        print("VOD list isn't switched on (VOD_LIVE): nothing to do.")
+        return
+    cache = load(CACHE_FILE, {})
+    vod, vod_out = update_vod(cache, today)
+    if vod[2] == "limit":
+        vod = vod[:2] + ("stopped: MDBList refused a call - its daily limit, or MDBList was down (the next run carries on)",) + vod[3:]
+    write_summary(today, start, cutoff, [vod], {f"VOD: {k}": n for k, n in vod_out.items()})
+    if "stopped" in vod[2]:
         sys.exit("MDBList add/remove failed - see the MDBList lines above. " + LIMIT_HELP)
     print("DONE")
 

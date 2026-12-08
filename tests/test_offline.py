@@ -1680,3 +1680,16 @@ def test_vod_a_limited_cinema_run_then_a_service_that_didn_t_make_it_is_also_lim
     assert w.ids("4") == ["tt1023", "tt1021"]          # with a known lead: day one; else votes, as a cinema film
     assert "Netflix With Star After Limited (2026) — Limited cinema → Streaming (Netflix)" in w.summary
     assert "Pickup After Limited (2026) — Limited cinema → Streaming (Netflix)" in w.summary
+
+
+def test_the_midday_run_only_refreshes_the_vod_list_and_does_nothing_until_vod_is_live(w):
+    w.have.add("4")
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1")}
+    w.vod = {"tt1030": vod("Midday Film", "2026-12-08")}
+    w.run(today="2026-12-08", VOD_ONLY="1")                    # not live yet: nothing at all
+    assert w.ids("4") == [] and w.ids("1") == []
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
+    assert w.ids("4") == ["tt1030"]
+    assert w.ids("1") == []                                    # the 4K list is left alone
+    assert "### VOD list" in w.summary and "### 4K list" not in w.summary

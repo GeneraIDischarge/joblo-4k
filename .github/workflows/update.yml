@@ -2,6 +2,7 @@ name: Update MDBList
 on:
   schedule:
     - cron: "17 0 * * *"   # every day 00:17 UTC: just after the MDBList daily limit resets at UK midnight (01:17 in UK summer time)
+    - cron: "23 12 * * *"  # every day 12:23 UTC: the short midday run, the VOD list only (skipped until VOD is live)
   workflow_dispatch:
     inputs:
       allow_big_drop:
@@ -16,6 +17,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   run:
+    # the midday run only happens once the VOD list is live (repository variable VOD_LIVE = 1): no minutes before
+    if: github.event.schedule != '23 12 * * *' || vars.VOD_LIVE == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -31,6 +34,8 @@ jobs:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
           MDBLIST_API_KEY: ${{ secrets.MDBLIST_API_KEY }}
           MAX_SHRINK: ${{ inputs.allow_big_drop && '1' || '0.5' }}
+          VOD_LIVE: ${{ vars.VOD_LIVE || '0' }}
+          VOD_ONLY: ${{ github.event.schedule == '23 12 * * *' && '1' || '0' }}
       - name: Save cache
         if: always()
         run: |
