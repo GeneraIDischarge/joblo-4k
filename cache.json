@@ -531,7 +531,7 @@
     "physicalmedia.news": {},
     "blu-ray.com": {},
     "releases.com": {
-      "runs": 1,
+      "runs": 2,
       "since": "2026-12-07"
     },
     "hd-report": {}
@@ -3486,7 +3486,41 @@
       "[blu-ray.com BD] The Most Precious of Cargoes (2024)": "2026-12-03",
       "[blu-ray.com BD] Planet of the Vampire Women (2011)": "2026-12-03",
       "[blu-ray.com BD] Roman Porno Classic Collection (1972)": "2026-12-03",
-      "[blu-ray.com BD] Wetiko (2022)": "2026-11-01"
+      "[blu-ray.com BD] Wetiko (2022)": "2026-11-01",
+      "[blu-ray.com] Bullitt (1968)": "2026-12-08",
+      "[blu-ray.com] No Other Choice (2025)": "2026-12-08",
+      "[blu-ray.com] The English Patient (1996)": "2026-12-08",
+      "[blu-ray.com] The Host (2006)": "2026-12-08",
+      "[blu-ray.com] Passenger 57 (1992)": "2026-12-08",
+      "[blu-ray.com BD] Grizzly Man (2005)": "2026-12-08",
+      "[blu-ray.com] Sharky's Machine (1981)": "2026-12-08",
+      "[blu-ray.com] Jerry Maguire (1996)": "2026-12-08",
+      "[blu-ray.com BD] Buddy (2026)": "2026-12-08",
+      "[blu-ray.com] Copshop (2021)": "2026-12-08",
+      "[blu-ray.com] The Messenger: The Story of Joan of Arc (1999)": "2026-12-08",
+      "[blu-ray.com] Sergio Leone Masterworks (1964)": "2026-12-08",
+      "[blu-ray.com BD] Bullitt (1968)": "2026-12-08",
+      "[blu-ray.com BD] Rediscovering Roscoe: The \"Fatty\" Arbuckle Film Collection (1921)": "2026-12-08",
+      "[blu-ray.com] The Mask (1994)": "2026-12-08",
+      "[blu-ray.com BD] Go for Broke (1985)": "2026-12-08",
+      "[blu-ray.com BD] A True Story of the Private Ginza Police (1973)": "2026-12-08",
+      "[blu-ray.com BD] The Wrong Girls (2026)": "2026-12-08",
+      "[blu-ray.com] The Last Battle (1983)": "2026-12-08",
+      "[blu-ray.com BD] Diamond Ninja Force + Demons Apartment (1985)": "2026-12-08",
+      "[blu-ray.com] Arthur the King (2024)": "2026-12-08",
+      "[blu-ray.com BD] Hit and Run (1957)": "2026-12-08",
+      "[blu-ray.com BD] The English Patient (1996)": "2026-12-08",
+      "[blu-ray.com BD] Return to Paradise (1998)": "2026-12-08",
+      "[blu-ray.com BD] Reservation Road (2007)": "2026-12-08",
+      "[blu-ray.com BD] The Uninvited Guest of the Star Ferry (1984)": "2026-12-08",
+      "[blu-ray.com BD] Campfire Cooking in Another World with My Absurd Skill 2: The Complete Season": "2026-12-08",
+      "[blu-ray.com BD] Hero Without a Class: Who Even Needs Skills?! - Complete Collection (2025)": "2026-12-08",
+      "[blu-ray.com BD] Trash (2014)": "2026-12-08",
+      "[blu-ray.com BD] Gabriela (1983)": "2026-12-08",
+      "[blu-ray.com BD] Slaughter's Big Rip-Off (1973)": "2026-12-08",
+      "[blu-ray.com BD] Wisdom of Happiness (2024)": "2026-12-08",
+      "[blu-ray.com BD] The Devil's Bath (2024)": "2026-12-03",
+      "[blu-ray.com BD] Joe Bonamassa: The Spirit of Rory - Live from Cork": "2026-06-19"
     },
     "releases.com": {
       "[releases.com] House of the Dragon Season 3": "2026-12-01",
@@ -4365,7 +4399,23 @@
       "[hd-report] Tron: Ares (2025)": "2026-01-06",
       "[hd-report] The Smashing Machine (2025)": "2026-01-06",
       "[hd-report] Under Siege (1992)": "2026-01-06",
-      "[hd-report] The Sopranos: The Complete Series": "2026-12-07"
+      "[hd-report] The Sopranos: The Complete Series": "2026-12-07",
+      "[hd-report] Arthur the King (2024)": "2026-12-08",
+      "[hd-report] Avatar: Fire And Ash (2025)": "2026-12-08",
+      "[hd-report] Bullitt (1968)": "2026-12-08",
+      "[hd-report] Copshop (2021)": "2026-12-08",
+      "[hd-report] Excalibur (1981)": "2026-12-08",
+      "[hd-report] Jerry Maguire (1996)": "2026-12-08",
+      "[hd-report] Midway (1976)": "2026-12-08",
+      "[hd-report] No Other Choice (2025)": "2026-12-08",
+      "[hd-report] Passenger 57 (1992)": "2026-12-08",
+      "[hd-report] Sergio Leone Masterworks (1963-1968)": "2026-12-08",
+      "[hd-report] Sharky’s Machine (1981)": "2026-12-08",
+      "[hd-report] Slither (2006)": "2026-12-08",
+      "[hd-report] The English Patient (1996)": "2026-12-08",
+      "[hd-report] The Flintstones (1994)": "2026-12-08",
+      "[hd-report] The Host (2006)": "2026-12-08",
+      "[hd-report] The Mask (1994)": "2026-12-08"
     }
   },
   "__packaged__": [
@@ -23430,7 +23480,7 @@
     "v": 14,
     "unused": "no match",
     "checked": "2026-12-06",
-    "date": "2026-09-25"
+    "date": "2026-12-11"
   },
   "[blu-ray.com BD] Olivia Dean: The Art of Loving (2025)": {
     "v": 14,
@@ -88068,7 +88118,7 @@
       "year": "2011"
     }
   },
-  "__last_run__": "2026-12-07T08:48:28+00:00",
+  "__last_run__": "2026-12-08T11:00:51+00:00",
   "__verified__": {
     "__synced__": "2026-12-07",
     "__synced_bd__": "2026-12-07",
@@ -110536,6 +110586,7 @@
     ],
     "thebigcombo1949": [
       "2026-03-20|402677|The-Big-Combo-4K",
+      "2026-03-20|403530|The-Big-Combo-4K",
       "2026-12-15|424558|The-Big-Combo-4K"
     ],
     "thebigcombo1955": [
@@ -114888,7 +114939,7 @@
     },
     "tt44810179": {
       "date": "2026-12-04",
-      "title": "לשבור את ספנסר מתיוס (2026)",
+      "title": "Breaking Spencer Matthews (2026)",
       "votes": 43
     },
     "tt34691287": {
@@ -115461,5 +115512,19 @@
       "imdb": "tt39850240"
     }
   ],
-  "__last_vod_run__": "2026-12-08T05:12:14+00:00"
+  "__last_vod_run__": "2026-12-08T05:12:14+00:00",
+  "[blu-ray.com BD] The Devil's Bath (2024)": {
+    "v": 14,
+    "unused": "not English (de)",
+    "checked": "2026-12-08",
+    "imdb": "tt29141112",
+    "type": "movie",
+    "date": "2026-12-03"
+  },
+  "[blu-ray.com BD] Joe Bonamassa: The Spirit of Rory - Live from Cork": {
+    "v": 14,
+    "unused": "no match",
+    "checked": "2026-12-08",
+    "date": "2026-06-19"
+  }
 }
