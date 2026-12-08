@@ -2005,7 +2005,9 @@ VOD_TV_NETWORKS = [   # TMDB network name -> service whose own show it is
     ("Hulu", r"^hulu"), ("Paramount+", r"^paramount\+"), ("Peacock", r"^peacock"),
     ("Sky", r"^sky( (atlantic|one|max|showcase|comedy|documentaries|crime|witness|history|nature|kids|arts|"
             r"uk|deutschland|italia|nordic))?$|^now$"),
-    ("AMC+", r"^amc\+"), ("BritBox", r"^britbox"), ("The Roku Channel", r"^(the )?roku"), ("Shudder", r"^shudder"),
+    ("AMC+", r"^amc\+"), ("BritBox", r"^britbox"),
+    ("BBC", r"^bbc( (one|two|three|four|scotland|wales|alba|iplayer))?$"),   # BBC's own shows: day one (owner)
+    ("The Roku Channel", r"^(the )?roku"), ("Shudder", r"^shudder"),
     ("MUBI", r"^mubi"), ("Starz", r"^starz"), ("Tubi", r"^tubi"),
 ]
 VOD_TV_NETWORK_IDS = "213|49|3186|2739|2552|1024|453|4330|3353|1063|214|318"   # Netflix, HBO, Max, Disney+,

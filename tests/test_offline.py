@@ -1884,3 +1884,12 @@ def test_vod_britbox_own_film_and_show_go_in_on_day_one(w):
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="1")
     assert sorted(w.ids("4")) == ["tt1100", "tt91"]
     assert "Streaming (BritBox)" in w.summary and "TV series (BritBox)" in w.summary
+
+
+def test_vod_tv_a_new_bbc_show_goes_in_like_a_services_own(w):
+    w.have.add("4")
+    w.tv = {"1": {"name": "New BBC Drama", "seasons": [(1, "2026-12-05")], "network": "BBC One"},
+            "2": {"name": "New ITV Drama", "seasons": [(1, "2026-12-05")], "network": "ITV1"}}   # needs a known lead
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="1")
+    assert w.ids("4") == ["tt91"]
+    assert "TV series (BBC)" in w.summary
