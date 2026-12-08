@@ -8,7 +8,15 @@
       "  {\"films\": [{\"search\": \"Film\", \"year\": 1984}, ...]}            a box set: every film in it",
       "  {\"skip\": true}                                                  never add it",
       "manual_adds: releases you want added: {\"date\": \"YYYY-MM-DD\", \"title\": \"Title (year)\"}",
+      "vod_skip: IMDb ids kept off the Latest VOD Releases list, e.g. \"tt44810179\"",
+      "vod_add: IMDb ids let into the VOD list whatever the rules say (while within its 30 days), e.g. \"tt41593493\"",
       "If this file ever has a mistake, the run keeps using the last good version and says so on the run summary."
+    ],
+    "vod_add": [
+      "tt41593493"
+    ],
+    "vod_skip": [
+      "tt44810179"
     ],
     "fixes": {
       "The Flinstones: Collector's Edition 4K": {
@@ -505,7 +513,7 @@
     "[physicalmedia] Sharky’s Machine (1981)": "2026-12-08",
     "[physicalmedia BD] Slaughter’s Big Rip-Off (1973)": "2026-12-08",
     "[physicalmedia] Slither (2006)": "2026-12-08",
-    "[physicalmedia BD] The Crowd (1928)": "2026-12-08",
+    "[physicalmedia BD] The Crowd (1928)": "2026-12-22",
     "[physicalmedia BD] The English Patient (1996)": "2026-12-08",
     "[physicalmedia] The English Patient (1996)": "2026-12-08",
     "[physicalmedia] The Flintstones (1994)": "2026-12-08",
@@ -514,7 +522,7 @@
     "[physicalmedia] The Mask (1994)": "2026-12-08",
     "[physicalmedia] The Messenger: The Story of Joan of Arc (1999)": "2026-12-08",
     "[physicalmedia BD] The Satin Spider (1986)": "2026-12-08",
-    "[physicalmedia BD] The Teacher from Vigevano (1963)": "2026-12-08",
+    "[physicalmedia BD] The Teacher from Vigevano (1963)": "2026-12-22",
     "[physicalmedia BD] The Uninvited Guest of the Star Ferry (1984)": "2026-12-08",
     "[physicalmedia BD] The Wrong Girls (2026)": "2026-12-08",
     "[physicalmedia BD] Trash (2014)": "2026-12-08",
@@ -525,13 +533,124 @@
     "[physicalmedia BD] Prince: 3121 (2006-2007)": "2026-12-11",
     "[physicalmedia BD] Tex Avery Screwball Classics: Volume 4 (1942-1957)": "2026-12-11",
     "[physicalmedia BD] Tex Avery: The Definitive Screwball Classics Collection (1942-1957)": "2026-12-11",
-    "[physicalmedia BD] The Alan Parsons Project: Tales of Mystery and Imagination Edgar Allan Poe (1976)": "2026-12-11"
+    "[physicalmedia BD] The Alan Parsons Project: Tales of Mystery and Imagination Edgar Allan Poe (1976)": "2026-12-11",
+    "[physicalmedia BD] Sigur Rós: Takk (2005)": "2026-12-11",
+    "[physicalmedia BD] A Destructive God Sits Next to Me (2020)": "2026-12-15",
+    "[physicalmedia BD] A Man Called Blade (1977)": "2026-12-15",
+    "[physicalmedia] A.I. Artificial Intelligence (2001)": "2026-12-15",
+    "[physicalmedia BD] African Kung-Fu Nazis (2019)": "2026-12-15",
+    "[physicalmedia BD] After… The Animation / After Class Lesson (2005-2008)": "2026-12-15",
+    "[physicalmedia BD] All the Boys Love Mandy Lane (2006)": "2026-12-15",
+    "[physicalmedia BD] Angel and the Badman (2026)": "2026-12-15",
+    "[physicalmedia BD] Astrid’s Saints (2024)": "2026-12-15",
+    "[physicalmedia BD] Batman Knightfall: Part 2: Knightquest (2026)": "2026-12-15",
+    "[physicalmedia] Batman Knightfall: Part 2: Knightquest (2026)": "2026-12-15",
+    "[physicalmedia BD] Beware Boiúna (2026)": "2026-12-15",
+    "[physicalmedia] Beyond the Darkness (1979)": "2026-12-15",
+    "[physicalmedia] Bride of Re-Animator (1990)": "2026-12-15",
+    "[physicalmedia BD] Brush of the God (2024)": "2026-12-15",
+    "[physicalmedia] By Any Means (2026)": "2026-12-15",
+    "[physicalmedia BD] CITY: The Animation (2025)": "2026-12-15",
+    "[physicalmedia] Colony (2026)": "2026-12-15",
+    "[physicalmedia BD] Curse of the Slimoids (2026)": "2026-12-15",
+    "[physicalmedia] Dark Waters (1993)": "2026-12-15",
+    "[physicalmedia BD] Das Boot: Season One": "2026-12-15",
+    "[physicalmedia BD] Desperate Carnal Housewives (2005)": "2026-12-15",
+    "[physicalmedia] Detroit Rock City (1999)": "2026-12-15",
+    "[physicalmedia] Doctor Zhivago (1965)": "2026-12-15",
+    "[physicalmedia BD] Don’t Move (2026)": "2026-12-15",
+    "[physicalmedia BD] Drucker in the Dugout (2011)": "2026-12-15",
+    "[physicalmedia BD] Eclipse Series 50: Sara Gómez’s Revolutionary Cuba (1964-1977)": "2026-12-15",
+    "[physicalmedia BD] Euphoria: The Complete Series": "2026-12-15",
+    "[physicalmedia BD] Ex-Arm: Complete Series": "2026-12-15",
+    "[physicalmedia BD] Hell Mode: The Hardcore Gamer Dominates in Another World with Garbage Balancing – 1st Season Collection (2026)": "2026-12-15",
+    "[physicalmedia] Her Blue Sky (2019)": "2026-12-15",
+    "[physicalmedia] Inside Man (2006)": "2026-12-15",
+    "[physicalmedia BD] It (1927)": "2026-12-15",
+    "[physicalmedia BD] J-Girl Yummy: Ichika Hoshimiya (2026)": "2026-12-15",
+    "[physicalmedia BD] J-Girl Yummy: Misa Suzumi (2026)": "2026-12-15",
+    "[physicalmedia BD] J-Girl Yummy: Saki Hatsumi (2026)": "2026-12-15",
+    "[physicalmedia BD] J-Girl Yummy: Sari Kosaka (2026)": "2026-12-15",
+    "[physicalmedia BD] John Wayne: Birth of a Legend (1933-1935)": "2026-12-15",
+    "[physicalmedia BD] Just Jaeckin Collection (1977-1980)": "2026-12-15",
+    "[physicalmedia BD] Logan’s Run (1976)": "2026-12-15",
+    "[physicalmedia] Logan’s Run (1976)": "2026-12-15",
+    "[physicalmedia BD] Love in the City (1953)": "2026-12-15",
+    "[physicalmedia] Machine Gun Kelly (1958)": "2026-12-15",
+    "[physicalmedia BD] Macross Plus: The Movie (1995)": "2026-12-15",
+    "[physicalmedia] Miami Vice (2006)": "2026-12-15",
+    "[physicalmedia BD] Microhabitat (2017)": "2026-12-15",
+    "[physicalmedia] Midway (1976)": "2026-12-15",
+    "[physicalmedia BD] Never After Dark (2026)": "2026-12-15",
+    "[physicalmedia BD] Northville Cemetery Massacre (1976)": "2026-12-15",
+    "[physicalmedia] Nosferatu (2024)": "2026-12-15",
+    "[physicalmedia BD] Our Gods are Real (2026)": "2026-12-15",
+    "[physicalmedia BD] Pedicab Driver (1989)": "2026-12-15",
+    "[physicalmedia] Pedicab Driver (1989)": "2026-12-15",
+    "[physicalmedia] Raw Deal (1986)": "2026-12-15",
+    "[physicalmedia] Rocky (1976)": "2026-12-15",
+    "[physicalmedia] Romper Stomper (1992)": "2026-12-15",
+    "[physicalmedia BD] Roy del Espacio (1983)": "2026-12-15",
+    "[physicalmedia BD] Scarlet Sails (1961)": "2026-12-15",
+    "[physicalmedia] Scream (1996)": "2026-12-15",
+    "[physicalmedia BD] Sense and Sensibility (2026)": "2026-12-15",
+    "[physicalmedia] Sense and Sensibility (2026)": "2026-12-15",
+    "[physicalmedia BD] Spa of Love (2005-2006)": "2026-12-15",
+    "[physicalmedia BD] Spider-Man: 4-Movie Collection (2017-2026)": "2026-12-15",
+    "[physicalmedia BD] Spider-Man: Brand New Day (2026)": "2026-12-15",
+    "[physicalmedia] Spider-Man: Brand New Day (2026)": "2026-12-15",
+    "[physicalmedia BD] Teenage Sex and Death at Camp Miasma (2026)": "2026-12-15",
+    "[physicalmedia] The ‘Burbs (1989)": "2026-12-15",
+    "[physicalmedia BD] The Big Combo (1949-1955)": "2026-12-15",
+    "[physicalmedia] The Big Combo (1949-1955)": "2026-12-15",
+    "[physicalmedia] The Black Belly of the Tarantula (1971)": "2026-12-15",
+    "[physicalmedia BD] The Case Files of Jeweler Richard (2020)": "2026-12-15",
+    "[physicalmedia] The Chow Yun-Fat Collection: Volume Two (1989-1995)": "2026-12-15",
+    "[physicalmedia] The Chronicles of Narnia: The Lion, the Witch and the Wardrobe (2005)": "2026-12-15",
+    "[physicalmedia BD] The Gods Are Rapists (2026)": "2026-12-15",
+    "[physicalmedia BD] The Last Lullaby (2008)": "2026-12-15",
+    "[physicalmedia BD] The Last Temptation of Becky (2026)": "2026-12-15",
+    "[physicalmedia BD] The Pride of the Clan (1917)": "2026-12-15",
+    "[physicalmedia BD] The River Wild (1994)": "2026-12-15",
+    "[physicalmedia] The River Wild (1994)": "2026-12-15",
+    "[physicalmedia BD] The Shop Around the Corner (1940)": "2026-12-15",
+    "[physicalmedia] The Shop Around the Corner (1940)": "2026-12-15",
+    "[physicalmedia BD] The Silent One (1973)": "2026-12-15",
+    "[physicalmedia] The Sopranos: The Complete Series": "2026-12-15",
+    "[physicalmedia BD] The Westies: Season One": "2026-12-15",
+    "[physicalmedia] The Wolfman (2010)": "2026-12-15",
+    "[physicalmedia] Train to Busan (2016)": "2026-12-15",
+    "[physicalmedia BD] Trauma (2017)": "2026-12-15",
+    "[physicalmedia BD] Troll (1986)": "2026-12-15",
+    "[physicalmedia BD] Turkey Shoot (1982)": "2026-12-15",
+    "[physicalmedia] Turkey Shoot (1982)": "2026-12-15",
+    "[physicalmedia] Urban Cowboy (1980)": "2026-12-15",
+    "[physicalmedia BD] Verity (2026)": "2026-12-15",
+    "[physicalmedia] Verity (2026)": "2026-12-15",
+    "[physicalmedia BD] When You Read This Letter (1953)": "2026-12-15",
+    "[physicalmedia BD] Wing Man (2026)": "2026-12-15",
+    "[physicalmedia BD] Man to Man: Vol. 1": "2026-12-19",
+    "[physicalmedia] A Quiet Place in the Country (1968)": "2026-12-22",
+    "[physicalmedia] Begotten (1990)": "2026-12-22",
+    "[physicalmedia BD] French Noir Collection III (1941-1962)": "2026-12-22",
+    "[physicalmedia] Henry: Portrait of a Serial Killer (1986)": "2026-12-22",
+    "[physicalmedia BD] Hope (2026)": "2026-12-22",
+    "[physicalmedia BD] Kaguya-sama: Love Is War – Stairway to Adulthood – Complete Set (2025)": "2026-12-22",
+    "[physicalmedia BD] Musk (2026)": "2026-12-22",
+    "[physicalmedia BD] Nirvanna the Band the Show the Movie the Box Set (2017-2025)": "2026-12-22",
+    "[physicalmedia BD] Pokemon: 24-Movie Collection (1998-2020)": "2026-12-22",
+    "[physicalmedia] The Buster Keaton Collection: Volume 1 (1926-1928)": "2026-12-22",
+    "[physicalmedia BD] The Charge at Feather River 3D (1953)": "2026-12-22",
+    "[physicalmedia] The Gentlemen (2019)": "2026-12-22",
+    "[physicalmedia] The Nutty Professor (1996)": "2026-12-22",
+    "[physicalmedia BD] Underland (2025)": "2026-12-22",
+    "[physicalmedia BD] Vinland Saga: Season One Collection": "2026-12-22"
   },
   "__source_zero__": {
     "physicalmedia.news": {},
     "blu-ray.com": {},
     "releases.com": {
-      "runs": 2,
+      "runs": 3,
       "since": "2026-12-07"
     },
     "hd-report": {}
@@ -3520,7 +3639,8 @@
       "[blu-ray.com BD] Slaughter's Big Rip-Off (1973)": "2026-12-08",
       "[blu-ray.com BD] Wisdom of Happiness (2024)": "2026-12-08",
       "[blu-ray.com BD] The Devil's Bath (2024)": "2026-12-03",
-      "[blu-ray.com BD] Joe Bonamassa: The Spirit of Rory - Live from Cork": "2026-06-19"
+      "[blu-ray.com BD] Joe Bonamassa: The Spirit of Rory - Live from Cork": "2026-06-19",
+      "[blu-ray.com BD] Joe Bonamassa: The Spirit of Rory - Live from Cork (2026)": "2026-06-19"
     },
     "releases.com": {
       "[releases.com] House of the Dragon Season 3": "2026-12-01",
@@ -4663,6 +4783,8 @@
       "aharddaysnight1964",
       "ahistoryofviolence2005",
       "ahsoka",
+      "aiartificialintelligence",
+      "aiartificialintelligence2001",
       "airamerica1990",
       "aircraftcarrierguardianoftheseas2016",
       "aircraftcarrierguardianoftheseasfighterpilot2004",
@@ -4774,6 +4896,7 @@
       "aquietplace2018",
       "aquietplace2moviecollection2018",
       "aquietplacedayone2024",
+      "aquietplaceinthecountry1968",
       "aquietplacepartii2020",
       "aquietplacepartii2021",
       "arabesque1966",
@@ -4871,6 +4994,7 @@
       "batmanknightfallpart12026",
       "batmanknightfallpart1knightfall",
       "batmanknightfallpart1knightfall2026",
+      "batmanknightfallpart2knightquest2026",
       "batmanknightfallparti2026",
       "batmanmaskofthephantasm1993",
       "batmanninja2018",
@@ -5317,6 +5441,8 @@
       "despicableme32017",
       "despicableme3moviecollection2010",
       "despicableme42024",
+      "detroitrockcity",
+      "detroitrockcity1999",
       "devil2010",
       "devilinabluedress1995",
       "devilsadvocate1997",
@@ -6233,6 +6359,8 @@
       "lockup1989",
       "logan2017",
       "loganlucky2017",
+      "logansrun",
+      "logansrun1976",
       "loki",
       "lonesamurai",
       "lonesamurai2025",
@@ -6516,6 +6644,7 @@
       "northbynorthwest1959",
       "northdallasforty1979",
       "nosferatu2024",
+      "nosferatu2025",
       "nosferatuthevampyre1979",
       "nostalghia1983",
       "notelling1991",
@@ -6616,6 +6745,7 @@
       "paul2011",
       "pavements2024",
       "peanutsholidaycollection1965",
+      "pedicabdriver1989",
       "peepingtom1960",
       "peeweesbigadventure1985",
       "pekingoperablues1986",
@@ -7128,6 +7258,8 @@
       "speedracer2008",
       "spiderman2002",
       "spidermanacrossthespiderverse2023",
+      "spidermanbrandnewday",
+      "spidermanbrandnewday2026",
       "spidermanfarfromhome2019",
       "spidermanhomecoming2017",
       "spidermanintothespiderverse2018",
@@ -7389,6 +7521,7 @@
       "thechangeling1980",
       "thechowyunfatcollectionvolumeone",
       "thechowyunfatcollectionvolumeone1984",
+      "thechroniclesofnarniathelionthewitchandthewardrobe2005",
       "thechroniclesofriddick2004",
       "thechurch1989",
       "theclassicchristmasspecialscollection1964",
@@ -8126,6 +8259,7 @@
       "truelies1994",
       "trueromance1993",
       "turbulence1997",
+      "turkeyshoot1982",
       "turningred2022",
       "turtleodyssey2018",
       "twentyonepilotsmorethanweeverimagined2026",
@@ -8420,6 +8554,7 @@
       "tt0064116",
       "tt0064791",
       "tt0064902",
+      "tt0065119",
       "tt0065168",
       "tt0065417",
       "tt0065488",
@@ -8476,6 +8611,7 @@
       "tt0074605",
       "tt0074687",
       "tt0074751",
+      "tt0074812",
       "tt0074899",
       "tt0074958",
       "tt0075035",
@@ -8531,6 +8667,7 @@
       "tt0082243",
       "tt0082245",
       "tt0082269",
+      "tt0082338",
       "tt0082348",
       "tt0082367",
       "tt0082418",
@@ -8679,6 +8816,7 @@
       "tt0097981",
       "tt0098067",
       "tt0098084",
+      "tt0098155",
       "tt0098206",
       "tt0098382",
       "tt0098681",
@@ -8831,6 +8969,7 @@
       "tt0162661",
       "tt0163025",
       "tt0163988",
+      "tt0165710",
       "tt0167260",
       "tt0167261",
       "tt0169299",
@@ -8843,6 +8982,7 @@
       "tt0208502",
       "tt0209958",
       "tt0210070",
+      "tt0212720",
       "tt0212830",
       "tt0212974",
       "tt0215750",
@@ -8884,6 +9024,7 @@
       "tt0343660",
       "tt0346156",
       "tt0350258",
+      "tt0363771",
       "tt0364385",
       "tt0368891",
       "tt0369610",
@@ -9009,6 +9150,7 @@
       "tt21285562",
       "tt21692408",
       "tt2205948",
+      "tt22084616",
       "tt2267968",
       "tt22868010",
       "tt23172090",
@@ -9116,6 +9258,7 @@
       "tt3783958",
       "tt37853455",
       "tt38682795",
+      "tt38807532",
       "tt3885422",
       "tt38953026",
       "tt39308755",
@@ -9133,6 +9276,7 @@
       "tt4698684",
       "tt4712810",
       "tt4929720",
+      "tt5040012",
       "tt5109784",
       "tt5311514",
       "tt5537002",
@@ -12385,16 +12529,6 @@
     "lang": "en",
     "date": "2026-12-08"
   },
-  "[physicalmedia BD] The Crowd (1928)": {
-    "v": 14,
-    "unused": "not popular (207 votes)",
-    "checked": "2026-12-07",
-    "votes": 207,
-    "year": "1928",
-    "type": "movie",
-    "imdb": "tt0018806",
-    "date": "2026-12-08"
-  },
   "[physicalmedia BD] The English Patient (1996)": {
     "type": "movie",
     "imdb": "tt0116209",
@@ -12475,14 +12609,6 @@
     "v": 14,
     "unused": "no match",
     "checked": "2026-12-06",
-    "date": "2026-12-08"
-  },
-  "[physicalmedia BD] The Teacher from Vigevano (1963)": {
-    "v": 14,
-    "unused": "not English (it)",
-    "checked": "2026-12-07",
-    "imdb": "tt0057274",
-    "type": "movie",
     "date": "2026-12-08"
   },
   "[physicalmedia BD] The Uninvited Guest of the Star Ferry (1984)": {
@@ -13109,16 +13235,6 @@
     "lang": "en",
     "date": "2026-12-08"
   },
-  "[hd-report] Midway (1976)": {
-    "v": 14,
-    "unused": "not popular (350 votes)",
-    "checked": "2026-12-07",
-    "votes": 350,
-    "year": "1976",
-    "type": "movie",
-    "imdb": "tt0074899",
-    "date": "2026-12-08"
-  },
   "[hd-report] No Other Choice (2025)": {
     "v": 14,
     "unused": "not English (ko)",
@@ -13389,7 +13505,7 @@
     "votes": 3843,
     "anime": false,
     "lang": "en",
-    "date": "2026-12-07"
+    "date": "2026-12-09"
   },
   "[blu-ray.com BD] Frank Zappa: Zoot Allures (1976)": {
     "v": 14,
@@ -36047,18 +36163,6 @@
     "unused": "box set whose films couldn't be worked out",
     "date": "2026-06-09"
   },
-  "[hd-report] The ‘Burbs (1989)": {
-    "type": "movie",
-    "imdb": "tt0096734",
-    "tmdb": 11974,
-    "matched": "The 'Burbs",
-    "v": 14,
-    "year": "1989",
-    "votes": 1465,
-    "anime": false,
-    "lang": "en",
-    "date": "2026-06-09"
-  },
   "[hd-report] The Cell (2000)": {
     "type": "movie",
     "imdb": "tt0209958",
@@ -40999,18 +41103,6 @@
     "lang": "en",
     "date": "2026-04-28"
   },
-  "[hd-report] Highest 2 Lowest (2025)": {
-    "type": "movie",
-    "imdb": "tt31194612",
-    "tmdb": 1242434,
-    "matched": "Highest 2 Lowest",
-    "v": 14,
-    "year": "2025",
-    "votes": 582,
-    "anime": false,
-    "lang": "en",
-    "date": "2026-04-28"
-  },
   "[hd-report] Hold That Ghost (1941)": {
     "v": 14,
     "unused": "not popular (81 votes)",
@@ -41031,14 +41123,6 @@
     "votes": 1503,
     "anime": false,
     "lang": "en",
-    "date": "2026-04-28"
-  },
-  "[hd-report] Jack the Ripper (1976)": {
-    "v": 14,
-    "unused": "not English (de)",
-    "checked": "2026-12-07",
-    "imdb": "tt0074408",
-    "type": "movie",
     "date": "2026-04-28"
   },
   "[hd-report] John Singleton’s Hood Trilogy (1991-2001)": {
@@ -45204,16 +45288,6 @@
     "v": 14,
     "checked": "2026-12-06",
     "unused": "box set on regular Blu-ray",
-    "date": "2026-03-20"
-  },
-  "[hd-report] The Big Combo (1955)": {
-    "v": 14,
-    "unused": "not popular (186 votes)",
-    "checked": "2026-12-07",
-    "votes": 186,
-    "year": "1955",
-    "type": "movie",
-    "imdb": "tt0047878",
     "date": "2026-03-20"
   },
   "[blu-ray.com BD] Crime Squad 3D (2015)": {
@@ -49503,18 +49577,6 @@
     "v": 14,
     "year": "2025",
     "votes": 3967,
-    "anime": false,
-    "lang": "en",
-    "date": "2026-02-17"
-  },
-  "[hd-report] Scream (1996)": {
-    "type": "movie",
-    "imdb": "tt0117571",
-    "tmdb": 4232,
-    "matched": "Scream",
-    "v": 14,
-    "year": "1996",
-    "votes": 8464,
     "anime": false,
     "lang": "en",
     "date": "2026-02-17"
@@ -59394,7 +59456,7 @@
     "votes": 4227,
     "anime": false,
     "lang": "en",
-    "date": "2025-02-18"
+    "date": "2026-12-14"
   },
   "[blu-ray.com] Panic Room (2002)": {
     "type": "movie",
@@ -87104,6 +87166,34 @@
       "date": "2026-01-13",
       "title": "Evil Dead Rise (Limited Edition) (4K)",
       "votes": 4142
+    },
+    "tt22084616": {
+      "type": "movie",
+      "imdb": "tt22084616",
+      "date": "2026-12-14",
+      "title": "Spider-Man: Brand New Day 4K",
+      "votes": 7437
+    },
+    "tt0074812": {
+      "type": "movie",
+      "imdb": "tt0074812",
+      "date": "2026-12-14",
+      "title": "Logan's Run - Limited Edition 4K",
+      "votes": 1118
+    },
+    "tt0212720": {
+      "type": "movie",
+      "imdb": "tt0212720",
+      "date": "2026-12-14",
+      "title": "A.I. Artificial Intelligence Steelbook 4K",
+      "votes": 7041
+    },
+    "tt0363771": {
+      "type": "movie",
+      "imdb": "tt0363771",
+      "date": "2026-12-10",
+      "title": "[physicalmedia] The Chronicles of Narnia: The Lion, the Witch and the Wardrobe (2005)",
+      "votes": 11995
     }
   },
   "__bd_history__": {
@@ -88116,17 +88206,53 @@
       "raw": "[blu-ray.com BD] Falling Skies: The Complete Series",
       "matched": "Falling Skies",
       "year": "2011"
+    },
+    "tt8772296": {
+      "type": "show",
+      "imdb": "tt8772296",
+      "date": "2026-12-14",
+      "title": "[physicalmedia BD] Euphoria: The Complete Series",
+      "votes": 11197,
+      "raw": "[physicalmedia BD] Euphoria: The Complete Series",
+      "matched": "Euphoria",
+      "year": "2019"
+    },
+    "tt32261958": {
+      "type": "movie",
+      "imdb": "tt32261958",
+      "date": "2026-12-14",
+      "title": "[physicalmedia BD] Verity (2026)",
+      "votes": 852,
+      "raw": "[physicalmedia BD] Verity (2026)",
+      "matched": "Verity",
+      "year": "2026"
     }
   },
-  "__last_run__": "2026-12-08T11:00:51+00:00",
+  "__last_run__": "2026-12-08T16:46:37+00:00",
   "__verified__": {
-    "__synced__": "2026-12-07",
-    "__synced_bd__": "2026-12-07",
+    "__synced__": "2026-12-08",
+    "__synced_bd__": "2026-12-08",
     "__synced_archive__": "2026-12-07",
     "__synced_archive___order": "2026-12",
     "__synced_vod__": "2026-12-08"
   },
   "__synced__": [
+    {
+      "type": "movie",
+      "imdb": "tt22084616"
+    },
+    {
+      "type": "movie",
+      "imdb": "tt0074812"
+    },
+    {
+      "type": "movie",
+      "imdb": "tt0212720"
+    },
+    {
+      "type": "movie",
+      "imdb": "tt0363771"
+    },
     {
       "type": "show",
       "imdb": "tt0141842"
@@ -89273,6 +89399,14 @@
     }
   ],
   "__synced_bd__": [
+    {
+      "type": "show",
+      "imdb": "tt8772296"
+    },
+    {
+      "type": "movie",
+      "imdb": "tt32261958"
+    },
     {
       "type": "movie",
       "imdb": "tt37281055"
@@ -114127,7 +114261,9 @@
     "345319": false,
     "378850": false,
     "399971": true,
-    "364668": true
+    "364668": true,
+    "424257": true,
+    "377214": true
   },
   "__new_restoration__": {
     "scrooged|2026-11-03": [
@@ -114892,299 +115028,642 @@
     ]
   },
   "__vod_history__": {
+    "tt31614143": {
+      "date": "2026-12-09",
+      "title": "The Murder of JonBenét Ramsey (2026)",
+      "votes": 0,
+      "tmdb": 270596,
+      "tv": true
+    },
+    "tt27792190": {
+      "date": "2026-12-09",
+      "title": "Maxton Hall – The World Between Us (Season 3)",
+      "votes": 27921,
+      "tmdb": 250670,
+      "tv": true
+    },
     "tt35866986": {
       "date": "2026-12-08",
       "title": "How to Rob a Bank (2026)",
       "votes": 6147,
-      "tmdb": 1437511
+      "tmdb": 1437511,
+      "tv": false
     },
     "tt10098420": {
       "date": "2026-12-08",
       "title": "Drummer Boy (2026)",
       "votes": 3178,
-      "tmdb": 1697911
+      "tmdb": 1697911,
+      "tv": false
     },
     "tt2056785": {
       "date": "2026-12-08",
       "title": "Wildwood (2026)",
       "votes": 37083,
-      "tmdb": 791523
+      "tmdb": 791523,
+      "tv": false
     },
     "tt14371256": {
       "date": "2026-12-08",
       "title": "Klara and the Sun (2026)",
       "votes": 3136,
-      "tmdb": 858035
+      "tmdb": 858035,
+      "tv": false
     },
     "tt34890576": {
       "date": "2026-12-08",
       "title": "Clayface (2026)",
       "votes": 67717,
-      "tmdb": 1400940
+      "tmdb": 1400940,
+      "tv": false
+    },
+    "tt11691774": {
+      "date": "2026-12-08",
+      "title": "Only Murders in the Building (Season 6)",
+      "votes": 209392,
+      "tmdb": 107113,
+      "tv": true
+    },
+    "tt53110328": {
+      "date": "2026-12-08",
+      "title": "The Elite: Army Rangers (2026)",
+      "votes": 0,
+      "tmdb": 341792,
+      "tv": true
     },
     "tt44766123": {
       "date": "2026-12-07",
       "title": "NAZA (2026)",
       "votes": 8652,
-      "tmdb": 1755291
+      "tmdb": 1755291,
+      "tv": false
+    },
+    "tt4276618": {
+      "date": "2026-12-06",
+      "title": "Strike (Season 7)",
+      "votes": 34146,
+      "tmdb": 72748,
+      "tv": true
     },
     "tt34382912": {
       "date": "2026-12-04",
       "title": "The Gallerist (2026)",
       "votes": 2951,
-      "tmdb": 1379537
+      "tmdb": 1379537,
+      "tv": false
     },
     "tt48503221": {
       "date": "2026-12-04",
       "title": "Diary of a Wimpy Kid Christmas: The Getaway (2026)",
       "votes": 231,
-      "tmdb": 1519780
+      "tmdb": 1519780,
+      "tv": false
+    },
+    "tt14379784": {
+      "date": "2026-12-04",
+      "title": "The Devil's Hour (Season 3)",
+      "votes": 35264,
+      "tmdb": 157061,
+      "tv": true
+    },
+    "tt9340526": {
+      "date": "2026-12-04",
+      "title": "P-Valley (Season 3)",
+      "votes": 12583,
+      "tmdb": 87017,
+      "tv": true
+    },
+    "tt51383874": {
+      "date": "2026-12-04",
+      "title": "Love Is Blind: South Africa (2026)",
+      "votes": 0,
+      "tmdb": 334629,
+      "tv": true
+    },
+    "tt36475261": {
+      "date": "2026-12-03",
+      "title": "Pride and Prejudice (2026)",
+      "votes": 0,
+      "tmdb": 288672,
+      "tv": true
+    },
+    "tt51612504": {
+      "date": "2026-12-03",
+      "title": "My Favorite Murder (2026)",
+      "votes": 0,
+      "tmdb": 342644,
+      "tv": true
     },
     "tt34691287": {
       "date": "2026-12-02",
       "title": "In a Holidaze (2026)",
       "votes": 4475,
-      "tmdb": 1588626
+      "tmdb": 1588626,
+      "tv": false
     },
     "tt16995302": {
       "date": "2026-12-02",
       "title": "The Man with the Bag (2026)",
       "votes": 12115,
-      "tmdb": 1137888
+      "tmdb": 1137888,
+      "tv": false
     },
     "tt35511966": {
       "date": "2026-12-02",
       "title": "LA BOLA NEGRA (2026)",
       "votes": 20228,
-      "tmdb": 1422041
+      "tmdb": 1422041,
+      "tv": false
+    },
+    "tt50986405": {
+      "date": "2026-12-02",
+      "title": "World War II: Behind Enemy Lines (2026)",
+      "votes": 0,
+      "tmdb": 343798,
+      "tv": true
     },
     "tt28535715": {
       "date": "2026-12-01",
       "title": "Whalefall (2026)",
       "votes": 17895,
-      "tmdb": 1255833
+      "tmdb": 1255833,
+      "tv": false
+    },
+    "tt37433759": {
+      "date": "2026-12-01",
+      "title": "Trinity (2026)",
+      "votes": 0,
+      "tmdb": 294607,
+      "tv": true
+    },
+    "tt15203646": {
+      "date": "2026-12-01",
+      "title": "Bad Monkey (Season 2)",
+      "votes": 31742,
+      "tmdb": 130853,
+      "tv": true
+    },
+    "tt43728785": {
+      "date": "2026-12-01",
+      "title": "Collect & Praise (2026)",
+      "votes": 0,
+      "tmdb": 340862,
+      "tv": true
+    },
+    "tt31259038": {
+      "date": "2026-12-01",
+      "title": "I, Jack Wright (Season 2)",
+      "votes": 4367,
+      "tmdb": 262899,
+      "tv": true
+    },
+    "tt48343927": {
+      "date": "2026-11-30",
+      "title": "The Boy Who Stole Billions (2026)",
+      "votes": 0,
+      "tmdb": 337600,
+      "tv": true
     },
     "tt39126701": {
       "date": "2026-11-29",
       "title": "Holiday Ever After: A Disney World Wish Come True (2026)",
       "votes": 1925,
-      "tmdb": 1594516
+      "tmdb": 1594516,
+      "tv": false
     },
     "tt50307351": {
       "date": "2026-11-27",
       "title": "Tyson Fury (2026)",
       "votes": 629,
-      "tmdb": 1811599
+      "tmdb": 1811599,
+      "tv": false
     },
     "tt42940046": {
       "date": "2026-11-27",
       "title": "On the Last Day of Christmas (2026)",
       "votes": 131,
-      "tmdb": 1828828
+      "tmdb": 1828828,
+      "tv": false
+    },
+    "tt0206512": {
+      "date": "2026-11-27",
+      "title": "SpongeBob SquarePants (Season 18)",
+      "votes": 129479,
+      "tmdb": 387,
+      "tv": true
     },
     "tt27419420": {
       "date": "2026-11-26",
       "title": "Street Fighter (2026)",
       "votes": 34345,
-      "tmdb": 1153576
+      "tmdb": 1153576,
+      "tv": false
     },
     "tt42576213": {
       "date": "2026-11-26",
       "title": "Sidelined 3: End Game (2026)",
       "votes": 268,
-      "tmdb": 1690098
+      "tmdb": 1690098,
+      "tv": false
+    },
+    "tt31038430": {
+      "date": "2026-11-26",
+      "title": "The Hunting Wives (Season 2)",
+      "votes": 23487,
+      "tmdb": 244447,
+      "tv": true
+    },
+    "tt11218290": {
+      "date": "2026-11-26",
+      "title": "Sweetpea (Season 2)",
+      "votes": 24456,
+      "tmdb": 218347,
+      "tv": true
     },
     "tt36413910": {
       "date": "2026-11-25",
       "title": "The Mosquito Bowl (2026)",
       "votes": 12218,
-      "tmdb": 1458300
+      "tmdb": 1458300,
+      "tv": false
     },
     "tt47597255": {
       "date": "2026-11-24",
       "title": "Rob Lowe: The Outsider (2026)",
       "votes": 1148,
-      "tmdb": 1802703
+      "tmdb": 1802703,
+      "tv": false
     },
     "tt32213169": {
       "date": "2026-11-24",
       "title": "Way of the Warrior Kid (2026)",
       "votes": 6284,
-      "tmdb": 1280115
+      "tmdb": 1280115,
+      "tv": false
     },
     "tt9213874": {
       "date": "2026-11-24",
       "title": "Breeder (2026)",
       "votes": 5315,
-      "tmdb": 1496696
+      "tmdb": 1496696,
+      "tv": false
     },
     "tt40311603": {
       "date": "2026-11-24",
       "title": "Ghosts: The Possession of Button House (2026)",
       "votes": 3729,
-      "tmdb": 1643567
+      "tmdb": 1643567,
+      "tv": false
     },
     "tt29611136": {
       "date": "2026-11-24",
       "title": "Wicker (2026)",
       "votes": 16637,
-      "tmdb": 1195803
+      "tmdb": 1195803,
+      "tv": false
     },
     "tt45368240": {
       "date": "2026-11-24",
       "title": "You Can See Everything (2026)",
       "votes": 79158,
-      "tmdb": 1765072
+      "tmdb": 1765072,
+      "tv": false
     },
     "tt37510326": {
       "date": "2026-11-24",
       "title": "The Social Reckoning (2026)",
       "votes": 17343,
-      "tmdb": 1281331
+      "tmdb": 1281331,
+      "tv": false
     },
     "tt35410859": {
       "date": "2026-11-24",
       "title": "Fjord (2026)",
       "votes": 12726,
-      "tmdb": 1401459
+      "tmdb": 1401459,
+      "tv": false
+    },
+    "tt18224594": {
+      "date": "2026-11-24",
+      "title": "Blade Runner 2099 (2026)",
+      "votes": 0,
+      "tmdb": 171802,
+      "tv": true
     },
     "tt34902686": {
       "date": "2026-11-23",
       "title": "The Symphony of Dance (2026)",
       "votes": 145,
-      "tmdb": 1674241
+      "tmdb": 1674241,
+      "tv": false
     },
     "tt35331003": {
       "date": "2026-11-23",
       "title": "The North (2025)",
       "votes": 1563,
-      "tmdb": 1434113
+      "tmdb": 1434113,
+      "tv": false
+    },
+    "tt36843594": {
+      "date": "2026-11-23",
+      "title": "DIG (2026)",
+      "votes": 0,
+      "tmdb": 290826,
+      "tv": true
+    },
+    "tt33004920": {
+      "date": "2026-11-23",
+      "title": "The Trials of Karen Read (2026)",
+      "votes": 0,
+      "tmdb": 340615,
+      "tv": true
     },
     "tt39150093": {
       "date": "2026-11-22",
       "title": "Give Me the Ball! (2026)",
       "votes": 159,
-      "tmdb": 1596314
+      "tmdb": 1596314,
+      "tv": false
+    },
+    "tt50688819": {
+      "date": "2026-11-22",
+      "title": "OOBAH: Scams for a Better Tomorrow (2026)",
+      "votes": 0,
+      "tmdb": 341164,
+      "tv": true
+    },
+    "tt11041332": {
+      "date": "2026-11-22",
+      "title": "Yellowjackets (Season 4)",
+      "votes": 120183,
+      "tmdb": 117488,
+      "tv": true
+    },
+    "tt41492493": {
+      "date": "2026-11-22",
+      "title": "The Witch Farm (2026)",
+      "votes": 0,
+      "tmdb": 340566,
+      "tv": true
     },
     "tt14413964": {
       "date": "2026-11-20",
       "title": "Steps (2026)",
       "votes": 6993,
-      "tmdb": 1595124
+      "tmdb": 1595124,
+      "tv": false
     },
     "tt48434154": {
       "date": "2026-11-20",
       "title": "Primetime Preacher$ (2026)",
       "votes": 1006,
-      "tmdb": 1791730
+      "tmdb": 1791730,
+      "tv": false
+    },
+    "tt12324366": {
+      "date": "2026-11-20",
+      "title": "Percy Jackson and the Olympians (Season 3)",
+      "votes": 58118,
+      "tmdb": 103540,
+      "tv": true
+    },
+    "tt50666033": {
+      "date": "2026-11-20",
+      "title": "MELANIA the Series (2026)",
+      "votes": 0,
+      "tmdb": 314131,
+      "tv": true
+    },
+    "tt39276740": {
+      "date": "2026-11-20",
+      "title": "Bill's Included (2026)",
+      "votes": 0,
+      "tmdb": 292113,
+      "tv": true
+    },
+    "tt36786185": {
+      "date": "2026-11-19",
+      "title": "The Altruists (2026)",
+      "votes": 0,
+      "tmdb": 308007,
+      "tv": true
     },
     "tt6611324": {
       "date": "2026-11-18",
       "title": "Guarding Stars (2026)",
       "votes": 15799,
-      "tmdb": 1551025
+      "tmdb": 1551025,
+      "tv": false
     },
     "tt24818230": {
       "date": "2026-11-18",
       "title": "Madden (2026)",
       "votes": 9363,
-      "tmdb": 1131943
+      "tmdb": 1131943,
+      "tv": false
     },
     "tt14129116": {
       "date": "2026-11-17",
       "title": "A Talent for Murder (2026)",
       "votes": 3707,
-      "tmdb": 1084409
+      "tmdb": 1084409,
+      "tv": false
     },
     "tt29256561": {
       "date": "2026-11-17",
       "title": "The Beast (2026)",
       "votes": 2539,
-      "tmdb": 1185344
+      "tmdb": 1185344,
+      "tv": false
     },
     "tt33764258": {
       "date": "2026-11-17",
       "title": "The Odyssey (2026)",
       "votes": 615022,
-      "tmdb": 1368337
+      "tmdb": 1368337,
+      "tv": false
     },
     "tt35871285": {
       "date": "2026-11-17",
       "title": "KILL/SAVE (2026)",
       "votes": 351,
-      "tmdb": 1798903
+      "tmdb": 1798903,
+      "tv": false
+    },
+    "tt37179376": {
+      "date": "2026-11-14",
+      "title": "Alan's Universe (2026)",
+      "votes": 0,
+      "tmdb": 341602,
+      "tv": true
     },
     "tt50969289": {
       "date": "2026-11-13",
       "title": "Russell Brand: Open Secret (2026)",
       "votes": 1767,
-      "tmdb": 1823907
+      "tmdb": 1823907,
+      "tv": false
     },
     "tt38213251": {
       "date": "2026-11-13",
       "title": "Heartland (2026)",
       "votes": 7994,
-      "tmdb": 1543469
+      "tmdb": 1543469,
+      "tv": false
     },
     "tt37675123": {
       "date": "2026-11-12",
       "title": "Allen (2026)",
       "votes": 2368,
-      "tmdb": 1518204
+      "tmdb": 1518204,
+      "tv": false
     },
     "tt15095848": {
       "date": "2026-11-12",
       "title": "Being Heumann (2026)",
       "votes": 2609,
-      "tmdb": 1050981
+      "tmdb": 1050981,
+      "tv": false
+    },
+    "tt32375763": {
+      "date": "2026-11-12",
+      "title": "12 12 12 (2026)",
+      "votes": 0,
+      "tmdb": 254630,
+      "tv": true
+    },
+    "tt31842126": {
+      "date": "2026-11-12",
+      "title": "The Good Daughter (2026)",
+      "votes": 0,
+      "tmdb": 249565,
+      "tv": true
+    },
+    "tt47021035": {
+      "date": "2026-11-12",
+      "title": "Cunk on Cinema (2026)",
+      "votes": 0,
+      "tmdb": 335981,
+      "tv": true
+    },
+    "tt2396135": {
+      "date": "2026-11-12",
+      "title": "Shetland (Season 11)",
+      "votes": 33327,
+      "tmdb": 46923,
+      "tv": true
+    },
+    "tt50940908": {
+      "date": "2026-11-12",
+      "title": "The Jigsaw Puzzle Murder (2026)",
+      "votes": 0,
+      "tmdb": 340784,
+      "tv": true
+    },
+    "tt13720112": {
+      "date": "2026-11-12",
+      "title": "The Empress (Season 3)",
+      "votes": 23665,
+      "tmdb": 131488,
+      "tv": true
+    },
+    "tt11301642": {
+      "date": "2026-11-12",
+      "title": "Ethos (Season 2)",
+      "votes": 34088,
+      "tmdb": 112745,
+      "tv": true
     },
     "tt39316936": {
       "date": "2026-11-11",
       "title": "Clashing Through the Snow (2026)",
       "votes": 7398,
-      "tmdb": 1611767
+      "tmdb": 1611767,
+      "tv": false
     },
     "tt38420997": {
       "date": "2026-11-11",
       "title": "The Gospel of Christmas (2026)",
       "votes": 1010,
-      "tmdb": 1559980
+      "tmdb": 1559980,
+      "tv": false
     },
     "tt41593493": {
       "date": "2026-11-11",
       "title": "Avedon (2026)",
       "votes": 806,
-      "tmdb": 1666787
+      "tmdb": 1666787,
+      "tv": false
+    },
+    "tt7631058": {
+      "date": "2026-11-11",
+      "title": "The Lord of the Rings: The Rings of Power (Season 3)",
+      "votes": 457303,
+      "tmdb": 84773,
+      "tv": true
+    },
+    "tt8014982": {
+      "date": "2026-11-11",
+      "title": "The Body (2026)",
+      "votes": 0,
+      "tmdb": 291507,
+      "tv": true
+    },
+    "tt37253101": {
+      "date": "2026-11-11",
+      "title": "Hunting Alice Bell (2026)",
+      "votes": 0,
+      "tmdb": 339992,
+      "tv": true
     },
     "tt36586020": {
       "date": "2026-11-10",
       "title": "Other Mommy (2026)",
       "votes": 31497,
-      "tmdb": 1400837
+      "tmdb": 1400837,
+      "tv": false
     },
     "tt7526136": {
       "date": "2026-11-10",
       "title": "Heart of the Beast (2026)",
       "votes": 76032,
-      "tmdb": 1263337
+      "tmdb": 1263337,
+      "tv": false
     },
     "tt35995947": {
       "date": "2026-11-10",
       "title": "Double Trouble (2026)",
       "votes": 208,
-      "tmdb": 1443151
+      "tmdb": 1443151,
+      "tv": false
     },
     "tt44840680": {
       "date": "2026-11-10",
       "title": "Portrait of an Artist: Stephen Curry (2026)",
       "votes": 145,
-      "tmdb": 1756286
+      "tmdb": 1756286,
+      "tv": false
     },
     "tt39850240": {
       "date": "2026-11-10",
       "title": "Angel and the Badman (2026)",
       "votes": 1041,
-      "tmdb": 1669915
+      "tmdb": 1669915,
+      "tv": false
+    },
+    "tt50135019": {
+      "date": "2026-11-10",
+      "title": "Get Huge: Looksmaxxing to Death (2026)",
+      "votes": 0,
+      "tmdb": 340053,
+      "tv": true
+    },
+    "tt33398233": {
+      "date": "2026-11-09",
+      "title": "The Well (2026)",
+      "votes": 0,
+      "tmdb": 341813,
+      "tv": true
     }
   },
   "__vod_discs__": {
@@ -115378,9 +115857,101 @@
     "Give Me the Ball!": [
       13801,
       "2026-12-08"
+    ],
+    "The Elite": [
+      0,
+      "2026-12-08"
+    ],
+    "MELANIA the Series": [
+      0,
+      "2026-12-08"
+    ],
+    "Timberlake": [
+      0,
+      "2026-12-08"
+    ],
+    "World War II": [
+      8134776,
+      "2026-12-08"
+    ],
+    "He Said, She Said": [
+      0,
+      "2026-12-08"
+    ],
+    "Sterling K. Brown": [
+      1149399,
+      "2026-12-08"
+    ],
+    "Cunk on Cinema": [
+      1935911,
+      "2026-12-08"
+    ],
+    "Animal Park": [
+      22778,
+      "2026-12-08"
+    ],
+    "Melania Trump": [
+      4921324,
+      "2026-12-08"
+    ],
+    "Justin Timberlake": [
+      1999867,
+      "2026-12-08"
+    ],
+    "Top Guns": [
+      0,
+      "2026-12-08"
+    ],
+    "Inside the Factory": [
+      27689,
+      "2026-12-08"
+    ],
+    "Grand Designs": [
+      60259,
+      "2026-12-08"
+    ],
+    "Uncanny": [
+      90591,
+      "2026-12-08"
+    ],
+    "Kate Humble": [
+      81601,
+      "2026-12-08"
+    ],
+    "De viaje con los Derbez": [
+      5008,
+      "2026-12-08"
+    ],
+    "Steven Mackintosh": [
+      184623,
+      "2026-12-08"
+    ],
+    "Cherry Healey": [
+      118656,
+      "2026-12-08"
+    ],
+    "Kevin McCloud": [
+      181547,
+      "2026-12-08"
+    ],
+    "Danny Robins": [
+      80450,
+      "2026-12-08"
+    ],
+    "Eugenio Derbez": [
+      309030,
+      "2026-12-08"
     ]
   },
   "__synced_vod__": [
+    {
+      "type": "show",
+      "imdb": "tt31614143"
+    },
+    {
+      "type": "show",
+      "imdb": "tt27792190"
+    },
     {
       "type": "movie",
       "imdb": "tt35866986"
@@ -115402,8 +115973,20 @@
       "imdb": "tt34890576"
     },
     {
+      "type": "show",
+      "imdb": "tt11691774"
+    },
+    {
+      "type": "show",
+      "imdb": "tt53110328"
+    },
+    {
       "type": "movie",
       "imdb": "tt44766123"
+    },
+    {
+      "type": "show",
+      "imdb": "tt4276618"
     },
     {
       "type": "movie",
@@ -115412,6 +115995,26 @@
     {
       "type": "movie",
       "imdb": "tt48503221"
+    },
+    {
+      "type": "show",
+      "imdb": "tt14379784"
+    },
+    {
+      "type": "show",
+      "imdb": "tt9340526"
+    },
+    {
+      "type": "show",
+      "imdb": "tt51383874"
+    },
+    {
+      "type": "show",
+      "imdb": "tt36475261"
+    },
+    {
+      "type": "show",
+      "imdb": "tt51612504"
     },
     {
       "type": "movie",
@@ -115426,8 +116029,32 @@
       "imdb": "tt35511966"
     },
     {
+      "type": "show",
+      "imdb": "tt50986405"
+    },
+    {
       "type": "movie",
       "imdb": "tt28535715"
+    },
+    {
+      "type": "show",
+      "imdb": "tt37433759"
+    },
+    {
+      "type": "show",
+      "imdb": "tt15203646"
+    },
+    {
+      "type": "show",
+      "imdb": "tt43728785"
+    },
+    {
+      "type": "show",
+      "imdb": "tt31259038"
+    },
+    {
+      "type": "show",
+      "imdb": "tt48343927"
     },
     {
       "type": "movie",
@@ -115442,12 +116069,24 @@
       "imdb": "tt42940046"
     },
     {
+      "type": "show",
+      "imdb": "tt0206512"
+    },
+    {
       "type": "movie",
       "imdb": "tt27419420"
     },
     {
       "type": "movie",
       "imdb": "tt42576213"
+    },
+    {
+      "type": "show",
+      "imdb": "tt31038430"
+    },
+    {
+      "type": "show",
+      "imdb": "tt11218290"
     },
     {
       "type": "movie",
@@ -115486,6 +116125,10 @@
       "imdb": "tt35410859"
     },
     {
+      "type": "show",
+      "imdb": "tt18224594"
+    },
+    {
       "type": "movie",
       "imdb": "tt34902686"
     },
@@ -115494,8 +116137,28 @@
       "imdb": "tt35331003"
     },
     {
+      "type": "show",
+      "imdb": "tt36843594"
+    },
+    {
+      "type": "show",
+      "imdb": "tt33004920"
+    },
+    {
       "type": "movie",
       "imdb": "tt39150093"
+    },
+    {
+      "type": "show",
+      "imdb": "tt50688819"
+    },
+    {
+      "type": "show",
+      "imdb": "tt11041332"
+    },
+    {
+      "type": "show",
+      "imdb": "tt41492493"
     },
     {
       "type": "movie",
@@ -115504,6 +116167,22 @@
     {
       "type": "movie",
       "imdb": "tt48434154"
+    },
+    {
+      "type": "show",
+      "imdb": "tt12324366"
+    },
+    {
+      "type": "show",
+      "imdb": "tt50666033"
+    },
+    {
+      "type": "show",
+      "imdb": "tt39276740"
+    },
+    {
+      "type": "show",
+      "imdb": "tt36786185"
     },
     {
       "type": "movie",
@@ -115530,6 +116209,10 @@
       "imdb": "tt35871285"
     },
     {
+      "type": "show",
+      "imdb": "tt37179376"
+    },
+    {
       "type": "movie",
       "imdb": "tt50969289"
     },
@@ -115546,6 +116229,34 @@
       "imdb": "tt15095848"
     },
     {
+      "type": "show",
+      "imdb": "tt32375763"
+    },
+    {
+      "type": "show",
+      "imdb": "tt31842126"
+    },
+    {
+      "type": "show",
+      "imdb": "tt47021035"
+    },
+    {
+      "type": "show",
+      "imdb": "tt2396135"
+    },
+    {
+      "type": "show",
+      "imdb": "tt50940908"
+    },
+    {
+      "type": "show",
+      "imdb": "tt13720112"
+    },
+    {
+      "type": "show",
+      "imdb": "tt11301642"
+    },
+    {
       "type": "movie",
       "imdb": "tt39316936"
     },
@@ -115556,6 +116267,18 @@
     {
       "type": "movie",
       "imdb": "tt41593493"
+    },
+    {
+      "type": "show",
+      "imdb": "tt7631058"
+    },
+    {
+      "type": "show",
+      "imdb": "tt8014982"
+    },
+    {
+      "type": "show",
+      "imdb": "tt37253101"
     },
     {
       "type": "movie",
@@ -115576,6 +116299,14 @@
     {
       "type": "movie",
       "imdb": "tt39850240"
+    },
+    {
+      "type": "show",
+      "imdb": "tt50135019"
+    },
+    {
+      "type": "show",
+      "imdb": "tt33398233"
     }
   ],
   "__last_vod_run__": "2026-12-08T13:51:37+00:00",
@@ -115588,6 +116319,586 @@
     "date": "2026-12-03"
   },
   "[blu-ray.com BD] Joe Bonamassa: The Spirit of Rory - Live from Cork": {
+    "v": 14,
+    "unused": "no match",
+    "checked": "2026-12-08",
+    "date": "2026-06-19"
+  },
+  "[physicalmedia] A.I. Artificial Intelligence (2001)": {
+    "type": "movie",
+    "imdb": "tt0212720",
+    "tmdb": 644,
+    "matched": "A.I. Artificial Intelligence",
+    "v": 14,
+    "year": "2001",
+    "votes": 7041,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia BD] Batman Knightfall: Part 2: Knightquest (2026)": {
+    "v": 14,
+    "unused": "not popular (0 votes)",
+    "checked": "2026-12-08",
+    "votes": 0,
+    "year": "2026",
+    "type": "movie",
+    "imdb": "tt38807532",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia] Batman Knightfall: Part 2: Knightquest (2026)": {
+    "v": 14,
+    "unused": "not popular (0 votes)",
+    "checked": "2026-12-08",
+    "votes": 0,
+    "year": "2026",
+    "type": "movie",
+    "imdb": "tt38807532",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia BD] CITY: The Animation (2025)": {
+    "v": 14,
+    "unused": "not English (ja)",
+    "checked": "2026-12-08",
+    "imdb": "tt33472011",
+    "type": "show",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia] Detroit Rock City (1999)": {
+    "v": 14,
+    "unused": "not popular (485 votes)",
+    "checked": "2026-12-08",
+    "votes": 485,
+    "year": "1999",
+    "type": "movie",
+    "imdb": "tt0165710",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia BD] Euphoria: The Complete Series": {
+    "type": "show",
+    "imdb": "tt8772296",
+    "tmdb": 85552,
+    "matched": "Euphoria",
+    "v": 14,
+    "year": "2019",
+    "votes": 11197,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia BD] Logan’s Run (1976)": {
+    "v": 14,
+    "unused": "already has a 4K release",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia] Logan’s Run (1976)": {
+    "type": "movie",
+    "imdb": "tt0074812",
+    "tmdb": 10803,
+    "matched": "Logan's Run",
+    "v": 14,
+    "year": "1976",
+    "votes": 1118,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia] Nosferatu (2024)": {
+    "type": "movie",
+    "imdb": "tt5040012",
+    "tmdb": 426063,
+    "matched": "Nosferatu",
+    "v": 14,
+    "year": "2024",
+    "votes": 4235,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia BD] Pedicab Driver (1989)": {
+    "v": 14,
+    "unused": "not English (cn)",
+    "checked": "2026-12-08",
+    "imdb": "tt0098155",
+    "type": "movie",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia] Pedicab Driver (1989)": {
+    "v": 14,
+    "unused": "not English (cn)",
+    "checked": "2026-12-08",
+    "imdb": "tt0098155",
+    "type": "movie",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia BD] Spider-Man: 4-Movie Collection (2017-2026)": {
+    "v": 14,
+    "checked": "2026-12-08",
+    "unused": "box set on regular Blu-ray",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia BD] Spider-Man: Brand New Day (2026)": {
+    "v": 14,
+    "unused": "already has a 4K release",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia] Spider-Man: Brand New Day (2026)": {
+    "type": "movie",
+    "imdb": "tt22084616",
+    "tmdb": 969681,
+    "matched": "Spider-Man: Brand New Day",
+    "v": 14,
+    "year": "2026",
+    "votes": 7442,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia BD] Teenage Sex and Death at Camp Miasma (2026)": {
+    "v": 14,
+    "unused": "already has a 4K release",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia BD] Turkey Shoot (1982)": {
+    "v": 14,
+    "unused": "not popular (107 votes)",
+    "checked": "2026-12-08",
+    "votes": 107,
+    "year": "1982",
+    "type": "movie",
+    "imdb": "tt0082338",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia] Turkey Shoot (1982)": {
+    "v": 14,
+    "unused": "not popular (107 votes)",
+    "checked": "2026-12-08",
+    "votes": 107,
+    "year": "1982",
+    "type": "movie",
+    "imdb": "tt0082338",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia BD] Verity (2026)": {
+    "type": "movie",
+    "imdb": "tt32261958",
+    "tmdb": 1283515,
+    "matched": "Verity",
+    "v": 14,
+    "year": "2026",
+    "votes": 852,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com] Spider-Man: Brand New Day (2026)": {
+    "type": "movie",
+    "imdb": "tt22084616",
+    "tmdb": 969681,
+    "matched": "Spider-Man: Brand New Day",
+    "v": 14,
+    "year": "2026",
+    "votes": 7442,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com] Logan's Run (1976)": {
+    "type": "movie",
+    "imdb": "tt0074812",
+    "tmdb": 10803,
+    "matched": "Logan's Run",
+    "v": 14,
+    "year": "1976",
+    "votes": 1118,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com] A.I. Artificial Intelligence (2001)": {
+    "type": "movie",
+    "imdb": "tt0212720",
+    "tmdb": 644,
+    "matched": "A.I. Artificial Intelligence",
+    "v": 14,
+    "year": "2001",
+    "votes": 7041,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com] Detroit Rock City (1999)": {
+    "v": 14,
+    "unused": "not popular (485 votes)",
+    "checked": "2026-12-08",
+    "votes": 485,
+    "year": "1999",
+    "type": "movie",
+    "imdb": "tt0165710",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com] Pedicab Driver (1989)": {
+    "v": 14,
+    "unused": "not English (cn)",
+    "checked": "2026-12-08",
+    "imdb": "tt0098155",
+    "type": "movie",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com BD] Spider-Man: Brand New Day (2026)": {
+    "v": 14,
+    "unused": "already has a 4K release",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com BD] Euphoria: The Complete Series": {
+    "type": "show",
+    "imdb": "tt8772296",
+    "tmdb": 85552,
+    "matched": "Euphoria",
+    "v": 14,
+    "year": "2019",
+    "votes": 11197,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com BD] Teenage Sex and Death at Camp Miasma (2026)": {
+    "v": 14,
+    "unused": "already has a 4K release",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com] Batman Knightfall: Part 2: Knightquest (2026)": {
+    "v": 14,
+    "unused": "not popular (0 votes)",
+    "checked": "2026-12-08",
+    "votes": 0,
+    "year": "2026",
+    "type": "movie",
+    "imdb": "tt38807532",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com] Turkey Shoot (1982)": {
+    "v": 14,
+    "unused": "not popular (107 votes)",
+    "checked": "2026-12-08",
+    "votes": 107,
+    "year": "1982",
+    "type": "movie",
+    "imdb": "tt0082338",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com BD] Logan's Run (1976)": {
+    "v": 14,
+    "unused": "already has a 4K release",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com BD] CITY: The Animation (2025)": {
+    "v": 14,
+    "unused": "not English (ja)",
+    "checked": "2026-12-08",
+    "imdb": "tt33472011",
+    "type": "show",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com BD] Batman Knightfall: Part 2: Knightquest (2026)": {
+    "v": 14,
+    "unused": "not popular (0 votes)",
+    "checked": "2026-12-08",
+    "votes": 0,
+    "year": "2026",
+    "type": "movie",
+    "imdb": "tt38807532",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com BD] Pedicab Driver (1989)": {
+    "v": 14,
+    "unused": "not English (cn)",
+    "checked": "2026-12-08",
+    "imdb": "tt0098155",
+    "type": "movie",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com BD] Spider-Man: 4-Movie Collection (2017)": {
+    "v": 14,
+    "checked": "2026-12-08",
+    "unused": "box set on regular Blu-ray",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com BD] Verity (2026)": {
+    "type": "movie",
+    "imdb": "tt32261958",
+    "tmdb": 1283515,
+    "matched": "Verity",
+    "v": 14,
+    "year": "2026",
+    "votes": 852,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com BD] Turkey Shoot (1982)": {
+    "v": 14,
+    "unused": "not popular (107 votes)",
+    "checked": "2026-12-08",
+    "votes": 107,
+    "year": "1982",
+    "type": "movie",
+    "imdb": "tt0082338",
+    "date": "2026-12-14"
+  },
+  "[hd-report] A.I. Artificial Intelligence (2001)": {
+    "type": "movie",
+    "imdb": "tt0212720",
+    "tmdb": 644,
+    "matched": "A.I. Artificial Intelligence",
+    "v": 14,
+    "year": "2001",
+    "votes": 7041,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[hd-report] Batman: Knightfall Part 2: Knightquest (2026)": {
+    "v": 14,
+    "unused": "not popular (0 votes)",
+    "checked": "2026-12-08",
+    "votes": 0,
+    "year": "2026",
+    "type": "movie",
+    "imdb": "tt38807532",
+    "date": "2026-12-14"
+  },
+  "[hd-report] Detroit Rock City (1999)": {
+    "v": 14,
+    "unused": "not popular (485 votes)",
+    "checked": "2026-12-08",
+    "votes": 485,
+    "year": "1999",
+    "type": "movie",
+    "imdb": "tt0165710",
+    "date": "2026-12-14"
+  },
+  "[hd-report] Logan’s Run (1976)": {
+    "type": "movie",
+    "imdb": "tt0074812",
+    "tmdb": 10803,
+    "matched": "Logan's Run",
+    "v": 14,
+    "year": "1976",
+    "votes": 1118,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[hd-report] Nosferatu (2025)": {
+    "type": "movie",
+    "imdb": "tt5040012",
+    "tmdb": 426063,
+    "matched": "Nosferatu",
+    "v": 14,
+    "year": "2024",
+    "votes": 4237,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[hd-report] Pedicab Driver (1989)": {
+    "v": 14,
+    "unused": "not English (cn)",
+    "checked": "2026-12-08",
+    "imdb": "tt0098155",
+    "type": "movie",
+    "date": "2026-12-14"
+  },
+  "[hd-report] Spider-Man- Brand New Day (2026)": {
+    "type": "movie",
+    "imdb": "tt22084616",
+    "tmdb": 969681,
+    "matched": "Spider-Man: Brand New Day",
+    "v": 14,
+    "year": "2026",
+    "votes": 7442,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[hd-report] Spider-Man: Brand New Day (2026)": {
+    "type": "movie",
+    "imdb": "tt22084616",
+    "tmdb": 969681,
+    "matched": "Spider-Man: Brand New Day",
+    "v": 14,
+    "year": "2026",
+    "votes": 7442,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[hd-report] Turkey Shoot (1982)": {
+    "v": 14,
+    "unused": "not popular (107 votes)",
+    "checked": "2026-12-08",
+    "votes": 107,
+    "year": "1982",
+    "type": "movie",
+    "imdb": "tt0082338",
+    "date": "2026-12-14"
+  },
+  "Spider-Man: Brand New Day 4K": {
+    "type": "movie",
+    "imdb": "tt22084616",
+    "tmdb": 969681,
+    "matched": "Spider-Man: Brand New Day",
+    "v": 14,
+    "year": "2026",
+    "votes": 7437,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "Logan's Run - Limited Edition 4K": {
+    "type": "movie",
+    "imdb": "tt0074812",
+    "tmdb": 10803,
+    "matched": "Logan's Run",
+    "v": 14,
+    "year": "1976",
+    "votes": 1118,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "A.I. Artificial Intelligence Steelbook 4K": {
+    "type": "movie",
+    "imdb": "tt0212720",
+    "tmdb": 644,
+    "matched": "A.I. Artificial Intelligence",
+    "v": 14,
+    "year": "2001",
+    "votes": 7041,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "Detroit Rock City 4K": {
+    "type": "movie",
+    "imdb": "tt0165710",
+    "tmdb": 9781,
+    "matched": "Detroit Rock City",
+    "v": 14,
+    "year": "1999",
+    "votes": 485,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia BD] Sigur Rós: Takk (2005)": {
+    "v": 14,
+    "unused": "no match",
+    "checked": "2026-12-08",
+    "date": "2026-12-11"
+  },
+  "[physicalmedia] The Chronicles of Narnia: The Lion, the Witch and the Wardrobe (2005)": {
+    "type": "movie",
+    "imdb": "tt0363771",
+    "tmdb": 411,
+    "matched": "The Chronicles of Narnia: The Lion, the Witch and the Wardrobe",
+    "v": 14,
+    "year": "2005",
+    "votes": 11995,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-10"
+  },
+  "[blu-ray.com] The Chronicles of Narnia: The Lion, the Witch and the Wardrobe (2005)": {
+    "type": "movie",
+    "imdb": "tt0363771",
+    "tmdb": 411,
+    "matched": "The Chronicles of Narnia: The Lion, the Witch and the Wardrobe",
+    "v": 14,
+    "year": "2005",
+    "votes": 11995,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-10"
+  },
+  "[hd-report] The Chronicles Of Narnia: The Lion, The Witch, And The Wardrobe (2005)": {
+    "type": "movie",
+    "imdb": "tt0363771",
+    "tmdb": 411,
+    "matched": "The Chronicles of Narnia: The Lion, the Witch and the Wardrobe",
+    "v": 14,
+    "year": "2005",
+    "votes": 11995,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-10"
+  },
+  "[physicalmedia] The Sopranos: The Complete Series": {
+    "type": "show",
+    "imdb": "tt0141842",
+    "tmdb": 1398,
+    "matched": "The Sopranos",
+    "v": 14,
+    "year": "1999",
+    "votes": 3848,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-09"
+  },
+  "[physicalmedia BD] Hope (2026)": {
+    "v": 14,
+    "unused": "not English (ko)",
+    "checked": "2026-12-08",
+    "imdb": "tt27369017",
+    "type": "movie",
+    "date": "2026-12-09"
+  },
+  "[blu-ray.com BD] Hope (2026)": {
+    "v": 14,
+    "unused": "not English (ko)",
+    "checked": "2026-12-08",
+    "imdb": "tt27369017",
+    "type": "movie",
+    "date": "2026-12-09"
+  },
+  "[blu-ray.com] The Sopranos: The Complete Series (1999)": {
+    "type": "show",
+    "imdb": "tt0141842",
+    "tmdb": 1398,
+    "matched": "The Sopranos",
+    "v": 14,
+    "year": "1999",
+    "votes": 3848,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-09"
+  },
+  "[physicalmedia] A Quiet Place in the Country (1968)": {
+    "v": 14,
+    "unused": "not English (it)",
+    "checked": "2026-12-08",
+    "imdb": "tt0065119",
+    "type": "movie",
+    "date": "2026-12-08"
+  },
+  "[blu-ray.com] A Quiet Place in the Country (1968)": {
+    "v": 14,
+    "unused": "not English (it)",
+    "checked": "2026-12-08",
+    "imdb": "tt0065119",
+    "type": "movie",
+    "date": "2026-12-08"
+  },
+  "[hd-report] A Quiet Place in the Country (1968)": {
+    "v": 14,
+    "unused": "not English (it)",
+    "checked": "2026-12-08",
+    "imdb": "tt0065119",
+    "type": "movie",
+    "date": "2026-12-08"
+  },
+  "[blu-ray.com BD] Joe Bonamassa: The Spirit of Rory - Live from Cork (2026)": {
     "v": 14,
     "unused": "no match",
     "checked": "2026-12-08",
