@@ -1894,7 +1894,8 @@ def test_vod_tv_a_new_bbc_show_goes_in_like_a_services_own(w):
     w.have.add("4")
     w.tv = {"1": {"name": "New BBC Drama", "seasons": [(1, "2026-12-05")], "network": "BBC One"},
             "2": {"name": "New NBC Drama", "seasons": [(1, "2026-12-05")], "network": "NBC"},   # needs a known lead
-            "4": {"name": "I, Jack Wright", "seasons": [(2, "2026-12-05")], "network": "U&Alibi", "imdb_votes": 12000},
+            "4": {"name": "I, Jack Wright", "seasons": [(2, "2026-12-05")], "network": "U&Alibi", "imdb_votes": 4371},
+            "6": {"name": "Tiny ITV Returner", "seasons": [(4, "2026-12-05")], "network": "ITV1", "imdb_votes": 900},
             "5": {"name": "New C4 Drama", "seasons": [(1, "2026-12-05")], "network": "Channel 4"},
             "3": {"name": "New ITV Drama", "seasons": [(1, "2026-12-05")], "network": "ITV1"}}
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="1")

@@ -2065,7 +2065,9 @@ KIDS_FRANCHISES = (r"star wars|marvel|spider-man|avengers|x-men|pixar|toy story|
 TV_SCAN_VOTES = int(os.environ.get("TV_SCAN_VOTES", "50"))      # TV channels' and non-English shows looked at
 TV_CHANNEL_VOTES = int(os.environ.get("TV_CHANNEL_VOTES", "10000"))   # a channel show's new season: a big show
 TV_KIDS_VOTES = 1000
-TV_RETURNING_VOTES = int(os.environ.get("TV_RETURNING_VOTES", "10000"))   # a new season of a show: a big show only          # a kids' show not from a big franchise: a new season only if the show has this many
+TV_RETURNING_VOTES = int(os.environ.get("TV_RETURNING_VOTES", "10000"))   # a new season of a show: a big show only
+TV_UK_RETURNING_VOTES = int(os.environ.get("TV_UK_RETURNING_VOTES", "3000"))   # BBC, ITV, Channel 4: mostly UK
+#   viewers, so fewer IMDb votes (owner: I, Jack Wright, 4,371)          # a kids' show not from a big franchise: a new season only if the show has this many
 
 
 VOD_EXTRA_PROVIDERS = r"^britbox"   # services found by name in TMDB's provider list (their ids aren't fixed here)
@@ -2125,7 +2127,8 @@ def tv_season_entries(today, start, last):
             got += found
     for e, why in got:                 # a returning season: only a big show's (owner: not "small returnings"),
         if why is None and e.get("season", 1) > 1:     # whoever makes it; a brand-new series follows the rules above
-            e["need_votes"] = max(e.get("need_votes") or 0, TV_RETURNING_VOTES)
+            bar = TV_UK_RETURNING_VOTES if e.get("service") in ("BBC", "ITV", "Channel 4") else TV_RETURNING_VOTES
+            e["need_votes"] = max(e.get("need_votes") or 0, bar)
             e.setdefault("need_why", "returning show")
     need = [e for e, why in got if why is None and e.get("need_votes")]
     votes = imdb_votes(e["imdb"] for e in need) if need else {}
@@ -2148,6 +2151,7 @@ def tv_entry(f, name, n, day):
     nets = [x.get("name", "") for x in f.get("networks") or []]
     svc = next((sv for sv, pat in VOD_TV_NETWORKS if any(re.match(pat, x.strip(), re.I) for x in nets if x)), None)
     genres = [g.get("id") for g in f.get("genres") or []]
+    e["service"] = svc
     what = "TV series" if n == 1 else f"TV season {n}"
     e["kind"] = f"{what} ({svc or ', '.join(nets) or '?'})"
     if not imdb:
