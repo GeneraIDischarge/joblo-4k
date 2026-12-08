@@ -2107,6 +2107,8 @@ def tv_entry(f, name, n, day):
         return e, "anime"
     if 10764 in genres:
         return e, "reality / game show"
+    if 10767 in genres or 10763 in genres:
+        return e, "talk / news show"
     if re.search(r"\bpodcast\b|\bparade\b|\bawards?\b|\bceremony\b|\bpageant\b|\btelethon\b|\bcountdown\b", name, re.I):
         return e, "not a series (an event, awards show or podcast)"
     if foreign:                  # a big non-English show only (Squid Game, Money Heist): a new season of a show
