@@ -1540,3 +1540,31 @@ def test_vod_summary_shows_the_next_7_days_split_cinema_and_streaming_and_each_f
     assert "Coming in the next 7 days — Streaming (1)" in w.summary
     assert "- 2026-12-13 — Next Week Netflix (2026) — Streaming (Netflix) — *goes in the day before*" in w.summary
     assert "Too Far Off" not in w.summary
+
+
+def test_summary_shows_each_list_s_next_7_days_out_soon_and_leaving(w):
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)"), (d(12), "Heat (4K)")]
+    w.joblo["2025-12"] = [(dt.date(2025, 12, 3), "Old Disc (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1"), "Heat": movie("tt2"), "Old Disc": movie("tt3")}
+    w.run(today="2026-12-08", MONTHS_BACK="13")
+    assert "**Out in the next 7 days — already in the list (1):**" in w.summary and "- 2026-12-12 — Heat" in w.summary
+    assert "**Leaving in the next 7 days (0):**" in w.summary
+
+
+def test_summary_shows_what_leaves_the_4k_list_when_a_new_month_starts_within_7_days(w):
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.joblo["2026-01"] = [(dt.date(2026, 1, 15), "January Disc (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1"), "January Disc": movie("tt3")}
+    w.run(today="2026-12-28")
+    assert "**Leaving in the next 7 days (1):**" in w.summary
+    assert "- leaves 2027-01-01 — 2026-01-15 — January Disc" in w.summary
+
+
+def test_vod_summary_shows_films_ageing_out_within_7_days(w):
+    w.have.add("4")
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1")}
+    w.vod = {"tt961": vod("Old Soon", "2026-11-11"), "tt962": vod("Fresh", "2026-12-05")}
+    w.run(today="2026-12-08", VOD_LIVE="1")
+    assert "- leaves 2026-12-11 — 2026-11-11 — Old Soon (2026)" in w.summary
+    assert "— Fresh (2026)" not in w.summary.split("Leaving in the next 7 days")[1]

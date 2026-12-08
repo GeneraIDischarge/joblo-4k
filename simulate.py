@@ -426,6 +426,8 @@ def simulate_vod():
         out += ["", f"## Coming in the next {s.VOD_UPCOMING_DAYS} days — {head} ({len(rows)})", "",
                 "| Date | Film | Kind | Status |", "|---|---|---|---|"]
         out += [f"| {d} | {t.replace('|', '/')} | {k} | {w} |" for d, t, k, w in rows]
+    soon = s.soon_lines("VOD", want, today, start, last)
+    out += [""] + soon[next(i for i, x in enumerate(soon) if x.startswith("**Leaving")):]
     out += ["", "## Left out, by reason", ""] + [f"- {n} × {k}" for k, n in sorted(counts.items(), key=lambda x: -x[1])]
     out += ["", f"## Every film left out — {len(vod_out)}", "", "| First at home | Film | IMDb votes | Why |", "|---|---|---|---|"]
     out += [f"| {d or '?'} | {t.replace('|', '/')} | {v:,} | {why} |" for d, t, v, why in vod_out]

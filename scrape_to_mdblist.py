@@ -2557,6 +2557,27 @@ def votes_txt(e):
     return f"{e['votes']:,}" if isinstance(e.get("votes"), int) else "—"
 
 
+def soon_lines(label, want, today, start, cutoff):
+    """The summary's look at the next 7 days for one list: what's entering and what's leaving."""
+    week = today + dt.timedelta(days=7)
+    if label == "VOD":
+        out = vod_upcoming_lines()
+        vod_start = today - dt.timedelta(days=VOD_DAYS - 1)          # a film leaves once older than VOD_DAYS
+        leaving = [(dt.date.fromisoformat(e["date"]) + dt.timedelta(days=VOD_DAYS), e) for e in want
+                   if e.get("date") and e["date"] < (vod_start + dt.timedelta(days=7)).isoformat()]
+    else:
+        coming = [e for e in want if e.get("date") and e["date"] > today.isoformat()]
+        out = [f"**Out in the next {LOOKAHEAD_DAYS} days — already in the list ({len(coming)}):**", ""]
+        out += [f"- {e['date']} — {e['title']}" for e in sorted(coming, key=lambda e: e["date"])] or ["- none"]
+        out.append("")
+        nxt = start_date(week)                                       # the window drops a whole month on the 1st
+        on = dt.date(week.year, week.month, 1)                       # the day it happens
+        leaving = [(on, e) for e in want if e.get("date") and e["date"] < nxt.isoformat()] if nxt > start else []
+    out += [f"**Leaving in the next 7 days ({len(leaving)}):**", ""]
+    out += [f"- leaves {d} — {e['date']} — {e['title']}" for d, e in sorted(leaving, key=lambda x: (x[0], x[1]["date"]))] or ["- none"]
+    return out + [""]
+
+
 def vod_upcoming_lines():
     """The summary's "coming in the next 7 days" for the VOD list."""
     up = REPORT.get("vod_upcoming") or []
@@ -2597,8 +2618,7 @@ def write_summary(today, start, cutoff, results, skipped, archive=None):
                     + f" | {votes_txt(e)} | {e['imdb']} |"
                     for n, e in enumerate(want, 1)]
             out += ["", "</details>", ""]
-        if label == "VOD":
-            out += vod_upcoming_lines()
+        out += soon_lines(label, want, today, start, cutoff)
     if archive:
         status, added, total = archive
         out += [f"### All-time 4K list — {ARCHIVE_LIST_NAME}", "",
