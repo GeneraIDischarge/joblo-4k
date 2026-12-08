@@ -1463,7 +1463,7 @@ def vod_entry(mid, start, today, site=None, original=None):
     return entry, None
 
 
-# a streaming service's own films: its name in the film's production companies or in a release-date note
+# a streaming service's own films: its name in the film's production companies (not release notes: those only say where it streams)
 VOD_ORIGINAL_MAKERS = [
     ("Netflix", r"^netflix"),
     ("Prime Video", r"^amazon (mgm )?studios|^amazon prime video|^prime video|^amazon content services"),
@@ -1515,7 +1515,7 @@ def not_a_film(f):
 def streaming_service(f, day, original=None):
     """The major streaming service whose OWN film (original) this is, or None. It must have had no cinema release
     before it came out at home (a festival premiere doesn't count), be made by the service (its production company
-    or a release-date note names it; `original`: a site already says so, e.g. What's on Netflix), be feature length
+    names it; `original`: a site already says so, e.g. What's on Netflix), be feature length
     (TV specials and shorts are out; a runtime not known yet is let through), and not be a documentary or a
     stand-up special. Being merely available on a service isn't enough."""
     if any(r.get("type") in (2, 3) and (r.get("release_date") or "9")[:10] < day
@@ -1530,9 +1530,8 @@ def streaming_service(f, day, original=None):
         return None                                                       # a TV special or a short
     if original:
         return original
-    names = [c.get("name", "") for c in f.get("production_companies") or []]
-    names += [r.get("note", "") for c in (f.get("release_dates") or {}).get("results") or []
-              for r in c.get("release_dates") or [] if r.get("type") == 4]
+    names = [c.get("name", "") for c in f.get("production_companies") or []]   # who MADE it. (TMDB's release
+    #   notes only say where a film streams: cheap pickups like Sidelined 3 looked like Prime Video originals.)
     for service, pattern in VOD_ORIGINAL_MAKERS:
         if any(re.match(pattern, n.strip(), re.I) for n in names if n):
             return service
