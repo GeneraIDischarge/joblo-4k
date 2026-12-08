@@ -253,22 +253,24 @@ def simulate(out_path="simulation.md"):
                 for day, t, why in soon_dv]
     out.append("")
     for label, rows in wanted.items():
-        out += [f"## {label} list — {len(rows)} titles", "", "| # | Date | Title | Source | TMDB votes | IMDb |", "|---|---|---|---|---|---|"]
+        out += [f"## {label} list — {len(rows)} titles", "", f"| # | Date | Title | Source | {'IMDb' if label == 'VOD' else 'TMDB'} votes | IMDb |", "|---|---|---|---|---|---|"]
         for n, e in enumerate(rows, 1):
             src = e["title"].split("]")[0][1:] if e["title"].startswith("[") else "JoBlo / your fixes"
             name = e["title"].split("] ", 1)[1] if e["title"].startswith("[") else e["title"]
             imdb = e["imdb"] if e["imdb"].startswith("sim:") else f"[{e['imdb']}](https://www.imdb.com/title/{e['imdb']}/)"
             name += f" — *{e['upgrade']}*" if e.get("upgrade") else ""
             if label == "VOD":
-                src = ("blu-ray.com digital" if e["title"].startswith("[") else "TMDB") + f", first in {e.get('where') or '?'}"
+                src = e.get("where") or "?"
             out.append(f"| {n} | {e['date']} | {name.replace('|', '/')} | {src} | {s.votes_txt(e)} | {imdb} |")
         out.append("")
     vod_out = s.REPORT.get("vod_out", [])
     if "VOD" in wanted or vod_out:
         out += [f"## VOD: every film checked and left out — {len(vod_out)}", "",
                 "The VOD list is the first time a film can be watched at home, anywhere, on any service (streaming, "
-                f"rent or buy), in the last {s.VOD_DAYS} days. Preview only: the nightly run doesn't touch it yet.", "",
-                "| First at home | Film | TMDB votes | Why left out |", "|---|---|---|---|"]
+                f"rent or buy), in the last {s.VOD_DAYS} days; English-language films only. Its date is the earliest TMDB "
+                f"(any country) or a release-date site gives. Popularity: {s.VOD_IMDB_MIN_VOTES:,}+ IMDb votes. "
+                "Preview only: the nightly run doesn't touch it yet.", "",
+                "| First at home | Film | IMDb votes | Why left out |", "|---|---|---|---|"]
         out += [f"| {day or '?'} | {t.replace('|', '/')} | {v:,} | {why} |" for day, t, v, why in vod_out]
         out.append("")
     ups = s.REPORT.get("upgrade", [])

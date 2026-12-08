@@ -1,6 +1,7 @@
 """Offline tests: fake JoBlo / blu-ray.com / HD Report / TMDB / MDBList, so nothing real is touched.
 Run with:  pytest -q"""
 import importlib
+import gzip
 import json
 import os
 import re
@@ -142,6 +143,13 @@ class World:
         return None, "offline"
 
     def _get(self, url, params=None, timeout=None, **k):
+        if "datasets.imdbws.com" in url:              # IMDb's public ratings file (not an MDBList call)
+            if getattr(self, "imdb_down", False):
+                raise RuntimeError("IMDb down")
+            rows = ["tconst\taverageRating\tnumVotes"] + [f"{m}\t7.0\t{v['votes']}" for m, v in (getattr(self, "vod", None) or {}).items()]
+            r = Resp(200, {})
+            r.content = gzip.compress("\n".join(rows).encode())
+            return r
         self.calls += 1
         if self.calls > self.limit:
             return Resp(429, {"error": "Daily API limit exceeded"})
@@ -1294,12 +1302,13 @@ def test_vod_list_holds_first_time_home_releases_anywhere_of_the_last_30_days_ne
              "tt902": vod("Older Hit", "2026-11-20"),
              "tt903": vod("Too Old", "2026-11-01"),                              # out more than 30 days ago
              "tt904": vod("Back Again", ["2025-03-01", "2026-12-01"]),         # first on VOD last year
-             "tt905": vod("Small Film", "2026-12-02", votes=120),              # not popular
+             "tt905": vod("Small Film", "2026-12-02", votes=120),              # not popular (IMDb votes)
              "tt906": vod("Netflix Film", "2026-12-03", cinema=False),         # any service counts
              "tt907": vod("The Gallerist", [], abroad={"GB": "2026-12-04"}),   # Netflix outside the US: counts
              "tt910": vod("Out Abroad First", "2026-12-07", abroad={"GB": "2026-10-01"}),   # first anywhere: October
              "tt908": vod("Old Classic", "2026-12-05", votes=5000, year=1983),  # old film: TMDB's date is a slip
-             "tt909": vod("Last Year's Film", "2026-12-06", votes=400, year=2025)}
+             "tt909": vod("Last Year's Film", "2026-12-06", votes=1400, year=2025),
+             "tt911": vod("Few IMDb Votes", "2026-12-06", votes=900)}
     w.run(today="2026-12-08", VOD_LIVE="1")
     assert w.exit is None
     assert w.ids("4") == ["tt901", "tt909", "tt907", "tt906", "tt902"]
@@ -1341,7 +1350,7 @@ def test_vod_tmdb_failing_leaves_the_vod_list_alone(w):
     assert w.ids("4") == ["tt901"]
 
 
-def test_vod_backup_site_adds_a_film_tmdb_has_not_dated_yet_but_never_an_old_vod_film(w):
+def test_vod_release_site_adds_a_film_tmdb_has_not_dated_yet_but_never_an_old_vod_film(w):
     w.have.add("4")
     w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
     w.tmdb_db = {"Alien": movie("tt1"), "Klara and the Sun": movie("tt921", year=2026),
@@ -1353,4 +1362,18 @@ def test_vod_backup_site_adds_a_film_tmdb_has_not_dated_yet_but_never_an_old_vod
                  ("Old Film", "1999", "2026-12-08"), ("Some Show: Season 2", "2026", "2026-12-08")]
     w.run(today="2026-12-08", VOD_LIVE="1")
     assert w.ids("4") == ["tt921"]
-    assert "[blu-ray.com digital] Klara and the Sun" in w.summary
+
+
+def test_vod_date_is_the_earliest_any_source_gives_and_imdb_down_leaves_the_list_alone(w):
+    w.have.add("4")
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1"), "Wildwood": movie("tt901", year=2026)}
+    w.vod = {"tt901": vod("Wildwood", "2026-12-08")}
+    w.digital = [("Wildwood", "2026", "2026-12-04")]          # a site has it out earlier than TMDB says
+    w.run(today="2026-12-08", VOD_LIVE="1")
+    assert w.ids("4") == ["tt901"]
+    assert "| 2026-12-04 | Wildwood (2026)" in w.summary
+    w.imdb_down = True
+    w.vod["tt902"] = vod("New One", "2026-12-08")
+    w.run(today="2026-12-09", VOD_LIVE="1")
+    assert w.ids("4") == ["tt901"]                            # IMDb unreadable: the VOD list is left as it is
