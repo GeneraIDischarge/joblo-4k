@@ -2,20 +2,19 @@
 
 # JoBlo 4K → MDBList
 
-Keeps four [MDBList](https://mdblist.com) lists up to date by itself, every night. Use them in any app that reads MDBList (Stremio, Kodi, Plex tools, Radarr/Sonarr and so on).
+Keeps three [MDBList](https://mdblist.com) lists up to date by itself, every night. Use them in any app that reads MDBList (Stremio, Kodi, Plex tools, Radarr/Sonarr and so on).
 
 Newest release is always at the top. All dates are US release dates. Nothing needs changing for a new month or a new year.
 
 ---
 
-## The lists
+## The three lists
 
 | List | What's in it | How long titles stay |
 |---|---|---|
 | **Latest 4K Blu-ray Releases** | Films and shows out on 4K for the **first time**, from the last 12 months up to a week ahead | Until they're older than 12 months, then they move to the all-time list |
 | **Latest Blu-ray Releases (No 4K)** | Popular titles that only got a regular Blu-ray, from January 2026 on | Until the title comes out on 4K, then it moves to a 4K list |
 | **All 4K Blu-ray Releases (2016-)** | Every 4K release from **before** the 12-month window, back to 2016 | For good |
-| **Latest VOD Releases** | Films out to buy or rent digitally in the US for the **first time** (e.g. a cinema film coming home), from the last 30 days. New films only, 300+ TMDB votes, no streaming-service-only films. Sources: TMDB's US *Digital* release dates, with blu-ray.com's digital calendar as backup (not JoBlo) | 30 days after their first VOD date |
 
 A title is never in both 4K lists at once.
 
@@ -89,11 +88,10 @@ If a site is down, the titles it gave last time are kept. A release that's alrea
 
 ## Setup
 
-1. On mdblist.com, create four **static** lists with exactly these names:
+1. On mdblist.com, create three **static** lists with exactly these names:
    - `Latest 4K Blu-ray Releases`
    - `Latest Blu-ray Releases (No 4K)`
    - `All 4K Blu-ray Releases (2016-)`
-   - `Latest VOD Releases` (optional: until it exists the run just skips it)
 2. In GitHub, go to **Settings → Secrets and variables → Actions** and add two secrets:
    - `TMDB_API_KEY`
    - `MDBLIST_API_KEY`
