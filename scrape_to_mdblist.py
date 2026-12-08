@@ -1674,6 +1674,8 @@ KNOWN_ACTORS = {}                                                  # TMDB person
 
 
 VOD_FAMOUS_VIEWS = int(os.environ.get("VOD_FAMOUS_VIEWS", "700000"))   # Wikipedia views in the last 12 months
+VOD_FAMOUS_UNNAMED_VIEWS = int(os.environ.get("VOD_FAMOUS_UNNAMED_VIEWS", "2000000"))   # ...for a person billed
+#   first but not named in the title: the doc isn't about them, so only a megastar makes it big
 WIKI_HEADERS = {"User-Agent": "mdblist-list-updater/1.0 (GitHub Actions; list maintenance)"}
 FAMOUS = {}                                                              # name -> Wikipedia views, this run
 VOD_FAMOUS = "__vod_famous__"   # name -> [views, day looked up]: kept 30 days, so a night Wikipedia can't be read
@@ -1759,14 +1761,18 @@ def famous_doc(f, top=1):
     #   Darius Rucker doc, his wife in Breaking Spencer Matthews) don't make a small documentary big (owner)
     names += [a.get("name") for a in ((f.get("credits") or {}).get("cast") or [])[:top] if a.get("name")]
     best, failed = (None, -1), []
-    for n in names:
+    title = (f.get("title") or f.get("name") or "").lower()
+    for k, n in enumerate(names):
         v = wiki_views(n)
         if v is None:
             failed.append(n)
             continue
         if v > best[1]:
             best = (n, v)
-        if v >= VOD_FAMOUS_VIEWS:
+        # the doc is ABOUT them (named in the title: Tyson Fury, Rob Lowe: The Outsider): famous is enough.
+        # Only billed first, not in the title (Derek Hough in The Symphony of Dance): a megastar only.
+        named = k == 0 or any(w in title for w in n.lower().split() if len(w) > 2)
+        if v >= (VOD_FAMOUS_VIEWS if named else VOD_FAMOUS_UNNAMED_VIEWS):
             return n, f"{n} ({v:,} Wikipedia views a year)"
     if failed:
         REPORT["notes"].append("VOD list: Wikipedia couldn't be read for some documentaries; they're checked again next run.")

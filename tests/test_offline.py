@@ -1679,7 +1679,10 @@ def test_vod_a_documentary_about_something_famous_on_wikipedia_goes_in_person_ba
                            note="Netflix", on="Netflix", original=False, cast=["Liam G"]),
              "tt1015": vod("A Footballer's Life", "2026-12-04", votes=0, cinema=False, doc=True,      # an athlete
                            note="Prime Video", on="Prime Video", original=False, cast=["Star Striker"])}
-    w.famous["Star Striker"] = 800_000
+    w.famous["Star Striker"] = 2_500_000           # not named in the title: a megastar only (2M+)
+    w.vod["tt1016"] = vod("A Dancer's Life", "2026-12-04", votes=0, cinema=False, doc=True,
+                          note="Prime Video", on="Prime Video", original=False, cast=["Semi Famous"])
+    w.famous["Semi Famous"] = 800_000              # famous, but not named in the title: not enough
     w.run(today="2026-12-08", VOD_LIVE="1")
     assert w.ids("4") == ["tt1012", "tt1014", "tt1015"]
 
@@ -1772,7 +1775,7 @@ def test_vod_a_film_with_no_english_title_on_tmdb_gets_mdblists(w):
     w.have.add("4")
     w.vod = {"tt1040": vod("לשבור את ספנסר מתיוס", "2026-12-04", votes=0, cinema=False, doc=True,
                            note="Disney+", on="Disney+", original=False, cast=["Spencer Matthews"])}
-    w.famous = {"Spencer Matthews": 900_000}
+    w.famous = {"Spencer Matthews": 2_500_000}      # the Hebrew title can't name him: a megastar only
     w.mdb_titles = {"tt1040": "Breaking Spencer Matthews"}
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
     assert w.ids("4") == ["tt1040"]
@@ -1801,7 +1804,7 @@ def test_vod_a_famous_interviewee_doesnt_make_a_small_documentary_big(w):
              "tt1061": vod("The Symphony of Dance", "2026-12-05", votes=0, cinema=False, doc=True,
                            note="Disney+", on="Disney+", original=False, cast=["Derek Hough", "A Dancer"])}
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
-    assert w.ids("4") == ["tt1061"]                  # its first-billed subject is famous enough (700k+)
+    assert w.ids("4") == []        # Derek Hough is billed first but the doc isn't named after him: 2M+ needed
 
 
 def test_vod_a_services_own_true_crime_documentary_goes_in_on_day_one(w):
