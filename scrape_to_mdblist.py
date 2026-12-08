@@ -1683,6 +1683,8 @@ def true_crime(f):
     if 80 in [g.get("id") for g in f.get("genres") or []]:
         return True
     words = " ".join(k.get("name", "") for k in (f.get("keywords") or {}).get("keywords") or []).lower()
+    if re.search(r"\bmurders?\b|\bkillers?\b|\bkilling\b|\bhomicide\b|\btrue crime\b|\bdateline\b", f.get("title") or "", re.I):
+        return True                                   # the title says so (Murder Case, The Jigsaw Puzzle Murder)
     return bool(re.search(r"true crime|murder|serial killer|homicide|kidnapping|cold case|con artist|fraud|"
                           r"scam|cult\b|heist|missing person|disappearance|crime", words))
 

@@ -1651,7 +1651,7 @@ def test_vod_a_big_documentary_on_a_major_service_goes_in_with_a_known_person_ot
     w.famous = {"Rob Lowe": 2_000_000, "A Detective": 900}
     w.vod = {"tt1010": vod("Rob Lowe: The Outsider", "2026-12-05", votes=0, cinema=False, doc=True, note="Netflix",
                            on="Netflix", original=False, cast=["Rob Lowe"]),
-             "tt1011": vod("Small True Crime", "2026-12-05", votes=0, cinema=False, doc=True, on="Netflix",
+             "tt1011": vod("Small Local Doc", "2026-12-05", votes=0, cinema=False, doc=True, on="Netflix",
                            cast=["A Detective"])}
     w.run(today="2026-12-08", VOD_LIVE="1")
     assert w.ids("4") == ["tt1010"]
@@ -1903,3 +1903,10 @@ def test_vod_tv_only_a_shows_newest_season_counts(w):
                   "imdb_votes": 50000}}
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="1")
     assert w.ids("4") == []                       # its newest season (32) came out in September
+
+
+def test_vod_a_documentary_whose_title_says_murder_is_true_crime(w):
+    w.have.add("4")
+    w.tv = {"1": {"name": "The Jigsaw Puzzle Murder", "seasons": [(1, "2026-12-05")], "genres": [99]}}
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="1")
+    assert w.ids("4") == ["tt91"]
