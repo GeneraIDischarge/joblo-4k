@@ -152,9 +152,10 @@ class World:
 
     def _fetch(self, url, headers=None, timeout=60):
         if "blu-ray.com/movies/releasedates" in url:
-            y, m = int(url.split("year=")[1].split("&")[0]), int(url.split("month=")[1])
+            y, m = int(url.split("year=")[1].split("&")[0]), int(url.split("month=")[1].split("&")[0])
+            country = url.split("country=")[1] if "country=" in url else None   # another country's calendar
             lines = []
-            for t, yr, d, *hdr in self.calendar:
+            for t, yr, d, *hdr in (getattr(self, "world", {}).get(country, []) if country else self.calendar):
                 d = dt.date.fromisoformat(d)
                 if (d.year, d.month) == (y, m):
                     did = zlib.crc32(f"{t}|{d}".encode())       # a disc id, like blu-ray.com's
@@ -1188,7 +1189,7 @@ def test_physicalmedia_titles_are_remembered_after_they_leave_its_upcoming_page(
                  "Avatar: Fire and Ash": movie("ttA")}
     w.run(today="2026-12-09")
     assert w.ids("1") == ["ttA", "ttJ"]          # Korean film left out (English only)
-    w.pmn = PMN_PAGE.split("<h3>Dec 15")[0].replace("Dec 08", "Dec 22")   # page moved on: Dec 8 gone
+    w.pmn = "<h2>December 2026 4K &amp; Blu-ray Releases</h2>" + PMN_PAGE.split("</ul>", 1)[1]   # Dec 8 gone
     w.run(today="2026-12-11")
     assert "ttJ" in w.ids("1")                   # still listed from what the page showed earlier
 
@@ -1837,7 +1838,9 @@ def test_vod_a_film_let_in_by_hand_goes_in_while_it_is_in_its_30_days(w):
 def test_vod_tv_new_series_and_seasons_follow_the_film_rules(w):
     w.have.add("4")
     w.tv = {"1": {"name": "Big Netflix Show", "seasons": [(1, "2026-12-05")]},
-            "2": {"name": "Returning Hit", "seasons": [(1, "2024-05-01"), (2, "2026-12-06")], "network": "HBO"},
+            "2": {"name": "Returning Hit", "seasons": [(1, "2024-05-01"), (2, "2026-12-06")], "network": "HBO",
+                  "imdb_votes": 50000},
+            "14": {"name": "Small Returning", "seasons": [(1, "2025-05-01"), (2, "2026-12-06")], "imdb_votes": 3000},
             "3": {"name": "Love Island Thing", "seasons": [(1, "2026-12-05")], "genres": [10764]},
             "4": {"name": "Star Wars: Little Jedi", "seasons": [(1, "2026-12-05")], "genres": [10762],
                   "network": "Disney+"},
@@ -1891,7 +1894,7 @@ def test_vod_tv_a_new_bbc_show_goes_in_like_a_services_own(w):
     w.have.add("4")
     w.tv = {"1": {"name": "New BBC Drama", "seasons": [(1, "2026-12-05")], "network": "BBC One"},
             "2": {"name": "New NBC Drama", "seasons": [(1, "2026-12-05")], "network": "NBC"},   # needs a known lead
-            "4": {"name": "I, Jack Wright", "seasons": [(2, "2026-12-05")], "network": "U&Alibi"},
+            "4": {"name": "I, Jack Wright", "seasons": [(2, "2026-12-05")], "network": "U&Alibi", "imdb_votes": 12000},
             "5": {"name": "New C4 Drama", "seasons": [(1, "2026-12-05")], "network": "Channel 4"},
             "3": {"name": "New ITV Drama", "seasons": [(1, "2026-12-05")], "network": "ITV1"}}
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="1")
@@ -1912,3 +1915,11 @@ def test_vod_a_documentary_whose_title_says_murder_is_true_crime(w):
     w.tv = {"1": {"name": "The Jigsaw Puzzle Murder", "seasons": [(1, "2026-12-05")], "genres": [99]}}
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="1")
     assert w.ids("4") == ["tt91"]
+
+
+def test_a_release_out_earlier_in_another_country_goes_by_that_date(w):
+    w.joblo["2026-12"] = [(d(16), "Spider-Man: Brand New Day 4K"), (d(16), "Other Film 4K")]
+    w.tmdb_db = {"Spider-Man: Brand New Day": movie("ttS"), "Other Film": movie("ttO")}
+    w.world = {"UK": [("Spider-Man: Brand New Day 4K", "2026", "2026-12-14")]}
+    w.run(today="2026-12-08")                     # the window runs to Dec 14: the UK date brings it in
+    assert w.ids("1") == ["ttS"]

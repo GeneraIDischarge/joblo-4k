@@ -840,6 +840,48 @@ def known_4k(raw, f, keys, imdbs):
     return bool(names & keys)
 
 
+WORLD_COUNTRIES = os.environ.get("WORLD_COUNTRIES", "UK,CA,AU,DE,FR,ES,IT").split(",")   # blu-ray.com calendars
+WORLD_AHEAD_DAYS = 14   # a release up to this many days after the window is checked for an earlier date abroad
+
+
+def world_dates(first, last):
+    """The earliest release date in ANY country (blu-ray.com's calendar per country) of each disc out from
+    `first` to `last`: {("4k" or "bd", normalised title): date}. The lists use the earliest official date anywhere
+    (owner: Spider-Man: Brand New Day is out in the UK on 14 Dec, the US on the 15th)."""
+    out = {}
+    for c in WORLD_COUNTRIES:
+        for y, m in each_month(first, last):
+            try:
+                code, page = fetch(f"https://www.blu-ray.com/movies/releasedates.php?year={y}&month={m}&country={c}",
+                                   BROWSER)
+            except Exception:
+                continue
+            for day, title, _ in bluray_month(page if code == 200 else "", discs=False):
+                if day and first <= day <= last:
+                    key = ("4k" if re.search(r"\b4K\b", title) else "bd", norm(clean(title)[0]))
+                    if key not in out or day < out[key]:
+                        out[key] = day
+            time.sleep(1)
+    return out
+
+
+def earliest_anywhere(found, today, cutoff, world):
+    """Moves each upcoming release to its earliest date in any country (at most WORLD_AHEAD_DAYS earlier)."""
+    moved = []
+    for i, (d, raw) in enumerate(found):
+        if d < today:
+            continue
+        q = clean(re.sub(r"^\[[^\]]*\]\s*", "", raw))[0]
+        kind = "bd" if raw.startswith(BD_TAGS) else "4k"
+        w = world.get((kind, norm(q)))
+        if w and w < d and (d - w).days <= WORLD_AHEAD_DAYS:
+            found[i] = (w, raw)
+            moved.append(f"{raw}: {d} -> {w}")
+    if moved:
+        print(f"  {len(moved)} releases are out earlier in another country:", moved[:10])
+    return found
+
+
 def bluray_calendar(start, cutoff):
     """Backup source 1: blu-ray.com's monthly release calendar. Each release on the page is a line like
     movies[61] = {... title: 'Jerry Maguire 4K', ... year: '1996', ... releasedate: 'December 08, 2026', ...};
@@ -2022,7 +2064,8 @@ KIDS_FRANCHISES = (r"star wars|marvel|spider-man|avengers|x-men|pixar|toy story|
                    r"shrek|kung fu panda|how to train your dragon|minions|despicable me|sonic|mario|minecraft")
 TV_SCAN_VOTES = int(os.environ.get("TV_SCAN_VOTES", "50"))      # TV channels' and non-English shows looked at
 TV_CHANNEL_VOTES = int(os.environ.get("TV_CHANNEL_VOTES", "10000"))   # a channel show's new season: a big show
-TV_KIDS_VOTES = 1000          # a kids' show not from a big franchise: a new season only if the show has this many
+TV_KIDS_VOTES = 1000
+TV_RETURNING_VOTES = int(os.environ.get("TV_RETURNING_VOTES", "10000"))   # a new season of a show: a big show only          # a kids' show not from a big franchise: a new season only if the show has this many
 
 
 VOD_EXTRA_PROVIDERS = r"^britbox"   # services found by name in TMDB's provider list (their ids aren't fixed here)
@@ -2080,6 +2123,10 @@ def tv_season_entries(today, start, last):
     with ThreadPoolExecutor(max(1, TMDB_WORKERS)) as pool:
         for found in pool.map(one, ids):
             got += found
+    for e, why in got:                 # a returning season: only a big show's (owner: not "small returnings"),
+        if why is None and e.get("season", 1) > 1:     # whoever makes it; a brand-new series follows the rules above
+            e["need_votes"] = max(e.get("need_votes") or 0, TV_RETURNING_VOTES)
+            e.setdefault("need_why", "returning show")
     need = [e for e, why in got if why is None and e.get("need_votes")]
     votes = imdb_votes(e["imdb"] for e in need) if need else {}
     for i, (e, why) in enumerate(got):
@@ -2095,7 +2142,7 @@ def tv_entry(f, name, n, day):
     f = dict(f, title=name, keywords={"keywords": (f.get("keywords") or {}).get("results") or []})
     imdb = (f.get("external_ids") or {}).get("imdb_id")
     year = day[:4]
-    e = {"type": "show", "imdb": imdb, "date": day, "tmdb": f.get("id"), "tv": True, "votes": 0,
+    e = {"type": "show", "imdb": imdb, "date": day, "tmdb": f.get("id"), "tv": True, "votes": 0, "season": n,
          "tmdb_votes": f.get("vote_count") or 0, "year": int(year), "lang": f.get("original_language"),
          "title": f"{name} ({year})" if n == 1 else f"{name} (Season {n})", "where": "TMDB season premiere"}
     nets = [x.get("name", "") for x in f.get("networks") or []]
@@ -2227,6 +2274,9 @@ def main():
     overrides = {**fixes, **load(OVERRIDE_FILE, {})}
     found, total, unread = [], 0, []
     manual_titles = {t for _, t in manual_adds}
+    ahead = cutoff                                   # what's on the lists: out by `cutoff`, anywhere in the world;
+    cutoff = cutoff + dt.timedelta(days=WORLD_AHEAD_DAYS)   # so read the sources a bit further ahead (a US date after
+    #   the window can be earlier abroad), then move each to its earliest date anywhere and cut at `ahead` (below)
     months = list(reversed(list(month_urls(start, cutoff))))   # newest month first
     joblo = {}
     for year, _, url in months:                        # JoBlo is the main source: every month is always tried
@@ -2336,6 +2386,11 @@ def main():
     else:
         cache.pop(JOBLO_DOWN, None)
 
+    try:
+        found = earliest_anywhere(found, today, ahead, world_dates(today, cutoff))
+    except Exception as e:
+        print("  blu-ray.com's other countries couldn't be read:", e)
+    cutoff = ahead
     found = [(d, t) for d, t in found if start <= d <= cutoff]
     PACKAGED.update(tuple(x) for x in cache.get(PACKAGED_KEY, []) if isinstance(x, list) and len(x) == 2)
     cache[PACKAGED_KEY] = sorted([d, t] for d, t in PACKAGED if d >= start.isoformat())
