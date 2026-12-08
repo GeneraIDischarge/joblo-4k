@@ -14,6 +14,10 @@ on:
         description: "Only list every blu-ray.com disc (all countries, with dates) for this title"
         type: string
         default: ""
+      list_probe:
+        description: "Only read your MDBList lists (counts and first titles); changes nothing"
+        type: boolean
+        default: false
       dv_probe:
         description: "Only check whether Dolby Vision / restoration info can be read for 4K releases"
         type: boolean
@@ -33,5 +37,7 @@ jobs:
           DUMP_ONLY: ${{ inputs.dump_only && '1' || '0' }}
           DISC_PROBE: ${{ inputs.disc_probe }}
           DV_PROBE: ${{ inputs.dv_probe && '1' || '0' }}
+          LIST_PROBE: ${{ inputs.list_probe && '1' || '0' }}
+          MDBLIST_API_KEY: ${{ inputs.list_probe && secrets.MDBLIST_API_KEY || '' }}
           VOD_PROBE: ${{ inputs.vod_probe && '1' || '0' }}
           TMDB_API_KEY: ${{ inputs.vod_probe && secrets.TMDB_API_KEY || '' }}

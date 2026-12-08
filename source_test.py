@@ -291,8 +291,31 @@ def disc_probe(q):
         print(f"  {day.group(1) if day else 'no date':>20} | flags {flags} | {html.unescape(title)[:90]} | {url}")
 
 
+def list_probe():
+    """Reads (never changes) your MDBList lists: each list's id, item count and first titles."""
+    import os
+    key = os.environ.get("MDBLIST_API_KEY", "")
+    r = requests.get("https://api.mdblist.com/lists/user", params={"apikey": key}, timeout=30)
+    print("lists/user:", r.status_code)
+    data = r.json()
+    if isinstance(data, dict):
+        data = data.get("lists") or data.get("data") or []
+    for l in data:
+        print(f"\n== {l.get('name')!r} id {l.get('id')} | items {l.get('items')} | "
+              f"user {l.get('user_name') or l.get('username')} | dynamic {l.get('dynamic')} | slug {l.get('slug')}")
+        r = requests.get(f"https://api.mdblist.com/lists/{l.get('id')}/items",
+                         params={"apikey": key, "limit": 5000}, timeout=60)
+        d = r.json() if r.status_code == 200 else {}
+        rows = (d.get("movies") or []) + (d.get("shows") or []) if isinstance(d, dict) else (d or [])
+        print(f"   really in it: {len(rows)} (status {r.status_code})")
+        for it in sorted(rows, key=lambda x: x.get("rank") or 0)[:6]:
+            print("   ", it.get("rank"), it.get("title"), it.get("release_year"), it.get("imdb_id"))
+
+
 def main():
     import os
+    if os.environ.get("LIST_PROBE") == "1":
+        return list_probe()
     if os.environ.get("DISC_PROBE"):
         return disc_probe(os.environ["DISC_PROBE"])
     if os.environ.get("VOD_PROBE") == "1":
