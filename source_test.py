@@ -332,7 +332,8 @@ def show_probe(names):
     import os
     key = os.environ.get("TMDB_API_KEY", "")
     for name in names:
-        r = requests.get("https://api.themoviedb.org/3/search/tv", params={"api_key": key, "query": name}, timeout=30).json()
+        r = ({"results": [{"id": int(name[3:])}]} if name.startswith("id:") else      # "id:341813": that exact show
+             requests.get("https://api.themoviedb.org/3/search/tv", params={"api_key": key, "query": name}, timeout=30).json())
         for t in (r.get("results") or [])[:1]:
             d = requests.get(f"https://api.themoviedb.org/3/tv/{t['id']}", timeout=30, params={
                 "api_key": key, "append_to_response": "keywords,credits,external_ids"}).json()
