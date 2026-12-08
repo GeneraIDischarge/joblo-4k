@@ -6,6 +6,7 @@ import json
 import os
 import re
 import zlib
+from urllib.parse import quote
 import sys
 import datetime as dt
 
@@ -39,6 +40,7 @@ class World:
         self.calendar = []         # blu-ray.com lines: (title, year, date[, its disc page's HDR line])
         self.disc_hdr = {}         # disc id -> 'Dolby Vision, HDR10' / 'HDR10' / 'SDR' / None (specs not posted)
         self.disc_pages = []       # disc pages read
+        self.br_searches = []      # blu-ray.com searches (VOD: already out on disc?)
         self.pmn_posts = []        # physicalmedia.news articles: (date, headline, text)
         self.pmn_searches = []
         self.hdreport = ""         # HD Report page html
@@ -130,6 +132,17 @@ class World:
                     lines.append("movies[1] = {id: %d, title: '%s', title_keywords: '%s', year: '%s', releasedate: '%s'};"
                                  % (did, t.replace("'", "\\'"), re.sub(r"\W+", "-", t), yr, d.strftime("%B %d, %Y")))
             return 200, "\n".join(lines)
+        if "blu-ray.com/search/" in url:                     # its search: films in w.vod with a `bluray` date
+            self.br_searches.append(url)
+            q = url.split("quicksearch_keyword=")[1].split("&")[0]
+            return 200, "".join(f'<a class="hoverlink" href="https://www.blu-ray.com/movies/X-Blu-ray/{900000 + n}/" '
+                                f'title="{v["title"]} ({v.get("year", 2026)})">'
+                                for n, v in enumerate((getattr(self, "vod", None) or {}).values())
+                                if v.get("bluray") and quote(v["title"]) == q)
+        m = re.search(r"blu-ray\.com/movies/X-Blu-ray/(9\d{5})/$", url)
+        if m:                                                 # its page for one of those discs
+            v = list(self.vod.values())[int(m.group(1)) - 900000]
+            return 200, f'<meta name="description" content="X Blu-ray Release Date {dt.date.fromisoformat(v["bluray"]).strftime("%B %d, %Y")}. Blu-ray">'
         if re.search(r"blu-ray\.com/movies/.+-Blu-ray/\d+/$", url):     # a disc page: its spec line
             self.disc_pages.append(url)
             hdr = self.disc_hdr.get(url.rstrip("/").rsplit("/", 1)[1])
@@ -1439,6 +1452,11 @@ def test_vod_leaves_out_concerts_wrestling_and_tv_specials_but_lets_in_a_festiva
              "tt955": vod("Festival Film", "2026-12-05", year=2024),                          # premiered 2024
              "tt956": vod("TV Christmas Film", "2026-12-05", year=2025, aired="2025-11-20"),  # on TV last year
              "tt957": vod("The Truman Show Again", "2026-12-05", keywords=["satire"]),
-             "tt958": vod("Festival Disc Film", "2026-12-05", year=2024, disc="2025-06-01")}   # on Blu-ray last year
+             "tt958": vod("Festival Disc Film", "2026-12-05", year=2024, disc="2025-06-01"),  # on disc (TMDB)
+             "tt959": vod("Eureka", "2026-12-05", year=2024, bluray="2025-08-26"),     # on disc (blu-ray.com only)
+             "tt960": vod("Disc Next Week", "2026-12-05", bluray="2026-12-15")}       # disc to come: fine
     w.run(today="2026-12-08", VOD_LIVE="1")
-    assert sorted(w.ids("4")) == ["tt955", "tt957"]
+    assert sorted(w.ids("4")) == ["tt955", "tt957", "tt960"]
+    n = len(w.br_searches)
+    w.run(today="2026-12-09", VOD_LIVE="1")                    # a disc found is remembered: not searched again
+    assert not any("Eureka" in u for u in w.br_searches[n:])

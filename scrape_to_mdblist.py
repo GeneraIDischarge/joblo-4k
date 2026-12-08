@@ -1359,6 +1359,52 @@ def bluray_digital(start, today):
     return out
 
 
+VOD_DISCS = "__vod_discs__"   # TMDB id -> "disc date" (blu-ray.com) or "none|day checked"
+DISC_MEMO = {}                 # the same, for this run (loaded from / saved to the cache by update_vod)
+DISC_RECHECK_DAYS = 7          # a film with no disc found is looked up again after this many days
+
+
+def bluray_disc_date(title, year, today):
+    """The earliest Blu-ray of this film on blu-ray.com (any country), as "YYYY-MM-DD", or None. Catches a film
+    already out on disc that TMDB has no disc date for (Eureka: Blu-ray Aug 2025, TMDB knew nothing)."""
+    q = quote(title)
+    code, page = fetch("https://www.blu-ray.com/search/?quicksearch=1&quicksearch_country=all"
+                       f"&quicksearch_keyword={q}&section=bluraymovies", BROWSER)
+    if code != 200:
+        raise RuntimeError(f"blu-ray.com search status {code}")
+    pages = []
+    for url, name, yr in re.findall(r'href="(https://www\.blu-ray\.com/movies/[^"]+/\d+/)" title="([^"]+?) \((\d{4})[^)]*\)"', page):
+        if norm(html.unescape(name)) == norm(title) and year and abs(int(yr) - year) <= 1 and url not in pages:
+            pages.append(url)
+    days = []
+    for url in pages[:4]:
+        time.sleep(2)
+        code, page = fetch(url, BROWSER)
+        m = re.search(r"Release Date (\w+ \d{1,2}, \d{4})", page or "") if code == 200 else None
+        day = parse_day(m.group(1)) if m else None
+        if day and day <= today:
+            days.append(day.isoformat())
+    return min(days) if days else None
+
+
+def disc_before(e, start, today):
+    """blu-ray.com's earliest disc date of this film, remembered between runs; None if none is known."""
+    key = str(e["tmdb"])
+    known = DISC_MEMO.get(key)
+    if known and not known.startswith("none|"):
+        return known
+    if known and (today - dt.date.fromisoformat(known[5:])).days < DISC_RECHECK_DAYS:
+        return None
+    try:
+        day = bluray_disc_date(re.sub(r" \(\d{4}\)$", "", e["title"]), e.get("year"), today)
+    except Exception as err:
+        print(f"  blu-ray.com search failed for {e['title']}: {err}")
+        return None
+    DISC_MEMO[key] = day or f"none|{today.isoformat()}"
+    time.sleep(2)
+    return day
+
+
 def vod_entry(mid, start, today, site=None, original=None):
     """One TMDB film -> (entry, why). `why` is None if it qualifies so far (IMDb votes are checked after), else why
     it's left out (entry is then still filled in as far as known, for the report). `site`: (date, site name) from a
@@ -1615,6 +1661,11 @@ def vod_wanted(today):
             e["where"] += f"; streaming film ({e['streaming']}): no votes needed"
         elif not why and e["votes"] < VOD_IMDB_MIN_VOTES:
             got[i] = (e, f"not popular ({e['votes']} IMDb votes, needs {VOD_IMDB_MIN_VOTES})")
+    for i, (e, why) in enumerate(got):                        # last check, only for films that would go in:
+        if not why:                                             # already out on disc (blu-ray.com)?
+            disc = disc_before(e, start, today)
+            if disc and disc < start.isoformat():
+                got[i] = (e, f"already out at home before (on disc {disc}, blu-ray.com)")
     want, out = {}, Counter()
     REPORT["vod_out"] = []
     for entry, why in got:
@@ -1634,8 +1685,11 @@ def update_vod(cache, today):
         return None
     before = {e["imdb"] for e in cache.get(SYNCED_VOD, [])}
     hist = cache.setdefault(VOD_HIST, {})
+    DISC_MEMO.clear()
+    DISC_MEMO.update(cache.get(VOD_DISCS) or {})
     try:
         want, out, start = vod_wanted(today)
+        cache[VOD_DISCS] = dict(DISC_MEMO)
     except Exception as e:
         print("  VOD: TMDB failed:", e)
         REPORT["notes"].append("VOD list: TMDB couldn't be read today, so the list was left as it is.")
