@@ -2065,7 +2065,7 @@ KIDS_FRANCHISES = (r"star wars|marvel|spider-man|avengers|x-men|pixar|toy story|
 BIG_FRANCHISES = (KIDS_FRANCHISES + r"|fallout|squid game|stranger things|the last of us|game of thrones|"
                   r"house of the dragon|the witcher|the boys|bridgerton|wednesday|yellowstone|walking dead|star trek|"
                   r"dune|mandalorian|lord of the rings|rings of power|avatar|money heist|beast games|mrbeast|"
-                  r"the traitors|top gun|mission: impossible|john wick|fast (and|&) furious")
+                  r"the traitors|top gun|mission: impossible|john wick|fast (and|&) furious|love is blind")
 TV_SCAN_VOTES = int(os.environ.get("TV_SCAN_VOTES", "50"))      # TV channels' and non-English shows looked at
 TV_CHANNEL_VOTES = int(os.environ.get("TV_CHANNEL_VOTES", "10000"))   # a channel show's new season: a big show
 TV_KIDS_VOTES = 1000
