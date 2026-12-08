@@ -1558,6 +1558,7 @@ def streaming_service(f, day, original=None):
         if any(re.match(pattern, n.strip(), re.I) for n in names if n):
             if doc and service not in VOD_SMALL_SERVICES:
                 star, best = known_actor(f)
+                star = star or famous_subject(f)
                 f["_pickup"] = f"{service} documentary; best-known person in it: {best}"
                 f["_service"] = service
                 return f"{service} documentary, with {star}" if star else None
@@ -1571,11 +1572,14 @@ def streaming_service(f, day, original=None):
     for service, pattern in VOD_ORIGINAL_MAKERS:   # only streaming there (a pickup, e.g. The Gallerist on Netflix):
         if service not in VOD_SMALL_SERVICES and any(re.search(pattern.replace("^", r"\b"), n.strip(), re.I) for n in notes if n):
             star, best = known_actor(f)              # day one too, if a known actor leads it; otherwise votes
+            if doc and not star:
+                star = famous_subject(f)             # a documentary about a famous person
             f["_pickup"] = f"streams on {service}; best-known {'person in it' if doc else 'lead'}: {best}"
             f["_service"] = service
             return f"{service}{' documentary' if doc else ''}, with {star}" if star else None
     if original and doc:                             # What's on Netflix says it's Netflix's: a big one only
         star, best = known_actor(f)
+        star = star or famous_subject(f)
         f["_pickup"] = f"{original} documentary; best-known person in it: {best}"
         f["_service"] = original
         return f"{original} documentary, with {star}" if star else None
@@ -1585,6 +1589,24 @@ def streaming_service(f, day, original=None):
 VOD_KNOWN_FILMS = int(os.environ.get("VOD_KNOWN_FILMS", "3"))      # a "known actor": in this many films or shows
 VOD_KNOWN_VOTES = int(os.environ.get("VOD_KNOWN_VOTES", "1000"))   # with this many TMDB votes each
 KNOWN_ACTORS = {}                                                  # TMDB person id -> how many such films/shows
+
+
+def famous_subject(f):
+    """A documentary named after a famous person ("Russell Brand: Open Secret"): that person, if TMDB knows them
+    as well known (VOD_KNOWN_FILMS+ films/shows with VOD_KNOWN_VOTES+ votes), else None."""
+    name = re.split(r"[:–—-]", f.get("title") or "", maxsplit=1)[0].strip()
+    if not name or len(name.split()) > 4:
+        return None
+    hits = (tmdb("search/person", query=name) or {}).get("results") or []
+    hit = next((h for h in hits if norm(h.get("name")) == norm(name)), None)
+    if not hit:
+        return None
+    pid = hit.get("id")
+    if pid not in KNOWN_ACTORS:
+        work = (tmdb(f"person/{pid}/combined_credits") or {}).get("cast") or []
+        KNOWN_ACTORS[pid] = len({(w.get("media_type"), w.get("id")) for w in work
+                                 if (w.get("vote_count") or 0) >= VOD_KNOWN_VOTES})
+    return hit.get("name") if KNOWN_ACTORS[pid] >= VOD_KNOWN_FILMS else None
 
 
 def known_actor(f, top=3, need=None):

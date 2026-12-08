@@ -60,6 +60,8 @@ class World:
         if self.tmdb_down:
             raise RuntimeError("TMDB 503")
         q = k.get("query", "")
+        if path == "search/person":                  # a name looked up: everyone is found
+            return {"results": [{"id": zlib.crc32(k["query"].encode()), "name": k["query"]}]}
         if path == "search/collection":
             return {"results": [{"id": n, "name": n + " Collection"} for n in getattr(self, "collections", {}) if n.lower() in q.lower() or q.lower() in n.lower()]}
         if path.startswith("search/"):
@@ -1621,3 +1623,16 @@ def test_vod_a_big_documentary_on_a_major_service_goes_in_with_a_known_person_ot
     w.run(today="2026-12-08", VOD_LIVE="1")
     assert w.ids("4") == ["tt1010"]
     assert "Streaming (Netflix documentary)" in w.summary
+
+
+def test_vod_a_documentary_named_after_a_famous_person_goes_in_even_if_they_are_not_its_cast(w):
+    w.have.add("4")
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1")}
+    w.stars = {"Russell Brand"}
+    w.vod = {"tt1012": vod("Russell Brand: Open Secret", "2026-12-05", votes=0, cinema=False, doc=True,
+                           note="Netflix", on="Netflix", original=False, cast=["A Journalist"]),
+             "tt1013": vod("Nobody Famous: A Story", "2026-12-05", votes=0, cinema=False, doc=True,
+                           note="Netflix", on="Netflix", original=False, cast=["A Journalist"])}
+    w.run(today="2026-12-08", VOD_LIVE="1")
+    assert w.ids("4") == ["tt1012"]
