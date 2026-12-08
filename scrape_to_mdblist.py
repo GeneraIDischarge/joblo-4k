@@ -1980,9 +1980,10 @@ def vod_wanted(today, keep=()):
                 e["kind"] = e.get("kind") or "Streaming"
                 got[i] = (e, None)
     for i, (e, why) in enumerate(got):            # people waiting for it: Trakt lists before its release day
-        if why and e.get("imdb") and re.search(r"known lead|documentary|famous", why):
-            n = trakt_lists(e, run_day)
-            if n is not None and n >= TRAKT_MIN_LISTS:
+        if why and e.get("imdb") and re.search(r"known lead|documentary|famous|^straight to VOD", why):
+            plain = why.startswith("straight to VOD") and not re.search(r"known lead|documentary", why)
+            n = trakt_lists(e, run_day)                # a plain straight-to-VOD film (indie, rent/buy): 500+
+            if n is not None and n >= (TRAKT_MIN_LISTS_VOD if plain else TRAKT_MIN_LISTS):
                 e["where"] = (e.get("where") or "") + f"; on {n:,} Trakt lists before release (rules said: {why})"
                 e["kind"] = e.get("kind") or "Streaming"
                 got[i] = (e, None)
@@ -2028,6 +2029,8 @@ CRITIC_LISTED = set()           # IMDb ids in the VOD list before this run (chec
 
 TRAKT_KEY = os.environ.get("TRAKT_CLIENT_ID", "")
 TRAKT_MIN_LISTS = int(os.environ.get("TRAKT_MIN_LISTS", "300"))   # Trakt users' lists it was on before release
+TRAKT_MIN_LISTS_VOD = int(os.environ.get("TRAKT_MIN_LISTS_VOD", "500"))   # a plain straight-to-VOD film: no
+#   cinema run, not a service's or major studio's (owner: 500, as some are shadow-dropped with little build-up)
 TRAKT = {}                      # IMDb id -> Trakt lists, as first seen (kept in cache.json: VOD_TRAKT)
 VOD_TRAKT = "__vod_trakt__"
 

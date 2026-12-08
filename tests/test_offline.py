@@ -1974,8 +1974,10 @@ def test_vod_a_title_many_people_wait_for_on_trakt_goes_in_without_a_known_lead(
     w.tv = {"1": {"name": "Big New Network Drama", "seasons": [(1, "2026-12-08")], "network": "NBC"},   # 1,376
             "2": {"name": "Small New Network Drama", "seasons": [(1, "2026-12-08")], "network": "NBC"},  # 40
             "3": {"name": "Old Network Drama", "seasons": [(1, "2026-11-20")], "network": "NBC"}}      # too late
-    w.vod = {"tt1100": vod("Awaited Tubi Film", "2026-12-08", votes=0, cinema=False, on="Tubi", cast=["Nobody"])}
-    w.trakt = {"tt91": 1376, "tt92": 40, "tt93": 5000, "tt1100": 900}
+    w.vod = {"tt1100": vod("Awaited Tubi Film", "2026-12-08", votes=0, cinema=False, on="Tubi", cast=["Nobody"]),
+             "tt1101": vod("Indie Rent Film", "2026-12-08", votes=20, cinema=False),            # 600: in (500+)
+             "tt1102": vod("Cheap Rent Film", "2026-12-08", votes=20, cinema=False)}            # 400: out
+    w.trakt = {"tt91": 1376, "tt92": 40, "tt93": 5000, "tt1100": 900, "tt1101": 600, "tt1102": 400}
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="1", TRAKT_CLIENT_ID="x")
-    assert sorted(w.ids("4")) == ["tt1100", "tt91"]
+    assert sorted(w.ids("4")) == ["tt1100", "tt1101", "tt91"]
     assert "tt93" not in w.trakt_asked                 # out for weeks already: never looked at (no late entry)
