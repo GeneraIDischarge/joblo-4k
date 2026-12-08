@@ -1490,10 +1490,11 @@ def test_vod_smaller_services_own_films_need_5000_votes_and_7_rating_sky_cinema_
              "tt984": vod("Roku New", "2026-12-07", votes=2, cinema=False, on="The Roku Channel"),
              "tt985": vod("Lionsgate Film", "2026-12-05", votes=40, cinema=False, on="Lionsgate"),
              "tt987": vod("AMC+ Original", "2026-12-06", votes=0, cinema=False, on="AMC+"),
+             "tt990": vod("Tubi Original", "2026-12-06", votes=0, cinema=False, on="Tubi"),
              "tt988": vod("Sky Deutschland Film", "2026-12-04", votes=0, cinema=False, on="Sky Deutschland"),
              "tt989": vod("Skydance Film", "2026-12-04", votes=0, cinema=False, on="Skydance Media")}
     w.run(today="2026-12-08", VOD_LIVE="1")
-    assert w.ids("4") == ["tt981", "tt987", "tt982", "tt988"]
+    assert w.ids("4") == ["tt981", "tt987", "tt990", "tt982", "tt988"]
 
 
 def test_vod_a_pickup_on_a_major_service_goes_in_on_day_one_only_with_a_known_actor(w):

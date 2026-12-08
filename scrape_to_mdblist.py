@@ -1487,7 +1487,7 @@ VOD_ORIGINAL_MAKERS = [
     ("Starz", r"^starz"),
     ("Tubi", r"^tubi"),
 ]
-VOD_SMALL_SERVICES = {"The Roku Channel", "Shudder", "MUBI", "Starz", "Tubi"}   # AMC+: no votes (owner)
+VOD_SMALL_SERVICES = {"The Roku Channel", "Shudder", "MUBI", "Starz"}   # AMC+, Tubi: no votes (owner)
 VOD_SMALL_MIN_VOTES = int(os.environ.get("VOD_SMALL_MIN_VOTES", "5000"))   # IMDb votes their own films need
 VOD_SMALL_MIN_RATING = float(os.environ.get("VOD_SMALL_MIN_RATING", "7.0"))   # and their IMDb rating
 IMDB_RATING = {}        # IMDb id -> average rating, filled by imdb_votes
