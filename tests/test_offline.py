@@ -1660,4 +1660,4 @@ def test_vod_a_service_s_own_film_with_only_a_limited_cinema_run_first_is_stream
                            on="Netflix")}
     w.run(today="2026-12-08", VOD_LIVE="1")
     assert w.ids("4") == ["tt1020"]
-    assert "The Mosquito Bowl (2026) — Streaming (Netflix)" in w.summary
+    assert "The Mosquito Bowl (2026) — Limited cinema → Streaming (Netflix)" in w.summary

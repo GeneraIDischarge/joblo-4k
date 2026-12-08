@@ -1471,9 +1471,11 @@ def vod_entry(mid, start, today, site=None, original=None):
     entry["studio"] = None if entry["streaming"] else studio_film(f, day)
     cinema = any(r.get("type") in (2, 3) and (r.get("release_date") or "9")[:10] < day
                  for c in (f.get("release_dates") or {}).get("results") or [] for r in c.get("release_dates") or [])
-    cinema = cinema and not entry["streaming"]          # a service's own film after a limited run: streaming
+    limited = cinema and bool(entry["streaming"])       # a service's own film after a limited cinema run
+    cinema = cinema and not entry["streaming"]
     svc = (entry["streaming"] or f.get("_service") or "").split(",")[0].replace(" original", "")
-    entry["kind"] = ("Cinema → VOD" if cinema else f"Streaming ({svc})" if svc else
+    entry["kind"] = ("Cinema → VOD" if cinema else f"Limited cinema → Streaming ({svc})" if limited else
+                     f"Streaming ({svc})" if svc else
                      f"Straight to VOD ({entry['studio']})" if entry["studio"] else "Straight to VOD")
     return entry, None
 
