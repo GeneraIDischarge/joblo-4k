@@ -10,6 +10,10 @@ on:
         description: "Only check candidate VOD (digital release) sites, and what TMDB's US digital dates give"
         type: boolean
         default: false
+      disc_probe:
+        description: "Only list every blu-ray.com disc (all countries, with dates) for this title"
+        type: string
+        default: ""
       dv_probe:
         description: "Only check whether Dolby Vision / restoration info can be read for 4K releases"
         type: boolean
@@ -27,6 +31,7 @@ jobs:
       - run: python -u source_test.py
         env:
           DUMP_ONLY: ${{ inputs.dump_only && '1' || '0' }}
+          DISC_PROBE: ${{ inputs.disc_probe }}
           DV_PROBE: ${{ inputs.dv_probe && '1' || '0' }}
           VOD_PROBE: ${{ inputs.vod_probe && '1' || '0' }}
           TMDB_API_KEY: ${{ inputs.vod_probe && secrets.TMDB_API_KEY || '' }}

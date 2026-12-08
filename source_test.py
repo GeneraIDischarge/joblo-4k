@@ -255,8 +255,31 @@ def vod_probe():
         print(f"  {name}: {best}")
 
 
+def disc_probe(q):
+    """Every blu-ray.com disc for this title (any country): its page, country flag and release date."""
+    import re, time, html
+    from urllib.parse import quote
+    import scrape_to_mdblist as s
+    code, page = s.fetch("https://www.blu-ray.com/search/?quicksearch=1&quicksearch_country=all"
+                         f"&quicksearch_keyword={quote(q)}&section=bluraymovies", s.BROWSER)
+    print("blu-ray.com search:", code, len(page or ""))
+    seen = []
+    for url, name in re.findall(r'href="(https://www\.blu-ray\.com/movies/[^"]+/\d+/)" title="([^"]+)"', page or ""):
+        if url not in seen:
+            seen.append(url)
+    for url in seen[:30]:
+        time.sleep(2)
+        code, pg = s.fetch(url, s.BROWSER)
+        day = re.search(r"Release Date (\w+ \d{1,2}, \d{4})", pg or "")
+        flags = list(dict.fromkeys(re.findall(r"flags/([A-Za-z]{2})\.png", (pg or "")[:60000])))[:3]
+        title = (re.findall(r"<title>([^<]*)", pg or "") or ["?"])[0]
+        print(f"  {day.group(1) if day else 'no date':>20} | flags {flags} | {html.unescape(title)[:90]} | {url}")
+
+
 def main():
     import os
+    if os.environ.get("DISC_PROBE"):
+        return disc_probe(os.environ["DISC_PROBE"])
     if os.environ.get("VOD_PROBE") == "1":
         return vod_probe()
     if os.environ.get("DV_PROBE") == "1":
