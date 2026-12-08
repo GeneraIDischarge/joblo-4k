@@ -1859,8 +1859,8 @@ def test_vod_tv_new_series_and_seasons_follow_the_film_rules(w):
 
 def test_vod_tv_big_channel_and_non_english_shows(w):
     w.have.add("4")
-    w.tv = {"1": {"name": "Strike", "seasons": [(7, "2026-12-06")], "network": "BBC One", "imdb_votes": 30000},
-            "2": {"name": "Small BBC Show", "seasons": [(3, "2026-12-06")], "network": "BBC One", "imdb_votes": 900},
+    w.tv = {"1": {"name": "Big ITV Show", "seasons": [(7, "2026-12-06")], "network": "ITV1", "imdb_votes": 30000},
+            "2": {"name": "Small ITV Show", "seasons": [(3, "2026-12-06")], "network": "ITV1", "imdb_votes": 900},
             "3": {"name": "Money Raid", "seasons": [(3, "2026-12-05")], "lang": "es", "country": ["ES"],
                   "imdb_votes": 50000},
             "4": {"name": "Seoul Game", "seasons": [(3, "2026-12-05")], "lang": "ko", "country": ["KR"],
