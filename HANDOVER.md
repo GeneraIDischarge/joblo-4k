@@ -37,7 +37,7 @@ Bugs found and fixed that day: the tests failing once `cache.json` existed (stop
 that can't be read losing a title JoBlo lists in two months, and films left out for language (e.g. the Sergio
 Leone Kino 4Ks) not counting as "already on 4K", which let a box set of them in as first-time 4K. The night after,
 about 2,950 already-rejected titles are looked up once more to save their IMDb ids (adds roughly 10 minutes, once).
-Owner decided: no backup schedule; US dates; anniversary editions stay out.
+Owner decided then: no backup schedule (changed 8 Dec: backup times, see VOD row); US dates; anniversary editions stay out.
 
 ## What was expected from the first real run (night of 5→6 Dec 2026)
 
@@ -74,5 +74,5 @@ A fresh simulation (starting from nothing, like the real run) on 5 Dec gave:
 
 ## Checks in place
 
-84 offline tests run before every nightly update (the lists only change if they pass). They cover the vote rules, first-time 4K, the all-time list (aging out, monthly rebuild, resuming after running out of calls, cache reset), many runs across month ends, sites being down, JoBlo retries, the Blu-ray list keeping titles until a 4K comes out, Dolby Vision upgrades, the VOD list, and the tools.
+103 offline tests run before every update (the lists only change if they pass). They cover the vote rules, first-time 4K, the all-time list (aging out, monthly rebuild, resuming after running out of calls, cache reset), many runs across month ends, sites being down, JoBlo retries, the Blu-ray list keeping titles until a 4K comes out, Dolby Vision upgrades, the VOD list, and the tools.
 Python 3.13 and library versions are pinned so an upstream release can't break the nightly run.

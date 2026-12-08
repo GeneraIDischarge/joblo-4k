@@ -1625,6 +1625,8 @@ KNOWN_ACTORS = {}                                                  # TMDB person
 VOD_FAMOUS_VIEWS = int(os.environ.get("VOD_FAMOUS_VIEWS", "300000"))   # Wikipedia views in the last 12 months
 WIKI_HEADERS = {"User-Agent": "mdblist-list-updater/1.0 (GitHub Actions; list maintenance)"}
 FAMOUS = {}                                                              # name -> Wikipedia views, this run
+VOD_FAMOUS = "__vod_famous__"   # name -> [views, day looked up]: kept 30 days, so a night Wikipedia can't be read
+FAMOUS_KEEP_DAYS = 30           # doesn't drop a big documentary from the list (and fewer lookups)
 _WIKI_LOCK = threading.Lock()                                            # one Wikipedia request at a time
 
 
@@ -1942,9 +1944,14 @@ def update_vod(cache, today):
     hist = cache.setdefault(VOD_HIST, {})
     DISC_MEMO.clear()
     DISC_MEMO.update(cache.get(VOD_DISCS) or {})
+    keep = (today - dt.timedelta(days=FAMOUS_KEEP_DAYS)).isoformat()
+    famous = {n: v for n, v in (cache.get(VOD_FAMOUS) or {}).items() if isinstance(v, list) and v[1] >= keep}
+    FAMOUS.clear()
+    FAMOUS.update({n: v[0] for n, v in famous.items()})
     try:
         want, out, start = vod_wanted(today)
         cache[VOD_DISCS] = dict(DISC_MEMO)
+        cache[VOD_FAMOUS] = {**famous, **{n: [v, today.isoformat()] for n, v in FAMOUS.items() if n not in famous}}
     except Exception as e:
         print("  VOD: TMDB failed:", e)
         REPORT["notes"].append("VOD list: TMDB couldn't be read today, so the list was left as it is.")
@@ -2501,6 +2508,7 @@ def main():
                           for e in cache.get(key, []) if e["imdb"] not in wanted[label]]
     for k in [k for k in cache if k not in current and k not in arch_raws and not k.startswith("__")]:   # forget titles that left the window (the all-time list keeps its own)
         del cache[k]
+    prev_run = cache.get(LAST_RUN)
     cache[LAST_RUN] = dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
     save(cache)
     skipped = Counter(re.sub(r" \(.*", "", cache[raw]["unused"]) for raw in current
@@ -2518,6 +2526,11 @@ def main():
         msg = (f"TMDB failed for {errors['tmdb']} titles (TMDB down, or the TMDB_API_KEY secret is wrong/expired). "
                "The MDBList lists were NOT changed, so nothing is lost. The next run tries again.")
         REPORT["attention"].insert(0, msg)
+        if prev_run:                       # not done today: a backup time tries again (TMDB may be back by then)
+            cache[LAST_RUN] = prev_run
+        else:
+            cache.pop(LAST_RUN, None)
+        save(cache)
         write_summary(today, start, cutoff, [], skipped)
         sys.exit(msg)
 
@@ -2565,12 +2578,15 @@ def main_vod_only(today, start, cutoff):
         print("VOD list isn't switched on (VOD_LIVE): nothing to do.")
         return
     cache = load(CACHE_FILE, {})
-    cache[LAST_VOD_RUN] = dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
     vod, vod_out = update_vod(cache, today)
+    if vod[2] in ("changed", "same") or vod[2].startswith("skipped"):   # done: the backup times needn't run
+        cache[LAST_VOD_RUN] = dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
     save(cache)
     if vod[2] == "limit":
         vod = vod[:2] + ("stopped: MDBList refused a call - its daily limit, or MDBList was down (the next run carries on)",) + vod[3:]
-    write_summary(today, start, cutoff, [vod], {f"VOD: {k}": n for k, n in vod_out.items()})
+    # the midday run only reports problems: an all-clear from it mustn't close an issue the nightly run opened
+    write_summary(today, start, cutoff, [vod], {f"VOD: {k}": n for k, n in vod_out.items()},
+                  attention=bool(REPORT["attention"]))
     if "stopped" in vod[2]:
         sys.exit("MDBList add/remove failed - see the MDBList lines above. " + LIMIT_HELP)
     print("DONE")
@@ -2779,7 +2795,7 @@ def vod_upcoming_lines():
     return out
 
 
-def write_summary(today, start, cutoff, results, skipped, archive=None):
+def write_summary(today, start, cutoff, results, skipped, archive=None, attention=True):
     """A short report for the run's page on GitHub (Actions -> the run -> Summary), also printed to the log."""
     out = [f"## MDBList update — {today}", "",
            f"Releases from **{start}** to **{cutoff}**.", ""]
@@ -2827,8 +2843,9 @@ def write_summary(today, start, cutoff, results, skipped, archive=None):
         out += [f"- {n} × {reason}" for reason, n in sorted(skipped.items(), key=lambda x: -x[1])] + [""]
     text = "\n".join(out)
     print("\n" + text)
-    with open(os.environ.get("ATTENTION_FILE", "attention.md"), "w", encoding="utf-8") as f:
-        f.write("".join(f"- {x}\n" for x in REPORT["attention"]))   # empty file = all fine
+    if attention:
+        with open(os.environ.get("ATTENTION_FILE", "attention.md"), "w", encoding="utf-8") as f:
+            f.write("".join(f"- {x}\n" for x in REPORT["attention"]))   # empty file = all fine
     path = os.environ.get("GITHUB_STEP_SUMMARY")
     if path:
         with open(path, "a", encoding="utf-8") as f:

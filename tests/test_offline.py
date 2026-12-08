@@ -170,6 +170,8 @@ class World:
                                   % (t, yr, dt.date.fromisoformat(dd).strftime("%B %d, %Y"))
                                   for t, yr, dd in getattr(self, "digital", [])
                                   if (dt.date.fromisoformat(dd).year, dt.date.fromisoformat(dd).month) == (y, m))
+        if "wikipedia.org" in url and getattr(self, "wiki_down", False):
+            return 429, ""
         if "en.wikipedia.org/api/rest_v1/page/summary/" in url:      # Wikipedia: names in w.famous have pages
             name = unquote(url.rsplit("/", 1)[1]).replace("_", " ")
             if name not in getattr(self, "famous", {}):
@@ -1693,3 +1695,46 @@ def test_the_midday_run_only_refreshes_the_vod_list_and_does_nothing_until_vod_i
     assert w.ids("4") == ["tt1030"]
     assert w.ids("1") == []                                    # the 4K list is left alone
     assert "### VOD list" in w.summary and "### 4K list" not in w.summary
+
+
+def test_a_failed_run_leaves_todays_backup_times_free_to_try_again(w):
+    w.joblo["2026-12"] = [(d(1), f"Film {i} (4K)") for i in range(20)]
+    w.tmdb_down = True
+    w.run()
+    assert "TMDB failed" in w.exit
+    assert "__last_run__" not in json.loads((w.tmp / "cache.json").read_text())   # the 02:17 backup runs
+    w.tmdb_down = False
+    w.have.add("4")
+    w.vod = {"tt1030": vod("Midday Film", "2026-12-08")}
+    w.tmdb_down = True
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
+    assert "__last_vod_run__" not in json.loads((w.tmp / "cache.json").read_text())   # the 14:23 backup runs
+    w.tmdb_down = False
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
+    assert w.ids("4") == ["tt1030"]
+    assert "__last_vod_run__" in json.loads((w.tmp / "cache.json").read_text())
+
+
+def test_an_all_clear_midday_run_never_closes_the_nightly_runs_alert(w):
+    w.have.add("4")
+    w.vod = {"tt1030": vod("Midday Film", "2026-12-08")}
+    (w.tmp / "attention.md").write_text("- something the nightly run found\n")
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
+    assert w.ids("4") == ["tt1030"]
+    assert (w.tmp / "attention.md").read_text() == "- something the nightly run found\n"
+
+
+def test_vod_a_night_wikipedia_cant_be_read_doesnt_drop_a_big_documentary(w):
+    w.have.add("4")
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1")}
+    w.famous = {"Russell Brand": 5_000_000}
+    w.vod = {"tt1012": vod("Russell Brand: Open Secret", "2026-12-05", votes=0, cinema=False, doc=True,
+                           note="Netflix", on="Netflix", original=False, cast=["A Journalist"])}
+    w.run(today="2026-12-08", VOD_LIVE="1")
+    assert w.ids("4") == ["tt1012"]
+    w.wiki_down = True
+    w.run(today="2026-12-09", VOD_LIVE="1")
+    assert w.ids("4") == ["tt1012"]                     # remembered from the night before
+    w.run(today="2027-01-08", VOD_LIVE="1")             # 30+ days later: out of the window anyway
+    assert w.ids("4") == []
