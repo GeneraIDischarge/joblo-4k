@@ -1,8 +1,14 @@
 name: Update MDBList
 on:
   schedule:
-    - cron: "17 0 * * *"   # every day 00:17 UTC: just after the MDBList daily limit resets at UK midnight (01:17 in UK summer time)
-    - cron: "23 12 * * *"  # every day 12:23 UTC: the short midday run, the VOD list only (skipped until VOD is live)
+    # GitHub often starts scheduled runs hours late (7-8 h seen), so each run has backup times: whichever starts
+    # first does the work; the others see it's done today (cache.json) and stop within a minute.
+    - cron: "17 0 * * *"   # nightly, every day 00:17 UTC: just after the MDBList daily limit resets at UK midnight
+    - cron: "17 2 * * *"   # nightly backup
+    - cron: "17 4 * * *"   # nightly backup
+    - cron: "23 12 * * *"  # midday: the VOD list only (skipped until VOD is live)
+    - cron: "23 14 * * *"  # midday backup
+    - cron: "23 16 * * *"  # midday backup
   workflow_dispatch:
     inputs:
       allow_big_drop:
@@ -16,9 +22,35 @@ concurrency:
   group: update-mdblist
   cancel-in-progress: false
 jobs:
+  check:
+    # Has today's run (nightly or midday) already happened? Then this backup time does nothing.
+    # The midday run only happens once the VOD list is live (repository variable VOD_LIVE = 1).
+    if: (github.event.schedule != '23 12 * * *' && github.event.schedule != '23 14 * * *' && github.event.schedule != '23 16 * * *') || vars.VOD_LIVE == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.done.outputs.go }}
+      midday: ${{ steps.done.outputs.midday }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: cache.json
+      - id: done
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          case "$SCHEDULE" in "23 12 * * *"|"23 14 * * *"|"23 16 * * *") key=__last_vod_run__; echo "midday=1" >> "$GITHUB_OUTPUT";; *) key=__last_run__; echo "midday=0" >> "$GITHUB_OUTPUT";; esac
+          last=$(python3 -c "import json,sys; print((json.load(open('cache.json')).get(sys.argv[1]) or '')[:10])" "$key" 2>/dev/null || true)
+          today=$(date -u +%F)
+          if [ -n "$SCHEDULE" ] && [ "$last" = "$today" ]; then
+            echo "Already ran today ($key = $last): this backup time does nothing."
+            echo "go=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=1" >> "$GITHUB_OUTPUT"
+          fi
   run:
-    # the midday run only happens once the VOD list is live (repository variable VOD_LIVE = 1): no minutes before
-    if: github.event.schedule != '23 12 * * *' || vars.VOD_LIVE == '1'
+    needs: check
+    if: needs.check.outputs.go == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -35,7 +67,7 @@ jobs:
           MDBLIST_API_KEY: ${{ secrets.MDBLIST_API_KEY }}
           MAX_SHRINK: ${{ inputs.allow_big_drop && '1' || '0.5' }}
           VOD_LIVE: ${{ vars.VOD_LIVE || '0' }}
-          VOD_ONLY: ${{ github.event.schedule == '23 12 * * *' && '1' || '0' }}
+          VOD_ONLY: ${{ needs.check.outputs.midday }}
       - name: Save cache
         if: always()
         run: |
