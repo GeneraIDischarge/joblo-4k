@@ -259,6 +259,9 @@ def disc_probe(q):
     """Every blu-ray.com disc for this title (any country): its page, country flag and release date."""
     import re, time, html
     from urllib.parse import quote
+    import os
+    os.environ.setdefault("TMDB_API_KEY", "not-needed")
+    os.environ.setdefault("MDBLIST_API_KEY", "not-needed")
     import scrape_to_mdblist as s
     code, page = s.fetch("https://www.blu-ray.com/search/?quicksearch=1&quicksearch_country=all"
                          f"&quicksearch_keyword={quote(q)}&section=bluraymovies", s.BROWSER)
