@@ -1841,9 +1841,10 @@ def vod_wanted(today):
     if ENGLISH_ONLY:
         params["with_original_language"] = "en"
     passes = [params]
-    for region in ("US", "GB"):          # streaming services' own films can have 0 votes on day one: found by service
-        passes.append(dict(params, **{"vote_count.gte": 0, "watch_region": region, "with_watch_providers": VOD_STREAMER_IDS,
-                                      "with_watch_monetization_types": "flatrate"}))
+    for region in ("US", "GB"):          # streaming services' own films can have 0 votes on day one: found by service,
+        for pid in VOD_STREAMER_IDS.split("|"):   # one service at a time (all at once overflowed the page limit),
+            passes.append(dict(params, **{"vote_count.gte": 0, "watch_region": region, "with_watch_providers": pid,
+                                          "with_watch_monetization_types": "flatrate|free|ads"}))   # Tubi: free
     passes.append(dict(params, **{"vote_count.gte": 0, "with_companies": VOD_STUDIO_IDS}))   # studios' straight-to-VOD
     if ENGLISH_ONLY:                     # well-known foreign-language cinema films (they need 10,000+ IMDb votes)
         passes.append({k: v for k, v in params.items() if k != "with_original_language"} | {"vote_count.gte": 100})
@@ -1854,6 +1855,9 @@ def vod_wanted(today):
             pages = data.get("total_pages") or 1
             ids += [r["id"] for r in data.get("results") or [] if r.get("id") not in ids]
             page += 1
+        if pages > VOD_MAX_PAGES:
+            print(f"  VOD: a TMDB search had {pages} pages, only {VOD_MAX_PAGES} read: {p}")
+            REPORT["notes"].append(f"VOD list: a TMDB search had more than {VOD_MAX_PAGES} pages; some films may be missed.")
     sites = {}                                   # TMDB id -> (earliest date a site gives, site name)
 
     def find(item):
