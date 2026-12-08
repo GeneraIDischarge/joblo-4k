@@ -1483,6 +1483,7 @@ def test_vod_smaller_services_own_films_need_5000_votes_and_7_rating_sky_cinema_
     w.have.add("4")
     w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
     w.tmdb_db = {"Alien": movie("tt1")}
+    w.stars = {"Charlie Gillespie"}
     w.vod = {"tt981": vod("Sky Original", "2026-12-07", votes=0, cinema=False, on="Sky Cinema"),
              "tt982": vod("Shudder Hit", "2026-12-05", votes=6000, cinema=False, on="Shudder"),
              "tt983": vod("Shudder Small", "2026-12-05", votes=3000, cinema=False, on="Shudder"),
@@ -1490,7 +1491,8 @@ def test_vod_smaller_services_own_films_need_5000_votes_and_7_rating_sky_cinema_
              "tt984": vod("Roku New", "2026-12-07", votes=2, cinema=False, on="The Roku Channel"),
              "tt985": vod("Lionsgate Film", "2026-12-05", votes=40, cinema=False, on="Lionsgate"),
              "tt987": vod("AMC+ Original", "2026-12-06", votes=0, cinema=False, on="AMC+"),
-             "tt990": vod("Tubi Original", "2026-12-06", votes=0, cinema=False, on="Tubi"),
+             "tt990": vod("Tubi Original", "2026-12-06", votes=0, cinema=False, on="Tubi", cast=["Charlie Gillespie"]),
+             "tt993": vod("Tubi Nobody", "2026-12-06", votes=300, cinema=False, on="Tubi", cast=["Nobody"]),
              "tt988": vod("Sky Deutschland Film", "2026-12-04", votes=0, cinema=False, on="Sky Deutschland"),
              "tt989": vod("Skydance Film", "2026-12-04", votes=0, cinema=False, on="Skydance Media")}
     w.run(today="2026-12-08", VOD_LIVE="1")

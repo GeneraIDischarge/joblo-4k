@@ -1487,7 +1487,8 @@ VOD_ORIGINAL_MAKERS = [
     ("Starz", r"^starz"),
     ("Tubi", r"^tubi"),
 ]
-VOD_SMALL_SERVICES = {"The Roku Channel", "Shudder", "MUBI", "Starz"}   # AMC+, Tubi: no votes (owner)
+VOD_SMALL_SERVICES = {"The Roku Channel", "Shudder", "MUBI", "Starz", "Tubi"}   # AMC+: no votes (owner)
+VOD_STAR_SERVICES = {"Tubi"}   # their own film with a known lead actor goes in on day one, no votes (owner)
 VOD_SMALL_MIN_VOTES = int(os.environ.get("VOD_SMALL_MIN_VOTES", "5000"))   # IMDb votes their own films need
 VOD_SMALL_MIN_RATING = float(os.environ.get("VOD_SMALL_MIN_RATING", "7.0"))   # and their IMDb rating
 IMDB_RATING = {}        # IMDb id -> average rating, filled by imdb_votes
@@ -1535,6 +1536,10 @@ def streaming_service(f, day, original=None):
     #   notes only say where a film streams: cheap pickups like Sidelined 3 looked like Prime Video originals.)
     for service, pattern in VOD_ORIGINAL_MAKERS:
         if any(re.match(pattern, n.strip(), re.I) for n in names if n):
+            if service in VOD_STAR_SERVICES:
+                star, best = known_actor(f)
+                f["_pickup"] = f"{service} original; best-known lead: {best}"
+                return f"{service} original, with {star}" if star else service   # else: the small-service rule
             return service
     notes = [r.get("note", "") for c in (f.get("release_dates") or {}).get("results") or []
              for r in c.get("release_dates") or [] if r.get("type") == 4]
@@ -1722,7 +1727,8 @@ def vod_wanted(today):
         if not why and e.get("streaming") in VOD_SMALL_SERVICES:
             rating = IMDB_RATING.get(e.get("imdb"), 0)
             if e["votes"] < VOD_SMALL_MIN_VOTES:
-                got[i] = (e, f"not popular ({e['streaming']} film, {e['votes']} IMDb votes, needs {VOD_SMALL_MIN_VOTES})")
+                got[i] = (e, f"not popular ({e['streaming']} film, {e['votes']} IMDb votes, needs {VOD_SMALL_MIN_VOTES}"
+                             + (f"; {e['pickup']}" if e.get("pickup") else "") + ")")
             elif rating < VOD_SMALL_MIN_RATING:
                 got[i] = (e, f"not rated well ({e['streaming']} film, IMDb {rating:g}, needs {VOD_SMALL_MIN_RATING:g})")
             else:
