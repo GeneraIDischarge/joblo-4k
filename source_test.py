@@ -263,6 +263,18 @@ def disc_probe(q):
     os.environ.setdefault("TMDB_API_KEY", "not-needed")
     os.environ.setdefault("MDBLIST_API_KEY", "not-needed")
     import scrape_to_mdblist as s
+    if q.startswith("cal"):                          # does the calendar take a country? (earliest date anywhere)
+        for c in ("", "US", "UK", "CA", "AU", "DE", "FR", "JP", "ES", "IT", "all"):
+            for key in ("country", "c"):
+                if not c and key == "c":
+                    continue
+                url = f"https://www.blu-ray.com/movies/releasedates.php?year=2026&month=12" + (f"&{key}={c}" if c else "")
+                code, pg = s.fetch(url, s.BROWSER)
+                rows = s.bluray_month(pg or "", discs=False)
+                spidey = [f"{d} {t}" for d, t, _ in rows if "Brand New Day" in t]
+                print(f"  {url[-22:]:>24} {code} {len(rows)} rows; Spider-Man: {spidey[:3]}; first: {[t for _, t, _ in rows[:3]]}")
+                time.sleep(2)
+        return
     code, page = s.fetch("https://www.blu-ray.com/search/?quicksearch=1&quicksearch_country=all"
                          f"&quicksearch_keyword={quote(q)}&section=bluraymovies", s.BROWSER)
     print("blu-ray.com search:", code, len(page or ""))
