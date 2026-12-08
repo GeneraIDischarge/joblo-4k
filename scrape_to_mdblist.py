@@ -1622,7 +1622,7 @@ VOD_KNOWN_VOTES = int(os.environ.get("VOD_KNOWN_VOTES", "1000"))   # with this m
 KNOWN_ACTORS = {}                                                  # TMDB person id -> how many such films/shows
 
 
-VOD_FAMOUS_VIEWS = int(os.environ.get("VOD_FAMOUS_VIEWS", "300000"))   # Wikipedia views in the last 12 months
+VOD_FAMOUS_VIEWS = int(os.environ.get("VOD_FAMOUS_VIEWS", "700000"))   # Wikipedia views in the last 12 months
 WIKI_HEADERS = {"User-Agent": "mdblist-list-updater/1.0 (GitHub Actions; list maintenance)"}
 FAMOUS = {}                                                              # name -> Wikipedia views, this run
 VOD_FAMOUS = "__vod_famous__"   # name -> [views, day looked up]: kept 30 days, so a night Wikipedia can't be read
