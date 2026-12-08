@@ -100,6 +100,8 @@ class World:
                     for c, dd in v.get("abroad", {}).items()]          # e.g. Netflix outside the US
             if v.get("aired"):                                          # shown on TV
                 res.append({"iso_3166_1": "US", "release_dates": [{"type": 6, "release_date": v["aired"] + "T00:00:00.000Z"}]})
+            if v.get("disc"):                                           # out on DVD/Blu-ray
+                res.append({"iso_3166_1": "FR", "release_dates": [{"type": 5, "release_date": v["disc"] + "T00:00:00.000Z"}]})
             return {"title": v["title"], "release_date": f"{v.get('year', 2026)}-01-01", "vote_count": v["votes"],
                     "original_language": v.get("lang", "en"), "external_ids": {"imdb_id": path.split("/")[1]},
                     "release_dates": {"results": res},
@@ -1436,6 +1438,7 @@ def test_vod_leaves_out_concerts_wrestling_and_tv_specials_but_lets_in_a_festiva
              "tt954": vod("Pop Star Live", "2026-12-05", keywords=["concert film"]),
              "tt955": vod("Festival Film", "2026-12-05", year=2024),                          # premiered 2024
              "tt956": vod("TV Christmas Film", "2026-12-05", year=2025, aired="2025-11-20"),  # on TV last year
-             "tt957": vod("The Truman Show Again", "2026-12-05", keywords=["satire"])}
+             "tt957": vod("The Truman Show Again", "2026-12-05", keywords=["satire"]),
+             "tt958": vod("Festival Disc Film", "2026-12-05", year=2024, disc="2025-06-01")}   # on Blu-ray last year
     w.run(today="2026-12-08", VOD_LIVE="1")
     assert sorted(w.ids("4")) == ["tt955", "tt957"]

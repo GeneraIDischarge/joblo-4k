@@ -1388,10 +1388,12 @@ def vod_entry(mid, start, today, site=None, original=None):
         return entry, "not English"
     if is_anime(f):
         return entry, "anime"
-    aired = [r["release_date"][:10] for c in (f.get("release_dates") or {}).get("results") or []
-             for r in c.get("release_dates") or [] if r.get("type") == 6 and r.get("release_date")]
-    if aired and min(aired) < start.isoformat():                # a TV film shown on TV before: already at home
-        return entry, f"already out at home before (on TV {min(aired)})"
+    for kind, label in ((5, "on disc"), (6, "on TV")):          # out on DVD/Blu-ray, or shown on TV, before the
+        seen = sorted((r["release_date"][:10], c.get("iso_3166_1") or "?")   # window: already at home somewhere
+                      for c in (f.get("release_dates") or {}).get("results") or []
+                      for r in c.get("release_dates") or [] if r.get("type") == kind and r.get("release_date"))
+        if seen and seen[0][0] < start.isoformat():
+            return entry, f"already out at home before ({label} {seen[0][0]}, {seen[0][1]})"
     if not entry["year"] or entry["year"] < int(day[:4]) - VOD_MAX_AGE_YEARS:
         return entry, "older film (at home long before)"        # an old film's "first" home date is a data slip
     #   (A Christmas Story, 1983). A festival film first out at home a year or two after its premiere is let in;
