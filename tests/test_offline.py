@@ -95,6 +95,9 @@ class World:
             hits = [m for m, v in getattr(self, "vod", {}).items()
                     if any(lo <= dd <= hi for dd in v["digital"] + list(v.get("abroad", {}).values())) and v["votes"] >= k.get("vote_count.gte", 0)
                     and (k.get("with_original_language") in (None, v.get("lang", "en")))]
+            if k.get("with_companies"):                # by studio: no vote minimum
+                hits = [m for m, v in getattr(self, "vod", {}).items() if v.get("makers")
+                        and any(lo <= dd <= hi for dd in v["digital"])]
             if k.get("with_watch_providers"):          # by streaming service: no vote minimum
                 hits = [m for m, v in getattr(self, "vod", {}).items() if v.get("on")
                         and any(lo <= dd <= hi for dd in v["digital"] + list(v.get("abroad", {}).values()))]
@@ -118,7 +121,8 @@ class World:
                                  [{"name": k} for k in v.get("keywords", [])]},
                     "runtime": v.get("runtime", 100), "origin_country": [v.get("country", "US")],
                     "credits": {"cast": [{"id": zlib.crc32(a.encode()), "name": a} for a in v.get("cast", [])]},
-                    "production_companies": [{"name": v["on"]}] if v.get("on") and v.get("original", True) else []}
+                    "production_companies": ([{"name": v["on"]}] if v.get("on") and v.get("original", True) else [])
+                                            + [{"name": n} for n in v.get("makers", [])]}
         if path.endswith("external_ids"):
             return {"imdb_id": path.split("/")[1]}
         if path.endswith("release_dates"):
@@ -1568,3 +1572,17 @@ def test_vod_summary_shows_films_ageing_out_within_7_days(w):
     w.run(today="2026-12-08", VOD_LIVE="1")
     assert "- leaves 2026-12-11 — 2026-11-11 — Old Soon (2026)" in w.summary
     assert "— Fresh (2026)" not in w.summary.split("Leaving in the next 7 days")[1]
+
+
+def test_vod_a_major_studio_s_straight_to_vod_film_goes_in_on_day_one_its_dtv_arm_does_not(w):
+    w.have.add("4")
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1")}
+    w.vod = {"tt1001": vod("Batman: Knightfall Part 2", "2026-12-08", votes=0, cinema=False,
+                           makers=["Warner Bros. Animation", "DC Entertainment"]),
+             "tt1002": vod("Bring It On Again Again", "2026-12-08", votes=0, cinema=False,
+                           makers=["Universal 1440 Entertainment"]),
+             "tt1003": vod("Studio Cinema Flop", "2026-12-08", votes=10, makers=["Warner Bros. Pictures"])}   # cinema first
+    w.run(today="2026-12-08", VOD_LIVE="1")
+    assert w.ids("4") == ["tt1001"]
+    assert "Straight to VOD (Warner Bros.)" in w.summary

@@ -1461,10 +1461,12 @@ def vod_entry(mid, start, today, site=None, original=None):
         return entry, kind
     entry["streaming"] = streaming_service(f, day, original)
     entry["pickup"] = f.get("_pickup")
+    entry["studio"] = None if entry["streaming"] else studio_film(f, day)
     cinema = any(r.get("type") in (2, 3) and (r.get("release_date") or "9")[:10] < day
                  for c in (f.get("release_dates") or {}).get("results") or [] for r in c.get("release_dates") or [])
     svc = (entry["streaming"] or f.get("_service") or "").split(",")[0].replace(" original", "")
-    entry["kind"] = "Cinema → VOD" if cinema else (f"Streaming ({svc})" if svc else "Straight to VOD")
+    entry["kind"] = ("Cinema → VOD" if cinema else f"Streaming ({svc})" if svc else
+                     f"Straight to VOD ({entry['studio']})" if entry["studio"] else "Straight to VOD")
     return entry, None
 
 
@@ -1492,6 +1494,21 @@ VOD_ORIGINAL_MAKERS = [
 ]
 # Smaller services (AMC+ isn't one: no votes, owner): their own film goes in on day one only with a known lead
 # actor, in this many well-known films/shows (Tubi 2: Siena Agudong, Sidelined 3); otherwise it's left out.
+# A straight-to-VOD film (no cinema release first) made by a major studio goes in on day one, no votes (owner:
+# Batman: Knightfall Part 2, a DC animated film, has 0 votes on its release day). Their cheap direct-to-video
+# arms (Universal 1440, Sony Pictures Worldwide Acquisitions...) are NOT in this list.
+VOD_MAJOR_STUDIOS = [
+    ("Warner Bros.", r"^warner bros\.? (pictures|animation|entertainment)$|^dc (entertainment|studios|comics)$"),
+    ("Disney", r"^walt disney (pictures|animation studios)$|^pixar|^marvel (studios|animation)|^lucasfilm"),
+    ("20th Century", r"^20th century (studios|fox)$|^searchlight pictures$"),
+    ("Universal", r"^universal pictures$|^dreamworks animation$|^illumination|^focus features$"),
+    ("Sony", r"^columbia pictures$|^sony pictures (animation|entertainment)$|^screen gems$|^tristar pictures$"),
+    ("Paramount", r"^paramount (pictures|animation)$|^nickelodeon movies$"),
+]
+VOD_STUDIO_IDS = "174|2785|9993|128064|2|3|420|1|127928|25|33|521|6704|5|2251|4|2348"   # TMDB ids of those studios:
+#   Warner Bros. Pictures / Animation, DC Entertainment / Studios, Walt Disney Pictures, Pixar, Marvel Studios,
+#   Lucasfilm, 20th Century Studios / Fox, Universal, DreamWorks Animation, Illumination, Columbia,
+#   Sony Pictures Animation, Paramount, Nickelodeon Movies (found even with 0 votes)
 VOD_UPCOMING_DAYS = int(os.environ.get("VOD_UPCOMING_DAYS", "7"))   # the summary also shows films coming this soon
 VOD_SMALL_SERVICES = {"The Roku Channel": 3, "Shudder": 3, "MUBI": 3, "Starz": 3, "Tubi": 2}
 IMDB_RATING = {}        # IMDb id -> average rating, filled by imdb_votes
@@ -1576,6 +1593,24 @@ def known_actor(f, top=3, need=None):
         if not star and KNOWN_ACTORS[pid] >= (need or VOD_KNOWN_FILMS):
             star = a.get("name") or "a known actor"
     return star, (f"{best[0]} ({best[1]} well-known films/shows)" if best[0] else "no cast listed")
+
+
+def studio_film(f, day):
+    """The major studio that made this straight-to-VOD film (no cinema release before it came home; feature
+    length; not a documentary or stand-up special), or None."""
+    if any(r.get("type") in (2, 3) and (r.get("release_date") or "9")[:10] < day
+           for c in (f.get("release_dates") or {}).get("results") or [] for r in c.get("release_dates") or []):
+        return None
+    if 99 in [g.get("id") for g in f.get("genres") or []] or (f.get("runtime") and f["runtime"] < VOD_MIN_MINUTES):
+        return None
+    words = " ".join(k.get("name", "") for k in (f.get("keywords") or {}).get("keywords") or []).lower()
+    if "stand-up" in words or "stand up comedy" in words:
+        return None
+    names = [c.get("name", "").strip() for c in f.get("production_companies") or []]
+    for studio, pattern in VOD_MAJOR_STUDIOS:
+        if any(re.match(pattern, n, re.I) for n in names if n):
+            return studio
+    return None
 
 
 def imdb_votes(ids):
@@ -1695,6 +1730,7 @@ def vod_wanted(today):
     for region in ("US", "GB"):          # streaming services' own films can have 0 votes on day one: found by service
         passes.append(dict(params, **{"vote_count.gte": 0, "watch_region": region, "with_watch_providers": VOD_STREAMER_IDS,
                                       "with_watch_monetization_types": "flatrate"}))
+    passes.append(dict(params, **{"vote_count.gte": 0, "with_companies": VOD_STUDIO_IDS}))   # studios' straight-to-VOD
     if ENGLISH_ONLY:                     # well-known foreign-language cinema films (they need 10,000+ IMDb votes)
         passes.append({k: v for k, v in params.items() if k != "with_original_language"} | {"vote_count.gte": 100})
     for p in passes:
@@ -1734,6 +1770,8 @@ def vod_wanted(today):
                          f"{VOD_SMALL_SERVICES[e['streaming']]}+ well-known films/shows)")
         elif not why and e.get("streaming"):
             e["where"] += f"; streaming film ({e['streaming']}): no votes needed"
+        elif not why and e.get("studio"):
+            e["where"] += f"; {e['studio']} straight-to-VOD film: no votes needed"
         elif not why and e.get("foreign"):
             if e["votes"] < VOD_FOREIGN_MIN_VOTES:
                 got[i] = (e, f"not English (cinema film, {e['votes']} IMDb votes, needs {VOD_FOREIGN_MIN_VOTES})")
