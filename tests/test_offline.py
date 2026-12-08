@@ -90,10 +90,10 @@ class World:
             pid = int(path.split("/")[1])
             star = any(zlib.crc32(a.encode()) == pid for a in getattr(self, "stars", set()))
             n_known = 2 if any(zlib.crc32(a.encode()) == pid for a in getattr(self, "two", set())) else 5
-            me = any(zlib.crc32(a.encode()) == pid for a in getattr(self, "selves", set()))
-            return {"cast": [{"vote_count": 5000 if (star or me) and n < n_known else 50, "media_type": "movie",
-                              "id": n, "character": "" if me else "Someone", "genre_ids": [99] if me else [18]}
-                             for n in range(5)]}
+            bit = any(zlib.crc32(a.encode()) == pid for a in getattr(self, "bit_parts", set()))
+            return {"cast": [{"vote_count": 5000 if (star or bit) and n < n_known else 50, "media_type": "movie",
+                              "id": n, "character": "Executive #5" if bit else "Lead", "genre_ids": [18],
+                              "order": 30 if bit else 0} for n in range(5)]}
         if path == "discover/tv":                     # TV: shows with an episode in the window
             lo, hi = k["air_date.gte"], k["air_date.lte"]
             return {"results": [{"id": i} for i, v in getattr(self, "tv", {}).items()
@@ -1563,8 +1563,8 @@ def test_vod_a_pickup_on_a_major_service_goes_in_on_day_one_only_with_a_known_ac
              "tt992": vod("Sidelined 3", "2026-12-04", votes=256, cinema=False, note="Prime Video",
                           cast=["Unknown A", "Unknown B"]),
              "tt993": vod("KILL/SAVE", "2026-12-04", votes=351, cinema=False, note="Prime Video",
-                          cast=["Eric Goode"])}           # big docs, but only as himself: not a known actor
-    w.selves = {"Eric Goode"}
+                          cast=["Eric Goode"])}           # big films, but only bit parts: not a known actor
+    w.bit_parts = {"Eric Goode"}
     w.run(today="2026-12-08", VOD_LIVE="1")
     assert w.ids("4") == ["tt991"]
 

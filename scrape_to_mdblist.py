@@ -1762,9 +1762,21 @@ def famous_doc(f, top=1):
 
 SELF_ROLE = re.compile(r"\b(self|himself|herself|themselves|narrator|host)\b", re.I)
 NOT_ACTING = {99, 10763, 10764, 10767}     # documentary, news, reality, talk: not acting work
-# Appearing as yourself (a documentary, a talk show) doesn't make you a known ACTOR: Eric Goode is in Tiger
-# King as himself (TMDB often leaves the character empty there), which let the low-budget Prime Video pickup
-# KILL/SAVE in.
+# Appearing as yourself (a documentary, a talk show) doesn't make you a known ACTOR, and neither do bit parts:
+# KILL/SAVE's lead Eric Goode was "Mr. Brambang" in The Platform, "Bridge Jump Man" in Foundation and
+# "Executive #5" in The Vault, which let that low-budget Prime Video pickup in.
+KNOWN_TOP_BILLED = int(os.environ.get("KNOWN_TOP_BILLED", "10"))   # a film counts if billed in its top 10
+KNOWN_EPISODES = int(os.environ.get("KNOWN_EPISODES", "3"))         # a show counts if in 3+ episodes
+
+
+def real_role(w):
+    """A proper part, not a walk-on: a film billed in its top KNOWN_TOP_BILLED, or a show in KNOWN_EPISODES+
+    episodes (TMDB leaves these out sometimes: then it counts)."""
+    if w.get("media_type") == "tv":
+        n = w.get("episode_count")
+        return n is None or n >= KNOWN_EPISODES
+    o = w.get("order")
+    return o is None or o < KNOWN_TOP_BILLED
 
 
 def known_actor(f, top=3, need=None):
@@ -1779,7 +1791,8 @@ def known_actor(f, top=3, need=None):
             KNOWN_ACTORS[pid] = len({(w.get("media_type"), w.get("id")) for w in work
                                      if (w.get("vote_count") or 0) >= VOD_KNOWN_VOTES
                                      and not SELF_ROLE.search(w.get("character") or "")
-                                     and not NOT_ACTING & set(w.get("genre_ids") or [])})
+                                     and not NOT_ACTING & set(w.get("genre_ids") or [])
+                                     and real_role(w)})
         if KNOWN_ACTORS[pid] > best[1]:
             best = (a.get("name") or "?", KNOWN_ACTORS[pid])
         if not star and KNOWN_ACTORS[pid] >= (need or VOD_KNOWN_FILMS):
