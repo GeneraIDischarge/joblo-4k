@@ -1484,6 +1484,7 @@ def vod_entry(mid, start, today, site=None, original=None):
              "date": day or "", "where": src, "tmdb": mid, "tmdb_votes": f.get("vote_count") or 0, "votes": 0,
              "title": (f"{title} ({year})" if year else title),
              "year": int(year) if year.isdigit() else None, "lang": f.get("original_language")}
+    entry["doc"] = 99 in [g.get("id") for g in f.get("genres") or []]
     if not day:
         return entry, "no home release date yet"
     if day < start.isoformat():
@@ -1636,7 +1637,7 @@ def streaming_service(f, day, original=None):
     for service, pattern in VOD_ORIGINAL_MAKERS:
         if any(re.match(pattern, n.strip(), re.I) for n in names if n):
             if doc and service not in VOD_SMALL_SERVICES:
-                if true_crime(f):            # its own true-crime doc: popular, so day one with no fame test (owner)
+                if service in TRUE_CRIME_SERVICES and true_crime(f):   # its own true-crime doc: day one (owner)
                     return f"{service} true-crime documentary"
                 star, best = famous_doc(f)
                 f["_pickup"] = f"{service} documentary; most famous subject: {best}"
@@ -1651,7 +1652,7 @@ def streaming_service(f, day, original=None):
              for r in c.get("release_dates") or [] if r.get("type") == 4]
     for service, pattern in VOD_ORIGINAL_MAKERS:   # only streaming there (a pickup, e.g. The Gallerist on Netflix):
         if service not in VOD_SMALL_SERVICES and any(re.search(pattern.replace("^", r"\b"), n.strip(), re.I) for n in notes if n):
-            if doc and true_crime(f):              # a true-crime doc on a major service: popular, day one (owner)
+            if doc and service in TRUE_CRIME_SERVICES and true_crime(f):   # a Netflix true-crime doc: day one
                 return f"{service} true-crime documentary"
             star, best = famous_doc(f) if doc else known_actor(f)   # day one, if a known actor leads it (a
             #   documentary: if what it's about is famous); otherwise it stays out
@@ -1722,6 +1723,10 @@ def wiki_views(name):
             return None
     FAMOUS[name] = views
     return views
+
+
+TRUE_CRIME_SERVICES = {"Netflix"}   # whose true-crime docs go in on day one with no other test (owner: Hulu's and
+#   Max's are often filler, The Well). Elsewhere a true-crime doc needs a famous subject or critic reviews.
 
 
 def host_led(f):
@@ -1946,6 +1951,7 @@ def vod_sites(start, today):
 def vod_wanted(today, keep=()):
     """Every film that qualifies for the VOD list today, newest first. Raises if TMDB fails.
     A film goes in VOD_AHEAD_DAYS before its release date (the run the day before), so it's there when it drops."""
+    run_day = today
     start = today - dt.timedelta(days=VOD_DAYS - 1)
     last = today + dt.timedelta(days=VOD_AHEAD_DAYS)           # the last release date taken this run
     today = max(last, today + dt.timedelta(days=VOD_UPCOMING_DAYS))   # checked up to here: the rest is "coming up"
@@ -2024,6 +2030,13 @@ def vod_wanted(today, keep=()):
                          + (f"; {e['pickup']}" if e.get("pickup") else "") + ")")
     if VOD_TV:
         got += tv_season_entries(today, start, last)
+    for i, (e, why) in enumerate(got):            # a documentary critics reviewed before it came out at home
+        if why and e.get("doc") and e.get("imdb") and re.search(r"famous|straight to VOD|not popular", why):
+            n = critic_reviews(e, run_day)
+            if n is not None and n >= VOD_CRITIC_REVIEWS:
+                e["where"] = (e.get("where") or "") + f"; documentary with {n} critic reviews (rules said: {why})"
+                e["kind"] = e.get("kind") or "Streaming"
+                got[i] = (e, None)
     let_in = vod_skip("vod_add")
     for i, (e, why) in enumerate(got):                          # the owner's own picks (fixes.json vod_add)
         if why and e.get("imdb") in let_in and start.isoformat() <= (e.get("date") or "") <= today.isoformat():
@@ -2056,6 +2069,37 @@ def vod_wanted(today, keep=()):
     REPORT["vod_upcoming"] = sorted(set(REPORT["vod_upcoming"]))
     print(f"  {len(ids)} films (TMDB + release-date sites), {len(want)} qualify")
     return sorted(want.values(), key=lambda e: e["date"], reverse=True), dict(out), start
+
+
+VOD_CRITIC_REVIEWS = int(os.environ.get("VOD_CRITIC_REVIEWS", "10"))   # Rotten Tomatoes or Metacritic reviews
+CRITICS = {}                    # IMDb id -> critic reviews, as first seen (kept in cache.json: VOD_CRITICS)
+VOD_CRITICS = "__vod_critics__"
+CRITIC_LISTED = set()           # IMDb ids in the VOD list before this run (checked once, even if out a while)
+
+
+def critic_reviews(e, today):
+    """How many critics (Rotten Tomatoes or Metacritic, from MDBList) reviewed this documentary, or None.
+    A good doc that isn't about someone famous (Give Me the Ball!, Avedon) has reviews from its cinema or festival
+    run before it streams. Only looked at up to its release day (no late entry: reviews that come later don't
+    count), or once for a doc already in the list. One MDBList call each."""
+    imdb = e["imdb"]
+    if imdb in CRITICS:
+        if CRITICS[imdb] >= VOD_CRITIC_REVIEWS or (e.get("date") or "") < (today - dt.timedelta(days=1)).isoformat():
+            return CRITICS[imdb]
+    elif (e.get("date") or "") < (today - dt.timedelta(days=1)).isoformat() and imdb not in CRITIC_LISTED:
+        return None                                        # out a while already: too late to count reviews now
+    if MDB_KEY in ("", "simulated"):
+        return None
+    try:
+        r = requests.get(f"{MDB}/imdb/{e.get('type') or 'movie'}/{imdb}", params={"apikey": MDB_KEY}, timeout=30)
+        rows = r.json().get("ratings") or [] if r.status_code == 200 else None
+    except Exception:
+        rows = None
+    if rows is None:
+        return CRITICS.get(imdb)
+    n = max([x.get("votes") or 0 for x in rows if x.get("source") in ("tomatoes", "metacritic")] or [0])
+    CRITICS[imdb] = n
+    return n
 
 
 def mdb_title(imdb):
@@ -2250,7 +2294,8 @@ def tv_entry(f, name, n, day):
         return e, (f"kids' show, not a big one ({e['tmdb_votes']} TMDB votes; needs a big franchise"
                    + (f" or {TV_KIDS_VOTES:,}+ votes)" if n > 1 else ")"))
     if 99 in genres:
-        if true_crime(f):
+        e["doc"] = True
+        if svc in TRUE_CRIME_SERVICES and true_crime(f):
             e["kind"] = f"{what} ({svc} true-crime documentary)"
             return e, None
         star, best = famous_doc(f)
@@ -2284,6 +2329,10 @@ def update_vod(cache, today):
     famous = {n: v for n, v in (cache.get(VOD_FAMOUS) or {}).items() if isinstance(v, list) and v[1] >= keep}
     FAMOUS.clear()
     FAMOUS.update({n: v[0] for n, v in famous.items()})
+    CRITICS.clear()
+    CRITICS.update({i: n for i, n in (cache.get(VOD_CRITICS) or {}).items() if isinstance(n, int)})
+    CRITIC_LISTED.clear()
+    CRITIC_LISTED.update(before)
     try:
         want, out, start = vod_wanted(today, [h.get("tmdb") for h in hist.values() if not h.get("tv")])
         cache[VOD_DISCS] = dict(DISC_MEMO)
@@ -2293,6 +2342,7 @@ def update_vod(cache, today):
         want = [e for e in want if e["imdb"] not in skip]
         english_titles(want, hist)
         cache[VOD_FAMOUS] = {**famous, **{n: [v, today.isoformat()] for n, v in FAMOUS.items() if n not in famous}}
+        cache[VOD_CRITICS] = dict(list(CRITICS.items())[-2000:])   # the latest checks (a doc's count is fixed)
     except Exception as e:
         print("  VOD: TMDB failed:", e)
         REPORT["notes"].append("VOD list: TMDB couldn't be read today, so the list was left as it is.")

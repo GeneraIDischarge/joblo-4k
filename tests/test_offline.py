@@ -224,9 +224,14 @@ class World:
         self.calls += 1
         if self.calls > self.limit:
             return Resp(429, {"error": "Daily API limit exceeded"})
-        if "/imdb/movie/" in url:                     # MDBList's own title for one film
-            t = getattr(self, "mdb_titles", {}).get(url.rsplit("/", 1)[1])
-            return Resp(200, {"title": t}) if t else Resp(404, {})
+        if "/imdb/movie/" in url or "/imdb/show/" in url:   # MDBList's own title and ratings for one title
+            i = url.rsplit("/", 1)[1]
+            t = getattr(self, "mdb_titles", {}).get(i)
+            c = getattr(self, "critics", {}).get(i)
+            if not t and c is None:
+                return Resp(404, {})
+            return Resp(200, {"title": t, "ratings": [{"source": "tomatoes", "value": 90, "votes": c or 0},
+                                                      {"source": "imdb", "value": 7, "votes": 500}]})
         if url.endswith("/lists/user"):
             return Resp(200, [{"id": int(i), "name": self.names[i]} for i in sorted(self.have)])
         lid = url.split("/lists/")[1].split("/")[0]
@@ -1814,11 +1819,29 @@ def test_vod_a_services_own_true_crime_documentary_goes_in_on_day_one(w):
              "tt1071": vod("The Vanishing Trail", "2026-12-05", votes=0, cinema=False, doc=True,
                            keywords=["true crime"], makers=["Netflix"], cast=["A Sister"]),
              "tt1072": vod("A Licensed Crime Doc", "2026-12-05", votes=0, cinema=False, doc=True, crime=True,
-                           note="Hulu", on="Hulu", original=False, cast=["A Lawyer"]),   # only streams there: in too
+                           note="Hulu", on="Hulu", original=False, cast=["A Lawyer"]),   # Hulu's: not day one
              "tt1073": vod("A Nature Doc", "2026-12-05", votes=0, cinema=False, doc=True, makers=["Netflix"],
-                           cast=["A Narrator"])}
+                           cast=["A Narrator"]),
+             "tt1074": vod("A Netflix Pickup Crime Doc", "2026-12-05", votes=0, cinema=False, doc=True, crime=True,
+                           note="Netflix", on="Netflix", original=False, cast=["A Lawyer"])}   # streams on Netflix: in
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
-    assert sorted(w.ids("4")) == ["tt1070", "tt1071", "tt1072"]
+    assert sorted(w.ids("4")) == ["tt1070", "tt1071", "tt1074"]       # true crime on day one: Netflix only
+
+
+def test_vod_a_documentary_critics_reviewed_before_it_streams_goes_in_but_later_reviews_dont_count(w):
+    w.have.add("4")
+    w.vod = {"tt1080": vod("Give Me the Thing!", "2026-12-08", votes=0, cinema=False, doc=True,
+                           note="Disney+", on="Disney+", original=False, cast=["Semi Famous"]),   # 16 reviews: in
+             "tt1081": vod("Small Doc", "2026-12-08", votes=0, cinema=False, doc=True,
+                           note="Disney+", on="Disney+", original=False, cast=["Nobody"]),        # 3 reviews: out
+             "tt1082": vod("Old Doc", "2026-11-20", votes=0, cinema=False, doc=True,
+                           note="Disney+", on="Disney+", original=False, cast=["Nobody"])}         # out a while: never
+    w.critics = {"tt1080": 16, "tt1081": 3, "tt1082": 40}
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
+    assert w.ids("4") == ["tt1080"]
+    w.critics = {"tt1080": 16, "tt1081": 30, "tt1082": 40}   # reviews that came after it was out: too late
+    w.run(today="2026-12-12", VOD_ONLY="1", VOD_LIVE="1")
+    assert w.ids("4") == ["tt1080"]
 
 
 def test_vod_a_film_tmdbs_search_misses_one_night_stays_in_the_list(w):
