@@ -31,7 +31,7 @@ Built to be the "what's actually new to watch" list, without the filler most new
 - **Films a major service only streams** (pickups): day one if a **known actor** leads them. Known means proper roles (top 10 billing, or 3+ episodes of a show) in 3+ well-known titles. Walk-on parts and appearances as themselves don't count.
 - **Smaller services** (Tubi, Roku, Shudder, MUBI, Starz...): day one only with a known lead.
 - **Major studios' straight-to-VOD films** (DC, Pixar, Marvel...): day one.
-- **Documentaries:** only if what they're about is famous (700k+ Wikipedia views a year, named in the title; 2M+ if the person is only billed first), or **10+ critic reviews** by release day. **True crime on Netflix** goes in on day one. Podcast, live-tour and comedy shows don't count as true crime.
+- **Documentaries:** only with **10+ critic reviews** (Rotten Tomatoes or Metacritic) by release day, or **true crime on Netflix** (day one). Podcast, live-tour and comedy shows don't count as true crime.
 - English only, except big foreign cinema hits (10,000+ IMDb votes). No anime, no concerts, sports events or TV specials.
 
 **Series**

@@ -82,3 +82,7 @@ Python 3.13 and library versions are pinned so an upstream release can't break t
 
 Past months hardly change, so most nights JoBlo and blu-ray.com's calendar are read only from **21 days back** onwards (`RECENT_READ_DAYS`); older months use what was saved (`__joblo_months__`, `__past_seen__`). **Every month is read again once a week** (`FULL_READ_DAYS=7`, `__last_full_read__`), on the 1st of each month, or by hand with the env `FULL_READ=1`. Saves several minutes of Actions time a night (owner: "what's the point of reading it every day if we already know them"). The midday VOD run is off in December (cron month field `1-11`) to save the private repo's free minutes; it comes back on 1 January.
 
+## Documentaries without Wikipedia (9 Dec 2026)
+
+Owner: Wikipedia is no longer used as a source (it refused the year simulation's hundreds of lookups; TMDB's person popularity was tested as a substitute and is useless: Tyson Fury 0.6, Derek Hough 1.3, Beyoncé 1.5). The famous-subject test is gone (`famous_doc` now always says no). A documentary, film or series, goes in only: as a **Netflix true-crime** doc (day one), with **10+ critic reviews** (Rotten Tomatoes or Metacritic, via MDBList) by its release day, or by `vod_add`. Everything above about Wikipedia views (700k, 2M, `__vod_famous__`) is history.
+

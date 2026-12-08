@@ -1645,7 +1645,7 @@ def streaming_service(f, day, original=None):
                 if service in TRUE_CRIME_SERVICES and true_crime(f):   # its own true-crime doc: day one (owner)
                     return f"{service} true-crime documentary"
                 star, best = famous_doc(f)
-                f["_pickup"] = f"{service} documentary; most famous subject: {best}"
+                f["_pickup"] = f"{service} documentary; {best}"
                 f["_service"] = service
                 return f"{service} documentary, with {star}" if star else None
             if service in VOD_SMALL_SERVICES:
@@ -1660,15 +1660,15 @@ def streaming_service(f, day, original=None):
             if doc and service in TRUE_CRIME_SERVICES and true_crime(f):   # a Netflix true-crime doc: day one
                 return f"{service} true-crime documentary"
             star, best = famous_doc(f) if doc else known_actor(f)   # day one, if a known actor leads it (a
-            #   documentary: if what it's about is famous); otherwise it stays out
-            f["_pickup"] = f"streams on {service}; {'most famous subject' if doc else 'best-known lead'}: {best}"
+            #   documentary: only with critic reviews, checked later); otherwise it stays out
+            f["_pickup"] = f"streams on {service}; {best if doc else 'best-known lead: ' + best}"
             f["_service"] = service
             return f"{service}{' documentary' if doc else ''}, with {star}" if star else None
     if original and doc:                             # What's on Netflix says it's Netflix's: a big one only
         if true_crime(f):                            # (its own true-crime docs always: popular, owner)
             return f"{original} true-crime documentary"
         star, best = famous_doc(f)
-        f["_pickup"] = f"{original} documentary; most famous subject: {best}"
+        f["_pickup"] = f"{original} documentary; {best}"
         f["_service"] = original
         return f"{original} documentary, with {star}" if star else None
     return None
@@ -1679,73 +1679,8 @@ VOD_KNOWN_VOTES = int(os.environ.get("VOD_KNOWN_VOTES", "1000"))   # with this m
 KNOWN_ACTORS = {}                                                  # TMDB person id -> how many such films/shows
 
 
-VOD_FAMOUS_VIEWS = int(os.environ.get("VOD_FAMOUS_VIEWS", "700000"))   # Wikipedia views in the last 12 months
-VOD_FAMOUS_UNNAMED_VIEWS = int(os.environ.get("VOD_FAMOUS_UNNAMED_VIEWS", "2000000"))   # ...for a person billed
-#   first but not named in the title: the doc isn't about them, so only a megastar makes it big
-WIKI_HEADERS = {"User-Agent": "mdblist-list-updater/1.0 (GitHub Actions; list maintenance)"}
-FAMOUS = {}                                                              # name -> Wikipedia views, this run
-VOD_FAMOUS = "__vod_famous__"   # name -> [views, day looked up]: kept 30 days, so a night Wikipedia can't be read
-FAMOUS_KEEP_DAYS = 30           # doesn't drop a big documentary from the list (and fewer lookups)
-_WIKI_LOCK = threading.Lock()                                            # one Wikipedia request at a time
-
-
-WIKI_DOWN = [0]          # Wikipedia requests that failed in a row this run
-
-
-def wiki_get(url):
-    """A Wikipedia/Wikimedia request, one at a time, tried 3 times when it refuses or fails: (status, text).
-    After WIKI_GIVE_UP failures in a row it isn't asked again this run (it was waiting minutes per name, one name
-    at a time, when Wikimedia was refusing): those documentaries are checked again next run."""
-    with _WIKI_LOCK:
-        if WIKI_DOWN[0] >= WIKI_GIVE_UP:
-            return None, ""
-        for attempt in range(3):
-            code, page = fetch(url, WIKI_HEADERS, timeout=20)
-            if code in (200, 404):
-                WIKI_DOWN[0] = 0
-                time.sleep(0.2)                       # gentle on Wikimedia
-                return code, page
-            print(f"  Wikipedia: status {code} for {url[:120]} ({str(page)[:120]!r}), try {attempt + 1}")
-            time.sleep(3 * (attempt + 1))
-        WIKI_DOWN[0] += 1
-        if WIKI_DOWN[0] == WIKI_GIVE_UP:
-            print(f"  Wikipedia: {WIKI_GIVE_UP} lookups failed in a row - not asked again this run")
-        return code, page
-
-
-WIKI_GIVE_UP = int(os.environ.get("WIKI_GIVE_UP", "5"))
-
-
-def wiki_views(name):
-    """How many times English Wikipedia's article on `name` was read in the last 12 months (0 if there's none,
-    or it's a disambiguation page)."""
-    if name in FAMOUS:
-        return FAMOUS[name]
-    views = 0
-    code, page = wiki_get("https://en.wikipedia.org/api/rest_v1/page/summary/" + quote(name.replace(" ", "_"), safe=""))
-    if code not in (200, 404):
-        return None                                                      # couldn't be read: unknown, not 0
-    try:
-        info = json.loads(page) if code == 200 else {}
-    except ValueError:
-        info = {}
-    if info.get("type") == "standard" and info.get("titles", {}).get("canonical"):
-        end = dt.date.today().replace(day=1)
-        start = (end - dt.timedelta(days=365)).replace(day=1)
-        code, page = wiki_get("https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/"
-                              f"user/{quote(info['titles']['canonical'], safe='')}/monthly/{start:%Y%m%d}00/{end:%Y%m%d}00")
-        if code != 200:
-            return None
-        try:
-            views = sum(x.get("views", 0) for x in (json.loads(page).get("items") or []))
-        except ValueError:
-            return None
-    FAMOUS[name] = views
-    return views
-
-
 TRUE_CRIME_SERVICES = {"Netflix"}   # whose true-crime docs go in on day one with no other test (owner: Hulu's and
-#   Max's are often filler, The Well). Elsewhere a true-crime doc needs a famous subject or critic reviews.
+#   Max's are often filler, The Well). Elsewhere a true-crime doc needs critic reviews (or vod_add).
 
 
 def host_led(f):
@@ -1761,7 +1696,7 @@ def host_led(f):
 
 def true_crime(f):
     """A true-crime documentary: TMDB's Crime genre or a crime keyword (murder, serial killer, true crime...).
-    Never a host-led personality show (host_led): those must pass the famous-subject test like any doc."""
+    Never a host-led personality show (host_led): those are treated like any other doc."""
     if host_led(f):
         return False
     if 80 in [g.get("id") for g in f.get("genres") or []]:
@@ -1774,34 +1709,10 @@ def true_crime(f):
 
 
 def famous_doc(f, top=1):
-    """A documentary is big if what it's about is famous: the name before the colon in its title ("Russell Brand:
-    Open Secret", or a band, an event...) or one of its top-billed people has VOD_FAMOUS_VIEWS+ Wikipedia views
-    a year. Works for athletes, musicians and others who aren't actors. Returns (name or None, best "name (views)")."""
-    names = []
-    subject = re.split(r"\s*[:–—]\s*|\s+-\s+", f.get("title") or "", maxsplit=1)[0].strip()
-    if subject:                      # the title, or the name before its colon (Tyson Fury; Russell Brand: ...)
-        names.append(subject)
-    #   then only the FIRST billed person: famous interviewees further down (AOC in 14TH, Woody Harrelson in the
-    #   Darius Rucker doc, his wife in Breaking Spencer Matthews) don't make a small documentary big (owner)
-    names += [a.get("name") for a in ((f.get("credits") or {}).get("cast") or [])[:top] if a.get("name")]
-    best, failed = (None, -1), []
-    title = (f.get("title") or f.get("name") or "").lower()
-    for k, n in enumerate(names):
-        v = wiki_views(n)
-        if v is None:
-            failed.append(n)
-            continue
-        if v > best[1]:
-            best = (n, v)
-        # the doc is ABOUT them (named in the title: Tyson Fury, Rob Lowe: The Outsider): famous is enough.
-        # Only billed first, not in the title (Derek Hough in The Symphony of Dance): a megastar only.
-        named = k == 0 or any(w in title for w in n.lower().split() if len(w) > 2)
-        if v >= (VOD_FAMOUS_VIEWS if named else VOD_FAMOUS_UNNAMED_VIEWS):
-            return n, f"{n} ({v:,} Wikipedia views a year)"
-    if failed:
-        REPORT["notes"].append("VOD list: Wikipedia couldn't be read for some documentaries; they're checked again next run.")
-    return None, ((f"{best[0]} ({best[1]:,} Wikipedia views a year)" if best[0] else "nothing famous found")
-                  + (f"; Wikipedia couldn't be read for {', '.join(failed)}" if failed else ""))
+    """No fame test for documentaries any more (owner, 9 Dec: Wikipedia isn't used as a source; TMDB's
+    popularity score was no substitute). A documentary goes in only as a Netflix true-crime doc, with critic
+    reviews by its release day (critic_reviews), or by fixes.json vod_add. Returns (None, why)."""
+    return None, "no famous-subject test: needs critic reviews, Netflix true crime or vod_add"
 
 
 SELF_ROLE = re.compile(r"\b(self|himself|herself|themselves|narrator|host)\b", re.I)
@@ -2050,7 +1961,7 @@ def vod_wanted(today, keep=()):
     if VOD_TV:
         got += tv_season_entries(today, start, last)
     for i, (e, why) in enumerate(got):            # a documentary critics reviewed before it came out at home
-        if why and e.get("doc") and e.get("imdb") and re.search(r"famous|straight to VOD|not popular", why):
+        if why and e.get("doc") and e.get("imdb") and re.search(r"famous|documentary|straight to VOD|not popular", why):
             n = critic_reviews(e, run_day)
             if n is not None and n >= VOD_CRITIC_REVIEWS:
                 e["where"] = (e.get("where") or "") + f"; documentary with {n} critic reviews (rules said: {why})"
@@ -2318,7 +2229,7 @@ def tv_entry(f, name, n, day):
             e["kind"] = f"{what} ({svc} true-crime documentary)"
             return e, None
         star, best = famous_doc(f)
-        return (e, None) if star else (e, f"documentary series, nothing famous ({best})")
+        return (e, None) if star else (e, f"documentary series ({best})")
     if svc in VOD_SMALL_SERVICES and n == 1:     # a returning season has votes: its vote bar decides (P-Valley)
         star, best = known_actor(f, need=VOD_SMALL_SERVICES[svc])
         return (e, None) if star else (e, f"no known lead ({svc} show; best-known lead: {best})")
@@ -2344,11 +2255,7 @@ def update_vod(cache, today):
     hist = cache.setdefault(VOD_HIST, {})
     DISC_MEMO.clear()
     DISC_MEMO.update(cache.get(VOD_DISCS) or {})
-    keep = (today - dt.timedelta(days=FAMOUS_KEEP_DAYS)).isoformat()
-    famous = {n: v for n, v in (cache.get(VOD_FAMOUS) or {}).items() if isinstance(v, list) and v[1] >= keep}
-    FAMOUS.clear()
-    WIKI_DOWN[0] = 0
-    FAMOUS.update({n: v[0] for n, v in famous.items()})
+    cache.pop("__vod_famous__", None)          # the old Wikipedia memo (no longer used)
     CRITICS.clear()
     CRITICS.update({i: n for i, n in (cache.get(VOD_CRITICS) or {}).items() if isinstance(n, int)})
     CRITIC_LISTED.clear()
@@ -2361,7 +2268,6 @@ def update_vod(cache, today):
             print("  VOD: kept off by fixes.json (vod_skip):", sorted(skip & {e["imdb"] for e in want}))
         want = [e for e in want if e["imdb"] not in skip]
         english_titles(want, hist)
-        cache[VOD_FAMOUS] = {**famous, **{n: [v, today.isoformat()] for n, v in FAMOUS.items() if n not in famous}}
         cache[VOD_CRITICS] = dict(list(CRITICS.items())[-2000:])   # the latest checks (a doc's count is fixed)
     except Exception as e:
         print("  VOD: TMDB failed:", e)

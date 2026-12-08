@@ -1657,39 +1657,18 @@ def test_vod_votes_are_only_for_cinema_films_a_straight_to_vod_hit_without_a_stu
     assert w.ids("4") == ["tt1006"]
 
 
-def test_vod_a_big_documentary_on_a_major_service_goes_in_with_a_known_person_others_stay_out(w):
+def test_vod_a_documentary_goes_in_with_critic_reviews_not_fame_and_wikipedia_is_never_asked(w):
     w.have.add("4")
     w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
     w.tmdb_db = {"Alien": movie("tt1")}
-    w.famous = {"Rob Lowe": 2_000_000, "A Detective": 900}
-    w.vod = {"tt1010": vod("Rob Lowe: The Outsider", "2026-12-05", votes=0, cinema=False, doc=True, note="Netflix",
+    w.vod = {"tt1010": vod("Rob Lowe: The Outsider", "2026-12-08", votes=0, cinema=False, doc=True, note="Netflix",
                            on="Netflix", original=False, cast=["Rob Lowe"]),
-             "tt1011": vod("Small Local Doc", "2026-12-05", votes=0, cinema=False, doc=True, on="Netflix",
+             "tt1011": vod("Small Local Doc", "2026-12-08", votes=0, cinema=False, doc=True, on="Netflix",
                            cast=["A Detective"])}
+    w.critics = {"tt1010": 12, "tt1011": 2}
+    w.famous = {"A Detective": 50_000_000}                    # Wikipedia would say famous: never asked
     w.run(today="2026-12-08", VOD_LIVE="1")
     assert w.ids("4") == ["tt1010"]
-    assert "Streaming (Netflix documentary)" in w.summary
-
-
-def test_vod_a_documentary_about_something_famous_on_wikipedia_goes_in_person_band_or_athlete(w):
-    w.have.add("4")
-    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
-    w.tmdb_db = {"Alien": movie("tt1")}
-    w.famous = {"Russell Brand": 5_000_000, "Oasis": 3_000_000, "Nobody Famous": 10}
-    w.vod = {"tt1012": vod("Russell Brand: Open Secret", "2026-12-05", votes=0, cinema=False, doc=True,
-                           note="Netflix", on="Netflix", original=False, cast=["A Journalist"]),
-             "tt1013": vod("Nobody Famous: A Story", "2026-12-05", votes=0, cinema=False, doc=True,
-                           note="Netflix", on="Netflix", original=False, cast=["A Journalist"]),
-             "tt1014": vod("Oasis: Supersonic Again", "2026-12-04", votes=0, cinema=False, doc=True,   # a band
-                           note="Netflix", on="Netflix", original=False, cast=["Liam G"]),
-             "tt1015": vod("A Footballer's Life", "2026-12-04", votes=0, cinema=False, doc=True,      # an athlete
-                           note="Prime Video", on="Prime Video", original=False, cast=["Star Striker"])}
-    w.famous["Star Striker"] = 2_500_000           # not named in the title: a megastar only (2M+)
-    w.vod["tt1016"] = vod("A Dancer's Life", "2026-12-04", votes=0, cinema=False, doc=True,
-                          note="Prime Video", on="Prime Video", original=False, cast=["Semi Famous"])
-    w.famous["Semi Famous"] = 800_000              # famous, but not named in the title: not enough
-    w.run(today="2026-12-08", VOD_LIVE="1")
-    assert w.ids("4") == ["tt1012", "tt1014", "tt1015"]
 
 
 def test_vod_a_service_s_own_film_with_only_a_limited_cinema_run_first_is_streaming_not_cinema(w):
@@ -1760,27 +1739,11 @@ def test_an_all_clear_midday_run_never_closes_the_nightly_runs_alert(w):
     assert (w.tmp / "attention.md").read_text() == "- something the nightly run found\n"
 
 
-def test_vod_a_night_wikipedia_cant_be_read_doesnt_drop_a_big_documentary(w):
-    w.have.add("4")
-    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
-    w.tmdb_db = {"Alien": movie("tt1")}
-    w.famous = {"Russell Brand": 5_000_000}
-    w.vod = {"tt1012": vod("Russell Brand: Open Secret", "2026-12-05", votes=0, cinema=False, doc=True,
-                           note="Netflix", on="Netflix", original=False, cast=["A Journalist"])}
-    w.run(today="2026-12-08", VOD_LIVE="1")
-    assert w.ids("4") == ["tt1012"]
-    w.wiki_down = True
-    w.run(today="2026-12-09", VOD_LIVE="1")
-    assert w.ids("4") == ["tt1012"]                     # remembered from the night before
-    w.run(today="2027-01-08", VOD_LIVE="1")             # 30+ days later: out of the window anyway
-    assert w.ids("4") == []
-
-
 def test_vod_a_film_with_no_english_title_on_tmdb_gets_mdblists(w):
     w.have.add("4")
-    w.vod = {"tt1040": vod("לשבור את ספנסר מתיוס", "2026-12-04", votes=0, cinema=False, doc=True,
+    w.vod = {"tt1040": vod("לשבור את ספנסר מתיוס", "2026-12-08", votes=0, cinema=False, doc=True,
                            note="Disney+", on="Disney+", original=False, cast=["Spencer Matthews"])}
-    w.famous = {"Spencer Matthews": 2_500_000}      # the Hebrew title can't name him: a megastar only
+    w.critics = {"tt1040": 15}
     w.mdb_titles = {"tt1040": "Breaking Spencer Matthews"}
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
     assert w.ids("4") == ["tt1040"]
