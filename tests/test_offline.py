@@ -1607,3 +1607,17 @@ def test_vod_votes_are_only_for_cinema_films_a_straight_to_vod_hit_without_a_stu
              "tt1007": vod("Rental Hit", "2026-12-05", votes=5000, cinema=False)}
     w.run(today="2026-12-08", VOD_LIVE="1")
     assert w.ids("4") == ["tt1006"]
+
+
+def test_vod_a_big_documentary_on_a_major_service_goes_in_with_a_known_person_others_stay_out(w):
+    w.have.add("4")
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1")}
+    w.stars = {"Rob Lowe"}
+    w.vod = {"tt1010": vod("Rob Lowe: The Outsider", "2026-12-05", votes=0, cinema=False, doc=True, note="Netflix",
+                           on="Netflix", original=False, cast=["Rob Lowe"]),
+             "tt1011": vod("Small True Crime", "2026-12-05", votes=0, cinema=False, doc=True, on="Netflix",
+                           cast=["A Detective"])}
+    w.run(today="2026-12-08", VOD_LIVE="1")
+    assert w.ids("4") == ["tt1010"]
+    assert "Streaming (Netflix documentary)" in w.summary

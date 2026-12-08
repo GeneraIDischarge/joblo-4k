@@ -1543,19 +1543,24 @@ def streaming_service(f, day, original=None):
     if any(r.get("type") in (2, 3) and (r.get("release_date") or "9")[:10] < day
            for c in (f.get("release_dates") or {}).get("results") or [] for r in c.get("release_dates") or []):
         return None                                                       # a cinema film coming home
-    if 99 in [g.get("id") for g in f.get("genres") or []]:
-        return None                                                       # documentary
+    doc = 99 in [g.get("id") for g in f.get("genres") or []]   # a documentary: only a big one, about or with a
+    #   well-known person (TMDB lists them as its cast: Rob Lowe: The Outsider), goes in (owner: "big docs")
     words = " ".join(k.get("name", "") for k in (f.get("keywords") or {}).get("keywords") or []).lower()
     if "stand-up" in words or "stand up comedy" in words:
         return None                                                       # stand-up special
     if f.get("runtime") and f["runtime"] < VOD_MIN_MINUTES:
         return None                                                       # a TV special or a short
-    if original:
+    if original and not doc:
         return original
     names = [c.get("name", "") for c in f.get("production_companies") or []]   # who MADE it. (TMDB's release
     #   notes only say where a film streams: cheap pickups like Sidelined 3 looked like Prime Video originals.)
     for service, pattern in VOD_ORIGINAL_MAKERS:
         if any(re.match(pattern, n.strip(), re.I) for n in names if n):
+            if doc and service not in VOD_SMALL_SERVICES:
+                star, best = known_actor(f)
+                f["_pickup"] = f"{service} documentary; best-known person in it: {best}"
+                f["_service"] = service
+                return f"{service} documentary, with {star}" if star else None
             if service in VOD_SMALL_SERVICES:
                 star, best = known_actor(f, need=VOD_SMALL_SERVICES[service])
                 f["_pickup"] = f"{service} original; best-known lead: {best}"
@@ -1566,9 +1571,14 @@ def streaming_service(f, day, original=None):
     for service, pattern in VOD_ORIGINAL_MAKERS:   # only streaming there (a pickup, e.g. The Gallerist on Netflix):
         if service not in VOD_SMALL_SERVICES and any(re.search(pattern.replace("^", r"\b"), n.strip(), re.I) for n in notes if n):
             star, best = known_actor(f)              # day one too, if a known actor leads it; otherwise votes
-            f["_pickup"] = f"streams on {service}; best-known lead: {best}"
+            f["_pickup"] = f"streams on {service}; best-known {'person in it' if doc else 'lead'}: {best}"
             f["_service"] = service
-            return f"{service}, with {star}" if star else None
+            return f"{service}{' documentary' if doc else ''}, with {star}" if star else None
+    if original and doc:                             # What's on Netflix says it's Netflix's: a big one only
+        star, best = known_actor(f)
+        f["_pickup"] = f"{original} documentary; best-known person in it: {best}"
+        f["_service"] = original
+        return f"{original} documentary, with {star}" if star else None
     return None
 
 
