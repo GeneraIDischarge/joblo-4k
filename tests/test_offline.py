@@ -1586,3 +1586,12 @@ def test_vod_a_major_studio_s_straight_to_vod_film_goes_in_on_day_one_its_dtv_ar
     w.run(today="2026-12-08", VOD_LIVE="1")
     assert w.ids("4") == ["tt1001"]
     assert "Straight to VOD (Warner Bros.)" in w.summary
+
+
+def test_vod_a_coming_film_without_votes_shows_waiting_for_votes_not_not_popular(w):
+    w.have.add("4")
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1")}
+    w.vod = {"tt1004": vod("Indie Next Week", "2026-12-12", votes=12, cinema=False)}
+    w.run(today="2026-12-08", VOD_LIVE="1")
+    assert "- 2026-12-12 — Indie Next Week (2026) — Straight to VOD — *waiting for votes: goes in once it has 1,000 IMDb votes (12 so far)*" in w.summary

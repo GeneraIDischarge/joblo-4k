@@ -1790,8 +1790,11 @@ def vod_wanted(today):
     for entry, why in got:
         if (entry.get("date") or "") > last.isoformat():           # coming in the next days: shown, not added yet
             if not why or why.startswith("not popular"):
+                need = VOD_FOREIGN_MIN_VOTES if entry.get("foreign") else VOD_IMDB_MIN_VOTES
                 REPORT["vod_upcoming"].append((entry["date"], entry.get("title", "?"), entry.get("kind") or "?",
-                                               "goes in the day before" if not why else why))
+                                               "goes in the day before" if not why else
+                                               f"waiting for votes: goes in once it has {need:,} IMDb votes "
+                                               f"({entry.get('votes') or 0:,} so far)"))
             continue
         if not why and entry["imdb"] not in want:
             want[entry["imdb"]] = entry
