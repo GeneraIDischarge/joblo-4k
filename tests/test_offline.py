@@ -1786,8 +1786,8 @@ def test_vod_a_services_own_true_crime_documentary_goes_in_on_day_one(w):
              "tt1071": vod("The Vanishing Trail", "2026-12-05", votes=0, cinema=False, doc=True,
                            keywords=["true crime"], makers=["Netflix"], cast=["A Sister"]),
              "tt1072": vod("A Licensed Crime Doc", "2026-12-05", votes=0, cinema=False, doc=True, crime=True,
-                           note="Prime Video", on="Prime Video", original=False, cast=["A Lawyer"]),   # only streams there
+                           note="Hulu", on="Hulu", original=False, cast=["A Lawyer"]),   # only streams there: in too
              "tt1073": vod("A Nature Doc", "2026-12-05", votes=0, cinema=False, doc=True, makers=["Netflix"],
                            cast=["A Narrator"])}
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
-    assert sorted(w.ids("4")) == ["tt1070", "tt1071"]
+    assert sorted(w.ids("4")) == ["tt1070", "tt1071", "tt1072"]

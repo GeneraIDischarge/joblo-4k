@@ -1606,6 +1606,8 @@ def streaming_service(f, day, original=None):
              for r in c.get("release_dates") or [] if r.get("type") == 4]
     for service, pattern in VOD_ORIGINAL_MAKERS:   # only streaming there (a pickup, e.g. The Gallerist on Netflix):
         if service not in VOD_SMALL_SERVICES and any(re.search(pattern.replace("^", r"\b"), n.strip(), re.I) for n in notes if n):
+            if doc and true_crime(f):              # a true-crime doc on a major service: popular, day one (owner)
+                return f"{service} true-crime documentary"
             star, best = famous_doc(f) if doc else known_actor(f)   # day one, if a known actor leads it (a
             #   documentary: if what it's about is famous); otherwise it stays out
             f["_pickup"] = f"streams on {service}; {'most famous subject' if doc else 'best-known lead'}: {best}"
