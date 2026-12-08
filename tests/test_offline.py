@@ -103,6 +103,7 @@ class World:
             if k.get("with_watch_providers"):          # by streaming service: no vote minimum
                 hits = [m for m, v in getattr(self, "vod", {}).items() if v.get("on")
                         and any(lo <= dd <= hi for dd in v["digital"] + list(v.get("abroad", {}).values()))]
+            hits = [m for m in hits if not getattr(self, "vod", {})[m].get("hidden")]   # TMDB's search missed it
             return {"results": [{"id": m} for m in hits], "total_pages": 1}
         if path.startswith("movie/") and "append_to_response" in k:
             v = getattr(self, "vod", {})[path.split("/")[1]]
@@ -1791,3 +1792,14 @@ def test_vod_a_services_own_true_crime_documentary_goes_in_on_day_one(w):
                            cast=["A Narrator"])}
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
     assert sorted(w.ids("4")) == ["tt1070", "tt1071", "tt1072"]
+
+
+def test_vod_a_film_tmdbs_search_misses_one_night_stays_in_the_list(w):
+    w.have.add("4")
+    w.vod = {"tt1080": vod("On the Last Night", "2026-12-05", votes=0, cinema=False, note="Paramount+",
+                           on="Paramount+", makers=["Paramount+"])}
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
+    assert w.ids("4") == ["tt1080"]
+    w.vod["tt1080"]["hidden"] = True
+    w.run(today="2026-12-09", VOD_ONLY="1", VOD_LIVE="1")
+    assert w.ids("4") == ["tt1080"]

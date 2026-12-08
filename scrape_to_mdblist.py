@@ -1849,7 +1849,7 @@ def vod_sites(start, today):
     return out
 
 
-def vod_wanted(today):
+def vod_wanted(today, keep=()):
     """Every film that qualifies for the VOD list today, newest first. Raises if TMDB fails.
     A film goes in VOD_AHEAD_DAYS before its release date (the run the day before), so it's there when it drops."""
     start = today - dt.timedelta(days=VOD_DAYS - 1)
@@ -1880,6 +1880,8 @@ def vod_wanted(today):
         if pages > VOD_MAX_PAGES:
             print(f"  VOD: a TMDB search had {pages} pages, only {VOD_MAX_PAGES} read: {p}")
             REPORT["notes"].append(f"VOD list: a TMDB search had more than {VOD_MAX_PAGES} pages; some films may be missed.")
+    ids += [i for i in keep if i and i not in ids]   # films already in the list are always checked again: TMDB's
+    #   searches don't return every film every time (On the Last Day of Christmas dropped out and came back)
     sites = {}                                   # TMDB id -> (earliest date a site gives, site name)
 
     def find(item):
@@ -2000,7 +2002,7 @@ def update_vod(cache, today):
     FAMOUS.clear()
     FAMOUS.update({n: v[0] for n, v in famous.items()})
     try:
-        want, out, start = vod_wanted(today)
+        want, out, start = vod_wanted(today, [h.get("tmdb") for h in hist.values()])
         cache[VOD_DISCS] = dict(DISC_MEMO)
         skip = vod_skip()
         if skip & {e["imdb"] for e in want}:
@@ -2024,7 +2026,8 @@ def update_vod(cache, today):
                else "no longer qualifies (TMDB's date, votes or details changed)")
         gone.append((h.get("date", ""), h.get("title", i), why))
     if status in ("changed", "same"):
-        cache[VOD_HIST] = {e["imdb"]: {"date": e["date"], "title": e["title"], "votes": e["votes"]} for e in want}
+        cache[VOD_HIST] = {e["imdb"]: {"date": e["date"], "title": e["title"], "votes": e["votes"], "tmdb": e.get("tmdb")}
+                           for e in want}
         save(cache)
     return ("VOD", VOD_LIST_NAME, status, want, before, sorted(gone, reverse=True)), out
 
