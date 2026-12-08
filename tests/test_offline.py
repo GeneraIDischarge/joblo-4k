@@ -1934,6 +1934,18 @@ def test_vod_a_documentary_whose_title_says_murder_is_true_crime(w):
     assert w.ids("4") == ["tt91"]                    # host-led podcast shows aren't true-crime docs
 
 
+def test_vod_a_new_documentary_series_needs_trakt_lists_or_critics_but_a_returning_one_and_films_dont(w):
+    w.have.add("4")
+    w.tv = {"1": {"name": "Scams for Tomorrow", "seasons": [(1, "2026-12-08")], "genres": [99]},
+            "2": {"name": "Cinema Explained", "seasons": [(1, "2026-12-08")], "genres": [99]},
+            "3": {"name": "Rangers", "seasons": [(1, "2025-12-01"), (2, "2026-12-08")], "genres": [99],
+                  "imdb_votes": 50000}}
+    w.vod = {"tt1100": vod("Boxer: A Life", "2026-12-08", votes=0, cinema=False, on="Netflix", genres=[99])}
+    w.trakt = {"tt91": 241, "tt92": 1886}
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="1", TRAKT_CLIENT_ID="x")
+    assert sorted(w.ids("4")) == ["tt1100", "tt92", "tt93"]    # filler under 300 lists stays out
+
+
 def test_a_release_out_earlier_in_another_country_goes_by_that_date(w):
     w.joblo["2026-12"] = [(d(16), "Spider-Man: Brand New Day 4K"), (d(16), "Other Film 4K")]
     w.tmdb_db = {"Spider-Man: Brand New Day": movie("ttS"), "Other Film": movie("ttO")}

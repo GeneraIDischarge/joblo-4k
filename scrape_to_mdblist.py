@@ -1718,6 +1718,11 @@ def true_crime(f):
 DOC_SERVICES = {"Netflix", "Disney+", "Prime Video", "Apple TV+"}   # their documentaries go in on day one
 #   (owner, 9 Dec: popular docs like Tyson Fury, Rob Lowe: The Outsider and Stephen Curry can't be lost; no free
 #   source says how famous a subject is: Wikipedia isn't used, TMDB's popularity score is useless)
+DOC_SERIES_RULE = ("a new documentary series goes in with 300+ Trakt lists or critic reviews before release, "
+                   "as Netflix true crime, or by vod_add")
+#   (owner, 9 Dec: by Trakt lists the series people wanted (JonBenet 1,352, Cunk on Cinema 1,886, Witch Farm 495,
+#   Karen Read 332) stand apart from the filler (OOBAH 241, Collect & Praise 178, Get Huge 93, The Well 55);
+#   for films nothing does, so a big service's documentary film still goes in on day one)
 DOC_RULE = "a documentary goes in from Netflix, Disney+, Prime Video or Apple TV+, with critic reviews, or by vod_add"
 
 
@@ -2283,10 +2288,10 @@ def tv_entry(f, name, n, day):
         if svc in TRUE_CRIME_SERVICES and true_crime(f):
             e["kind"] = f"{what} ({svc} true-crime documentary)"
             return e, None
-        if big_service_doc(f, svc):
+        if n > 1 and big_service_doc(f, svc):     # a returning season: it already had an audience
             e["kind"] = f"{what} ({svc} documentary)"
             return e, None
-        return e, f"documentary series ({svc or 'TV'}; {DOC_RULE})"
+        return e, f"documentary series ({svc or 'TV'}; {DOC_SERIES_RULE})"
     if svc in VOD_SMALL_SERVICES and n == 1:     # a returning season has votes: its vote bar decides (P-Valley)
         star, best = known_actor(f, need=VOD_SMALL_SERVICES[svc])
         return (e, None) if star else (e, f"no known lead ({svc} show; best-known lead: {best})")
