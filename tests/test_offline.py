@@ -87,6 +87,9 @@ class World:
             hits = [m for m, v in getattr(self, "vod", {}).items()
                     if any(lo <= dd <= hi for dd in v["digital"] + list(v.get("abroad", {}).values())) and v["votes"] >= k.get("vote_count.gte", 0)
                     and (k.get("with_original_language") in (None, v.get("lang", "en")))]
+            if k.get("with_watch_providers"):          # by streaming service: no vote minimum
+                hits = [m for m, v in getattr(self, "vod", {}).items() if v.get("on") in ("Netflix",)
+                        and any(lo <= dd <= hi for dd in v["digital"] + list(v.get("abroad", {}).values()))]
             return {"results": [{"id": m} for m in hits], "total_pages": 1}
         if path.startswith("movie/") and "append_to_response" in k:
             v = getattr(self, "vod", {})[path.split("/")[1]]
@@ -96,8 +99,11 @@ class World:
             res += [{"iso_3166_1": c, "release_dates": [{"type": 4, "release_date": dd + "T00:00:00.000Z"}]}
                     for c, dd in v.get("abroad", {}).items()]          # e.g. Netflix outside the US
             return {"title": v["title"], "release_date": f"{v.get('year', 2026)}-01-01", "vote_count": v["votes"],
-                    "original_language": v.get("lang", "en"), "genres": [], "external_ids": {"imdb_id": path.split("/")[1]},
-                    "release_dates": {"results": res}}
+                    "original_language": v.get("lang", "en"), "external_ids": {"imdb_id": path.split("/")[1]},
+                    "release_dates": {"results": res},
+                    "genres": [{"id": 99}] if v.get("doc") else [],
+                    "keywords": {"keywords": [{"name": "stand-up comedy"}] if v.get("standup") else []},
+                    "watch/providers": {"results": {"GB": {"flatrate": [{"provider_name": v["on"]}]}} if v.get("on") else {}}}
         if path.endswith("external_ids"):
             return {"imdb_id": path.split("/")[1]}
         if path.endswith("release_dates"):
@@ -1377,3 +1383,16 @@ def test_vod_date_is_the_earliest_any_source_gives_and_imdb_down_leaves_the_list
     w.vod["tt902"] = vod("New One", "2026-12-08")
     w.run(today="2026-12-09", VOD_LIVE="1")
     assert w.ids("4") == ["tt901"]                            # IMDb unreadable: the VOD list is left as it is
+
+
+def test_vod_a_streaming_service_s_own_film_goes_in_on_day_one_without_votes(w):
+    w.have.add("4")
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1")}
+    w.vod = {"tt931": vod("Netflix Original", [], votes=0, cinema=False, on="Netflix", abroad={"GB": "2026-12-08"}),
+             "tt932": vod("Netflix Doc", [], votes=0, cinema=False, on="Netflix", doc=True, abroad={"GB": "2026-12-08"}),
+             "tt933": vod("Netflix Stand-up", [], votes=0, cinema=False, on="Netflix", standup=True, abroad={"GB": "2026-12-08"}),
+             "tt934": vod("Cinema Film On Netflix", "2026-12-08", votes=0, on="Netflix"),   # was in cinemas first
+             "tt935": vod("Small Service Film", "2026-12-08", votes=0, cinema=False, on="Tubi")}
+    w.run(today="2026-12-08", VOD_LIVE="1")
+    assert w.ids("4") == ["tt931"]

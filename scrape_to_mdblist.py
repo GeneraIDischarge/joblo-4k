@@ -1323,6 +1323,12 @@ VOD_MAX_PAGES = int(os.environ.get("VOD_MAX_PAGES", "25"))      # TMDB result pa
 VOD_SCAN_VOTES = int(os.environ.get("VOD_SCAN_VOTES", "10"))    # TMDB films looked at (tiny ones skipped)
 VOD_IMDB_MIN_VOTES = int(os.environ.get("VOD_IMDB_MIN_VOTES", "1000"))   # popularity: IMDb votes (they come in far
 IMDB_RATINGS_URL = "https://datasets.imdbws.com/title.ratings.tsv.gz"     # sooner than TMDB's), IMDb's public file
+VOD_STREAMER_IDS = "8|9|350|337|1899|384|15|531|386|387"   # TMDB's ids: Netflix, Prime Video, Apple TV+, Disney+, Max,
+#                                                         HBO Max, Hulu, Paramount+, Peacock (Premium / Plus)
+# A streaming service's own film (no cinema release before it came out at home, on one of these) needs NO votes:
+# it goes in on its first day. Its documentaries and stand-up specials still need the votes.
+VOD_STREAMERS = re.compile(r"^(netflix|amazon prime video|prime video|apple tv\+|apple tv plus|apple tv$|disney\+|disney plus"
+                           r"|max$|hbo max|hulu|paramount\+|paramount plus|peacock)", re.I)
 SYNCED_VOD = "__synced_vod__"
 VOD_HIST = "__vod_history__"   # imdb -> date and title of what the VOD list held, for the removal reasons
 
@@ -1357,7 +1363,7 @@ def vod_entry(mid, start, today, site=None):
     """One TMDB film -> (entry, why). `why` is None if it qualifies so far (IMDb votes are checked after), else why
     it's left out (entry is then still filled in as far as known, for the report). `site`: (date, site name) from a
     release-date site; the film's VOD date is the EARLIEST of TMDB's (any country) and the sites'."""
-    f = tmdb(f"movie/{mid}", append_to_response="release_dates,external_ids")
+    f = tmdb(f"movie/{mid}", append_to_response="release_dates,external_ids,watch/providers,keywords")
     if not f:
         return {"title": str(mid), "date": (site or ("",))[0], "votes": 0}, "no TMDB details"
     title = f.get("title") or f.get("original_title") or str(mid)
@@ -1384,7 +1390,25 @@ def vod_entry(mid, start, today, site=None):
         return entry, "anime"
     if not entry["year"] or entry["year"] < int(day[:4]) - 1:   # an old film's "first" home date is a data slip
         return entry, "older film (at home long before)"        # (A Christmas Story, 1983): new films only
+    entry["streaming"] = streaming_service(f, day)
     return entry, None
+
+
+def streaming_service(f, day):
+    """The major streaming service whose own film this is, or None: it had no cinema release before it came out at
+    home (a festival premiere doesn't count), it's on that service in some country, and it isn't a documentary or
+    a stand-up special."""
+    if any(r.get("type") in (2, 3) and (r.get("release_date") or "9")[:10] < day
+           for c in (f.get("release_dates") or {}).get("results") or [] for r in c.get("release_dates") or []):
+        return None                                                       # a cinema film coming home
+    if 99 in [g.get("id") for g in f.get("genres") or []]:
+        return None                                                       # documentary
+    words = " ".join(k.get("name", "") for k in (f.get("keywords") or {}).get("keywords") or []).lower()
+    if "stand-up" in words or "stand up comedy" in words:
+        return None                                                       # stand-up special
+    names = Counter(p.get("provider_name", "") for c in ((f.get("watch/providers") or {}).get("results") or {}).values()
+                    for p in c.get("flatrate") or [] if VOD_STREAMERS.match(p.get("provider_name", "")))
+    return names.most_common(1)[0][0] if names else None
 
 
 def imdb_votes(ids):
@@ -1473,11 +1497,17 @@ def vod_wanted(today):
               "sort_by": "primary_release_date.desc", "include_adult": "false"}
     if ENGLISH_ONLY:
         params["with_original_language"] = "en"
-    while page <= min(pages, VOD_MAX_PAGES):
-        data = tmdb("discover/movie", page=page, **params)
-        pages = data.get("total_pages") or 1
-        ids += [r["id"] for r in data.get("results") or [] if r.get("id") not in ids]
-        page += 1
+    passes = [params]
+    for region in ("US", "GB"):          # streaming services' own films can have 0 votes on day one: found by service
+        passes.append(dict(params, **{"vote_count.gte": 0, "watch_region": region, "with_watch_providers": VOD_STREAMER_IDS,
+                                      "with_watch_monetization_types": "flatrate"}))
+    for p in passes:
+        page, pages = 1, 1
+        while page <= min(pages, VOD_MAX_PAGES):
+            data = tmdb("discover/movie", page=page, **p)
+            pages = data.get("total_pages") or 1
+            ids += [r["id"] for r in data.get("results") or [] if r.get("id") not in ids]
+            page += 1
     sites = {}                                   # TMDB id -> (earliest date a site gives, site name)
 
     def find(item):
@@ -1499,7 +1529,9 @@ def vod_wanted(today):
     votes = imdb_votes(e["imdb"] for e, _ in got if e.get("imdb"))
     for i, (e, why) in enumerate(got):
         e["votes"] = votes.get(e.get("imdb"), 0)
-        if not why and e["votes"] < VOD_IMDB_MIN_VOTES:
+        if not why and e.get("streaming"):
+            e["where"] += f"; streaming film ({e['streaming']}): no votes needed"
+        elif not why and e["votes"] < VOD_IMDB_MIN_VOTES:
             got[i] = (e, f"not popular ({e['votes']} IMDb votes, needs {VOD_IMDB_MIN_VOTES})")
     want, out = {}, Counter()
     REPORT["vod_out"] = []
