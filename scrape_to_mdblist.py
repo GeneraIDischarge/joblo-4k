@@ -2062,6 +2062,10 @@ VOD_TV_NETWORK_IDS = "213|49|3186|2739|2552|1024|453|4330|3353|1063|214|318"   #
 KIDS_FRANCHISES = (r"star wars|marvel|spider-man|avengers|x-men|pixar|toy story|frozen|moana|lion king|"
                    r"jurassic|harry potter|pokemon|pokémon|lego|transformers|batman|superman|dc\b|bluey|"
                    r"shrek|kung fu panda|how to train your dragon|minions|despicable me|sonic|mario|minecraft")
+BIG_FRANCHISES = (KIDS_FRANCHISES + r"|fallout|squid game|stranger things|the last of us|game of thrones|"
+                  r"house of the dragon|the witcher|the boys|bridgerton|wednesday|yellowstone|walking dead|star trek|"
+                  r"dune|mandalorian|lord of the rings|rings of power|avatar|money heist|beast games|mrbeast|"
+                  r"the traitors|top gun|mission: impossible|john wick|fast (and|&) furious")
 TV_SCAN_VOTES = int(os.environ.get("TV_SCAN_VOTES", "50"))      # TV channels' and non-English shows looked at
 TV_CHANNEL_VOTES = int(os.environ.get("TV_CHANNEL_VOTES", "10000"))   # a channel show's new season: a big show
 TV_KIDS_VOTES = 1000
@@ -2162,8 +2166,9 @@ def tv_entry(f, name, n, day):
         return e, f"not English ({f.get('original_language')}; South Asian shows are never added)"
     if f.get("original_language") == "ja" and 16 in genres:
         return e, "anime"
-    if 10764 in genres:
-        return e, "reality / game show"
+    if 10764 in genres and not (svc and svc not in VOD_SMALL_SERVICES and re.search(BIG_FRANCHISES, name, re.I)):
+        return e, "reality / game show"          # (a big franchise's spin-off on a major service is let in, owner:
+    #                                              Squid Game: The Challenge, Fallout's competition show)
     if 10767 in genres or 10763 in genres:
         return e, "talk / news show"
     if re.search(r"\bpodcast\b|\bparade\b|\bawards?\b|\bceremony\b|\bpageant\b|\btelethon\b|\bcountdown\b", name, re.I):

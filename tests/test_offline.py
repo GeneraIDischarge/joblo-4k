@@ -1842,6 +1842,7 @@ def test_vod_tv_new_series_and_seasons_follow_the_film_rules(w):
                   "imdb_votes": 50000},
             "14": {"name": "Small Returning", "seasons": [(1, "2025-05-01"), (2, "2026-12-06")], "imdb_votes": 3000},
             "3": {"name": "Love Island Thing", "seasons": [(1, "2026-12-05")], "genres": [10764]},
+            "15": {"name": "Squid Game: The Challenge", "seasons": [(1, "2026-12-05")], "genres": [10764]},
             "4": {"name": "Star Wars: Little Jedi", "seasons": [(1, "2026-12-05")], "genres": [10762],
                   "network": "Disney+"},
             "5": {"name": "Tiny Toons Again", "seasons": [(1, "2026-12-05")], "genres": [10762]},
@@ -1854,7 +1855,7 @@ def test_vod_tv_new_series_and_seasons_follow_the_film_rules(w):
             "12": {"name": "Big Netflix Show Official Podcast", "seasons": [(2, "2026-12-05")]},
             "13": {"name": "My Next Guest", "seasons": [(7, "2026-12-05")], "genres": [10767]}}
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="1")
-    assert sorted(w.ids("4")) == sorted(["tt91", "tt92", "tt94", "tt97", "tt99"])
+    assert sorted(w.ids("4")) == sorted(["tt91", "tt92", "tt94", "tt97", "tt99", "tt915"])
     assert "Returning Hit (Season 2)" in w.summary and "TV season 2 (Max)" in w.summary
     assert "Next Week Show" in w.summary                       # coming up: shown, not added yet
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="0")   # TV off (the real runs, for now)
