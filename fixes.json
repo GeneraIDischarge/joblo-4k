@@ -7,7 +7,11 @@
     "  {\"films\": [{\"search\": \"Film\", \"year\": 1984}, ...]}            a box set: every film in it",
     "  {\"skip\": true}                                                  never add it",
     "manual_adds: releases you want added: {\"date\": \"YYYY-MM-DD\", \"title\": \"Title (year)\"}",
+    "vod_skip: IMDb ids kept off the Latest VOD Releases list, e.g. \"tt44810179\"",
     "If this file ever has a mistake, the run keeps using the last good version and says so on the run summary."
+  ],
+  "vod_skip": [
+    "tt44810179"
   ],
   "fixes": {
     "The Flinstones: Collector's Edition 4K": {

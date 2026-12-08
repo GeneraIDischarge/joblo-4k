@@ -1755,3 +1755,14 @@ def test_vod_a_film_with_no_english_title_on_tmdb_gets_mdblists(w):
     w.mdb_titles = {}
     w.run(today="2026-12-09", VOD_ONLY="1", VOD_LIVE="1")   # remembered: no lookup needed again
     assert "Breaking Spencer Matthews (2026)" in w.summary
+
+
+def test_vod_a_film_kept_off_in_fixes_json_is_removed_and_stays_out(w):
+    w.have.add("4")
+    w.vod = {"tt1050": vod("Keep Me", "2026-12-05"), "tt1051": vod("Drop Me", "2026-12-04")}
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
+    assert w.ids("4") == ["tt1050", "tt1051"]
+    w.fixes["vod_skip"] = ["tt1051"]
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
+    assert w.ids("4") == ["tt1050"]
+    assert "kept off by you (fixes.json vod_skip)" in w.summary

@@ -1959,6 +1959,16 @@ def english_titles(want, hist):
             e["title"] = f"{t} ({e['year']})" if e.get("year") else t
 
 
+def vod_skip():
+    """IMDb ids the owner keeps off the VOD list (fixes.json "vod_skip"). A broken file means none."""
+    try:
+        with open(FIXES_FILE, encoding="utf-8") as f:
+            ids = json.load(f).get("vod_skip") or []
+    except Exception:
+        return set()
+    return {i.strip() for i in ids if isinstance(i, str) and i.strip().startswith("tt")}
+
+
 def update_vod(cache, today):
     """Builds and syncs the VOD list. Returns its summary row, or None when it's switched off."""
     if not VOD_LIST_NAME:
@@ -1974,6 +1984,10 @@ def update_vod(cache, today):
     try:
         want, out, start = vod_wanted(today)
         cache[VOD_DISCS] = dict(DISC_MEMO)
+        skip = vod_skip()
+        if skip & {e["imdb"] for e in want}:
+            print("  VOD: kept off by fixes.json (vod_skip):", sorted(skip & {e["imdb"] for e in want}))
+        want = [e for e in want if e["imdb"] not in skip]
         english_titles(want, hist)
         cache[VOD_FAMOUS] = {**famous, **{n: [v, today.isoformat()] for n, v in FAMOUS.items() if n not in famous}}
     except Exception as e:
@@ -1987,7 +2001,8 @@ def update_vod(cache, today):
     gone = []
     for i in before - now:
         h = hist.get(i, {})
-        why = (f"older than {VOD_DAYS} days" if h.get("date", "9") < start.isoformat()
+        why = ("kept off by you (fixes.json vod_skip)" if i in skip
+               else f"older than {VOD_DAYS} days" if h.get("date", "9") < start.isoformat()
                else "no longer qualifies (TMDB's date, votes or details changed)")
         gone.append((h.get("date", ""), h.get("title", i), why))
     if status in ("changed", "same"):
