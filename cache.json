@@ -114927,11 +114927,6 @@
       "title": "The Gallerist (2026)",
       "votes": 2951
     },
-    "tt43682722": {
-      "date": "2026-12-04",
-      "title": "14TH (2026)",
-      "votes": 436
-    },
     "tt48503221": {
       "date": "2026-12-04",
       "title": "Diary of a Wimpy Kid Christmas: The Getaway (2026)",
@@ -115077,11 +115072,6 @@
       "title": "KILL/SAVE (2026)",
       "votes": 351
     },
-    "tt51201053": {
-      "date": "2026-11-16",
-      "title": "Darius Rucker: They Called Me Hootie (2026)",
-      "votes": 75
-    },
     "tt50969289": {
       "date": "2026-11-13",
       "title": "Russell Brand: Open Secret (2026)",
@@ -115111,11 +115101,6 @@
       "date": "2026-11-11",
       "title": "The Gospel of Christmas (2026)",
       "votes": 1010
-    },
-    "tt41593493": {
-      "date": "2026-11-11",
-      "title": "Avedon (2026)",
-      "votes": 806
     },
     "tt36586020": {
       "date": "2026-11-10",
@@ -115302,6 +115287,38 @@
     "Vogue Williams": [
       879969,
       "2026-12-08"
+    ],
+    "Primetime Preacher$": [
+      0,
+      "2026-12-08"
+    ],
+    "Avedon": [
+      253849,
+      "2026-12-08"
+    ],
+    "14TH": [
+      0,
+      "2026-12-08"
+    ],
+    "The Symphony of Dance": [
+      0,
+      "2026-12-08"
+    ],
+    "Breaking Spencer Matthews": [
+      0,
+      "2026-12-08"
+    ],
+    "Seized": [
+      0,
+      "2026-12-08"
+    ],
+    "The Bend in the River": [
+      4321,
+      "2026-12-08"
+    ],
+    "Give Me the Ball!": [
+      13801,
+      "2026-12-08"
     ]
   },
   "__synced_vod__": [
@@ -115332,10 +115349,6 @@
     {
       "type": "movie",
       "imdb": "tt34382912"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt43682722"
     },
     {
       "type": "movie",
@@ -115455,10 +115468,6 @@
     },
     {
       "type": "movie",
-      "imdb": "tt51201053"
-    },
-    {
-      "type": "movie",
       "imdb": "tt50969289"
     },
     {
@@ -115483,10 +115492,6 @@
     },
     {
       "type": "movie",
-      "imdb": "tt41593493"
-    },
-    {
-      "type": "movie",
       "imdb": "tt36586020"
     },
     {
@@ -115506,7 +115511,7 @@
       "imdb": "tt39850240"
     }
   ],
-  "__last_vod_run__": "2026-12-08T13:24:09+00:00",
+  "__last_vod_run__": "2026-12-08T13:26:23+00:00",
   "[blu-ray.com BD] The Devil's Bath (2024)": {
     "v": 14,
     "unused": "not English (de)",
