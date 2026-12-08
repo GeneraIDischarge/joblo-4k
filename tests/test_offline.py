@@ -1859,8 +1859,8 @@ def test_vod_tv_new_series_and_seasons_follow_the_film_rules(w):
 
 def test_vod_tv_big_channel_and_non_english_shows(w):
     w.have.add("4")
-    w.tv = {"1": {"name": "Big ITV Show", "seasons": [(7, "2026-12-06")], "network": "ITV1", "imdb_votes": 30000},
-            "2": {"name": "Small ITV Show", "seasons": [(3, "2026-12-06")], "network": "ITV1", "imdb_votes": 900},
+    w.tv = {"1": {"name": "Big ITV Show", "seasons": [(7, "2026-12-06")], "network": "Channel 4", "imdb_votes": 30000},
+            "2": {"name": "Small C4 Show", "seasons": [(3, "2026-12-06")], "network": "Channel 4", "imdb_votes": 900},
             "3": {"name": "Money Raid", "seasons": [(3, "2026-12-05")], "lang": "es", "country": ["ES"],
                   "imdb_votes": 50000},
             "4": {"name": "Seoul Game", "seasons": [(3, "2026-12-05")], "lang": "ko", "country": ["KR"],
@@ -1889,7 +1889,8 @@ def test_vod_britbox_own_film_and_show_go_in_on_day_one(w):
 def test_vod_tv_a_new_bbc_show_goes_in_like_a_services_own(w):
     w.have.add("4")
     w.tv = {"1": {"name": "New BBC Drama", "seasons": [(1, "2026-12-05")], "network": "BBC One"},
-            "2": {"name": "New ITV Drama", "seasons": [(1, "2026-12-05")], "network": "ITV1"}}   # needs a known lead
+            "2": {"name": "New C4 Drama", "seasons": [(1, "2026-12-05")], "network": "Channel 4"},   # needs a known lead
+            "3": {"name": "New ITV Drama", "seasons": [(1, "2026-12-05")], "network": "ITV1"}}
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="1")
-    assert w.ids("4") == ["tt91"]
-    assert "TV series (BBC)" in w.summary
+    assert sorted(w.ids("4")) == ["tt91", "tt93"]
+    assert "TV series (BBC)" in w.summary and "TV series (ITV)" in w.summary

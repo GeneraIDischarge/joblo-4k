@@ -2007,6 +2007,7 @@ VOD_TV_NETWORKS = [   # TMDB network name -> service whose own show it is
             r"uk|deutschland|italia|nordic))?$|^now$"),
     ("AMC+", r"^amc\+"), ("BritBox", r"^britbox"),
     ("BBC", r"^bbc( (one|two|three|four|scotland|wales|alba|iplayer))?$"),   # BBC's own shows: day one (owner)
+    ("ITV", r"^itv ?(1|2|3|4|x|be|encore)?$|^stv$"),                    # ITV's too (owner)
     ("The Roku Channel", r"^(the )?roku"), ("Shudder", r"^shudder"),
     ("MUBI", r"^mubi"), ("Starz", r"^starz"), ("Tubi", r"^tubi"),
 ]
