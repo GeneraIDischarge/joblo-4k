@@ -2235,7 +2235,7 @@ def tv_entry(f, name, n, day):
             return e, None
         star, best = famous_doc(f)
         return (e, None) if star else (e, f"documentary series, nothing famous ({best})")
-    if svc in VOD_SMALL_SERVICES:
+    if svc in VOD_SMALL_SERVICES and n == 1:     # a returning season has votes: its vote bar decides (P-Valley)
         star, best = known_actor(f, need=VOD_SMALL_SERVICES[svc])
         return (e, None) if star else (e, f"no known lead ({svc} show; best-known lead: {best})")
     return e, None
