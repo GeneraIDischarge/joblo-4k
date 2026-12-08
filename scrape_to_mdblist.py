@@ -1326,8 +1326,9 @@ VOD_IMDB_MIN_VOTES = int(os.environ.get("VOD_IMDB_MIN_VOTES", "1000"))   # popul
 IMDB_RATINGS_URL = "https://datasets.imdbws.com/title.ratings.tsv.gz"     # sooner than TMDB's), IMDb's public file
 SYNCED_VOD = "__synced_vod__"
 VOD_HIST = "__vod_history__"   # imdb -> date and title of what the VOD list held, for the removal reasons
-VOD_STREAMER_IDS = "8|9|350|337|1899|384|15|531|386|387"   # TMDB's ids: Netflix, Prime Video, Apple TV+, Disney+, Max,
-#                                                         HBO Max, Hulu, Paramount+, Peacock (Premium / Plus)
+VOD_STREAMER_IDS = "8|9|350|337|1899|384|15|531|386|387|29|39|207|99|526|11|43|73"   # TMDB's ids: Netflix, Prime Video, Apple TV+, Disney+, Max,
+#                                                         HBO Max, Hulu, Paramount+, Peacock (Premium / Plus),
+#   Sky Go, NOW, The Roku Channel, Shudder, AMC+, MUBI, Starz, Tubi
 # A streaming service's OWN film (made by it, no cinema release first, feature length) needs NO votes:
 # it goes in on its first day. Its documentaries and stand-up specials still need the votes.
 
@@ -1472,7 +1473,21 @@ VOD_ORIGINAL_MAKERS = [
     ("Hulu", r"^hulu"),
     ("Paramount+", r"^paramount\+|^paramount plus"),
     ("Peacock", r"^peacock"),
+    ("Sky Cinema", r"^sky (cinema|original|studios)"),
+    # Smaller services: their own films go in once they have 5,000+ IMDb votes AND a 7.0+ IMDb rating, so not on
+    # the day itself (owner: "originals that get 5000 votes and 7+ ... it just won't be instant").
+    # Lionsgate+ has no exclusive films.
+    ("The Roku Channel", r"^(the )?roku"),
+    ("Shudder", r"^shudder"),
+    ("AMC+", r"^amc\+|^amc plus"),
+    ("MUBI", r"^mubi"),
+    ("Starz", r"^starz"),
+    ("Tubi", r"^tubi"),
 ]
+VOD_SMALL_SERVICES = {"The Roku Channel", "Shudder", "AMC+", "MUBI", "Starz", "Tubi"}
+VOD_SMALL_MIN_VOTES = int(os.environ.get("VOD_SMALL_MIN_VOTES", "5000"))   # IMDb votes their own films need
+VOD_SMALL_MIN_RATING = float(os.environ.get("VOD_SMALL_MIN_RATING", "7.0"))   # and their IMDb rating
+IMDB_RATING = {}        # IMDb id -> average rating, filled by imdb_votes
 WON_ORIGINALS = set()   # (day, lower-case title) of films What's on Netflix calls Netflix originals
 VOD_MAX_AGE_YEARS = int(os.environ.get("VOD_MAX_AGE_YEARS", "3"))   # first released more than this long before its
 #   "first" home date: TMDB's date is a slip, not a real first release (festival films often wait a year or two)
@@ -1530,7 +1545,9 @@ def imdb_votes(ids):
     for line in gzip.decompress(r.content).decode("utf-8").splitlines():
         k = line.split("\t", 1)[0]
         if k in ids:
-            out[k] = int(line.rsplit("\t", 1)[1])
+            parts = line.split("\t")
+            out[k] = int(parts[2])
+            IMDB_RATING[k] = float(parts[1])
     return out
 
 
@@ -1670,7 +1687,15 @@ def vod_wanted(today):
     votes = imdb_votes(e["imdb"] for e, _ in got if e.get("imdb"))
     for i, (e, why) in enumerate(got):
         e["votes"] = votes.get(e.get("imdb"), 0)
-        if not why and e.get("streaming"):
+        if not why and e.get("streaming") in VOD_SMALL_SERVICES:
+            rating = IMDB_RATING.get(e.get("imdb"), 0)
+            if e["votes"] < VOD_SMALL_MIN_VOTES:
+                got[i] = (e, f"not popular ({e['streaming']} film, {e['votes']} IMDb votes, needs {VOD_SMALL_MIN_VOTES})")
+            elif rating < VOD_SMALL_MIN_RATING:
+                got[i] = (e, f"not rated well ({e['streaming']} film, IMDb {rating:g}, needs {VOD_SMALL_MIN_RATING:g})")
+            else:
+                e["where"] += f"; {e['streaming']} film, {e['votes']:,} votes, rated {rating:g}"
+        elif not why and e.get("streaming"):
             e["where"] += f"; streaming film ({e['streaming']}): no votes needed"
         elif not why and e.get("foreign"):
             if e["votes"] < VOD_FOREIGN_MIN_VOTES:

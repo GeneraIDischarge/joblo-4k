@@ -90,7 +90,7 @@ class World:
                     if any(lo <= dd <= hi for dd in v["digital"] + list(v.get("abroad", {}).values())) and v["votes"] >= k.get("vote_count.gte", 0)
                     and (k.get("with_original_language") in (None, v.get("lang", "en")))]
             if k.get("with_watch_providers"):          # by streaming service: no vote minimum
-                hits = [m for m, v in getattr(self, "vod", {}).items() if v.get("on") in ("Netflix",)
+                hits = [m for m, v in getattr(self, "vod", {}).items() if v.get("on")
                         and any(lo <= dd <= hi for dd in v["digital"] + list(v.get("abroad", {}).values()))]
             return {"results": [{"id": m} for m in hits], "total_pages": 1}
         if path.startswith("movie/") and "append_to_response" in k:
@@ -171,7 +171,7 @@ class World:
         if "datasets.imdbws.com" in url:              # IMDb's public ratings file (not an MDBList call)
             if getattr(self, "imdb_down", False):
                 raise RuntimeError("IMDb down")
-            rows = ["tconst\taverageRating\tnumVotes"] + [f"{m}\t7.0\t{v['votes']}" for m, v in (getattr(self, "vod", None) or {}).items()]
+            rows = ["tconst\taverageRating\tnumVotes"] + [f"{m}\t{v.get('rating', 7.5)}\t{v['votes']}" for m, v in (getattr(self, "vod", None) or {}).items()]
             r = Resp(200, {})
             r.content = gzip.compress("\n".join(rows).encode())
             return r
@@ -1472,3 +1472,17 @@ def test_vod_lets_in_a_well_known_foreign_cinema_film_but_not_from_asia(w):
              "tt974": vod("Spanish Streaming Film", "2026-12-05", votes=40000, lang="es", country="ES", cinema=False)}
     w.run(today="2026-12-08", VOD_LIVE="1")
     assert w.ids("4") == ["tt971"]
+
+
+def test_vod_smaller_services_own_films_need_5000_votes_and_7_rating_sky_cinema_none(w):
+    w.have.add("4")
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1")}
+    w.vod = {"tt981": vod("Sky Original", "2026-12-07", votes=0, cinema=False, on="Sky Cinema"),
+             "tt982": vod("Shudder Hit", "2026-12-05", votes=6000, cinema=False, on="Shudder"),
+             "tt983": vod("Shudder Small", "2026-12-05", votes=3000, cinema=False, on="Shudder"),
+             "tt986": vod("Shudder Poorly Rated", "2026-12-05", votes=9000, rating=6.4, cinema=False, on="Shudder"),
+             "tt984": vod("Roku New", "2026-12-07", votes=2, cinema=False, on="The Roku Channel"),
+             "tt985": vod("Lionsgate Film", "2026-12-05", votes=40, cinema=False, on="Lionsgate")}
+    w.run(today="2026-12-08", VOD_LIVE="1")
+    assert w.ids("4") == ["tt981", "tt982"]
