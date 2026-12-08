@@ -1661,3 +1661,16 @@ def test_vod_a_service_s_own_film_with_only_a_limited_cinema_run_first_is_stream
     w.run(today="2026-12-08", VOD_LIVE="1")
     assert w.ids("4") == ["tt1020"]
     assert "The Mosquito Bowl (2026) — Limited cinema → Streaming (Netflix)" in w.summary
+
+
+def test_vod_a_limited_cinema_run_then_a_service_that_didn_t_make_it_is_also_limited_cinema_to_streaming(w):
+    w.have.add("4")
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1")}
+    w.vod = {"tt1021": vod("Pickup After Limited", "2026-11-25", votes=11611, cinema=False, limited="2026-11-13",
+                           note="Netflix"),
+             "tt1022": vod("Small Pickup After Limited", "2026-11-25", votes=300, cinema=False, limited="2026-11-13",
+                           note="Netflix")}
+    w.run(today="2026-12-08", VOD_LIVE="1")
+    assert w.ids("4") == ["tt1021"]                     # a cinema film still: votes count
+    assert "Pickup After Limited (2026) — Limited cinema → Streaming (Netflix)" in w.summary

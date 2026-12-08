@@ -1422,8 +1422,11 @@ def vod_entry(mid, start, today, site=None, original=None):
             title = f["original_title"]
         else:
             tr = (tmdb(f"movie/{mid}/translations") or {}).get("translations") or []
+            alt = (tmdb(f"movie/{mid}/alternative_titles") or {}).get("titles") or []
             title = next((t["data"]["title"] for t in tr if t.get("iso_639_1") == "en"
-                          and (t.get("data") or {}).get("title")), title)
+                          and re.search(r"[A-Za-z]", (t.get("data") or {}).get("title") or "")),
+                         next((a["title"] for a in alt if a.get("iso_3166_1") in ("US", "GB")
+                               and re.search(r"[A-Za-z]", a.get("title") or "")), title))
     day, where = first_digital(f.get("release_dates"))
     src = f"TMDB, {where}" if day else ""
     if site and (not day or site[0] < day):
@@ -1471,9 +1474,17 @@ def vod_entry(mid, start, today, site=None, original=None):
     entry["studio"] = None if entry["streaming"] else studio_film(f, day)
     cinema = any(r.get("type") in (2, 3) and (r.get("release_date") or "9")[:10] < day
                  for c in (f.get("release_dates") or {}).get("results") or [] for r in c.get("release_dates") or [])
-    limited = cinema and bool(entry["streaming"])       # a service's own film after a limited cinema run
-    cinema = cinema and not entry["streaming"]
-    svc = (entry["streaming"] or f.get("_service") or "").split(",")[0].replace(" original", "")
+    types = [r.get("type") for c in (f.get("release_dates") or {}).get("results") or []
+             for r in c.get("release_dates") or [] if r.get("type") in (2, 3) and (r.get("release_date") or "9")[:10] < day]
+    notes = " ".join(r.get("note", "") for c in (f.get("release_dates") or {}).get("results") or []
+                     for r in c.get("release_dates") or [] if r.get("type") == 4)
+    on_service = next((svc for svc, pat in VOD_ORIGINAL_MAKERS if svc not in VOD_SMALL_SERVICES
+                       and re.search(pat.replace("^", r"\b"), notes, re.I)), None)
+    limited = cinema and (bool(entry["streaming"]) or (3 not in types and bool(on_service)))   # a short cinema
+    #   run, then a streaming service (The Mosquito Bowl: limited, then Netflix)
+    entry["streaming_after_limited"] = on_service if limited and not entry["streaming"] else None
+    cinema = cinema and not limited
+    svc = (entry["streaming"] or f.get("_service") or (on_service if limited else "") or "").split(",")[0].replace(" original", "")
     entry["kind"] = ("Cinema → VOD" if cinema else f"Limited cinema → Streaming ({svc})" if limited else
                      f"Streaming ({svc})" if svc else
                      f"Straight to VOD ({entry['studio']})" if entry["studio"] else "Straight to VOD")
@@ -1872,7 +1883,8 @@ def vod_wanted(today):
                 got[i] = (e, f"not English (cinema film, {e['votes']} IMDb votes, needs {VOD_FOREIGN_MIN_VOTES})")
             else:
                 e["where"] += f"; not English ({e.get('lang')}), cinema film with {VOD_FOREIGN_MIN_VOTES:,}+ votes"
-        elif not why and not (e.get("kind") or "").startswith("Cinema"):   # votes are only for cinema films:
+        elif not why and not ((e.get("kind") or "").startswith("Cinema") or e.get("streaming_after_limited")):
+            #   votes are only for cinema films (a limited run counts, if not the service's own film):
             got[i] = (e, "straight to VOD, not a major studio's or a service's own film"   # no late entry (owner)
                          + (f" ({e['pickup']})" if e.get("pickup") else ""))
         elif not why and e["votes"] < VOD_IMDB_MIN_VOTES:
