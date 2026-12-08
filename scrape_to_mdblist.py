@@ -1689,17 +1689,31 @@ FAMOUS_KEEP_DAYS = 30           # doesn't drop a big documentary from the list (
 _WIKI_LOCK = threading.Lock()                                            # one Wikipedia request at a time
 
 
+WIKI_DOWN = [0]          # Wikipedia requests that failed in a row this run
+
+
 def wiki_get(url):
-    """A Wikipedia/Wikimedia request, one at a time, retried when it refuses or fails: (status, text)."""
+    """A Wikipedia/Wikimedia request, one at a time, tried 3 times when it refuses or fails: (status, text).
+    After WIKI_GIVE_UP failures in a row it isn't asked again this run (it was waiting minutes per name, one name
+    at a time, when Wikimedia was refusing): those documentaries are checked again next run."""
     with _WIKI_LOCK:
-        for attempt in range(6):
-            code, page = fetch(url, WIKI_HEADERS, timeout=30)
+        if WIKI_DOWN[0] >= WIKI_GIVE_UP:
+            return None, ""
+        for attempt in range(3):
+            code, page = fetch(url, WIKI_HEADERS, timeout=20)
             if code in (200, 404):
+                WIKI_DOWN[0] = 0
                 time.sleep(0.2)                       # gentle on Wikimedia
                 return code, page
             print(f"  Wikipedia: status {code} for {url[:120]} ({str(page)[:120]!r}), try {attempt + 1}")
-            time.sleep(5 * (attempt + 1))
+            time.sleep(3 * (attempt + 1))
+        WIKI_DOWN[0] += 1
+        if WIKI_DOWN[0] == WIKI_GIVE_UP:
+            print(f"  Wikipedia: {WIKI_GIVE_UP} lookups failed in a row - not asked again this run")
         return code, page
+
+
+WIKI_GIVE_UP = int(os.environ.get("WIKI_GIVE_UP", "5"))
 
 
 def wiki_views(name):
@@ -2333,6 +2347,7 @@ def update_vod(cache, today):
     keep = (today - dt.timedelta(days=FAMOUS_KEEP_DAYS)).isoformat()
     famous = {n: v for n, v in (cache.get(VOD_FAMOUS) or {}).items() if isinstance(v, list) and v[1] >= keep}
     FAMOUS.clear()
+    WIKI_DOWN[0] = 0
     FAMOUS.update({n: v[0] for n, v in famous.items()})
     CRITICS.clear()
     CRITICS.update({i: n for i, n in (cache.get(VOD_CRITICS) or {}).items() if isinstance(n, int)})
