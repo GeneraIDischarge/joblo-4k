@@ -1359,6 +1359,9 @@ def bluray_digital(start, today):
     return out
 
 
+VOD_FOREIGN_MIN_VOTES = 10000  # a non-English cinema film (not from Asia) needs this many IMDb votes
+ASIAN_COUNTRIES = set("AF AM AZ BD BH BN BT CN CY GE HK ID IL IN IQ IR JO JP KG KH KP KR KW KZ LA LB LK MM MN MO MV "
+                      "MY NP OM PH PK PS QA SA SG SY TH TJ TL TM TR TW UZ VN YE AE".split())
 VOD_DISCS = "__vod_discs__"   # TMDB id -> "disc date" (blu-ray.com) or "none|day checked"
 DISC_MEMO = {}                 # the same, for this run (loaded from / saved to the cache by update_vod)
 DISC_RECHECK_DAYS = 7          # a film with no disc found is looked up again after this many days
@@ -1430,8 +1433,16 @@ def vod_entry(mid, start, today, site=None, original=None):
         return entry, f"not out yet ({day}, {src})"
     if not entry["imdb"]:
         return entry, "no IMDb id on TMDB"
-    if not_english(entry):
-        return entry, "not English"
+    if not_english(entry):                                      # a foreign-language CINEMA film can still go in
+        if not any(r.get("type") in (2, 3) and (r.get("release_date") or "9")[:10] < day   # (10,000+ IMDb votes,
+                   for c in (f.get("release_dates") or {}).get("results") or []          #  checked later)
+                   for r in c.get("release_dates") or []):
+            return entry, "not English"
+        origin = f.get("origin_country") or [c.get("iso_3166_1") for c in f.get("production_countries") or []]
+        asian = sorted(set(origin) & ASIAN_COUNTRIES)
+        if asian:
+            return entry, f"not English (from {', '.join(asian)})"
+        entry["foreign"] = True
     if is_anime(f):
         return entry, "anime"
     for kind, label in ((5, "on disc"), (6, "on TV")):          # out on DVD/Blu-ray, or shown on TV, before the
@@ -1625,6 +1636,8 @@ def vod_wanted(today):
     for region in ("US", "GB"):          # streaming services' own films can have 0 votes on day one: found by service
         passes.append(dict(params, **{"vote_count.gte": 0, "watch_region": region, "with_watch_providers": VOD_STREAMER_IDS,
                                       "with_watch_monetization_types": "flatrate"}))
+    if ENGLISH_ONLY:                     # well-known foreign-language cinema films (they need 10,000+ IMDb votes)
+        passes.append({k: v for k, v in params.items() if k != "with_original_language"} | {"vote_count.gte": 100})
     for p in passes:
         page, pages = 1, 1
         while page <= min(pages, VOD_MAX_PAGES):
@@ -1659,6 +1672,11 @@ def vod_wanted(today):
         e["votes"] = votes.get(e.get("imdb"), 0)
         if not why and e.get("streaming"):
             e["where"] += f"; streaming film ({e['streaming']}): no votes needed"
+        elif not why and e.get("foreign"):
+            if e["votes"] < VOD_FOREIGN_MIN_VOTES:
+                got[i] = (e, f"not English (cinema film, {e['votes']} IMDb votes, needs {VOD_FOREIGN_MIN_VOTES})")
+            else:
+                e["where"] += f"; not English ({e.get('lang')}), cinema film with {VOD_FOREIGN_MIN_VOTES:,}+ votes"
         elif not why and e["votes"] < VOD_IMDB_MIN_VOTES:
             got[i] = (e, f"not popular ({e['votes']} IMDb votes, needs {VOD_IMDB_MIN_VOTES})")
     for i, (e, why) in enumerate(got):                        # last check, only for films that would go in:

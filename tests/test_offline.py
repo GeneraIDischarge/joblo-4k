@@ -110,7 +110,7 @@ class World:
                     "genres": [{"id": 99}] if v.get("doc") else [],
                     "keywords": {"keywords": [{"name": "stand-up comedy"}] if v.get("standup") else
                                  [{"name": k} for k in v.get("keywords", [])]},
-                    "runtime": v.get("runtime", 100),
+                    "runtime": v.get("runtime", 100), "origin_country": [v.get("country", "US")],
                     "production_companies": [{"name": v["on"]}] if v.get("on") and v.get("original", True) else []}
         if path.endswith("external_ids"):
             return {"imdb_id": path.split("/")[1]}
@@ -1460,3 +1460,15 @@ def test_vod_leaves_out_concerts_wrestling_and_tv_specials_but_lets_in_a_festiva
     n = len(w.br_searches)
     w.run(today="2026-12-09", VOD_LIVE="1")                    # a disc found is remembered: not searched again
     assert not any("Eureka" in u for u in w.br_searches[n:])
+
+
+def test_vod_lets_in_a_well_known_foreign_cinema_film_but_not_from_asia(w):
+    w.have.add("4")
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1")}
+    w.vod = {"tt971": vod("French Hit", "2026-12-05", votes=12000, lang="fr", country="FR"),
+             "tt972": vod("French Small", "2026-12-05", votes=9000, lang="fr", country="FR"),
+             "tt973": vod("Korean Hit", "2026-12-05", votes=50000, lang="ko", country="KR"),
+             "tt974": vod("Spanish Streaming Film", "2026-12-05", votes=40000, lang="es", country="ES", cinema=False)}
+    w.run(today="2026-12-08", VOD_LIVE="1")
+    assert w.ids("4") == ["tt971"]
