@@ -1396,3 +1396,14 @@ def test_vod_a_streaming_service_s_own_film_goes_in_on_day_one_without_votes(w):
              "tt935": vod("Small Service Film", "2026-12-08", votes=0, cinema=False, on="Tubi")}
     w.run(today="2026-12-08", VOD_LIVE="1")
     assert w.ids("4") == ["tt931"]
+
+
+def test_vod_film_goes_in_the_day_before_it_drops_never_earlier(w):
+    w.have.add("4")
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1")}
+    w.vod = {"tt941": vod("Out Tomorrow", "2026-12-09"), "tt942": vod("Out In Two Days", "2026-12-10")}
+    w.run(today="2026-12-08", VOD_LIVE="1")
+    assert w.ids("4") == ["tt941"]
+    w.run(today="2026-12-09", VOD_LIVE="1")
+    assert w.ids("4") == ["tt942", "tt941"]

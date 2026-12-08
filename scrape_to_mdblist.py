@@ -1319,6 +1319,7 @@ def prefetch(found, cache, overrides, today):
 VOD_LIST_NAME = os.environ.get("MDBLIST_VOD_LIST_NAME", "Latest VOD Releases")
 VOD_LIVE = os.environ.get("VOD_LIVE", "0") != "0"
 VOD_DAYS = max(1, int(os.environ.get("VOD_DAYS", "30")))        # rolling window: today and the 29 days before
+VOD_AHEAD_DAYS = int(os.environ.get("VOD_AHEAD_DAYS", "1"))     # ...plus tomorrow: a film goes in the day before it drops
 VOD_MAX_PAGES = int(os.environ.get("VOD_MAX_PAGES", "25"))      # TMDB result pages read at most (20 films a page)
 VOD_SCAN_VOTES = int(os.environ.get("VOD_SCAN_VOTES", "10"))    # TMDB films looked at (tiny ones skipped)
 VOD_IMDB_MIN_VOTES = int(os.environ.get("VOD_IMDB_MIN_VOTES", "1000"))   # popularity: IMDb votes (they come in far
@@ -1488,8 +1489,10 @@ def vod_sites(start, today):
 
 
 def vod_wanted(today):
-    """Every film that qualifies for the VOD list today, newest first. Raises if TMDB fails."""
+    """Every film that qualifies for the VOD list today, newest first. Raises if TMDB fails.
+    A film goes in VOD_AHEAD_DAYS before its release date (the run the day before), so it's there when it drops."""
     start = today - dt.timedelta(days=VOD_DAYS - 1)
+    today = today + dt.timedelta(days=VOD_AHEAD_DAYS)          # the last release date taken this run
     print(f"--- VOD: films first out to watch at home (any country, any service) from {start} to {today} (TMDB)...")
     ids, page, pages = [], 1, 1
     params = {"with_release_type": 4, "release_date.gte": start.isoformat(),
