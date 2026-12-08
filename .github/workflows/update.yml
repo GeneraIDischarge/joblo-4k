@@ -73,6 +73,7 @@ jobs:
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
           MDBLIST_API_KEY: ${{ secrets.MDBLIST_API_KEY }}
+          TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
           MAX_SHRINK: ${{ inputs.allow_big_drop && '1' || '0.5' }}
           VOD_LIVE: ${{ vars.VOD_LIVE || '0' }}
           VOD_TV: ${{ vars.VOD_TV || '0' }}

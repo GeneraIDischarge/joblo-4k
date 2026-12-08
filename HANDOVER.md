@@ -88,3 +88,7 @@ Owner: Wikipedia is no longer used as a source (it refused the year simulation's
 
 Later the same day (owner: popular docs like Tyson Fury, Rob Lowe: The Outsider and Stephen Curry can't be lost): **every documentary from Netflix, Disney+, Prime Video or Apple TV+ goes in on day one** (`DOC_SERVICES`; Max was left out by the owner), except podcast, live-tour or comedy personality shows (`host_led`). Docs from anywhere else need 10+ critic reviews by release day, or `vod_add`.
 
+## Trakt: titles people are waiting for (9 Dec 2026)
+
+Secret `TRAKT_CLIENT_ID` (the owner's free Trakt app; read-only public data). A film or show that missed the other rules for want of a **known lead**, or a **documentary** outside the day-one services, goes in if Trakt users had it on **300+ lists** by its release day (`TRAKT_MIN_LISTS`; `/shows|movies/{imdb}/stats` "lists"; remembered in `__vod_trakt__`; same no-late-entry rule as critic reviews: looked at only up to the release day, or once for a title already in the list). Why 300: Trakt's 40 most anticipated new shows all had 300+ (The Rookie: North 2,945, Baywatch 2,487, The Rockford Files 1,376, Sunset P.I. 942); titles that slipped in before had few (My Favorite Murder 36, The Well 55, KILL/SAVE 31).
+

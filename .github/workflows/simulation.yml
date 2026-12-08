@@ -60,6 +60,7 @@ jobs:
         env:
           SIM_REAL_TMDB: ${{ inputs.use_tmdb && '1' || '0' }}
           TMDB_API_KEY: ${{ inputs.use_tmdb && secrets.TMDB_API_KEY || '' }}
+          TRAKT_CLIENT_ID: ${{ inputs.use_tmdb && secrets.TRAKT_CLIENT_ID || '' }}
           SIM_LOOKUPS: ${{ github.workspace }}/sim-lookups.json
           SIM_FRESH: ${{ inputs.fresh && '1' || '0' }}
           TODAY: ${{ inputs.today }}

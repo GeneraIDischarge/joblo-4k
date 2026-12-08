@@ -1979,6 +1979,13 @@ def vod_wanted(today, keep=()):
                 e["where"] = (e.get("where") or "") + f"; documentary with {n} critic reviews (rules said: {why})"
                 e["kind"] = e.get("kind") or "Streaming"
                 got[i] = (e, None)
+    for i, (e, why) in enumerate(got):            # people waiting for it: Trakt lists before its release day
+        if why and e.get("imdb") and re.search(r"known lead|documentary|famous", why):
+            n = trakt_lists(e, run_day)
+            if n is not None and n >= TRAKT_MIN_LISTS:
+                e["where"] = (e.get("where") or "") + f"; on {n:,} Trakt lists before release (rules said: {why})"
+                e["kind"] = e.get("kind") or "Streaming"
+                got[i] = (e, None)
     let_in = vod_skip("vod_add")
     for i, (e, why) in enumerate(got):                          # the owner's own picks (fixes.json vod_add)
         if why and e.get("imdb") in let_in and start.isoformat() <= (e.get("date") or "") <= today.isoformat():
@@ -2017,6 +2024,39 @@ VOD_CRITIC_REVIEWS = int(os.environ.get("VOD_CRITIC_REVIEWS", "10"))   # Rotten 
 CRITICS = {}                    # IMDb id -> critic reviews, as first seen (kept in cache.json: VOD_CRITICS)
 VOD_CRITICS = "__vod_critics__"
 CRITIC_LISTED = set()           # IMDb ids in the VOD list before this run (checked once, even if out a while)
+
+
+TRAKT_KEY = os.environ.get("TRAKT_CLIENT_ID", "")
+TRAKT_MIN_LISTS = int(os.environ.get("TRAKT_MIN_LISTS", "300"))   # Trakt users' lists it was on before release
+TRAKT = {}                      # IMDb id -> Trakt lists, as first seen (kept in cache.json: VOD_TRAKT)
+VOD_TRAKT = "__vod_trakt__"
+
+
+def trakt_lists(e, today):
+    """How many Trakt users put this film or show on a list: people waiting for it (owner, 9 Dec). The 40 most
+    anticipated new shows had 300+ before release (The Rookie: North 2,945, Rockford Files 1,376); small ones that
+    slipped in had few (My Favorite Murder 36, The Well 55, KILL/SAVE 31). For titles that missed the other rules
+    (no known lead, documentaries). Only looked at up to the release day (no late entry), or once for a title
+    already in the list. One Trakt call each; None without a key."""
+    imdb = e["imdb"]
+    late = (e.get("date") or "") < (today - dt.timedelta(days=1)).isoformat()
+    if imdb in TRAKT:
+        if TRAKT[imdb] >= TRAKT_MIN_LISTS or late:
+            return TRAKT[imdb]
+    elif late and imdb not in CRITIC_LISTED:
+        return None
+    if not TRAKT_KEY:
+        return None
+    try:
+        r = requests.get(f"https://api.trakt.tv/{'shows' if e.get('type') == 'show' else 'movies'}/{imdb}/stats",
+                         headers={"trakt-api-version": "2", "trakt-api-key": TRAKT_KEY}, timeout=20)
+        n = r.json().get("lists") if r.status_code == 200 else None
+    except Exception:
+        n = None
+    if not isinstance(n, int):
+        return TRAKT.get(imdb)
+    TRAKT[imdb] = n
+    return n
 
 
 def critic_reviews(e, today):
@@ -2274,6 +2314,8 @@ def update_vod(cache, today):
     CRITICS.update({i: n for i, n in (cache.get(VOD_CRITICS) or {}).items() if isinstance(n, int)})
     CRITIC_LISTED.clear()
     CRITIC_LISTED.update(before)
+    TRAKT.clear()
+    TRAKT.update({i: n for i, n in (cache.get(VOD_TRAKT) or {}).items() if isinstance(n, int)})
     try:
         want, out, start = vod_wanted(today, [h.get("tmdb") for h in hist.values() if not h.get("tv")])
         cache[VOD_DISCS] = dict(DISC_MEMO)
@@ -2283,6 +2325,7 @@ def update_vod(cache, today):
         want = [e for e in want if e["imdb"] not in skip]
         english_titles(want, hist)
         cache[VOD_CRITICS] = dict(list(CRITICS.items())[-2000:])   # the latest checks (a doc's count is fixed)
+        cache[VOD_TRAKT] = dict(list(TRAKT.items())[-2000:])
     except Exception as e:
         print("  VOD: TMDB failed:", e)
         REPORT["notes"].append("VOD list: TMDB couldn't be read today, so the list was left as it is.")

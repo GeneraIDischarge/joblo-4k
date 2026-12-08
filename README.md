@@ -40,6 +40,8 @@ Built to be the "what's actually new to watch" list, without the filler most new
 - Returning seasons need **10,000+ IMDb votes** (BBC/ITV/Channel 4: 3,000+).
 - Out: reality and game shows (except big franchise spin-offs like Squid Game: The Challenge or Love Is Blind), talk and news shows, awards, events, podcasts, and kids' shows unless they're a big franchise.
 
+**People waiting for it:** a film or new series that misses the rules above (no known lead, a doc elsewhere) still goes in if it was on **300+ Trakt lists** by release day: the shows people are actually waiting for (*The Rookie: North*, *Baywatch*, *The Rockford Files*...).
+
 **Nothing goes in late.** A title that didn't qualify on release day doesn't sneak in weeks later when it gets votes.
 
 ---
@@ -95,9 +97,10 @@ Extra jobs:
    - `Latest Blu-ray Releases (No 4K)`
    - `All 4K Blu-ray Releases (2016-)`
    - `Latest VOD Releases`
-3. In your fork, add two secrets under **Settings → Secrets and variables → Actions → Secrets**:
+3. In your fork, add these secrets under **Settings → Secrets and variables → Actions → Secrets**:
    - `TMDB_API_KEY`
    - `MDBLIST_API_KEY`
+   - `TRAKT_CLIENT_ID` (optional: a free Trakt app's Client ID, for the "people waiting for it" rule)
 4. Under **Variables**, set `VOD_LIVE` = `1` (VOD list on) and `VOD_TV` = `1` (series in it too).
 5. Go to **Actions → Update MDBList → Run workflow** for the first run. After that it runs by itself.
 

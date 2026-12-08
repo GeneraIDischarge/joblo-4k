@@ -221,6 +221,9 @@ class World:
             r = Resp(200, {})
             r.content = gzip.compress("\n".join(rows).encode())
             return r
+        if "api.trakt.tv" in url:                    # Trakt: how many lists a title is on (not an MDBList call)
+            self.trakt_asked = getattr(self, "trakt_asked", []) + [url.split("/")[-2]]
+            return Resp(200, {"lists": getattr(self, "trakt", {}).get(url.split("/")[-2], 0)})
         self.calls += 1
         if self.calls > self.limit:
             return Resp(429, {"error": "Daily API limit exceeded"})
@@ -1964,3 +1967,15 @@ def test_past_months_are_read_once_a_week_and_their_titles_kept_in_between(w):
     asked.clear()
     w.run(today="2026-12-15")                         # a week on: every month again
     assert "2026/06" in asked and sorted(w.ids("1")) == ["tt1", "tt6"]
+
+
+def test_vod_a_title_many_people_wait_for_on_trakt_goes_in_without_a_known_lead(w):
+    w.have.add("4")
+    w.tv = {"1": {"name": "Big New Network Drama", "seasons": [(1, "2026-12-08")], "network": "NBC"},   # 1,376
+            "2": {"name": "Small New Network Drama", "seasons": [(1, "2026-12-08")], "network": "NBC"},  # 40
+            "3": {"name": "Old Network Drama", "seasons": [(1, "2026-11-20")], "network": "NBC"}}      # too late
+    w.vod = {"tt1100": vod("Awaited Tubi Film", "2026-12-08", votes=0, cinema=False, on="Tubi", cast=["Nobody"])}
+    w.trakt = {"tt91": 1376, "tt92": 40, "tt93": 5000, "tt1100": 900}
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="1", TRAKT_CLIENT_ID="x")
+    assert sorted(w.ids("4")) == ["tt1100", "tt91"]
+    assert "tt93" not in w.trakt_asked                 # out for weeks already: never looked at (no late entry)
