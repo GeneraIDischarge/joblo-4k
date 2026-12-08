@@ -87,7 +87,9 @@ class World:
         if path.startswith("person/"):               # an actor's films and shows: known ones are in w.stars
             pid = int(path.split("/")[1])
             star = any(zlib.crc32(a.encode()) == pid for a in getattr(self, "stars", set()))
-            return {"cast": [{"vote_count": 5000 if star else 50, "media_type": "movie", "id": n} for n in range(5)]}
+            n_known = 2 if any(zlib.crc32(a.encode()) == pid for a in getattr(self, "two", set())) else 5
+            return {"cast": [{"vote_count": 5000 if star and n < n_known else 50, "media_type": "movie", "id": n}
+                             for n in range(5)]}
         if path == "discover/movie":                  # VOD: films with a US digital date in the window
             lo, hi = k["release_date.gte"], k["release_date.lte"]
             hits = [m for m, v in getattr(self, "vod", {}).items()
@@ -1479,24 +1481,34 @@ def test_vod_lets_in_a_well_known_foreign_cinema_film_but_not_from_asia(w):
     assert w.ids("4") == ["tt971"]
 
 
-def test_vod_smaller_services_own_films_need_5000_votes_and_7_rating_sky_cinema_none(w):
+def test_vod_smaller_services_own_films_go_in_on_day_one_only_with_a_known_lead_sky_and_amc_need_nothing(w):
     w.have.add("4")
     w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
     w.tmdb_db = {"Alien": movie("tt1")}
-    w.stars = {"Charlie Gillespie"}
+    w.stars = {"Big Star"}          # 3+ well-known films/shows
     w.vod = {"tt981": vod("Sky Original", "2026-12-07", votes=0, cinema=False, on="Sky Cinema"),
-             "tt982": vod("Shudder Hit", "2026-12-05", votes=6000, cinema=False, on="Shudder"),
-             "tt983": vod("Shudder Small", "2026-12-05", votes=3000, cinema=False, on="Shudder"),
-             "tt986": vod("Shudder Poorly Rated", "2026-12-05", votes=9000, rating=6.4, cinema=False, on="Shudder"),
+             "tt982": vod("Shudder Star", "2026-12-05", votes=40, cinema=False, on="Shudder", cast=["Big Star"]),
+             "tt983": vod("Shudder Hit Nobody", "2026-12-05", votes=9000, cinema=False, on="Shudder", cast=["Nobody"]),
              "tt984": vod("Roku New", "2026-12-07", votes=2, cinema=False, on="The Roku Channel"),
              "tt985": vod("Lionsgate Film", "2026-12-05", votes=40, cinema=False, on="Lionsgate"),
              "tt987": vod("AMC+ Original", "2026-12-06", votes=0, cinema=False, on="AMC+"),
-             "tt990": vod("Tubi Original", "2026-12-06", votes=0, cinema=False, on="Tubi", cast=["Charlie Gillespie"]),
-             "tt993": vod("Tubi Nobody", "2026-12-06", votes=300, cinema=False, on="Tubi", cast=["Nobody"]),
              "tt988": vod("Sky Deutschland Film", "2026-12-04", votes=0, cinema=False, on="Sky Deutschland"),
              "tt989": vod("Skydance Film", "2026-12-04", votes=0, cinema=False, on="Skydance Media")}
     w.run(today="2026-12-08", VOD_LIVE="1")
-    assert w.ids("4") == ["tt981", "tt987", "tt990", "tt982", "tt988"]
+    assert w.ids("4") == ["tt981", "tt987", "tt982", "tt988"]
+
+
+def test_vod_a_tubi_original_needs_a_lead_in_2_well_known_titles_others_3(w, monkeypatch):
+    w.have.add("4")
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1")}
+    w.stars = {"Siena Agudong"}
+    w.vod = {"tt990": vod("Sidelined 3", "2026-12-06", votes=268, cinema=False, on="Tubi", cast=["Siena Agudong"]),
+             "tt993": vod("Tubi Nobody", "2026-12-06", votes=300, cinema=False, on="Tubi", cast=["Nobody"]),
+             "tt994": vod("Shudder Two", "2026-12-06", votes=300, cinema=False, on="Shudder", cast=["Siena Agudong"])}
+    w.two = {"Siena Agudong"}       # in exactly 2 well-known films/shows
+    w.run(today="2026-12-08", VOD_LIVE="1")
+    assert w.ids("4") == ["tt990"]
 
 
 def test_vod_a_pickup_on_a_major_service_goes_in_on_day_one_only_with_a_known_actor(w):

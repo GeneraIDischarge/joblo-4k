@@ -380,8 +380,7 @@ def services_year():
         for day, f, svc in sorted(own, key=lambda x: x[0], reverse=True):
             imdb = (f.get("external_ids") or {}).get("imdb_id")
             v, r = votes.get(imdb, 0), s.IMDB_RATING.get(imdb, 0)
-            ok = svc in s.VOD_SMALL_SERVICES and v >= s.VOD_SMALL_MIN_VOTES and r >= s.VOD_SMALL_MIN_RATING
-            ok = ok or svc not in s.VOD_SMALL_SERVICES      # Sky / AMC+: no votes needed
+            ok = svc not in s.VOD_SMALL_SERVICES      # a small service's own film without a known lead is left out
             passed += ok
             own_rows.append(f"| {name} | {day} | {(f.get('title') or '?').replace('|', '/')} ({(f.get('release_date') or '')[:4]}) | "
                             f"{svc} | {v:,} | {r:g} | {'**yes**' if ok else 'no'} |")
@@ -390,7 +389,7 @@ def services_year():
            f"English films first out at home **{start}** to **{today}** that TMDB lists on each service (US or UK).", "",
            "| Service | Films on it | Its own films | Would go in |", "|---|---|---|---|"] + rows
     out += ["", "## Its own films", "", "Sky and AMC+ need no votes; the others need "
-            f"{s.VOD_SMALL_MIN_VOTES:,}+ IMDb votes and {s.VOD_SMALL_MIN_RATING:g}+ (votes/rating as of today).", "",
+            "a known lead actor (Tubi 2+ well-known films/shows, the rest 3+), or they're left out.", "",
             "| Service | First at home | Film | Counted as | IMDb votes | IMDb rating | Would go in |",
             "|---|---|---|---|---|---|---|"] + own_rows
     text = "\n".join(out)

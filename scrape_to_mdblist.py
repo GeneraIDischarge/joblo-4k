@@ -1477,9 +1477,8 @@ VOD_ORIGINAL_MAKERS = [
     ("Sky", r"^sky( (cinema|originals?|studios|uk|deutschland|italia|nordic|arts|kids|max|showcase)\b|$)"),
     #   Sky's own films come from several Sky arms: Sky / Sky Cinema / Sky Original / Sky Studios / Sky UK /
     #   Sky Deutschland / Sky Italia... (not Skydance, a separate company)
-    # Smaller services: their own films go in once they have 5,000+ IMDb votes AND a 7.0+ IMDb rating, so not on
-    # the day itself (owner: "originals that get 5000 votes and 7+ ... it just won't be instant").
-    # Lionsgate+ has no exclusive films.
+    # Smaller services: their own film goes in on day one only if a known actor leads it (see VOD_SMALL_SERVICES);
+    # otherwise it's left out (the list is about the latest: no late entry). Lionsgate+ has no exclusive films.
     ("The Roku Channel", r"^(the )?roku"),
     ("Shudder", r"^shudder"),
     ("AMC+", r"^amc\+|^amc plus"),
@@ -1487,12 +1486,9 @@ VOD_ORIGINAL_MAKERS = [
     ("Starz", r"^starz"),
     ("Tubi", r"^tubi"),
 ]
-VOD_SMALL_SERVICES = {"The Roku Channel", "Shudder", "MUBI", "Starz", "Tubi"}   # AMC+: no votes (owner)
-VOD_STAR_SERVICES = {"Tubi"}   # their own film with a known lead actor goes in on day one, no votes (owner)
-VOD_STAR_SERVICE_FILMS = int(os.environ.get("VOD_STAR_SERVICE_FILMS", "2"))   # their lead's well-known titles needed
-#   (lower than the big services' pickups: Siena Agudong, Sidelined 3, has 2)
-VOD_SMALL_MIN_VOTES = int(os.environ.get("VOD_SMALL_MIN_VOTES", "5000"))   # IMDb votes their own films need
-VOD_SMALL_MIN_RATING = float(os.environ.get("VOD_SMALL_MIN_RATING", "7.0"))   # and their IMDb rating
+# Smaller services (AMC+ isn't one: no votes, owner): their own film goes in on day one only with a known lead
+# actor, in this many well-known films/shows (Tubi 2: Siena Agudong, Sidelined 3); otherwise it's left out.
+VOD_SMALL_SERVICES = {"The Roku Channel": 3, "Shudder": 3, "MUBI": 3, "Starz": 3, "Tubi": 2}
 IMDB_RATING = {}        # IMDb id -> average rating, filled by imdb_votes
 WON_ORIGINALS = set()   # (day, lower-case title) of films What's on Netflix calls Netflix originals
 VOD_MAX_AGE_YEARS = int(os.environ.get("VOD_MAX_AGE_YEARS", "3"))   # first released more than this long before its
@@ -1538,10 +1534,10 @@ def streaming_service(f, day, original=None):
     #   notes only say where a film streams: cheap pickups like Sidelined 3 looked like Prime Video originals.)
     for service, pattern in VOD_ORIGINAL_MAKERS:
         if any(re.match(pattern, n.strip(), re.I) for n in names if n):
-            if service in VOD_STAR_SERVICES:
-                star, best = known_actor(f, need=VOD_STAR_SERVICE_FILMS)
+            if service in VOD_SMALL_SERVICES:
+                star, best = known_actor(f, need=VOD_SMALL_SERVICES[service])
                 f["_pickup"] = f"{service} original; best-known lead: {best}"
-                return f"{service} original, with {star}" if star else service   # else: the small-service rule
+                return f"{service} original, with {star}" if star else service   # no known lead: left out
             return service
     notes = [r.get("note", "") for c in (f.get("release_dates") or {}).get("results") or []
              for r in c.get("release_dates") or [] if r.get("type") == 4]
@@ -1727,14 +1723,8 @@ def vod_wanted(today):
     for i, (e, why) in enumerate(got):
         e["votes"] = votes.get(e.get("imdb"), 0)
         if not why and e.get("streaming") in VOD_SMALL_SERVICES:
-            rating = IMDB_RATING.get(e.get("imdb"), 0)
-            if e["votes"] < VOD_SMALL_MIN_VOTES:
-                got[i] = (e, f"not popular ({e['streaming']} film, {e['votes']} IMDb votes, needs {VOD_SMALL_MIN_VOTES}"
-                             + (f"; {e['pickup']}" if e.get("pickup") else "") + ")")
-            elif rating < VOD_SMALL_MIN_RATING:
-                got[i] = (e, f"not rated well ({e['streaming']} film, IMDb {rating:g}, needs {VOD_SMALL_MIN_RATING:g})")
-            else:
-                e["where"] += f"; {e['streaming']} film, {e['votes']:,} votes, rated {rating:g}"
+            got[i] = (e, f"no known lead ({e.get('pickup') or e['streaming'] + ' original'}; needs one in "
+                         f"{VOD_SMALL_SERVICES[e['streaming']]}+ well-known films/shows)")
         elif not why and e.get("streaming"):
             e["where"] += f"; streaming film ({e['streaming']}): no votes needed"
         elif not why and e.get("foreign"):

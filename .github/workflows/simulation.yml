@@ -14,10 +14,6 @@ on:
         description: "VOD list only (a few minutes; tick 'use TMDB' too). Every film checked, and why each was left out"
         type: boolean
         default: false
-      vod_small_all:
-        description: "VOD: let in every own film of The Roku Channel, Shudder, MUBI, Starz, Tubi (no votes or rating), just to see"
-        type: boolean
-        default: false
       services_year:
         description: "VOD: smaller services over the past year only (tick 'use TMDB' too): their own films, and how many would go in"
         type: boolean
@@ -57,8 +53,6 @@ jobs:
           TODAY: ${{ inputs.today }}
           SIM_VOD_ONLY: ${{ inputs.vod_only && '1' || '0' }}
           SIM_SERVICES_YEAR: ${{ inputs.services_year && '1' || '0' }}
-          VOD_SMALL_MIN_VOTES: ${{ inputs.vod_small_all && '0' || '5000' }}
-          VOD_SMALL_MIN_RATING: ${{ inputs.vod_small_all && '0' || '7.0' }}
       - name: Keep the TMDB lookups for the next Simulation
         if: inputs.use_tmdb && success()
         uses: actions/cache/save@v4
