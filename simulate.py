@@ -299,6 +299,45 @@ def simulate(out_path="simulation.md"):
     return wanted, left, exit_msg
 
 
+VOD_SERVICES_SHOWN = [("Sky Go", 29), ("NOW", 39), ("AMC+", 526), ("The Roku Channel", 207), ("Shudder", 99),
+                      ("MUBI", 11), ("Starz", 43), ("Tubi", 73)]
+
+
+def vod_by_service(s, want, vod_out, start, last):
+    """Every film first out at home in the window that TMDB says is on each of these services (US or UK), its
+    production companies, and whether it's in the list or why not."""
+    inn = {e["title"] for e in want}
+    why = {t: w for d, t, v, w in vod_out}
+    out = ["", "## Films on each smaller service (US/UK, first out at home in the window)", "",
+           "Production companies decide if it's the service's own film; otherwise it's an ordinary film.", ""]
+    for name, pid in VOD_SERVICES_SHOWN:
+        ids = []
+        for region in ("US", "GB"):
+            for page in range(1, 6):
+                data = s.tmdb("discover/movie", page=page, with_release_type=4, **{
+                    "release_date.gte": start.isoformat(), "release_date.lte": last.isoformat(),
+                    "watch_region": region, "with_watch_providers": str(pid),
+                    "with_watch_monetization_types": "flatrate|free|ads", "sort_by": "primary_release_date.desc"})
+                ids += [r["id"] for r in data.get("results") or [] if r["id"] not in ids]
+                if page >= (data.get("total_pages") or 1):
+                    break
+        out += [f"### {name} — {len(ids)} films", ""]
+        if not ids:
+            out += ["(none)", ""]
+            continue
+        out += ["| Film | Language | Made by | TMDB votes | In the list? |", "|---|---|---|---|---|"]
+        for mid in ids:
+            f = s.tmdb(f"movie/{mid}", append_to_response="external_ids") or {}
+            year = (f.get("release_date") or "")[:4]
+            title = f"{f.get('title') or mid} ({year})" if year else str(f.get("title") or mid)
+            made = ", ".join(c.get("name", "") for c in (f.get("production_companies") or [])[:3]) or "?"
+            status = "**yes**" if title in inn else why.get(title, "not checked (no first home date in the window)")
+            out.append(f"| {title.replace('|', '/')} | {f.get('original_language') or '?'} | {made.replace('|', '/')} | "
+                       f"{f.get("vote_count", 0)} | {status} |")
+        out.append("")
+    return out
+
+
 def simulate_vod():
     """VOD only (a few minutes): builds the VOD list with real TMDB and IMDb and shows every film checked.
     Nothing else is read, MDBList is never contacted, nothing is saved."""
@@ -323,6 +362,7 @@ def simulate_vod():
     out += ["", "## Left out, by reason", ""] + [f"- {n} × {k}" for k, n in sorted(counts.items(), key=lambda x: -x[1])]
     out += ["", f"## Every film left out — {len(vod_out)}", "", "| First at home | Film | IMDb votes | Why |", "|---|---|---|---|"]
     out += [f"| {d or '?'} | {t.replace('|', '/')} | {v:,} | {why} |" for d, t, v, why in vod_out]
+    out += vod_by_service(s, want, vod_out, start, last)
     notes = [x for x in s.REPORT["notes"] if "VOD" in x]
     if notes:
         out += ["", "## Notes", ""] + [f"- {x}" for x in dict.fromkeys(notes)]
