@@ -1892,7 +1892,8 @@ def vod_wanted(today):
             got[i] = (e, f"no known lead ({e.get('pickup') or e['streaming'] + ' original'}; needs one in "
                          f"{VOD_SMALL_SERVICES[e['streaming']]}+ well-known films/shows)")
         elif not why and e.get("streaming"):
-            e["where"] += f"; streaming film ({e['streaming']}): no votes needed"
+            e["where"] += (f"; streaming film ({e['streaming']}): no votes needed"
+                           + (f" ({e['pickup']})" if e.get("pickup") and "documentary" in e["streaming"] else ""))
         elif not why and e.get("studio"):
             e["where"] += f"; {e['studio']} straight-to-VOD film: no votes needed"
         elif not why and e.get("foreign"):
