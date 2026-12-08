@@ -1,40 +1,56 @@
-**Title:** [MDBList] Latest VOD Releases – new films AND series the day they hit home viewing, updated twice daily
+# Reddit post: Latest VOD Releases
+
+**Title:**
+I got tired of "new release" lists full of junk, so I built my own – Latest VOD Releases (MDBList, films + series, updated twice a day)
+
+---
 
 **Body:**
 
-I've been running an auto-updating MDBList list that tracks what's actually *new to watch at home* – no old catalogue stuff, no filler.
+Most "new releases" lists have the same problems:
 
-**🔗 https://mdblist.com/lists/generaldischarge/latest-vod-releases**
+- **They're full of filler.** Random straight-to-VOD movies with 40 votes, reality shows, talk shows and awards specials.
+- **They're late.** They go off the US digital date, so you see a film days or weeks after it was already out somewhere else.
+- **They're films only,** or they dump every episode of every show in.
+- **They're dead.** They get updated by hand whenever the owner remembers.
 
-**What goes in**
+So I built a list that fixes all of that, and it's been running automatically for months.
 
-- **Cinema → home:** films the day they first hit digital/VOD anywhere in the world (must be a real hit – 1,000+ IMDb votes)
-- **Streaming originals:** Netflix, Prime Video, Apple TV+, Disney+, Max, Hulu, Paramount+, Peacock, Sky and BritBox – in on day one
-- **New TV series & new seasons:** added on the season premiere. Returning shows need 10k+ IMDb votes (3k for BBC/ITV/Channel 4), so no tiny shows
-- **Documentaries:** only big ones (famous subject) – plus true-crime docs on the major services
-- **No junk:** no reality filler, talk shows, awards, podcasts, anime or low-budget straight-to-VOD trash
+**🔗 Latest VOD Releases – https://mdblist.com/lists/generaldischarge/latest-vod-releases**
 
-Newest first, last 30 days, updated twice a day by GitHub Actions.
+## What makes it different
 
-**Right now at the top:**
+✅ **First release anywhere in the world.** If a film hits digital in the UK or Australia before the US, it's in the list that day.
 
-- The Murder of JonBenét Ramsey (Netflix)
-- Maxton Hall – Season 3 (Prime Video)
-- How to Rob a Bank
-- Drummer Boy
-- Wildwood
-- Klara and the Sun
-- Clayface
-- Only Murders in the Building – Season 6 (Hulu)
-- Strike – Season 7 (BBC)
-- The Gallerist (Netflix)
-- The Devil's Hour – Season 3 (Prime Video)
-- Pride and Prejudice (Netflix)
+✅ **Only things worth watching.**
+- Cinema films coming home need a proper audience (1,000+ IMDb votes).
+- Streaming originals from Netflix, Prime, Apple TV+, Disney+, Max, Hulu, Paramount+, Peacock, Sky and BritBox go in on day one, before they have votes.
+- Small streamers (Tubi, Roku, Shudder, etc.) only get in with a genuinely known lead actor. Walk-on parts in big films don't count.
 
-**Use it in Stremio:** add it in AIOMetadata (or any MDBList-capable addon) – set the catalog type to **All** to get films and series in one row. Tip: set the addon's cache TTL to about 1 hour so updates show up fast.
+✅ **Films AND series in one list.**
+- New shows and new seasons go in on premiere day: Only Murders in the Building, Strike, The Devil's Hour and so on.
+- Returning shows need real popularity (10k+ IMDb votes), so no obscure season 14s.
 
-Also from me:
-- Latest 4K Blu-ray Releases – mdblist.com/lists/generaldischarge/latest-4k-blu-ray-releases
-- Latest Blu-ray Releases (No 4K) – mdblist.com/lists/generaldischarge/latest-blu-ray-releases-no-4k
+✅ **Docs done right.** Only big documentaries (famous subject), plus true-crime docs from the major streamers, because those are always popular.
 
-Feedback welcome – if something slipped in that shouldn't, or a big release is missing, let me know!
+✅ **Zero junk.** No reality filler, talk shows, news, awards, podcasts, events or low-budget trash. Big-franchise spin-offs like Squid Game: The Challenge or Love Is Blind still get in.
+
+✅ **Always fresh.**
+- It covers the last 30 days, newest first.
+- It's rebuilt automatically twice a day, so it never goes stale.
+
+## What's at the top right now
+
+The Murder of JonBenét Ramsey · Maxton Hall S3 · How to Rob a Bank · Drummer Boy · Wildwood · Klara and the Sun · Clayface · Only Murders in the Building S6 · Strike S7 · The Gallerist · The Devil's Hour S3 · Pride and Prejudice
+
+## Using it in Stremio
+
+1. Add it in AIOMetadata (or any MDBList-capable addon) and set the catalog type to **All**.
+2. Set the cache TTL to about 1 hour so new releases show up fast.
+
+## More lists from me, built the same way
+
+- 💿 **Latest 4K Blu-ray Releases.** Every new 4K disc, added a week before release: https://mdblist.com/lists/generaldischarge/latest-4k-blu-ray-releases
+- 📀 **Latest Blu-ray Releases (No 4K).** Notable Blu-ray-only releases: https://mdblist.com/lists/generaldischarge/latest-blu-ray-releases-no-4k
+
+If something slips in that shouldn't, or a big release is missing, comment and I'll tune it. 🍿
