@@ -338,6 +338,68 @@ def vod_by_service(s, want, vod_out, start, last):
     return out
 
 
+def services_year():
+    """The past 365 days, smaller services only: how many English films each had, how many were its OWN films
+    (the VOD rules' test), and how many of those would pass 5,000+ IMDb votes and a 7.0+ rating."""
+    import datetime as dt
+    if not REAL_TMDB:
+        sys.exit("Needs the TMDB key: tick 'use TMDB' too.")
+    os.environ.setdefault("MDBLIST_API_KEY", "simulated")
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import scrape_to_mdblist as s
+    today = dt.date.fromisoformat(os.environ["TODAY"]) if os.environ.get("TODAY") else dt.date.today()
+    start = today - dt.timedelta(days=365)
+    rows, own_rows = [], []
+    for name, pid in VOD_SERVICES_SHOWN:
+        ids, capped = [], False
+        for region in ("US", "GB"):
+            page = 1
+            while True:
+                data = s.tmdb("discover/movie", page=page, with_release_type=4, with_original_language="en", **{
+                    "release_date.gte": start.isoformat(), "release_date.lte": today.isoformat(),
+                    "watch_region": region, "with_watch_providers": str(pid),
+                    "with_watch_monetization_types": "flatrate|free|ads", "sort_by": "primary_release_date.desc"})
+                ids += [r["id"] for r in data.get("results") or [] if r["id"] not in ids]
+                if page >= (data.get("total_pages") or 1):
+                    break
+                if page >= 40:
+                    capped = True
+                    break
+                page += 1
+        own = []
+        for mid in ids:
+            f = s.tmdb(f"movie/{mid}", append_to_response="release_dates,external_ids,keywords") or {}
+            day, _ = s.first_digital(f.get("release_dates"))
+            if not day or day < start.isoformat():
+                continue                                   # first home release before the year: not new
+            svc = s.streaming_service(f, day)
+            if svc:
+                own.append((day, f, svc))
+        votes = s.imdb_votes((f.get("external_ids") or {}).get("imdb_id") for _, f, _ in own) if own else {}
+        passed = 0
+        for day, f, svc in sorted(own, key=lambda x: x[0], reverse=True):
+            imdb = (f.get("external_ids") or {}).get("imdb_id")
+            v, r = votes.get(imdb, 0), s.IMDB_RATING.get(imdb, 0)
+            ok = svc in s.VOD_SMALL_SERVICES and v >= s.VOD_SMALL_MIN_VOTES and r >= s.VOD_SMALL_MIN_RATING
+            ok = ok or svc not in s.VOD_SMALL_SERVICES      # Sky / AMC+: no votes needed
+            passed += ok
+            own_rows.append(f"| {name} | {day} | {(f.get('title') or '?').replace('|', '/')} ({(f.get('release_date') or '')[:4]}) | "
+                            f"{svc} | {v:,} | {r:g} | {'**yes**' if ok else 'no'} |")
+        rows.append(f"| {name} | {len(ids)}{'+' if capped else ''} | {len(own)} | {passed} |")
+    out = ["# Smaller services over a year", "",
+           f"English films first out at home **{start}** to **{today}** that TMDB lists on each service (US or UK).", "",
+           "| Service | Films on it | Its own films | Would go in |", "|---|---|---|---|"] + rows
+    out += ["", "## Its own films", "", "Sky and AMC+ need no votes; the others need "
+            f"{s.VOD_SMALL_MIN_VOTES:,}+ IMDb votes and {s.VOD_SMALL_MIN_RATING:g}+ (votes/rating as of today).", "",
+            "| Service | First at home | Film | Counted as | IMDb votes | IMDb rating | Would go in |",
+            "|---|---|---|---|---|---|---|"] + own_rows
+    text = "\n".join(out)
+    print(text)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
+            fh.write(text + "\n")
+
+
 def simulate_vod():
     """VOD only (a few minutes): builds the VOD list with real TMDB and IMDb and shows every film checked.
     Nothing else is read, MDBList is never contacted, nothing is saved."""
@@ -374,7 +436,9 @@ def simulate_vod():
 
 
 if __name__ == "__main__":
-    if os.environ.get("SIM_VOD_ONLY") == "1":
+    if os.environ.get("SIM_SERVICES_YEAR") == "1":
+        services_year()
+    elif os.environ.get("SIM_VOD_ONLY") == "1":
         simulate_vod()
     else:
         simulate()
