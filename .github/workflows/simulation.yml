@@ -26,6 +26,10 @@ on:
         description: "VOD: show films coming this many days ahead (default 7), e.g. 114 = up to 1 April from 8 Dec"
         type: string
         default: ""
+      vod_days:
+        description: "VOD: look back this many days instead of 30 (e.g. 342 = from 1 Jan when today is 8 Dec), to check coverage"
+        type: string
+        default: ""
       today:
         description: "Pretend today is this date (YYYY-MM-DD), e.g. to preview next week. Empty = today"
         type: string
@@ -63,7 +67,8 @@ jobs:
           SIM_SERVICES_YEAR: ${{ inputs.services_year && '1' || '0' }}
           VOD_TV: ${{ inputs.vod_tv && '1' || '0' }}
           VOD_UPCOMING_DAYS: ${{ inputs.vod_ahead_days || '7' }}
-          VOD_MAX_PAGES: ${{ inputs.vod_ahead_days && '80' || '25' }}
+          VOD_MAX_PAGES: ${{ inputs.vod_days && '400' || inputs.vod_ahead_days && '80' || '25' }}
+          VOD_DAYS: ${{ inputs.vod_days || '30' }}
       - name: Keep the TMDB lookups for the next Simulation
         if: inputs.use_tmdb && success()
         uses: actions/cache/save@v4
