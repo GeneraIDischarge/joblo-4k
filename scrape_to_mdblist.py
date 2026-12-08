@@ -1489,6 +1489,8 @@ VOD_ORIGINAL_MAKERS = [
 ]
 VOD_SMALL_SERVICES = {"The Roku Channel", "Shudder", "MUBI", "Starz", "Tubi"}   # AMC+: no votes (owner)
 VOD_STAR_SERVICES = {"Tubi"}   # their own film with a known lead actor goes in on day one, no votes (owner)
+VOD_STAR_SERVICE_FILMS = int(os.environ.get("VOD_STAR_SERVICE_FILMS", "2"))   # their lead's well-known titles needed
+#   (lower than the big services' pickups: Siena Agudong, Sidelined 3, has 2)
 VOD_SMALL_MIN_VOTES = int(os.environ.get("VOD_SMALL_MIN_VOTES", "5000"))   # IMDb votes their own films need
 VOD_SMALL_MIN_RATING = float(os.environ.get("VOD_SMALL_MIN_RATING", "7.0"))   # and their IMDb rating
 IMDB_RATING = {}        # IMDb id -> average rating, filled by imdb_votes
@@ -1537,7 +1539,7 @@ def streaming_service(f, day, original=None):
     for service, pattern in VOD_ORIGINAL_MAKERS:
         if any(re.match(pattern, n.strip(), re.I) for n in names if n):
             if service in VOD_STAR_SERVICES:
-                star, best = known_actor(f)
+                star, best = known_actor(f, need=VOD_STAR_SERVICE_FILMS)
                 f["_pickup"] = f"{service} original; best-known lead: {best}"
                 return f"{service} original, with {star}" if star else service   # else: the small-service rule
             return service
@@ -1556,7 +1558,7 @@ VOD_KNOWN_VOTES = int(os.environ.get("VOD_KNOWN_VOTES", "1000"))   # with this m
 KNOWN_ACTORS = {}                                                  # TMDB person id -> how many such films/shows
 
 
-def known_actor(f, top=3):
+def known_actor(f, top=3, need=None):
     """(the first of the film's top-billed actors who is well known, or None; "name (n)" of the best-known lead).
     Well known: in VOD_KNOWN_FILMS+ films or TV shows with VOD_KNOWN_VOTES+ TMDB votes each (TV counts:
     Charlie Gillespie, Julie and the Phantoms)."""
@@ -1569,7 +1571,7 @@ def known_actor(f, top=3):
                                      if (w.get("vote_count") or 0) >= VOD_KNOWN_VOTES})
         if KNOWN_ACTORS[pid] > best[1]:
             best = (a.get("name") or "?", KNOWN_ACTORS[pid])
-        if not star and KNOWN_ACTORS[pid] >= VOD_KNOWN_FILMS:
+        if not star and KNOWN_ACTORS[pid] >= (need or VOD_KNOWN_FILMS):
             star = a.get("name") or "a known actor"
     return star, (f"{best[0]} ({best[1]} well-known films/shows)" if best[0] else "no cast listed")
 
