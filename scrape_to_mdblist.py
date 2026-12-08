@@ -2067,6 +2067,8 @@ def tv_entry(f, name, n, day):
         return e, f"not English ({f.get('original_language')})"
     if 10764 in genres:
         return e, "reality / game show"
+    if re.search(r"\bpodcast\b|\bparade\b|\bawards?\b|\bceremony\b|\bpageant\b|\btelethon\b|\bcountdown\b", name, re.I):
+        return e, "not a series (an event, awards show or podcast)"
     if not svc:
         return e, f"not a streaming service's own show ({', '.join(nets) or 'no network on TMDB'})"
     if 10762 in genres and not (re.search(KIDS_FRANCHISES, name, re.I) or (n > 1 and e["tmdb_votes"] >= TV_KIDS_VOTES)):
