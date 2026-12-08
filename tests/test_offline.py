@@ -6,7 +6,7 @@ import json
 import os
 import re
 import zlib
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 import sys
 import datetime as dt
 
@@ -169,6 +169,14 @@ class World:
                                   % (t, yr, dt.date.fromisoformat(dd).strftime("%B %d, %Y"))
                                   for t, yr, dd in getattr(self, "digital", [])
                                   if (dt.date.fromisoformat(dd).year, dt.date.fromisoformat(dd).month) == (y, m))
+        if "en.wikipedia.org/api/rest_v1/page/summary/" in url:      # Wikipedia: names in w.famous have pages
+            name = unquote(url.rsplit("/", 1)[1]).replace("_", " ")
+            if name not in getattr(self, "famous", {}):
+                return 404, "{}"
+            return 200, json.dumps({"type": "standard", "titles": {"canonical": name.replace(" ", "_")}})
+        if "wikimedia.org/api/rest_v1/metrics/pageviews" in url:     # their views: a year in one month
+            name = unquote(url.split("/user/")[1].split("/")[0]).replace("_", " ")
+            return 200, json.dumps({"items": [{"views": self.famous.get(name, 0)}]})
         if "hd-report.com/?p=" in url:
             return 200, self.hdreport
         if "physicalmedia.news/wp-json/wp/v2/posts" in url:       # its article search
@@ -1615,7 +1623,7 @@ def test_vod_a_big_documentary_on_a_major_service_goes_in_with_a_known_person_ot
     w.have.add("4")
     w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
     w.tmdb_db = {"Alien": movie("tt1")}
-    w.stars = {"Rob Lowe"}
+    w.famous = {"Rob Lowe": 2_000_000, "A Detective": 900}
     w.vod = {"tt1010": vod("Rob Lowe: The Outsider", "2026-12-05", votes=0, cinema=False, doc=True, note="Netflix",
                            on="Netflix", original=False, cast=["Rob Lowe"]),
              "tt1011": vod("Small True Crime", "2026-12-05", votes=0, cinema=False, doc=True, on="Netflix",
@@ -1625,14 +1633,19 @@ def test_vod_a_big_documentary_on_a_major_service_goes_in_with_a_known_person_ot
     assert "Streaming (Netflix documentary)" in w.summary
 
 
-def test_vod_a_documentary_named_after_a_famous_person_goes_in_even_if_they_are_not_its_cast(w):
+def test_vod_a_documentary_about_something_famous_on_wikipedia_goes_in_person_band_or_athlete(w):
     w.have.add("4")
     w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
     w.tmdb_db = {"Alien": movie("tt1")}
-    w.stars = {"Russell Brand"}
+    w.famous = {"Russell Brand": 5_000_000, "Oasis": 3_000_000, "Nobody Famous": 10}
     w.vod = {"tt1012": vod("Russell Brand: Open Secret", "2026-12-05", votes=0, cinema=False, doc=True,
                            note="Netflix", on="Netflix", original=False, cast=["A Journalist"]),
              "tt1013": vod("Nobody Famous: A Story", "2026-12-05", votes=0, cinema=False, doc=True,
-                           note="Netflix", on="Netflix", original=False, cast=["A Journalist"])}
+                           note="Netflix", on="Netflix", original=False, cast=["A Journalist"]),
+             "tt1014": vod("Oasis: Supersonic Again", "2026-12-04", votes=0, cinema=False, doc=True,   # a band
+                           note="Netflix", on="Netflix", original=False, cast=["Liam G"]),
+             "tt1015": vod("A Footballer's Life", "2026-12-04", votes=0, cinema=False, doc=True,      # an athlete
+                           note="Prime Video", on="Prime Video", original=False, cast=["Star Striker"])}
+    w.famous["Star Striker"] = 800_000
     w.run(today="2026-12-08", VOD_LIVE="1")
-    assert w.ids("4") == ["tt1012"]
+    assert w.ids("4") == ["tt1012", "tt1014", "tt1015"]

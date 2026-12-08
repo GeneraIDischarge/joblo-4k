@@ -1557,9 +1557,8 @@ def streaming_service(f, day, original=None):
     for service, pattern in VOD_ORIGINAL_MAKERS:
         if any(re.match(pattern, n.strip(), re.I) for n in names if n):
             if doc and service not in VOD_SMALL_SERVICES:
-                star, best = known_actor(f)
-                star = star or famous_subject(f)
-                f["_pickup"] = f"{service} documentary; best-known person in it: {best}"
+                star, best = famous_doc(f)
+                f["_pickup"] = f"{service} documentary; most famous subject: {best}"
                 f["_service"] = service
                 return f"{service} documentary, with {star}" if star else None
             if service in VOD_SMALL_SERVICES:
@@ -1571,16 +1570,14 @@ def streaming_service(f, day, original=None):
              for r in c.get("release_dates") or [] if r.get("type") == 4]
     for service, pattern in VOD_ORIGINAL_MAKERS:   # only streaming there (a pickup, e.g. The Gallerist on Netflix):
         if service not in VOD_SMALL_SERVICES and any(re.search(pattern.replace("^", r"\b"), n.strip(), re.I) for n in notes if n):
-            star, best = known_actor(f)              # day one too, if a known actor leads it; otherwise votes
-            if doc and not star:
-                star = famous_subject(f)             # a documentary about a famous person
-            f["_pickup"] = f"streams on {service}; best-known {'person in it' if doc else 'lead'}: {best}"
+            star, best = famous_doc(f) if doc else known_actor(f)   # day one, if a known actor leads it (a
+            #   documentary: if what it's about is famous); otherwise it stays out
+            f["_pickup"] = f"streams on {service}; {'most famous subject' if doc else 'best-known lead'}: {best}"
             f["_service"] = service
             return f"{service}{' documentary' if doc else ''}, with {star}" if star else None
     if original and doc:                             # What's on Netflix says it's Netflix's: a big one only
-        star, best = known_actor(f)
-        star = star or famous_subject(f)
-        f["_pickup"] = f"{original} documentary; best-known person in it: {best}"
+        star, best = famous_doc(f)
+        f["_pickup"] = f"{original} documentary; most famous subject: {best}"
         f["_service"] = original
         return f"{original} documentary, with {star}" if star else None
     return None
@@ -1591,22 +1588,52 @@ VOD_KNOWN_VOTES = int(os.environ.get("VOD_KNOWN_VOTES", "1000"))   # with this m
 KNOWN_ACTORS = {}                                                  # TMDB person id -> how many such films/shows
 
 
-def famous_subject(f):
-    """A documentary named after a famous person ("Russell Brand: Open Secret"): that person, if TMDB knows them
-    as well known (VOD_KNOWN_FILMS+ films/shows with VOD_KNOWN_VOTES+ votes), else None."""
-    name = re.split(r"[:–—-]", f.get("title") or "", maxsplit=1)[0].strip()
-    if not name or len(name.split()) > 4:
-        return None
-    hits = (tmdb("search/person", query=name) or {}).get("results") or []
-    hit = next((h for h in hits if norm(h.get("name")) == norm(name)), None)
-    if not hit:
-        return None
-    pid = hit.get("id")
-    if pid not in KNOWN_ACTORS:
-        work = (tmdb(f"person/{pid}/combined_credits") or {}).get("cast") or []
-        KNOWN_ACTORS[pid] = len({(w.get("media_type"), w.get("id")) for w in work
-                                 if (w.get("vote_count") or 0) >= VOD_KNOWN_VOTES})
-    return hit.get("name") if KNOWN_ACTORS[pid] >= VOD_KNOWN_FILMS else None
+VOD_FAMOUS_VIEWS = int(os.environ.get("VOD_FAMOUS_VIEWS", "300000"))   # Wikipedia views in the last 12 months
+WIKI_HEADERS = {"User-Agent": "mdblist-list-updater/1.0 (GitHub Actions; list maintenance)"}
+FAMOUS = {}                                                              # name -> Wikipedia views, this run
+
+
+def wiki_views(name):
+    """How many times English Wikipedia's article on `name` was read in the last 12 months (0 if there's none,
+    or it's a disambiguation page)."""
+    if name in FAMOUS:
+        return FAMOUS[name]
+    views = 0
+    code, page = fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + quote(name.replace(" ", "_")), WIKI_HEADERS)
+    try:
+        info = json.loads(page) if code == 200 else {}
+    except ValueError:
+        info = {}
+    if info.get("type") == "standard" and info.get("titles", {}).get("canonical"):
+        end = dt.date.today().replace(day=1)
+        start = (end - dt.timedelta(days=365)).replace(day=1)
+        code, page = fetch("https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/"
+                           f"user/{quote(info['titles']['canonical'])}/monthly/{start:%Y%m%d}00/{end:%Y%m%d}00", WIKI_HEADERS)
+        try:
+            views = sum(x.get("views", 0) for x in (json.loads(page).get("items") or [])) if code == 200 else 0
+        except ValueError:
+            views = 0
+    FAMOUS[name] = views
+    return views
+
+
+def famous_doc(f, top=3):
+    """A documentary is big if what it's about is famous: the name before the colon in its title ("Russell Brand:
+    Open Secret", or a band, an event...) or one of its top-billed people has VOD_FAMOUS_VIEWS+ Wikipedia views
+    a year. Works for athletes, musicians and others who aren't actors. Returns (name or None, best "name (views)")."""
+    names = []
+    subject = re.split(r"\s*[:–—]\s*|\s+-\s+", f.get("title") or "", maxsplit=1)[0].strip()
+    if subject and subject != (f.get("title") or "").strip():
+        names.append(subject)
+    names += [a.get("name") for a in ((f.get("credits") or {}).get("cast") or [])[:top] if a.get("name")]
+    best = (None, -1)
+    for n in names:
+        v = wiki_views(n)
+        if v > best[1]:
+            best = (n, v)
+        if v >= VOD_FAMOUS_VIEWS:
+            return n, f"{n} ({v:,} Wikipedia views a year)"
+    return None, (f"{best[0]} ({best[1]:,} Wikipedia views a year)" if best[0] else "nothing famous found")
 
 
 def known_actor(f, top=3, need=None):
