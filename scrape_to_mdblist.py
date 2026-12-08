@@ -1928,6 +1928,8 @@ def vod_wanted(today, keep=()):
         elif not why and e["votes"] < VOD_IMDB_MIN_VOTES:
             got[i] = (e, f"not popular ({e['votes']} IMDb votes, needs {VOD_IMDB_MIN_VOTES}"
                          + (f"; {e['pickup']}" if e.get("pickup") else "") + ")")
+    if VOD_TV:
+        got += tv_season_entries(today, start, last)
     let_in = vod_skip("vod_add")
     for i, (e, why) in enumerate(got):                          # the owner's own picks (fixes.json vod_add)
         if why and e.get("imdb") in let_in and start.isoformat() <= (e.get("date") or "") <= today.isoformat():
@@ -1935,7 +1937,7 @@ def vod_wanted(today, keep=()):
             e["kind"] = e.get("kind") or "Streaming"
             got[i] = (e, None)
     for i, (e, why) in enumerate(got):                        # last check, only for films that would go in:
-        if not why:                                             # already out on disc (blu-ray.com)?
+        if not why and not e.get("tv"):                         # already out on disc (blu-ray.com)?
             disc = disc_before(e, start, today)
             if disc and disc < start.isoformat():
                 got[i] = (e, f"already out at home before (on disc {disc}, blu-ray.com)")
@@ -1985,6 +1987,103 @@ def english_titles(want, hist):
             e["title"] = f"{t} ({e['year']})" if e.get("year") else t
 
 
+# ---- TV (SIMULATION ONLY until the owner is happy: VOD_TV=1): a new series' first season, or a new season of a
+# show, goes in on the season's premiere date, with the same rules as films (owner, 8 Dec):
+#   a major service's own show: day one; a smaller service's: only with a known lead; a documentary series: a
+#   famous subject or true crime; reality/game shows out; kids' shows only if big (Star Wars, Marvel...);
+#   English only. Broadcast/cable networks' shows (ABC, NBC, FX...) aren't a service's own: left out.
+VOD_TV = os.environ.get("VOD_TV", "0") == "1"
+VOD_TV_NETWORKS = [   # TMDB network name -> service whose own show it is
+    ("Netflix", r"^netflix"), ("Prime Video", r"^(amazon( prime video)?|prime video)$|^amazon freevee"),
+    ("Apple TV+", r"^apple tv"), ("Disney+", r"^disney\+"), ("Max", r"^hbo( max)?$|^max$"),
+    ("Hulu", r"^hulu"), ("Paramount+", r"^paramount\+"), ("Peacock", r"^peacock"),
+    ("Sky", r"^sky( (atlantic|one|max|showcase|comedy|documentaries|crime|witness|history|nature|kids|arts|"
+            r"uk|deutschland|italia|nordic))?$|^now$"),
+    ("AMC+", r"^amc\+"), ("The Roku Channel", r"^(the )?roku"), ("Shudder", r"^shudder"),
+    ("MUBI", r"^mubi"), ("Starz", r"^starz"), ("Tubi", r"^tubi"),
+]
+VOD_TV_NETWORK_IDS = "213|49|3186|2739|2552|1024|453|4330|3353|1063|214|318"   # Netflix, HBO, Max, Disney+,
+#   Apple TV+, Prime Video, Hulu, Paramount+, Peacock, Sky Atlantic, Sky One, Starz (the rest are found by service)
+KIDS_FRANCHISES = (r"star wars|marvel|spider-man|avengers|x-men|pixar|toy story|frozen|moana|lion king|"
+                   r"jurassic|harry potter|pokemon|pokémon|lego|transformers|batman|superman|dc\b|bluey|"
+                   r"shrek|kung fu panda|how to train your dragon|minions|despicable me|sonic|mario|minecraft")
+TV_KIDS_VOTES = 1000          # a kids' show not from a big franchise: a new season only if the show has this many
+
+
+def tv_season_entries(today, start, last):
+    """[(entry, why)] for TV seasons first out from `start` to `today` (incl. the days ahead)."""
+    ids = []
+    base = {"air_date.gte": start.isoformat(), "air_date.lte": today.isoformat(), "sort_by": "popularity.desc",
+            "include_adult": "false"}
+    if ENGLISH_ONLY:
+        base["with_original_language"] = "en"
+    passes = [dict(base, with_networks=VOD_TV_NETWORK_IDS)]
+    for region in ("US", "GB"):
+        for pid in VOD_STREAMER_IDS.split("|"):
+            passes.append(dict(base, watch_region=region, with_watch_providers=pid,
+                               with_watch_monetization_types="flatrate|free|ads"))
+    for p in passes:
+        page, pages = 1, 1
+        while page <= min(pages, VOD_MAX_PAGES):
+            data = tmdb("discover/tv", page=page, **p)
+            pages = data.get("total_pages") or 1
+            ids += [r["id"] for r in data.get("results") or [] if r.get("id") not in ids]
+            page += 1
+
+    def one(tid):
+        f = tmdb(f"tv/{tid}", append_to_response="external_ids,keywords,credits") or {}
+        name = f.get("name") or str(tid)
+        out = []
+        for season in f.get("seasons") or []:
+            n, day = season.get("season_number") or 0, (season.get("air_date") or "")[:10]
+            if n < 1 or not day or not (start.isoformat() <= day <= today.isoformat()):
+                continue
+            out.append(tv_entry(f, name, n, day))
+        return out
+
+    got = []
+    with ThreadPoolExecutor(max(1, TMDB_WORKERS)) as pool:
+        for found in pool.map(one, ids):
+            got += found
+    return got
+
+
+def tv_entry(f, name, n, day):
+    """One new TV season -> (entry, why); why None if it goes in."""
+    f = dict(f, title=name, keywords={"keywords": (f.get("keywords") or {}).get("results") or []})
+    imdb = (f.get("external_ids") or {}).get("imdb_id")
+    year = day[:4]
+    e = {"type": "show", "imdb": imdb, "date": day, "tmdb": f.get("id"), "tv": True, "votes": 0,
+         "tmdb_votes": f.get("vote_count") or 0, "year": int(year), "lang": f.get("original_language"),
+         "title": f"{name} ({year})" if n == 1 else f"{name} (Season {n})", "where": "TMDB season premiere"}
+    nets = [x.get("name", "") for x in f.get("networks") or []]
+    svc = next((sv for sv, pat in VOD_TV_NETWORKS if any(re.match(pat, x.strip(), re.I) for x in nets if x)), None)
+    genres = [g.get("id") for g in f.get("genres") or []]
+    what = "TV series" if n == 1 else f"TV season {n}"
+    e["kind"] = f"{what} ({svc or ', '.join(nets) or '?'})"
+    if not imdb:
+        return e, "no IMDb id on TMDB"
+    if ENGLISH_ONLY and f.get("original_language") != "en":
+        return e, f"not English ({f.get('original_language')})"
+    if 10764 in genres:
+        return e, "reality / game show"
+    if not svc:
+        return e, f"not a streaming service's own show ({', '.join(nets) or 'no network on TMDB'})"
+    if 10762 in genres and not (re.search(KIDS_FRANCHISES, name, re.I) or (n > 1 and e["tmdb_votes"] >= TV_KIDS_VOTES)):
+        return e, (f"kids' show, not a big one ({e['tmdb_votes']} TMDB votes; needs a big franchise"
+                   + (f" or {TV_KIDS_VOTES:,}+ votes)" if n > 1 else ")"))
+    if 99 in genres:
+        if true_crime(f):
+            e["kind"] = f"{what} ({svc} true-crime documentary)"
+            return e, None
+        star, best = famous_doc(f)
+        return (e, None) if star else (e, f"documentary series, nothing famous ({best})")
+    if svc in VOD_SMALL_SERVICES:
+        star, best = known_actor(f, need=VOD_SMALL_SERVICES[svc])
+        return (e, None) if star else (e, f"no known lead ({svc} show; best-known lead: {best})")
+    return e, None
+
+
 def vod_skip(key="vod_skip"):
     """IMDb ids the owner keeps off the VOD list (fixes.json "vod_skip"), or lets in whatever the rules say
     ("vod_add"; still only while it's in the 30-day window). A broken file means none."""
@@ -2009,7 +2108,7 @@ def update_vod(cache, today):
     FAMOUS.clear()
     FAMOUS.update({n: v[0] for n, v in famous.items()})
     try:
-        want, out, start = vod_wanted(today, [h.get("tmdb") for h in hist.values()])
+        want, out, start = vod_wanted(today, [h.get("tmdb") for h in hist.values() if not h.get("tv")])
         cache[VOD_DISCS] = dict(DISC_MEMO)
         skip = vod_skip()
         if skip & {e["imdb"] for e in want}:
@@ -2033,7 +2132,8 @@ def update_vod(cache, today):
                else "no longer qualifies (TMDB's date, votes or details changed)")
         gone.append((h.get("date", ""), h.get("title", i), why))
     if status in ("changed", "same"):
-        cache[VOD_HIST] = {e["imdb"]: {"date": e["date"], "title": e["title"], "votes": e["votes"], "tmdb": e.get("tmdb")}
+        cache[VOD_HIST] = {e["imdb"]: {"date": e["date"], "title": e["title"], "votes": e["votes"], "tmdb": e.get("tmdb"),
+                                     "tv": e.get("tv", False)}
                            for e in want}
         save(cache)
     return ("VOD", VOD_LIST_NAME, status, want, before, sorted(gone, reverse=True)), out

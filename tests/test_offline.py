@@ -92,6 +92,20 @@ class World:
             n_known = 2 if any(zlib.crc32(a.encode()) == pid for a in getattr(self, "two", set())) else 5
             return {"cast": [{"vote_count": 5000 if star and n < n_known else 50, "media_type": "movie", "id": n}
                              for n in range(5)]}
+        if path == "discover/tv":                     # TV: shows with an episode in the window
+            lo, hi = k["air_date.gte"], k["air_date.lte"]
+            return {"results": [{"id": i} for i, v in getattr(self, "tv", {}).items()
+                                if any(lo <= dd <= hi for _, dd in v["seasons"])], "total_pages": 1}
+        if path.startswith("tv/") and "append_to_response" in k:
+            tid = path.split("/")[1]
+            v = self.tv[tid]
+            return {"id": tid, "name": v["name"], "original_language": v.get("lang", "en"),
+                    "networks": [{"name": v.get("network", "Netflix")}], "vote_count": v.get("votes", 0),
+                    "genres": [{"id": g} for g in v.get("genres", [])],
+                    "seasons": [{"season_number": n, "air_date": dd} for n, dd in v["seasons"]],
+                    "external_ids": {"imdb_id": v.get("imdb", "tt9" + tid)},
+                    "keywords": {"results": [{"name": x} for x in v.get("keywords", [])]},
+                    "credits": {"cast": [{"id": zlib.crc32(c.encode()), "name": c} for c in v.get("cast", [])]}}
         if path == "discover/movie":                  # VOD: films with a US digital date in the window
             lo, hi = k["release_date.gte"], k["release_date.lte"]
             hits = [m for m, v in getattr(self, "vod", {}).items()
@@ -1816,3 +1830,24 @@ def test_vod_a_film_let_in_by_hand_goes_in_while_it_is_in_its_30_days(w):
     assert w.ids("4") == ["tt1090"]
     w.run(today="2027-01-05", VOD_ONLY="1", VOD_LIVE="1")     # past its 30 days: leaves as usual
     assert w.ids("4") == []
+
+
+def test_vod_tv_new_series_and_seasons_follow_the_film_rules(w):
+    w.have.add("4")
+    w.tv = {"1": {"name": "Big Netflix Show", "seasons": [(1, "2026-12-05")]},
+            "2": {"name": "Returning Hit", "seasons": [(1, "2024-05-01"), (2, "2026-12-06")], "network": "HBO"},
+            "3": {"name": "Love Island Thing", "seasons": [(1, "2026-12-05")], "genres": [10764]},
+            "4": {"name": "Star Wars: Little Jedi", "seasons": [(1, "2026-12-05")], "genres": [10762],
+                  "network": "Disney+"},
+            "5": {"name": "Tiny Toons Again", "seasons": [(1, "2026-12-05")], "genres": [10762]},
+            "6": {"name": "Network Drama", "seasons": [(1, "2026-12-05")], "network": "NBC"},
+            "7": {"name": "Murder in Town", "seasons": [(1, "2026-12-05")], "genres": [99, 80]},
+            "8": {"name": "Old Show", "seasons": [(1, "2025-01-01")]},
+            "9": {"name": "Tomorrow Show", "seasons": [(1, "2026-12-09")]},
+            "10": {"name": "Next Week Show", "seasons": [(1, "2026-12-12")]}}
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="1")
+    assert sorted(w.ids("4")) == sorted(["tt91", "tt92", "tt94", "tt97", "tt99"])
+    assert "Returning Hit (Season 2)" in w.summary and "TV season 2 (Max)" in w.summary
+    assert "Next Week Show" in w.summary                       # coming up: shown, not added yet
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="0")   # TV off (the real runs, for now)
+    assert all(not i.startswith("tt9") for i in w.ids("4"))
