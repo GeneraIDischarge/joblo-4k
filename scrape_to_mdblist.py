@@ -1417,8 +1417,13 @@ def vod_entry(mid, start, today, site=None, original=None):
     if not f:
         return {"title": str(mid), "date": (site or ("",))[0], "votes": 0}, "no TMDB details"
     title = f.get("title") or f.get("original_title") or str(mid)
-    if not re.search(r"[A-Za-z]", title) and re.search(r"[A-Za-z]", f.get("original_title") or ""):
-        title = f["original_title"]                     # TMDB gave a translated title (Hebrew...): use the original
+    if not re.search(r"[A-Za-z]", title):               # TMDB gave a non-English title (Hebrew...): its English one
+        if re.search(r"[A-Za-z]", f.get("original_title") or ""):
+            title = f["original_title"]
+        else:
+            tr = (tmdb(f"movie/{mid}/translations") or {}).get("translations") or []
+            title = next((t["data"]["title"] for t in tr if t.get("iso_639_1") == "en"
+                          and (t.get("data") or {}).get("title")), title)
     day, where = first_digital(f.get("release_dates"))
     src = f"TMDB, {where}" if day else ""
     if site and (not day or site[0] < day):
