@@ -1474,7 +1474,7 @@ def test_vod_a_streaming_service_s_own_film_goes_in_on_day_one_without_votes(w):
              "tt936": vod("Bought-in Film On Netflix", [], on="Netflix", original=False, **out),   # not its own film
              "tt937": vod("Netflix Holiday Special", [], on="Netflix", runtime=44, **out)}         # not feature length
     w.run(today="2026-12-08", VOD_LIVE="1")
-    assert w.ids("4") == ["tt931", "tt932"]           # its own documentary too (big services' docs: day one)
+    assert w.ids("4") == ["tt931"]                    # its documentary isn't named after anyone in it: not day one
 
 
 def test_whats_on_netflix_reader_keeps_films_and_knows_originals(w):
@@ -1767,23 +1767,27 @@ def test_vod_a_film_kept_off_in_fixes_json_is_removed_and_stays_out(w):
     assert "kept off by you (fixes.json vod_skip)" in w.summary
 
 
-def test_vod_docs_from_netflix_disney_prime_and_apple_go_in_on_day_one_others_need_critics(w):
+def test_vod_big_services_docs_named_after_someone_go_in_on_day_one_others_need_critics_or_trakt(w):
     w.have.add("4")
-    def doc(t, svc, **k):
+    def doc(t, svc, cast=("Someone Else",), **k):
         return vod(t, "2026-12-08", votes=0, cinema=False, doc=True, note=svc, on=svc, original=False,
-                   cast=["Someone"], **k)
-    w.vod = {"tt1060": doc("Darius Rucker: They Called Me Hootie", "Disney+"),
-             "tt1061": doc("A Prime Doc", "Prime Video"),
-             "tt1062": doc("An Apple Doc", "Apple TV+"),
-             "tt1063": doc("A Max Doc", "Max"),                  # Max: not day one (owner)
+                   cast=list(cast), **k)
+    w.vod = {"tt1060": doc("Darius Rucker: They Called Me Hootie", "Disney+", cast=["Darius Rucker"]),
+             "tt1061": doc("Tyson Fury", "Prime Video", cast=["Paris Fury", "Tyson Fury"]),
+             "tt1062": doc("MELANIA the Series", "Apple TV+", cast=["Melania Trump"]),
+             "tt1066": doc("The Symphony of Dance", "Disney+", cast=["Derek Hough"]),   # not named after him: out
+             "tt1067": doc("World War II: Behind Enemy Lines", "Netflix", cast=["Dan Snow"]),
+             "tt1063": doc("Jane Starr", "Max", cast=["Jane Starr"]),      # Max: not day one (owner)
              "tt1064": doc("A Hulu Doc", "Hulu"),
-             "tt1065": doc("A Podcast Live Doc", "Netflix", keywords=["podcast"])}   # a podcast show: never
+             "tt1068": doc("Witch Farm", "Netflix"),
+             "tt1065": doc("Joe Rogan Live", "Netflix", keywords=["podcast"], cast=["Joe Rogan"])}   # podcast: never
     w.critics = {"tt1063": 3, "tt1064": 14}                      # the Hulu one had critics: in
-    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
-    assert sorted(w.ids("4")) == ["tt1060", "tt1061", "tt1062", "tt1064"]
+    w.trakt = {"tt1068": 495, "tt1067": 183}                     # people waiting for it: in
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", TRAKT_CLIENT_ID="x")
+    assert sorted(w.ids("4")) == ["tt1060", "tt1061", "tt1062", "tt1064", "tt1068"]
 
 
-def test_vod_a_services_own_true_crime_documentary_goes_in_on_day_one(w):
+def test_vod_true_crime_documentaries_go_in_only_when_named_after_someone_in_them(w):
     w.have.add("4")
     w.vod = {"tt1070": vod("American Murder: A Small Case", "2026-12-05", votes=0, cinema=False, doc=True, crime=True,
                            makers=["Netflix"], cast=["A Detective"]),
@@ -1794,9 +1798,11 @@ def test_vod_a_services_own_true_crime_documentary_goes_in_on_day_one(w):
              "tt1073": vod("A Nature Doc", "2026-12-05", votes=0, cinema=False, doc=True, makers=["Netflix"],
                            cast=["A Narrator"]),
              "tt1074": vod("A Netflix Pickup Crime Doc", "2026-12-05", votes=0, cinema=False, doc=True, crime=True,
-                           note="Netflix", on="Netflix", original=False, cast=["A Lawyer"])}   # streams on Netflix: in
+                           note="Netflix", on="Netflix", original=False, cast=["A Lawyer"]),
+             "tt1075": vod("The Trials of Karen Read", "2026-12-05", votes=0, cinema=False, doc=True, crime=True,
+                           makers=["Netflix"], cast=["Karen Read"])}
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
-    assert sorted(w.ids("4")) == ["tt1070", "tt1071", "tt1073", "tt1074"]   # Netflix docs in; Hulu's needs critics
+    assert sorted(w.ids("4")) == ["tt1075"]          # owner, 9 Dec: only the big ones, named after their subject
 
 
 def test_vod_a_documentary_critics_reviewed_before_it_streams_goes_in_but_later_reviews_dont_count(w):
@@ -1866,7 +1872,7 @@ def test_vod_tv_new_series_and_seasons_follow_the_film_rules(w):
                    "imdb_votes": 12583},                # no known lead needed: its votes decide
             "20": {"name": "Starz New", "seasons": [(1, "2026-12-05")], "network": "Starz"}}   # new: needs a lead
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="1")
-    assert sorted(w.ids("4")) == sorted(["tt91", "tt92", "tt94", "tt97", "tt99", "tt915", "tt916", "tt917", "tt919"])
+    assert sorted(w.ids("4")) == sorted(["tt91", "tt92", "tt94", "tt99", "tt915", "tt916", "tt917", "tt919"])
     assert "Returning Hit (Season 2)" in w.summary and "TV season 2 (Max)" in w.summary
     assert "Next Week Show" in w.summary                       # coming up: shown, not added yet
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="0")   # TV off (the real runs, for now)
@@ -1931,7 +1937,7 @@ def test_vod_a_documentary_whose_title_says_murder_is_true_crime(w):
             "3": {"name": "Murder Tour Live", "seasons": [(1, "2026-12-03")], "genres": [99, 80],
                   "overview": "The hosts take their podcast on tour."}}
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="1")
-    assert w.ids("4") == ["tt91"]                    # host-led podcast shows aren't true-crime docs
+    assert w.ids("4") == []                          # not named after anyone in it; podcast shows never
 
 
 def test_a_release_out_earlier_in_another_country_goes_by_that_date(w):

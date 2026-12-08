@@ -1671,7 +1671,7 @@ def streaming_service(f, day, original=None):
             f["_service"] = service
             return f"{service}, with {star}" if star else None
     if original and doc:                             # What's on Netflix says it's Netflix's
-        if true_crime(f):                            # (its own true-crime docs always: popular, owner)
+        if original in TRUE_CRIME_SERVICES and true_crime(f):
             return f"{original} true-crime documentary"
         if big_service_doc(f, original):
             return f"{original} documentary"
@@ -1686,7 +1686,7 @@ VOD_KNOWN_VOTES = int(os.environ.get("VOD_KNOWN_VOTES", "1000"))   # with this m
 KNOWN_ACTORS = {}                                                  # TMDB person id -> how many such films/shows
 
 
-TRUE_CRIME_SERVICES = {"Netflix"}   # whose true-crime docs go in on day one with no other test (owner: Hulu's and
+TRUE_CRIME_SERVICES = set()   # (owner, 9 Dec: none now; was Netflix) whose true-crime docs go in on day one with no other test (owner: Hulu's and
 #   Max's are often filler, The Well). Elsewhere a true-crime doc needs critic reviews (or vod_add).
 
 
@@ -1715,16 +1715,34 @@ def true_crime(f):
                           r"scam|cult\b|heist|missing person|disappearance|crime", words))
 
 
-DOC_SERVICES = {"Netflix", "Disney+", "Prime Video", "Apple TV+"}   # their documentaries go in on day one
-#   (owner, 9 Dec: popular docs like Tyson Fury, Rob Lowe: The Outsider and Stephen Curry can't be lost; no free
-#   source says how famous a subject is: Wikipedia isn't used, TMDB's popularity score is useless)
-DOC_RULE = "a documentary goes in from Netflix, Disney+, Prime Video or Apple TV+, with critic reviews, or by vod_add"
+DOC_SERVICES = {"Netflix", "Disney+", "Prime Video", "Apple TV+"}   # their documentaries about a NAMED person: day one
+#   (owner, 9 Dec: only the big documentaries, like Tyson Fury. Before release nothing else sets them apart: Tyson Fury
+#   had 57 Trakt lists and no critic reviews, The Symphony of Dance 56. What the big ones share is a famous person
+#   named in the title: Tyson Fury, Rob Lowe: The Outsider, Russell Brand: Open Secret, MELANIA the Series, The
+#   Murder of JonBenet Ramsey, The Trials of Karen Read, Portrait of an Artist: Stephen Curry)
+DOC_RULE = ("a documentary goes in on day one only from Netflix, Disney+, Prime Video or Apple TV+ and named after "
+            "someone in it; otherwise with 300+ Trakt lists or 10+ critic reviews before release, or by vod_add")
+
+
+def named_subject(f):
+    """The person in the documentary's own cast whom its title is named after, or None: their full name in the
+    title, their surname (4+ letters), or their first name opening it (MELANIA the Series)."""
+    title = f.get("title") or f.get("name") or ""
+    words = re.findall(r"[^\W\d_]+", title.lower())
+    for a in ((f.get("credits") or {}).get("cast") or [])[:15]:
+        parts = re.findall(r"[^\W\d_]+", (a.get("name") or "").lower())
+        if len(parts) < 2:
+            continue
+        full = " ".join(parts)
+        if f" {full} " in f" {' '.join(words)} " or (len(parts[-1]) >= 4 and parts[-1] in words) or (len(parts[0]) >= 4 and words and words[0] == parts[0]):
+            return a.get("name")
+    return None
 
 
 def big_service_doc(f, service):
-    """A documentary from one of the big services (DOC_SERVICES): day one, no votes. Not a podcast, live-tour or
-    comedy personality show (host_led: My Favorite Murder, OOBAH on Max)."""
-    return service in DOC_SERVICES and not host_led(f)
+    """A big service's documentary named after someone in it (DOC_SERVICES): day one, no votes. Not a podcast,
+    live-tour or comedy personality show (host_led: My Favorite Murder, OOBAH on Max)."""
+    return service in DOC_SERVICES and not host_led(f) and bool(named_subject(f))
 
 
 SELF_ROLE = re.compile(r"\b(self|himself|herself|themselves|narrator|host)\b", re.I)

@@ -332,12 +332,15 @@ def show_probe(names):
     import os
     key = os.environ.get("TMDB_API_KEY", "")
     for name in names:
+        kind = "movie" if name.startswith("movie:") else "tv"     # "movie:1443151": that exact film
+        if kind == "movie":
+            name = "id:" + name[6:]
         r = ({"results": [{"id": int(name[3:])}]} if name.startswith("id:") else      # "id:341813": that exact show
              requests.get("https://api.themoviedb.org/3/search/tv", params={"api_key": key, "query": name}, timeout=30).json())
         for t in (r.get("results") or [])[:1]:
-            d = requests.get(f"https://api.themoviedb.org/3/tv/{t['id']}", timeout=30, params={
+            d = requests.get(f"https://api.themoviedb.org/3/{kind}/{t['id']}", timeout=30, params={
                 "api_key": key, "append_to_response": "keywords,credits,external_ids"}).json()
-            print(f"== {d.get('name')} (tmdb {d.get('id')}, imdb {(d.get('external_ids') or {}).get('imdb_id')})")
+            print(f"== {d.get('title') or d.get('name')} (tmdb {d.get('id')}, imdb {(d.get('external_ids') or {}).get('imdb_id')})")
             print("   networks:", [n.get("name") for n in d.get("networks") or []])
             print("   made by:", [c.get("name") for c in d.get("production_companies") or []])
             print("   genres:", [g.get("name") for g in d.get("genres") or []], "| type:", d.get("type"))
@@ -345,6 +348,9 @@ def show_probe(names):
                   "| first aired:", d.get("first_air_date"), "| votes:", d.get("vote_count"))
             print("   keywords:", [k.get("name") for k in (d.get("keywords") or {}).get("results") or []])
             print("   cast:", [(c.get("name"), c.get("character")) for c in (d.get("credits") or {}).get("cast", [])[:5]])
+            os.environ.setdefault("MDBLIST_API_KEY", "not-needed")
+            from scrape_to_mdblist import named_subject
+            print("   named after someone in it:", named_subject(d))
             print("   created by:", [c.get("name") for c in d.get("created_by") or []])
             print("   overview:", (d.get("overview") or "")[:300])
 
