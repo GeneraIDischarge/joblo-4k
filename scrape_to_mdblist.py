@@ -1715,13 +1715,14 @@ def true_crime(f):
                           r"scam|cult\b|heist|missing person|disappearance|crime", words))
 
 
-DOC_SERVICES = {"Netflix", "Disney+", "Prime Video", "Apple TV+"}   # their documentaries about a NAMED person: day one
+DOC_SERVICES = set()   # (owner, 9 Dec, last word: "only popular via Trakt": no documentary goes in on day one now;
+#   it was Netflix, Disney+, Prime Video and Apple TV+ for docs named after someone in them, which let in small ones
+#   like Darius Rucker: They Called Me Hootie, 75 votes)
 #   (owner, 9 Dec: only the big documentaries, like Tyson Fury. Before release nothing else sets them apart: Tyson Fury
 #   had 57 Trakt lists and no critic reviews, The Symphony of Dance 56. What the big ones share is a famous person
 #   named in the title: Tyson Fury, Rob Lowe: The Outsider, Russell Brand: Open Secret, MELANIA the Series, The
 #   Murder of JonBenet Ramsey, The Trials of Karen Read, Portrait of an Artist: Stephen Curry)
-DOC_RULE = ("a documentary goes in on day one only from Netflix, Disney+, Prime Video or Apple TV+ and named after "
-            "someone in it; otherwise with 300+ Trakt lists or 10+ critic reviews before release, or by vod_add")
+DOC_RULE = "a documentary goes in only with 300+ Trakt lists before release, or by vod_add"
 
 
 def named_subject(f):
@@ -1991,14 +1992,14 @@ def vod_wanted(today, keep=()):
     if VOD_TV:
         got += tv_season_entries(today, start, last)
     for i, (e, why) in enumerate(got):            # a documentary critics reviewed before it came out at home
-        if why and e.get("doc") and e.get("imdb") and re.search(r"famous|documentary|straight to VOD|not popular", why):
+        if VOD_CRITIC_REVIEWS and why and e.get("doc") and e.get("imdb") and re.search(r"famous|documentary|straight to VOD|not popular", why):
             n = critic_reviews(e, run_day)
             if n is not None and n >= VOD_CRITIC_REVIEWS:
                 e["where"] = (e.get("where") or "") + f"; documentary with {n} critic reviews (rules said: {why})"
                 e["kind"] = e.get("kind") or "Streaming"
                 got[i] = (e, None)
     for i, (e, why) in enumerate(got):            # people waiting for it: Trakt lists before its release day
-        if why and e.get("imdb") and re.search(r"known lead|documentary|famous|^straight to VOD", why):
+        if why and e.get("imdb") and (e.get("doc") or re.search(r"known lead|documentary|famous|^straight to VOD", why)):
             plain = why.startswith("straight to VOD") and not re.search(r"known lead|documentary", why)
             n = trakt_lists(e, run_day)                # a plain straight-to-VOD film (indie, rent/buy): 500+
             if n is not None and n >= (TRAKT_MIN_LISTS_VOD if plain else TRAKT_MIN_LISTS):
@@ -2039,7 +2040,8 @@ def vod_wanted(today, keep=()):
     return sorted(want.values(), key=lambda e: e["date"], reverse=True), dict(out), start
 
 
-VOD_CRITIC_REVIEWS = int(os.environ.get("VOD_CRITIC_REVIEWS", "10"))   # Rotten Tomatoes or Metacritic reviews
+VOD_CRITIC_REVIEWS = int(os.environ.get("VOD_CRITIC_REVIEWS", "0"))    # Rotten Tomatoes or Metacritic reviews
+#   that let a doc in (was 10; 0 = off: owner, 9 Dec, docs only when popular on Trakt)
 CRITICS = {}                    # IMDb id -> critic reviews, as first seen (kept in cache.json: VOD_CRITICS)
 VOD_CRITICS = "__vod_critics__"
 CRITIC_LISTED = set()           # IMDb ids in the VOD list before this run (checked once, even if out a while)

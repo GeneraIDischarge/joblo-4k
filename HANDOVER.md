@@ -90,6 +90,10 @@ Later the same day (owner: popular docs like Tyson Fury, Rob Lowe: The Outsider 
 
 **Only the big documentaries (9 Dec, late, owner: "remove all documentaries, but only the big big ones"; "Tyson Fury is a popular doc"):** `big_service_doc` now also needs `named_subject(f)`: someone in the doc's own TMDB cast (top 15) is named in its title (full name as whole words, surname of 4+ letters, or a 4+ letter first name opening the title: MELANIA the Series). Checked on real TMDB casts: in Tyson Fury, Rob Lowe: The Outsider, Stephen Curry, Russell Brand: Open Secret, MELANIA, The Trials of Karen Read, Avedon; out The Elite: Army Rangers, World War II: Behind Enemy Lines, The Boy Who Stole Billions, Primetime Preacher$, The Symphony of Dance (Give Me the Ball! still in on critics). Netflix true crime no longer goes in on day one by itself (`TRUE_CRIME_SERVICES` is empty). Not documentaries, so not affected: The Murder of JonBenet Ramsey (drama), Collect & Praise (comedy), The Witch Farm (drama). Trakt 300+ lists and 10+ critic reviews still let any doc in.
 
+
+
+**Docs only via Trakt (9 Dec, owner's last word: "no docs like that, only popular via Trakt", after the named-after rule let in Darius Rucker: They Called Me Hootie, 75 votes):** no documentary goes in on day one any more (`DOC_SERVICES` empty, `TRUE_CRIME_SERVICES` empty) and critic reviews no longer let one in (`VOD_CRITIC_REVIEWS` defaults to 0; set 10 to switch back on). A documentary, film or series, from any service, goes in only with **300+ Trakt lists** by its release day, or by `vod_add`. `named_subject` is kept but unused.
+
 (Tried and undone the same night: making a big service's new doc SERIES need 300+ Trakt lists. It would have dropped series the owner wants, e.g. MELANIA the Series (20 lists), Collect & Praise (178), World War II: Behind Enemy Lines (183), The Boy Who Stole Billions (208); the filler they dislike all came from Max, Hulu or Paramount+ or was host-led, which the rules already keep out.)
 
 ## Trakt: titles people are waiting for (9 Dec 2026)

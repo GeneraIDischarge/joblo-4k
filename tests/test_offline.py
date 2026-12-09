@@ -1670,7 +1670,7 @@ def test_vod_a_documentary_goes_in_with_critic_reviews_not_fame_and_wikipedia_is
                            cast=["A Detective"])}
     w.critics = {"tt1010": 12, "tt1011": 2}
     w.famous = {"A Detective": 50_000_000}                    # Wikipedia would say famous: never asked
-    w.run(today="2026-12-08", VOD_LIVE="1")
+    w.run(today="2026-12-08", VOD_LIVE="1", VOD_CRITIC_REVIEWS="10")
     assert w.ids("4") == ["tt1010"]
 
 
@@ -1746,13 +1746,13 @@ def test_vod_a_film_with_no_english_title_on_tmdb_gets_mdblists(w):
     w.have.add("4")
     w.vod = {"tt1040": vod("לשבור את ספנסר מתיוס", "2026-12-08", votes=0, cinema=False, doc=True,
                            note="Disney+", on="Disney+", original=False, cast=["Spencer Matthews"])}
-    w.critics = {"tt1040": 15}
+    w.trakt = {"tt1040": 400}
     w.mdb_titles = {"tt1040": "Breaking Spencer Matthews"}
-    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", TRAKT_CLIENT_ID="x")
     assert w.ids("4") == ["tt1040"]
     assert "Breaking Spencer Matthews (2026)" in w.summary and "ספנסר" not in w.summary
     w.mdb_titles = {}
-    w.run(today="2026-12-09", VOD_ONLY="1", VOD_LIVE="1")   # remembered: no lookup needed again
+    w.run(today="2026-12-09", VOD_ONLY="1", VOD_LIVE="1", TRAKT_CLIENT_ID="x")   # remembered: no lookup needed again
     assert "Breaking Spencer Matthews (2026)" in w.summary
 
 
@@ -1767,7 +1767,7 @@ def test_vod_a_film_kept_off_in_fixes_json_is_removed_and_stays_out(w):
     assert "kept off by you (fixes.json vod_skip)" in w.summary
 
 
-def test_vod_big_services_docs_named_after_someone_go_in_on_day_one_others_need_critics_or_trakt(w):
+def test_vod_a_documentary_goes_in_only_with_300_trakt_lists_wherever_it_streams(w):
     w.have.add("4")
     def doc(t, svc, cast=("Someone Else",), **k):
         return vod(t, "2026-12-08", votes=0, cinema=False, doc=True, note=svc, on=svc, original=False,
@@ -1784,10 +1784,10 @@ def test_vod_big_services_docs_named_after_someone_go_in_on_day_one_others_need_
     w.critics = {"tt1063": 3, "tt1064": 14}                      # the Hulu one had critics: in
     w.trakt = {"tt1068": 495, "tt1067": 183}                     # people waiting for it: in
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", TRAKT_CLIENT_ID="x")
-    assert sorted(w.ids("4")) == ["tt1060", "tt1061", "tt1062", "tt1064", "tt1068"]
+    assert sorted(w.ids("4")) == ["tt1068"]      # owner, 9 Dec: a doc goes in only when popular on Trakt
 
 
-def test_vod_true_crime_documentaries_go_in_only_when_named_after_someone_in_them(w):
+def test_vod_true_crime_documentaries_also_need_trakt_lists(w):
     w.have.add("4")
     w.vod = {"tt1070": vod("American Murder: A Small Case", "2026-12-05", votes=0, cinema=False, doc=True, crime=True,
                            makers=["Netflix"], cast=["A Detective"]),
@@ -1801,8 +1801,9 @@ def test_vod_true_crime_documentaries_go_in_only_when_named_after_someone_in_the
                            note="Netflix", on="Netflix", original=False, cast=["A Lawyer"]),
              "tt1075": vod("The Trials of Karen Read", "2026-12-05", votes=0, cinema=False, doc=True, crime=True,
                            makers=["Netflix"], cast=["Karen Read"])}
-    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
-    assert sorted(w.ids("4")) == ["tt1075"]          # owner, 9 Dec: only the big ones, named after their subject
+    w.trakt = {"tt1075": 332, "tt1070": 120}
+    w.run(today="2026-12-05", VOD_ONLY="1", VOD_LIVE="1", TRAKT_CLIENT_ID="x")
+    assert sorted(w.ids("4")) == ["tt1075"]          # owner, 9 Dec: only docs popular on Trakt
 
 
 def test_vod_a_documentary_critics_reviewed_before_it_streams_goes_in_but_later_reviews_dont_count(w):
@@ -1814,10 +1815,10 @@ def test_vod_a_documentary_critics_reviewed_before_it_streams_goes_in_but_later_
              "tt1082": vod("Old Doc", "2026-11-20", votes=0, cinema=False, doc=True,
                            note="Hulu", on="Hulu", original=False, cast=["Nobody"])}         # out a while: never
     w.critics = {"tt1080": 16, "tt1081": 3, "tt1082": 40}
-    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_CRITIC_REVIEWS="10")
     assert w.ids("4") == ["tt1080"]
     w.critics = {"tt1080": 16, "tt1081": 30, "tt1082": 40}   # reviews that came after it was out: too late
-    w.run(today="2026-12-12", VOD_ONLY="1", VOD_LIVE="1")
+    w.run(today="2026-12-12", VOD_ONLY="1", VOD_LIVE="1", VOD_CRITIC_REVIEWS="10")
     assert w.ids("4") == ["tt1080"]
 
 
