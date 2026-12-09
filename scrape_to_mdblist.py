@@ -1726,8 +1726,9 @@ def true_crime(f):
 DOC_SERVICES = {"Netflix", "Disney+", "Prime Video", "Apple TV+"}   # their docs about or by a FAMOUS person: day one
 #   (owner, 9 Dec: Russell Brand, Rob Lowe, Tyson Fury, Louis Theroux: Inside the Manosphere. Famous = the person
 #   named in the title, or the doc's director/creator, has a Wikipedia article in VOD_FAME_WIKIS+ languages
-#   (Wikidata). Named-after alone let in small ones: Darius Rucker: They Called Me Hootie, Breaking Spencer Matthews)
-VOD_FAME_WIKIS = int(os.environ.get("VOD_FAME_WIKIS", "25"))   # Wikipedia languages with an article on the person
+#   (Wikidata; checked 9 Dec: Melania Trump 113, Stephen Curry 74, Rob Lowe 51, Russell Brand 45, Richard Avedon 34,
+#   Louis Theroux 21 | Darius Rucker 14, Joe Berlinger 11, Liz Garbus 11, Spencer Matthews 3). Named-after alone let in small ones: Darius Rucker: They Called Me Hootie, Breaking Spencer Matthews)
+VOD_FAME_WIKIS = int(os.environ.get("VOD_FAME_WIKIS", "20"))   # Wikipedia languages with an article on the person
 FAME = {}                         # Wikidata id -> number of Wikipedias (cache.json: VOD_FAME; fame hardly changes)
 VOD_FAME = "__vod_fame__"
 #   (owner, 9 Dec: only the big documentaries, like Tyson Fury. Before release nothing else sets them apart: Tyson Fury
@@ -1769,7 +1770,21 @@ def named_people(f):
 def wiki_languages(person_id):
     """In how many languages Wikipedia has an article on this TMDB person (Wikidata; TMDB gives the Wikidata id, so
     no name search). None if unknown or Wikidata can't be read now (looked up again next night, until release)."""
-    q = ((tmdb(f"person/{person_id}/external_ids") or {}).get("wikidata_id") or "") if person_id else ""
+    ext = (tmdb(f"person/{person_id}/external_ids") or {}) if person_id else {}
+    q = ext.get("wikidata_id") or ""
+    if not re.fullmatch(r"Q\d+", q) and re.fullmatch(r"nm\d+", ext.get("imdb_id") or ""):
+        if ext["imdb_id"] in FAME:                  # no Wikidata id on TMDB (Tyson Fury): find it by the IMDb id
+            q = FAME[ext["imdb_id"]]
+        else:
+            try:
+                r = requests.get("https://www.wikidata.org/w/api.php", timeout=20, headers={"User-Agent": "release-lists/1.0"},
+                                 params={"action": "query", "list": "search", "format": "json", "srlimit": 1,
+                                         "srsearch": f"haswbstatement:P345={ext['imdb_id']}"})
+                q = (((r.json().get("query") or {}).get("search") or [{}])[0]).get("title") or ""
+            except Exception:
+                return None
+            if re.fullmatch(r"Q\d+", q):
+                FAME[ext["imdb_id"]] = q
     if not re.fullmatch(r"Q\d+", q):
         return None
     if q in FAME:
@@ -1791,6 +1806,15 @@ def famous_doc_person(f):
     director, or a series' creator), or (None, best) when nobody has VOD_FAME_WIKIS+ Wikipedias. Owner, 9 Dec:
     Louis Theroux: Inside the Manosphere (HSTikkyTokky), Russell Brand: Open Secret, Rob Lowe, Tyson Fury."""
     people = named_people(f)[:4]
+    if not people:                 # no cast on TMDB yet (before release: Timberlake, Jean-Michel Basquiat): look up
+        name = re.split(r"[:(\-–—|]", f.get("title") or f.get("name") or "")[0].strip()   # the name in the title
+        if name:
+            found = (tmdb("search/person", query=name) or {}).get("results") or []
+            key = " ".join(re.findall(r"[^\W\d_]+", name.lower()))
+            people = [p for p in found[:3] if (n := " ".join(re.findall(r"[^\W\d_]+", (p.get("name") or "").lower())))
+                      and (n == key or f" {n} " in f" {key} " or (" " not in key and n.endswith(" " + key)))][:2]
+            #   (full name in the title, or the title is just their surname: never a word that is also a surname,
+            #   like Courtney Love for "Love Hurts")
     people += [c for c in ((f.get("credits") or {}).get("crew") or []) if c.get("job") == "Director"][:2]
     people += (f.get("created_by") or [])[:2]
     best = (None, 0)
@@ -2437,7 +2461,7 @@ def update_vod(cache, today):
     TRAKT.clear()
     TRAKT.update({i: n for i, n in (cache.get(VOD_TRAKT) or {}).items() if isinstance(n, int)})
     FAME.clear()
-    FAME.update({q: n for q, n in (cache.get(VOD_FAME) or {}).items() if isinstance(n, int)})
+    FAME.update({q: n for q, n in (cache.get(VOD_FAME) or {}).items() if isinstance(n, (int, str))})
     RELEASE_STRICT[0] = VOD_RELEASE_VOTES in cache and MDB_KEY not in ("", "simulated")
     RELEASE_VOTES.clear()
     RELEASE_VOTES.update({i: n for i, n in (cache.get(VOD_RELEASE_VOTES) or {}).items() if isinstance(n, int)})

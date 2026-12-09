@@ -60,6 +60,9 @@ class World:
         if self.tmdb_down:
             raise RuntimeError("TMDB 503")
         q = k.get("query", "")
+        if path == "search/person" and hasattr(self, "people"):   # a doc with no cast on TMDB yet: by name
+            return {"results": [{"id": zlib.crc32(a.encode()), "name": a} for a in self.people
+                                if k["query"].lower() in a.lower()]}
         if path == "search/person":                  # a name looked up: everyone is found
             return {"results": [{"id": zlib.crc32(k["query"].encode()), "name": k["query"]}]}
         if path == "search/collection":
@@ -1832,12 +1835,15 @@ def test_vod_a_documentary_goes_in_only_with_1000_trakt_lists_wherever_it_stream
     def doc(t, svc, cast=("Someone Else",), **k):
         return vod(t, "2026-12-08", votes=0, cinema=False, doc=True, note=svc, on=svc, original=False,
                    cast=list(cast), **k)
-    w.fame = {"Michael Moore": 60, "Tyson Fury": 70, "Melania Trump": 110, "Louis Theroux": 30, "Darius Rucker": 18, "Derek Hough": 40}
+    w.people = ["Justin Timberlake", "Courtney Love"]
+    w.fame = {"Justin Timberlake": 90, "Courtney Love": 40, "Michael Moore": 60, "Tyson Fury": 70, "Melania Trump": 110, "Louis Theroux": 30, "Darius Rucker": 18, "Derek Hough": 40}
     w.vod = {"tt1060": doc("Darius Rucker: They Called Me Hootie", "Disney+", cast=["Darius Rucker"]),   # not big
              "tt1069": doc("Louis Theroux: Inside the Manosphere", "Netflix", cast=["Louis Theroux", "HSTikkyTokky"]),
              "tt1070": doc("A Hulu-Made Doc", "Hulu", cast=["Melania Trump"]),          # Hulu: not a big service
              "tt1071": doc("Fight Night", "Netflix", directors=["Michael Moore"]),       # by a famous maker
              "tt1072": doc("Small Doc", "Netflix", directors=["Nobody Known"]),
+             "tt1073": doc("Timberlake", "Apple TV+", cast=()),                 # no cast yet: found by name
+             "tt1074": doc("Love Hurts", "Netflix", cast=()),                  # "Love" is no person
              "tt1061": doc("Tyson Fury", "Prime Video", cast=["Paris Fury", "Tyson Fury"]),
              "tt1062": doc("MELANIA the Series", "Apple TV+", cast=["Melania Trump"]),
              "tt1066": doc("The Symphony of Dance", "Disney+", cast=["Derek Hough"]),   # not named after him: out
@@ -1849,7 +1855,7 @@ def test_vod_a_documentary_goes_in_only_with_1000_trakt_lists_wherever_it_stream
     w.critics = {"tt1063": 3, "tt1064": 14}                      # the Hulu one had critics: in
     w.trakt = {"tt1068": 1886, "tt1067": 495}                     # people waiting for it: in
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", TRAKT_CLIENT_ID="x")
-    assert sorted(w.ids("4")) == ["tt1061", "tt1062", "tt1068", "tt1069", "tt1071"]
+    assert sorted(w.ids("4")) == ["tt1061", "tt1062", "tt1068", "tt1069", "tt1071", "tt1073"]
     #   famous subject in the title (Tyson Fury, MELANIA, Louis Theroux) or a famous maker; or 1,000+ Trakt lists
 
 
