@@ -339,7 +339,7 @@ def show_probe(names):
              requests.get(f"https://api.themoviedb.org/3/search/{kind}", params={"api_key": key, "query": name}, timeout=30).json())
         for t in (r.get("results") or [])[:1]:
             d = requests.get(f"https://api.themoviedb.org/3/{kind}/{t['id']}", timeout=30, params={
-                "api_key": key, "append_to_response": "keywords,credits,external_ids,release_dates"}).json()
+                "api_key": key, "append_to_response": "keywords,credits,external_ids,release_dates,watch/providers"}).json()
             print(f"== {d.get('title') or d.get('name')} (tmdb {d.get('id')}, imdb {(d.get('external_ids') or {}).get('imdb_id')})")
             print("   networks:", [n.get("name") for n in d.get("networks") or []])
             print("   made by:", [c.get("name") for c in d.get("production_companies") or []])
@@ -351,6 +351,9 @@ def show_probe(names):
             os.environ.setdefault("MDBLIST_API_KEY", "not-needed")
             from scrape_to_mdblist import named_subject
             print("   named after someone in it:", named_subject(d))
+            wp = (d.get("watch/providers") or {}).get("results") or {}
+            print("   at home now (JustWatch via TMDB):", {c: sorted({k for k in v if k in ("rent", "buy", "flatrate", "ads", "free")})
+                                                       for c, v in wp.items()} or "nowhere")
             for c in (d.get("release_dates") or {}).get("results") or []:
                 print("   release", c.get("iso_3166_1"), [(r.get("release_date", "")[:10], r.get("type"), r.get("note"))
                                                          for r in c.get("release_dates") or []])
