@@ -52,6 +52,9 @@ THIS_YEAR = [dt.date.today().year]                                  # set by mai
 # Regular Blu-rays (no 4K) go into their own list. Create a STATIC list with this name to use it.
 BD_LIST_NAME = os.environ.get("MDBLIST_BD_LIST_NAME", "Latest Blu-ray Releases (No 4K)")
 ARCHIVE_LIST_NAME = os.environ.get("MDBLIST_ARCHIVE_LIST_NAME", "All 4K Blu-ray Releases (2016-)")   # optional
+MDB_MISSING = "__mdb_missing__"                                    # titles MDBList answered "not_found" for
+MDB_SUSPECT = "__mdb_suspect__"                                    # titles sent in an add that had a "not_found"
+MDB_MISSING_DAYS = int(os.environ.get("MDB_MISSING_DAYS", "7"))    # ...tried again after this many days
 LIST_CHECK_DAYS = int(os.environ.get("LIST_CHECK_DAYS", "7"))   # look at the real lists this often
 
 CACHE_FILE, OVERRIDE_FILE = "cache.json", "overrides.json"
@@ -1250,6 +1253,9 @@ LIMIT_HELP = ("If it says the daily API limit is exceeded, wait until tomorrow a
               "the next run carries on where this one stopped.")
 
 
+NOT_FOUND = set()       # "type:imdb" of every title sent in an add that MDBList answered partly "not_found"
+
+
 def mdb_items_call(list_id, action, entries):
     """One MDBList call for many titles (counts once against the daily limit)."""
     body = {"movies": [{"imdb": e["imdb"]} for e in entries if e["type"] == "movie"],
@@ -1268,6 +1274,13 @@ def mdb_items_call(list_id, action, entries):
         if r.status_code >= 500 and attempt < 2:
             time.sleep(5 + attempt * 10)
             continue
+        if action == "add" and r.status_code in (200, 201):
+            try:
+                nf = (r.json().get("not_found") or {})
+                if any(isinstance(n, int) and n > 0 for n in nf.values()):
+                    NOT_FOUND.update(f'{e["type"]}:{e["imdb"]}' for e in entries)   # one of these: which isn't said
+            except Exception:
+                pass
         return r.status_code in (200, 201)
     return False
 
@@ -3173,12 +3186,22 @@ def sync_list(cache, today, label, name, fixed_id, desired, key, required):
     """Make one MDBList list match `desired`, newest first. Returns 'same', 'changed', 'missing' or 'limit'."""
     keys = lambda L: [(e["type"], e["imdb"]) for e in L]
     synced = cache.get(key, [])
+    # titles MDBList itself doesn't know yet (a brand-new show: its add comes back "not_found"; Alan's Universe,
+    # 9 Dec): left out for a week, then tried again, instead of the list being rebuilt every run for one title
+    missing = cache.setdefault(MDB_MISSING, {})
+    for k in [k for k, d in missing.items() if d < (today - dt.timedelta(days=MDB_MISSING_DAYS)).isoformat()]:
+        del missing[k]
+    suspect = cache.setdefault(MDB_SUSPECT, {})          # sent in an add MDBList answered partly "not_found"
+    for k in [k for k, d in suspect.items() if d < (today - dt.timedelta(days=60)).isoformat()]:
+        del suspect[k]
+    mkey = lambda e: f'{e["type"]}:{e["imdb"]}'
     # titles out the same day keep the order they already have in the list: sites change the order of a day's
     # releases from one day to the next, and a new order alone would rebuild the whole list for nothing
     pos = {(e["type"], e["imdb"]): i for i, e in enumerate(synced)}
     order = {id(e): pos.get((e["type"], e["imdb"]), len(synced) + i) for i, e in enumerate(desired)}
     desired.sort(key=lambda e: order[id(e)])
     desired.sort(key=lambda e: e["date"], reverse=True)
+    desired = [e for e in desired if mkey(e) not in missing]
     checked = cache.setdefault(VERIFIED, {})
     due = checked.get(key, "") < (today - dt.timedelta(days=LIST_CHECK_DAYS)).isoformat()
     if not desired and not synced and (key in checked or not required):
@@ -3198,6 +3221,23 @@ def sync_list(cache, today, label, name, fixed_id, desired, key, required):
     if not list_id:
         return "missing"
     live = mdb_list_items(list_id)
+    if live is not None:
+        have = set(keys(live))
+        lost = [e for e in synced if (e["type"], e["imdb"]) not in have]
+        suspect = cache.setdefault(MDB_SUSPECT, {})
+        if lost and have <= set(keys(synced)) and all(mkey(e) in suspect for e in lost):
+            # only a title or two never made it in: MDBList didn't know them when they were added. Leave them out
+            # for a week rather than rebuild the whole list (a list emptied or edited by hand is still rebuilt)
+            for e in lost:
+                missing[mkey(e)] = today.isoformat()
+            print(f"MDBList doesn't know {len(lost)} title(s) yet ({', '.join(e['imdb'] for e in lost)}): "
+                  f"left out, tried again in {MDB_MISSING_DAYS} days.")
+            REPORT["notes"].append(f"The {label} list: MDBList doesn't know {', '.join(e['imdb'] for e in lost)} "
+                                   f"yet, so it's left out and tried again in {MDB_MISSING_DAYS} days.")
+            synced = [e for e in synced if mkey(e) not in missing]
+            cache[key] = synced
+            desired = [e for e in desired if mkey(e) not in missing]
+            save(cache)
     if live is not None and set(keys(live)) != set(keys(synced)):
         # cache.json was deleted/reset, or the list was edited/emptied on mdblist.com: the saved
         # order can't be trusted, so remove whatever is really there and rebuild it.
@@ -3214,6 +3254,21 @@ def sync_list(cache, today, label, name, fixed_id, desired, key, required):
         save(cache)
         return "same"
     else:
+        want = set(keys(desired))
+        if [k for k in keys(synced) if k in want] == keys(desired):
+            # only titles to take off (the rest keep their order): remove just those, no rebuild
+            gone = [e for e in synced if (e["type"], e["imdb"]) not in want]
+            print("Removing", len(gone), "titles; the rest stay as they are.")
+            for i in range(0, len(gone), ADD_BATCH):
+                if not mdb_items_call(list_id, "remove", gone[i:i + ADD_BATCH]):
+                    return "limit"
+                done = {(e["type"], e["imdb"]) for e in gone[:i + ADD_BATCH]}
+                cache[key] = [e for e in synced if (e["type"], e["imdb"]) not in done]
+                save(cache)
+                time.sleep(ADD_DELAY)
+            checked[key] = today.isoformat()
+            save(cache)
+            return "changed"
         resume = bool(synced) and keys(desired)[:len(synced)] == keys(synced)
     if resume:
         print("Carrying on where the last run stopped:", len(synced), "already in the list.")
@@ -3239,6 +3294,9 @@ def sync_list(cache, today, label, name, fixed_id, desired, key, required):
             save(cache)
             return "limit"
         added += [{"type": e["type"], "imdb": e["imdb"]} for e in group]
+        for e in group:
+            if mkey(e) in NOT_FOUND:
+                cache.setdefault(MDB_SUSPECT, {})[mkey(e)] = today.isoformat()
         cache[key] = added
         save(cache)
         time.sleep(ADD_DELAY)

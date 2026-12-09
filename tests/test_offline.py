@@ -267,6 +267,13 @@ class World:
         lid = url.split("/lists/")[1].split("/")[0]
         items = [("movie", m["imdb"]) for m in json["movies"]] + [("show", m["imdb"]) for m in json["shows"]]
         if url.endswith("/add"):
+            self.adds = getattr(self, "adds", 0) + 1
+            unknown = [x for x in items if x[1] in getattr(self, "mdb_unknown", ())]
+            if unknown:
+                self.lists[lid] += [x for x in items if x not in unknown and x not in self.lists[lid]]
+                return Resp(200, {"added": {"movies": len(items) - len(unknown)},
+                                  "not_found": {"movies": len(unknown), "shows": 0}})
+            items = [x for x in items if x[1] not in getattr(self, "mdb_unknown", ())]   # MDBList: "not_found"
             self.lists[lid] += [x for x in items if x not in self.lists[lid]]
         else:
             self.lists[lid] = [x for x in self.lists[lid] if x not in items]
@@ -1103,6 +1110,31 @@ def test_weekly_check_rebuilds_a_list_emptied_by_hand(w):
     assert w.ids("1") == []               # within a week: not checked, costs nothing
     w.run(today="2026-12-13")
     assert w.ids("1") == ["tt1"]
+
+
+def test_a_title_mdblist_doesnt_know_is_left_out_instead_of_rebuilding_every_run(w):
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)"), (d(2), "Brazil (4K)"), (d(3), "Casino (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1"), "Brazil": movie("tt2"), "Casino": movie("tt3")}
+    w.mdb_unknown = {"tt2"}
+    w.run()
+    assert w.ids("1") == ["tt3", "tt1"]
+    w.adds = 0
+    w.run(today="2026-12-13")                       # the weekly check finds Brazil missing: no rebuild for it
+    assert w.adds == 0 and w.ids("1") == ["tt3", "tt1"]
+    assert "movie:tt2" in json.loads((w.tmp / "cache.json").read_text())["__mdb_missing__"]
+    w.mdb_unknown = set()
+    w.run(today="2026-12-21")                       # a week on: tried again, MDBList knows it now
+    assert w.ids("1") == ["tt3", "tt2", "tt1"]
+
+
+def test_only_removals_take_titles_off_without_a_rebuild(w):
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)"), (d(2), "Brazil (4K)"), (d(3), "Casino (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1"), "Brazil": movie("tt2"), "Casino": movie("tt3")}
+    w.run()
+    w.adds = 0
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)"), (d(3), "Casino (4K)")]
+    w.run()
+    assert w.ids("1") == ["tt3", "tt1"] and w.adds == 0      # Brazil removed, nothing taken off and re-added
 
 
 # ---------------------------------------------------------------- regular Blu-ray list
