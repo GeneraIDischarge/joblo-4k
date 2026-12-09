@@ -15,7 +15,7 @@ Newest release always at the top. Nothing needs changing for a new month or a ne
 | 💿 [**Latest 4K Blu-ray Releases**](https://mdblist.com/lists/generaldischarge/latest-4k-blu-ray-releases) | Films and shows out on 4K disc for the **first time** (plus real upgrades: Dolby Vision or a new 4K restoration), added **a week before** release | 12 months, then they move to the all-time list |
 | 📀 [**Latest Blu-ray Releases (No 4K)**](https://mdblist.com/lists/generaldischarge/latest-blu-ray-releases-no-4k) | Popular titles that only got a regular Blu-ray, added a week before release | Until the title comes out on 4K |
 | 🗄️ **All 4K Blu-ray Releases (2016-)** | Every first 4K release from before the 12-month window, back to 2016 | For good |
-| 📺 [**Latest VOD Releases**](https://mdblist.com/lists/generaldischarge/latest-vod-releases) | Films **and series** out to watch at home for the first time, anywhere in the world, added **the day before** they drop | 30 days |
+| 📺 [**Latest VOD Releases**](https://mdblist.com/lists/generaldischarge/latest-vod-releases) | Films **and series** out to watch at home for the first time, anywhere in the world, added on the night run of the day they drop (cinema films coming home: the night before) | 30 days |
 
 A title is never in two disc lists at once. Dates are the **earliest official date in any country**.
 
@@ -36,7 +36,7 @@ Built to be the "what's actually new to watch" list, without the filler most new
 - English only, except big foreign cinema hits (10,000+ IMDb votes). No anime, no concerts, sports events or TV specials.
 
 **Series**
-- **New series and new seasons** go in on the season premiere (the day before).
+- **New series and new seasons** go in on the season premiere (that day's night run, before most services drop at midnight Pacific).
 - Major services' own shows, and BBC, ITV, Channel 4 and BritBox: **day one**.
 - Returning seasons need **10,000+ IMDb votes** (BBC/ITV/Channel 4: 3,000+).
 - Out: reality and game shows (except big franchise spin-offs like Squid Game: The Challenge or Love Is Blind), talk and news shows, awards, events, podcasts, and kids' shows unless they're a big franchise.

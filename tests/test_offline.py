@@ -1607,7 +1607,7 @@ def test_vod_summary_shows_the_next_7_days_split_cinema_and_streaming_and_each_f
     assert "Coming in the next 7 days — Cinema → VOD (1)" in w.summary
     assert "- 2026-12-12 — Next Week Cinema (2026) — *goes in the day before*" in w.summary
     assert "Coming in the next 7 days — Streaming (1)" in w.summary
-    assert "- 2026-12-13 — Next Week Netflix (2026) — Streaming (Netflix) — *goes in the day before*" in w.summary
+    assert "- 2026-12-13 — Next Week Netflix (2026) — Streaming (Netflix) — *goes in on the day*" in w.summary
     assert "Too Far Off" not in w.summary
 
 
@@ -1945,7 +1945,8 @@ def test_vod_tv_new_series_and_seasons_follow_the_film_rules(w):
                    "imdb_votes": 12583},                # no known lead needed: its votes decide
             "20": {"name": "Starz New", "seasons": [(1, "2026-12-05")], "network": "Starz"}}   # new: needs a lead
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="1")
-    assert sorted(w.ids("4")) == sorted(["tt91", "tt92", "tt94", "tt99", "tt915", "tt916", "tt917", "tt919"])
+    assert sorted(w.ids("4")) == sorted(["tt91", "tt92", "tt94", "tt915", "tt916", "tt917", "tt919"])
+    assert "Tomorrow Show (2026) — TV series (Netflix) — *goes in on the day*" in w.summary   # streaming: on the day
     assert "Returning Hit (Season 2)" in w.summary and "TV season 2 (Max)" in w.summary
     assert "Next Week Show" in w.summary                       # coming up: shown, not added yet
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="0")   # TV off (the real runs, for now)

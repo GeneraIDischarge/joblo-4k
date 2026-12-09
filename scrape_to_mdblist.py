@@ -1369,7 +1369,8 @@ def prefetch(found, cache, overrides, today):
 VOD_LIST_NAME = os.environ.get("MDBLIST_VOD_LIST_NAME", "Latest VOD Releases")
 VOD_LIVE = os.environ.get("VOD_LIVE", "0") != "0"
 VOD_DAYS = max(1, int(os.environ.get("VOD_DAYS", "30")))        # rolling window: today and the 29 days before
-VOD_AHEAD_DAYS = int(os.environ.get("VOD_AHEAD_DAYS", "1"))     # ...plus tomorrow: a film goes in the day before it drops
+VOD_AHEAD_DAYS = int(os.environ.get("VOD_AHEAD_DAYS", "1"))     # ...plus tomorrow: a cinema film goes in the day before it
+#   comes home; anything streaming (films, TV, straight to VOD) only on its release day (owner, 9 Dec: Timberlake)
 VOD_MAX_PAGES = int(os.environ.get("VOD_MAX_PAGES", "25"))      # TMDB result pages read at most (20 films a page)
 VOD_SCAN_VOTES = int(os.environ.get("VOD_SCAN_VOTES", "10"))    # TMDB films looked at (tiny ones skipped)
 VOD_IMDB_MIN_VOTES = int(os.environ.get("VOD_IMDB_MIN_VOTES", "1000"))   # popularity: IMDb votes (they come in far
@@ -2142,12 +2143,15 @@ def vod_wanted(today, keep=()):
     want, out = {}, Counter()
     REPORT["vod_out"], REPORT["vod_upcoming"] = [], []
     for entry, why in got:
-        if (entry.get("date") or "") > last.isoformat():           # coming in the next days: shown, not added yet
+        cinema_film = (entry.get("kind") or "").startswith("Cinema")   # a cinema film: the day before it's at home;
+        entry_last = last if cinema_film else run_day   # streaming (films, TV, straight to VOD): on the day (owner, 9 Dec)
+        if (entry.get("date") or "") > entry_last.isoformat():     # coming in the next days: shown, not added yet
             if not why or why.startswith("not popular"):
                 need = ((VOD_ASIAN_MIN_VOTES if entry.get("asian") else VOD_FOREIGN_MIN_VOTES) if entry.get("foreign")
                         else VOD_IMDB_MIN_VOTES)
                 REPORT["vod_upcoming"].append((entry["date"], entry.get("title", "?"), entry.get("kind") or "?",
-                                               "goes in the day before" if not why else
+                                               ("goes in the day before" if cinema_film else "goes in on the day")
+                                               if not why else
                                                f"needs {need:,} IMDb votes by its release day, or it never goes in "
                                                f"({entry.get('votes') or 0:,} so far)"))
             continue
