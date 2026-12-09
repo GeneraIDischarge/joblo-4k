@@ -283,6 +283,15 @@ def simulate(out_path="simulation.md"):
     left += [(f"re-issue: first on 4K {first}", t) for t, first in s.REPORT.get("reissue", [])]
     left += [(f"JoBlo title, {why}", t) for t, why in s.REPORT.get("joblo_out", [])]
     left = sorted(left, key=lambda x: (x[0], x[1]))
+    # the discs coming up that won't go in, most popular first (the month-ahead pass saved each one's date)
+    soon = [(v.get("votes") or 0, v.get("date"), k, v.get("unused")) for k, v in cache.items()
+            if not k.startswith("__") and isinstance(v, dict) and v.get("unused")
+            and today.isoformat() < (v.get("date") or "") <= (today + dt.timedelta(days=upcoming_days)).isoformat()]
+    soon.sort(key=lambda x: (-x[0], x[1]))
+    out += [f"## Discs coming in the next {upcoming_days} days that won't go in — {len(soon)} (most votes first)", "",
+            "| Votes | Date | Title | Why |", "|---|---|---|---|"]
+    out += [f"| {n:,} | {d} | {t.replace('|', '/')} | {r} |" for n, d, t, r in soon]
+    out.append("")
     out += [f"## Left out — {len(left)} titles", "", "| Reason | Title |", "|---|---|"]
     out += [f"| {r} | {t.replace('|', '/')} |" for r, t in left]
     out.append("")
