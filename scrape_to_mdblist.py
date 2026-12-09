@@ -2154,7 +2154,7 @@ def vod_wanted(today, keep=()):
             if disc and disc < start.isoformat():
                 got[i] = (e, f"already out at home before (on disc {disc}, blu-ray.com)")
     want, out = {}, Counter()
-    REPORT["vod_out"], REPORT["vod_upcoming"] = [], []
+    REPORT["vod_out"], REPORT["vod_upcoming"], REPORT["vod_upcoming_out"] = [], [], []
     for entry, why in got:
         cinema_film = (entry.get("kind") or "").startswith("Cinema")   # a cinema film: the day before it's at home;
         entry_last = last if cinema_film else run_day   # streaming (films, TV, straight to VOD): on the day (owner, 9 Dec)
@@ -2167,6 +2167,8 @@ def vod_wanted(today, keep=()):
                                                if not why else
                                                f"needs {need:,} IMDb votes by its release day, or it never goes in "
                                                f"({entry.get('votes') or 0:,} so far)"))
+            else:                                              # coming, but it won't go in (the Simulation shows these)
+                REPORT["vod_upcoming_out"].append((entry["date"], entry.get("title", "?"), entry.get("votes") or 0, why))
             continue
         if not why and entry["imdb"] not in want:
             want[entry["imdb"]] = entry

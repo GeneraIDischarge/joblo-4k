@@ -273,6 +273,12 @@ def simulate(out_path="simulation.md"):
                 "| First at home | Film | IMDb votes | Why left out |", "|---|---|---|---|"]
         out += [f"| {day or '?'} | {t.replace('|', '/')} | {v:,} | {why} |" for day, t, v, why in vod_out]
         out.append("")
+    soon_vod = sorted(set(s.REPORT.get("vod_upcoming_out", [])), key=lambda x: (-x[2], x[0]))
+    if soon_vod:
+        out += [f"## VOD: coming up but won't go in — {len(soon_vod)} (most IMDb votes first)", "",
+                "| IMDb votes | Date | Title | Why |", "|---|---|---|---|"]
+        out += [f"| {v:,} | {day} | {t.replace('|', '/')} | {why} |" for day, t, v, why in soon_vod]
+        out.append("")
     ups = s.REPORT.get("upgrade", [])
     out += [f"## Re-releases listed as real upgrades — {len(ups)}", "",
             "A film already on 4K whose new disc adds Dolby Vision (blu-ray.com's specs; every earlier 4K disc "
