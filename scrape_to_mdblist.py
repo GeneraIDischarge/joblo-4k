@@ -1533,8 +1533,7 @@ def vod_entry(mid, start, today, site=None, original=None):
     entry["studio"] = None if entry["streaming"] else studio_film(f, day)
     cinema = any(r.get("type") in (2, 3) and (r.get("release_date") or "9")[:10] < day
                  for c in (f.get("release_dates") or {}).get("results") or [] for r in c.get("release_dates") or [])
-    types = [r.get("type") for c in (f.get("release_dates") or {}).get("results") or []
-             for r in c.get("release_dates") or [] if r.get("type") in (2, 3) and (r.get("release_date") or "9")[:10] < day]
+    types = cinema_types(f, day)
     notes = " ".join(r.get("note", "") for c in (f.get("release_dates") or {}).get("results") or []
                      for r in c.get("release_dates") or [] if r.get("type") == 4)
     on_service = next((svc for svc, pat in VOD_ORIGINAL_MAKERS if svc not in VOD_SMALL_SERVICES
@@ -1615,14 +1614,22 @@ def not_a_film(f):
     return None
 
 
+def cinema_types(f, day):
+    """Cinema release types (2 limited, 3 wide) before `day`, judged by the US and UK when either had one (Ray Gunn:
+    limited in the US and UK, then Netflix, though wide in Australia and Germany); otherwise by every country."""
+    rows = [(c.get("iso_3166_1"), r.get("type")) for c in (f.get("release_dates") or {}).get("results") or []
+            for r in c.get("release_dates") or [] if r.get("type") in (2, 3) and (r.get("release_date") or "9")[:10] < day]
+    home = [t for c, t in rows if c in ("US", "GB")]
+    return home or [t for _, t in rows]
+
+
 def streaming_service(f, day, original=None):
     """The major streaming service whose OWN film (original) this is, or None. It must have had no cinema release
     before it came out at home (a festival premiere doesn't count), be made by the service (its production company
     names it; `original`: a site already says so, e.g. What's on Netflix), be feature length
     (TV specials and shorts are out; a runtime not known yet is let through), and not be a documentary or a
     stand-up special. Being merely available on a service isn't enough."""
-    before = [r.get("type") for c in (f.get("release_dates") or {}).get("results") or []
-              for r in c.get("release_dates") or [] if r.get("type") in (2, 3) and (r.get("release_date") or "9")[:10] < day]
+    before = cinema_types(f, day)
     names = [c.get("name", "") for c in f.get("production_companies") or []]
     made_by = next((svc for svc, pat in VOD_ORIGINAL_MAKERS if any(re.match(pat, n.strip(), re.I) for n in names if n)), None)
     if 3 in before:

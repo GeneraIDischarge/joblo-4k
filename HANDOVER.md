@@ -105,3 +105,8 @@ Secret `TRAKT_CLIENT_ID` (the owner's free Trakt app; read-only public data). A 
 ## Cinema films: 1,000 votes by release day, never later (9 Dec 2026)
 
 Owner (Mary Magnum: Jiu-Jitsu Nun, 50 votes): a cinema film that doesn't have its 1,000 IMDb votes (non-English: 10,000 / 25,000) by its release day never goes in, even if it gets them later. The first run on or after a film's release date saves its vote count (`RELEASE_VOTES`, cache.json `__vod_release_votes__`) and only that count is checked from then on; films already in the list are left alone. The summary's upcoming list now says "needs 1,000 IMDb votes by its release day, or it never goes in".
+
+
+## Limited cinema is judged by the US and UK (9 Dec 2026)
+
+Ray Gunn (Skydance Animation; limited in the US and UK on 4 Dec, Netflix worldwide on 18 Dec, but wide in Australia, Germany, Korea and South Africa) was treated as a cinema film needing 1,000 votes. `cinema_types(f, day)` now judges wide vs limited by the US/UK releases when either country has one (other countries only if neither has), so it is Limited cinema → Streaming (Netflix) and goes in on day one with its known leads (Sam Rockwell, Scarlett Johansson).

@@ -132,6 +132,8 @@ class World:
             res = [{"iso_3166_1": "US", "release_dates": rd}]
             res += [{"iso_3166_1": c, "release_dates": [{"type": 4, "release_date": dd + "T00:00:00.000Z"}]}
                     for c, dd in v.get("abroad", {}).items()]          # e.g. Netflix outside the US
+            res += [{"iso_3166_1": c, "release_dates": [{"type": 3, "release_date": dd + "T00:00:00.000Z"}]}
+                    for c, dd in v.get("wide_abroad", {}).items()]     # a wide cinema release in another country
             if v.get("aired"):                                          # shown on TV
                 res.append({"iso_3166_1": "US", "release_dates": [{"type": 6, "release_date": v["aired"] + "T00:00:00.000Z"}]})
             if v.get("disc"):                                           # out on DVD/Blu-ray
@@ -1695,6 +1697,20 @@ def test_vod_a_service_s_own_film_with_only_a_limited_cinema_run_first_is_stream
     w.run(today="2026-12-08", VOD_LIVE="1")
     assert w.ids("4") == ["tt1020"]
     assert "The Mosquito Bowl (2026) — Limited cinema → Streaming (Netflix)" in w.summary
+
+
+def test_vod_limited_in_the_us_then_netflix_is_streaming_even_if_wide_in_other_countries(w):
+    w.have.add("4")
+    w.stars = {"Famous Lead"}
+    w.vod = {"tt1023": vod("Ray Gunn", "2026-12-08", votes=0, cinema=False, limited="2026-12-04",
+                           wide_abroad={"AU": "2026-12-03", "DE": "2026-12-03"}, note="Netflix", on="Netflix",
+                           original=False, cast=["Famous Lead"]),
+             "tt1024": vod("Wide Abroad Only", "2026-12-08", votes=0, cinema=False,
+                           wide_abroad={"AU": "2026-12-03"}, note="Netflix", on="Netflix", original=False,
+                           cast=["Famous Lead"])}                  # no US/UK run: judged by Australia's wide one
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
+    assert w.ids("4") == ["tt1023"]
+    assert "Limited cinema → Streaming (Netflix)" in w.summary
 
 
 def test_vod_a_limited_cinema_run_then_a_service_that_didn_t_make_it_is_also_limited_cinema_to_streaming(w):
