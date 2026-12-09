@@ -16,7 +16,7 @@ LIST_NAME = os.environ.get("MDBLIST_LIST_NAME", "Latest 4K Blu-ray Releases")
 # needs changing for a new year. Set START_MONTH (e.g. "2026-01") only to force a fixed start.
 MONTHS_BACK = max(1, int(os.environ.get("MONTHS_BACK", "12")))
 START = os.environ.get("START_MONTH", "")
-LOOKAHEAD_DAYS = int(os.environ.get("LOOKAHEAD_DAYS", "7"))
+LOOKAHEAD_DAYS = int(os.environ.get("LOOKAHEAD_DAYS") or "2")   # today + tomorrow: a disc goes in the day before (owner, 9 Dec: 7 was too early)
 ADD_DELAY = float(os.environ.get("ADD_DELAY", "1.1"))
 # How many titles go into ONE MDBList call. Each call counts once against your daily
 # API limit however many titles it carries, so big batches save a lot of the limit.
@@ -2524,7 +2524,7 @@ def main():
     THIS_YEAR[0] = today.year
     PACKAGED.clear()
     DISCS.clear()
-    cutoff = today + dt.timedelta(days=LOOKAHEAD_DAYS - 1)   # 7-day window incl. today
+    cutoff = today + dt.timedelta(days=LOOKAHEAD_DAYS - 1)   # today and tomorrow (LOOKAHEAD_DAYS 2)
     start = start_date(today)
     print("Today:", today, "| showing releases from", start, "up to:", cutoff)
     if os.environ.get("VOD_ONLY") == "1":                      # the short midday run: the VOD list only

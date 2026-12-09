@@ -12,8 +12,8 @@ Newest release always at the top. Nothing needs changing for a new month or a ne
 
 | List | What's in it | How long titles stay |
 |---|---|---|
-| 💿 [**Latest 4K Blu-ray Releases**](https://mdblist.com/lists/generaldischarge/latest-4k-blu-ray-releases) | Films and shows out on 4K disc for the **first time** (plus real upgrades: Dolby Vision or a new 4K restoration), added **a week before** release | 12 months, then they move to the all-time list |
-| 📀 [**Latest Blu-ray Releases (No 4K)**](https://mdblist.com/lists/generaldischarge/latest-blu-ray-releases-no-4k) | Popular titles that only got a regular Blu-ray, added a week before release | Until the title comes out on 4K |
+| 💿 [**Latest 4K Blu-ray Releases**](https://mdblist.com/lists/generaldischarge/latest-4k-blu-ray-releases) | Films and shows out on 4K disc for the **first time** (plus real upgrades: Dolby Vision or a new 4K restoration), added **the day before** release | 12 months, then they move to the all-time list |
+| 📀 [**Latest Blu-ray Releases (No 4K)**](https://mdblist.com/lists/generaldischarge/latest-blu-ray-releases-no-4k) | Popular titles that only got a regular Blu-ray, added the day before release | Until the title comes out on 4K |
 | 🗄️ **All 4K Blu-ray Releases (2016-)** | Every first 4K release from before the 12-month window, back to 2016 | For good |
 | 📺 [**Latest VOD Releases**](https://mdblist.com/lists/generaldischarge/latest-vod-releases) | Films **and series** out to watch at home for the first time, anywhere in the world, added on the night run of the day they drop (cinema films coming home: the night before) | 30 days |
 
@@ -128,7 +128,7 @@ A mistake in the file (a missing comma, say) doesn't break anything. The last go
 
 **Actions → Simulation → Run workflow** does a full run but **never touches MDBList**. Its Summary shows exactly what each list would hold, and what was left out and why.
 
-- Its report starts with **Coming up**: every release that qualifies over the next 30 days, with dates. These are only shown; each is added to your lists a week before its release, as usual.
+- Its report starts with **Coming up**: every release that qualifies over the next 30 days, with dates. These are only shown; each is added to your lists the day before its release, as usual.
 - Tick **use TMDB** for an exact preview.
 - Tick **fresh** to start from nothing, like a first run.
 - Type a date in **today** (e.g. `2026-12-20`) to preview a coming week.
@@ -190,7 +190,7 @@ Add any of these under `env:` in `.github/workflows/update.yml` to change the de
 |---|---|---|
 | `MONTHS_BACK` | `12` | Months the Latest lists cover |
 | `START_MONTH` | none | A fixed start month (e.g. `2026-01`) instead of the rolling 12 months |
-| `LOOKAHEAD_DAYS` | `7` | Days ahead to include, counting today |
+| `LOOKAHEAD_DAYS` | `2` | Days ahead to include, counting today (2 = the day before) |
 | `NEW_4K_MIN_VOTES` | `300` | Votes for a new 4K film |
 | `EXTRA_MIN_VOTES` | `1000` | Votes for an older 4K title (600 with the grace) |
 | `BD_MOVIE_MIN_VOTES` | `300` | Votes for a new movie on the Blu-ray list |

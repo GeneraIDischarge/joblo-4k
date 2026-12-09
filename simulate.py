@@ -82,7 +82,7 @@ def simulate(out_path="simulation.md"):
     summary_file = os.environ.pop("GITHUB_STEP_SUMMARY", None)   # we write our own, fuller page
     # the sources are read a month ahead, so the report can show what's coming; the lists still only get what the
     # real run would add (today and the next LOOKAHEAD_DAYS - 1 days)
-    ahead = int(os.environ.get("LOOKAHEAD_DAYS") or 7)
+    ahead = int(os.environ.get("LOOKAHEAD_DAYS") or 2)
     upcoming_days = int(os.environ.get("SIM_UPCOMING_DAYS") or 30)
     sys.path.insert(0, here)
     import scrape_to_mdblist as s

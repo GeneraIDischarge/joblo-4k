@@ -133,3 +133,8 @@ Owner: big celebrity docs (Russell Brand: Open Secret, Rob Lowe: The Outsider, T
 ## Streaming goes in on the day (9 Dec 2026)
 
 Owner (Timberlake went in the day before): anything streaming (a service's film, TV, straight to VOD, limited cinema then streaming) now goes in on the run of its release date (UTC), ~8 hours before a midnight-Pacific drop when the 00:17 run starts on time; a cinema film coming home still goes in the night before (`VOD_AHEAD_DAYS`). The summary's coming-up list says "goes in on the day" or "goes in the day before".
+
+
+## Discs go in the day before (9 Dec 2026)
+
+Owner: a week ahead was too early for the 4K list. `LOOKAHEAD_DAYS` is now 2 (today + tomorrow), so a disc goes into the Latest 4K and Latest Blu-ray lists the day before its release (both lists use the same window). Tests keep running with 7 (they test the window's mechanics) plus one test for the default.

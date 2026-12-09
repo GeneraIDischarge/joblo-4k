@@ -276,6 +276,7 @@ class World:
     def run(self, today=TODAY, **env):
         self.mp.chdir(self.tmp)
         base = {"TMDB_API_KEY": "x", "MDBLIST_API_KEY": "x", "ADD_DELAY": "0", "TODAY": today,
+                "LOOKAHEAD_DAYS": "7",     # the window's mechanics, as written (the real default is 2: the day before)
                 "GITHUB_STEP_SUMMARY": str(self.tmp / "summary.md")}
         for k, v in {**base, **env}.items():
             self.mp.setenv(k, v)
@@ -1323,6 +1324,13 @@ def test_same_film_twice_from_one_site_keeps_its_first_4k_date_and_ages_out_on_t
     assert "2026-01-06 — [blu-ray.com] Film R (2026)" in w.summary     # listed at its first 4K release
     w.run(today="2027-02-03")                                          # January 2026 has left the window
     assert "ttR" not in w.ids("1") and "ttR" in w.ids("3")
+
+
+def test_by_default_a_disc_goes_in_the_day_before_it_is_out(w):
+    w.joblo["2026-12"] = [(d(8), "Out Today (4K)"), (d(9), "Out Tomorrow (4K)"), (d(10), "Out In Two Days (4K)")]
+    w.tmdb_db = {"Out Today": movie("tt81"), "Out Tomorrow": movie("tt82"), "Out In Two Days": movie("tt83")}
+    w.run(today="2026-12-08", LOOKAHEAD_DAYS="")
+    assert sorted(w.ids("1")) == ["tt81", "tt82"]
 
 
 def test_releases_show_up_a_week_ahead(w):

@@ -14,6 +14,7 @@ sys.path.insert(0, ROOT)
 def test_simulation_shows_every_title_and_never_touches_real_files(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("TODAY", "2026-12-05")
+    monkeypatch.setenv("LOOKAHEAD_DAYS", "7")     # (the scenario below was written for a week ahead)
     monkeypatch.setenv("TMDB_API_KEY", "simulated")
     monkeypatch.setenv("MDBLIST_API_KEY", "simulated")
     monkeypatch.delenv("SIM_REAL_TMDB", raising=False)
