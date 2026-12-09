@@ -110,3 +110,8 @@ Owner (Mary Magnum: Jiu-Jitsu Nun, 50 votes): a cinema film that doesn't have it
 ## Limited cinema is judged by the US and UK (9 Dec 2026)
 
 Ray Gunn (Skydance Animation; limited in the US and UK on 4 Dec, Netflix worldwide on 18 Dec, but wide in Australia, Germany, Korea and South Africa) was treated as a cinema film needing 1,000 votes. `cinema_types(f, day)` now judges wide vs limited by the US/UK releases when either country has one (other countries only if neither has), so it is Limited cinema → Streaming (Netflix) and goes in on day one with its known leads (Sam Rockwell, Scarlett Johansson).
+
+
+## Non-English streaming films via Trakt (9 Dec 2026)
+
+Owner (Troll, Troll 2 on Netflix: 5,848 and 2,358 Trakt lists today): a non-English film that skipped cinemas goes in with **1,000+ Trakt lists** by its release day (`TRAKT_MIN_LISTS_FOREIGN`); never South Asian languages. To find them before they have votes, TMDB is also searched per big service (Netflix, Prime Video, Apple TV+, Disney+; US, flatrate) with no language filter. Non-English cinema films still need 10,000+ IMDb votes (Asian 25,000+) by release day.

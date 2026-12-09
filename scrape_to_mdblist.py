@@ -1938,6 +1938,10 @@ def vod_wanted(today, keep=()):
     passes.append(dict(params, **{"vote_count.gte": 0, "with_companies": VOD_STUDIO_IDS}))   # studios' straight-to-VOD
     if ENGLISH_ONLY:                     # well-known foreign-language cinema films (they need 10,000+ IMDb votes)
         passes.append({k: v for k, v in params.items() if k != "with_original_language"} | {"vote_count.gte": 100})
+        for pid in ("8", "9", "350", "337"):   # the big services' non-English films (Troll on Netflix): in with
+            passes.append({k: v for k, v in params.items() if k != "with_original_language"}   # 1,000+ Trakt lists
+                          | {"vote_count.gte": 0, "watch_region": "US", "with_watch_providers": pid,
+                             "with_watch_monetization_types": "flatrate"})
     for p in passes:
         page, pages = 1, 1
         while page <= min(pages, VOD_MAX_PAGES):
@@ -2010,10 +2014,12 @@ def vod_wanted(today, keep=()):
                 e["kind"] = e.get("kind") or "Streaming"
                 got[i] = (e, None)
     for i, (e, why) in enumerate(got):            # people waiting for it: Trakt lists before its release day
-        if why and e.get("imdb") and (e.get("doc") or re.search(r"known lead|documentary|famous|^straight to VOD", why)):
+        foreign = why == "not English" and e.get("lang") not in SOUTH_ASIAN_LANGS   # skipped cinemas: Troll (Netflix)
+        if why and e.get("imdb") and (e.get("doc") or foreign or re.search(r"known lead|documentary|famous|^straight to VOD", why)):
             plain = why.startswith("straight to VOD") and not re.search(r"known lead|documentary", why)
             n = trakt_lists(e, run_day)                # a plain straight-to-VOD film (indie, rent/buy): 500+
-            need = TRAKT_MIN_LISTS_DOC if e.get("doc") else TRAKT_MIN_LISTS_VOD if plain else TRAKT_MIN_LISTS
+            need = (TRAKT_MIN_LISTS_DOC if e.get("doc") else TRAKT_MIN_LISTS_FOREIGN if foreign
+                    else TRAKT_MIN_LISTS_VOD if plain else TRAKT_MIN_LISTS)
             if n is not None and n >= need:
                 e["where"] = (e.get("where") or "") + f"; on {n:,} Trakt lists before release (rules said: {why})"
                 e["kind"] = e.get("kind") or "Streaming"
@@ -2061,6 +2067,8 @@ CRITIC_LISTED = set()           # IMDb ids in the VOD list before this run (chec
 
 TRAKT_KEY = os.environ.get("TRAKT_CLIENT_ID", "")
 TRAKT_MIN_LISTS = int(os.environ.get("TRAKT_MIN_LISTS", "300"))   # Trakt users' lists it was on before release
+TRAKT_MIN_LISTS_FOREIGN = int(os.environ.get("TRAKT_MIN_LISTS_FOREIGN", "1000"))   # a non-English streaming film
+#   (owner, 9 Dec: Troll, Troll 2 on Netflix; 5,848 and 2,358 lists today)
 TRAKT_MIN_LISTS_DOC = int(os.environ.get("TRAKT_MIN_LISTS_DOC", "1000"))   # a documentary (owner, 9 Dec: 1000+)
 TRAKT_MIN_LISTS_VOD = int(os.environ.get("TRAKT_MIN_LISTS_VOD", "500"))   # a plain straight-to-VOD film: no
 #   cinema run, not a service's or major studio's (owner: 500, as some are shadow-dropped with little build-up)

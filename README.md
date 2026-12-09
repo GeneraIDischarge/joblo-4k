@@ -31,6 +31,7 @@ Built to be the "what's actually new to watch" list, without the filler most new
 - **Films a major service only streams** (pickups): day one if a **known actor** leads them. Known means proper roles (top 10 billing, or 3+ episodes of a show) in 3+ well-known titles. Walk-on parts and appearances as themselves don't count.
 - **Smaller services** (Tubi, Roku, Shudder, MUBI, Starz...): day one only with a known lead.
 - **Major studios' straight-to-VOD films** (DC, Pixar, Marvel...): day one.
+- **Non-English films:** a cinema film needs 10,000+ IMDb votes by release day; a streaming film (like *Troll* on Netflix) needs **1,000+ Trakt lists** by release day.
 - **Documentaries:** only the ones people are waiting for: **1,000+ Trakt lists** by release day, wherever they stream. Podcast, live-tour and comedy shows never count.
 - English only, except big foreign cinema hits (10,000+ IMDb votes). No anime, no concerts, sports events or TV specials.
 

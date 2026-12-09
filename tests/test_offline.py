@@ -1652,6 +1652,16 @@ def test_vod_a_coming_film_without_votes_shows_waiting_for_votes_not_not_popular
     assert "Indie Next Week" not in w.summary
 
 
+def test_vod_a_non_english_streaming_film_goes_in_with_1000_trakt_lists(w):
+    w.have.add("4")
+    w.vod = {"tt1110": vod("Troll 3", "2026-12-08", votes=0, cinema=False, lang="no", on="Netflix"),
+             "tt1111": vod("Small Norwegian Film", "2026-12-08", votes=0, cinema=False, lang="no", on="Netflix"),
+             "tt1112": vod("Hindi Netflix Film", "2026-12-08", votes=0, cinema=False, lang="hi", on="Netflix")}
+    w.trakt = {"tt1110": 2358, "tt1111": 400, "tt1112": 5000}   # South Asian films never (owner)
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", TRAKT_CLIENT_ID="x")
+    assert w.ids("4") == ["tt1110"]
+
+
 def test_vod_a_cinema_film_short_of_votes_on_release_day_never_goes_in_later(w):
     w.have.add("4")
     w.vod = {"tt1006": vod("Mary Magnum: Jiu-Jitsu Nun", "2026-12-05", votes=50),
