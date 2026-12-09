@@ -4,13 +4,19 @@ on:
     # GitHub often starts scheduled runs hours late (7-8 h seen), so each run has backup times: whichever starts
     # first does the work; the others see it's done today (cache.json) and stop within a minute.
     - cron: "17 0 * * *"   # nightly, every day 00:17 UTC: just after the MDBList daily limit resets at UK midnight
-    - cron: "17 2 * 1-11 *"   # nightly backup (off in December, like the midday runs: owner, Dec 2026)
-    - cron: "17 4 * 1-11 *"   # nightly backup
-    # Midday runs are off in December (month field 1-11): saves the private repo's free minutes at the end of the
-    # month (owner, Dec 2026); they come back by themselves on 1 January. Remove "1-11" (back to "*") to run all year.
-    - cron: "23 12 * 1-11 *"  # midday: the VOD list only (skipped until VOD is live)
-    - cron: "23 14 * 1-11 *"  # midday backup
-    - cron: "23 16 * 1-11 *"  # midday backup
+    # Backups and midday runs are off from 1 December to 5 January (owner, Dec 2026): saves the private repo's free
+    # minutes until they reset on the 5th; they come back by themselves on 6 January. Each needs two lines (cron can't
+    # say "from 6 January"). To run all year: one line each with "* * *" again.
+    - cron: "17 2 6-31 1 *"   # nightly backup
+    - cron: "17 2 * 2-11 *"
+    - cron: "17 4 6-31 1 *"   # nightly backup
+    - cron: "17 4 * 2-11 *"
+    - cron: "23 12 6-31 1 *"  # midday: the VOD list only (skipped until VOD is live)
+    - cron: "23 12 * 2-11 *"
+    - cron: "23 14 6-31 1 *"  # midday backup
+    - cron: "23 14 * 2-11 *"
+    - cron: "23 16 6-31 1 *"  # midday backup
+    - cron: "23 16 * 2-11 *"
   workflow_dispatch:
     inputs:
       allow_big_drop:
@@ -31,7 +37,7 @@ jobs:
   check:
     # Has today's run (nightly or midday) already happened? Then this backup time does nothing.
     # The midday run only happens once the VOD list is live (repository variable VOD_LIVE = 1).
-    if: (github.event.schedule != '23 12 * 1-11 *' && github.event.schedule != '23 14 * 1-11 *' && github.event.schedule != '23 16 * 1-11 *') || vars.VOD_LIVE == '1'
+    if: (!startsWith(github.event.schedule, '23 1')) || vars.VOD_LIVE == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -46,8 +52,8 @@ jobs:
           SCHEDULE: ${{ github.event.schedule }}
           VOD_ONLY_INPUT: ${{ inputs.vod_only && '1' || '0' }}
         run: |
-          [ "$VOD_ONLY_INPUT" = 1 ] && SCHEDULE="23 12 * 1-11 *" && MANUAL=1
-          case "$SCHEDULE" in "23 12 * 1-11 *"|"23 14 * 1-11 *"|"23 16 * 1-11 *") key=__last_vod_run__; echo "midday=1" >> "$GITHUB_OUTPUT";; *) key=__last_run__; echo "midday=0" >> "$GITHUB_OUTPUT";; esac
+          [ "$VOD_ONLY_INPUT" = 1 ] && SCHEDULE="23 12 * * *" && MANUAL=1
+          case "$SCHEDULE" in "23 12 "*|"23 14 "*|"23 16 "*) key=__last_vod_run__; echo "midday=1" >> "$GITHUB_OUTPUT";; *) key=__last_run__; echo "midday=0" >> "$GITHUB_OUTPUT";; esac
           last=$(python3 -c "import json,sys; print((json.load(open('cache.json')).get(sys.argv[1]) or '')[:10])" "$key" 2>/dev/null || true)
           today=$(date -u +%F)
           if [ -z "$MANUAL" ] && [ -n "$SCHEDULE" ] && [ "$last" = "$today" ]; then

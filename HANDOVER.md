@@ -80,7 +80,7 @@ Python 3.13 and library versions are pinned so an upstream release can't break t
 
 ## Reading less on most nights (9 Dec 2026)
 
-Past months hardly change, so most nights JoBlo and blu-ray.com's calendar are read only from **21 days back** onwards (`RECENT_READ_DAYS`); older months use what was saved (`__joblo_months__`, `__past_seen__`). **Every month is read again once a week** (`FULL_READ_DAYS=7`, `__last_full_read__`), on the 1st of each month, or by hand with the env `FULL_READ=1`. Saves several minutes of Actions time a night (owner: "what's the point of reading it every day if we already know them"). The midday VOD run is off in December (cron month field `1-11`) to save the private repo's free minutes; it comes back on 1 January.
+Past months hardly change, so most nights JoBlo and blu-ray.com's calendar are read only from **21 days back** onwards (`RECENT_READ_DAYS`); older months use what was saved (`__joblo_months__`, `__past_seen__`). **Every month is read again once a week** (`FULL_READ_DAYS=7`, `__last_full_read__`), on the 1st of each month, or by hand with the env `FULL_READ=1`. Saves several minutes of Actions time a night (owner: "what's the point of reading it every day if we already know them"). The midday VOD run and all backup times are off from 1 December to 5 January (two cron lines each: `6-31 1` and `* 2-11`) to save the private repo's free minutes until they reset on the 5th; they come back on 6 January. The check job spots a midday run by its time (`23 12|14|16`), not the exact cron text.
 
 ## Documentaries without Wikipedia (9 Dec 2026)
 
