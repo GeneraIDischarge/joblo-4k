@@ -201,6 +201,18 @@ def simulate(out_path="simulation.md"):
     waiting = [(t, why.split("goes in on ")[1][:10], why.split(";")[0]) for t, why in s.REPORT.get("upgrade", [])
                if "goes in on " in why]
     learned = s.load(cache_file, {})                        # keep its TMDB lookups, forget everything else
+    # the discs coming up that won't go in (the real run's pass forgets titles outside its window, so taken here)
+    in_month = lambda day: today.isoformat() < (day or "") <= (today + dt.timedelta(days=upcoming_days)).isoformat()
+    soon_discs = [(v.get("votes") or 0, v.get("date"), k, v.get("unused")) for k, v in learned.items()
+                  if not k.startswith("__") and isinstance(v, dict) and v.get("unused") and in_month(v.get("date"))]
+    for t, why in s.REPORT.get("joblo_out", []):
+        v = learned.get(t)
+        if isinstance(v, dict) and in_month(v.get("date")):
+            soon_discs.append((v.get("votes") or 0, v.get("date"), t, f"JoBlo title, {why}"))
+    for t, n, need in s.REPORT.get("low", []):
+        v = learned.get(t)
+        if isinstance(v, dict) and in_month(v.get("date")):
+            soon_discs.append((n, v.get("date"), t, f"not popular ({n:,} votes, needs {need:,})"))
     before.update({k: v for k, v in learned.items() if not k.startswith("__") or k in KEEP_KEYS})
     with open(cache_file, "w") as f:
         json.dump(before, f)
@@ -290,9 +302,7 @@ def simulate(out_path="simulation.md"):
     left += [(f"JoBlo title, {why}", t) for t, why in s.REPORT.get("joblo_out", [])]
     left = sorted(left, key=lambda x: (x[0], x[1]))
     # the discs coming up that won't go in, most popular first (the month-ahead pass saved each one's date)
-    soon = [(v.get("votes") or 0, v.get("date"), k, v.get("unused")) for k, v in cache.items()
-            if not k.startswith("__") and isinstance(v, dict) and v.get("unused")
-            and today.isoformat() < (v.get("date") or "") <= (today + dt.timedelta(days=upcoming_days)).isoformat()]
+    soon = sorted(set(soon_discs), key=lambda x: (-x[0], x[1] or ""))
     soon.sort(key=lambda x: (-x[0], x[1]))
     out += [f"## Discs coming in the next {upcoming_days} days that won't go in — {len(soon)} (most votes first)", "",
             "| Votes | Date | Title | Why |", "|---|---|---|---|"]
