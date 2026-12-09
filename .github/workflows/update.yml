@@ -4,8 +4,8 @@ on:
     # GitHub often starts scheduled runs hours late (7-8 h seen), so each run has backup times: whichever starts
     # first does the work; the others see it's done today (cache.json) and stop within a minute.
     - cron: "17 0 * * *"   # nightly, every day 00:17 UTC: just after the MDBList daily limit resets at UK midnight
-    - cron: "17 2 * * *"   # nightly backup
-    - cron: "17 4 * * *"   # nightly backup
+    - cron: "17 2 * 1-11 *"   # nightly backup (off in December, like the midday runs: owner, Dec 2026)
+    - cron: "17 4 * 1-11 *"   # nightly backup
     # Midday runs are off in December (month field 1-11): saves the private repo's free minutes at the end of the
     # month (owner, Dec 2026); they come back by themselves on 1 January. Remove "1-11" (back to "*") to run all year.
     - cron: "23 12 * 1-11 *"  # midday: the VOD list only (skipped until VOD is live)
