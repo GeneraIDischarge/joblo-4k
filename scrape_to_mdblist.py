@@ -1767,7 +1767,7 @@ def named_people(f):
     return out
 
 
-def wiki_languages(person_id):
+def wiki_languages(person_id, name=None):
     """In how many languages Wikipedia has an article on this TMDB person (Wikidata; TMDB gives the Wikidata id, so
     no name search). None if unknown or Wikidata can't be read now (looked up again next night, until release)."""
     ext = (tmdb(f"person/{person_id}/external_ids") or {}) if person_id else {}
@@ -1785,6 +1785,20 @@ def wiki_languages(person_id):
                 return None
             if re.fullmatch(r"Q\d+", q):
                 FAME[ext["imdb_id"]] = q
+    if not re.fullmatch(r"Q\d+", q) and name:     # nothing linked at all (Tyson Fury, Karen Read): Wikidata's own
+        key = "name:" + name.lower()               # search, taking only an exact match of the name
+        if key in FAME:
+            q = FAME[key]
+        else:
+            try:
+                r = requests.get("https://www.wikidata.org/w/api.php", timeout=20, headers={"User-Agent": "release-lists/1.0"},
+                                 params={"action": "wbsearchentities", "search": name, "language": "en", "type": "item",
+                                         "limit": 1, "format": "json"})
+                hit = ((r.json().get("search") or [{}])[0])
+                q = hit.get("id") or "" if (hit.get("label") or "").lower() == name.lower() else ""
+            except Exception:
+                return None
+            FAME[key] = q
     if not re.fullmatch(r"Q\d+", q):
         return None
     if q in FAME:
@@ -1807,7 +1821,7 @@ def famous_doc_person(f):
     Louis Theroux: Inside the Manosphere (HSTikkyTokky), Russell Brand: Open Secret, Rob Lowe, Tyson Fury."""
     people = named_people(f)[:4]
     if not people:                 # no cast on TMDB yet (before release: Timberlake, Jean-Michel Basquiat): look up
-        name = re.split(r"[:(\-–—|]", f.get("title") or f.get("name") or "")[0].strip()   # the name in the title
+        name = re.split(r"[:(|]| [-–—] ", f.get("title") or f.get("name") or "")[0].strip()   # the name in the title
         if name:
             found = (tmdb("search/person", query=name) or {}).get("results") or []
             key = " ".join(re.findall(r"[^\W\d_]+", name.lower()))
@@ -1815,11 +1829,12 @@ def famous_doc_person(f):
                       and (n == key or f" {n} " in f" {key} " or (" " not in key and n.endswith(" " + key)))][:2]
             #   (full name in the title, or the title is just their surname: never a word that is also a surname,
             #   like Courtney Love for "Love Hurts")
-    people += [c for c in ((f.get("credits") or {}).get("crew") or []) if c.get("job") == "Director"][:2]
+    title_people = list(people)                 # named in the title: may be found on Wikidata by their name
+    people = people + [c for c in ((f.get("credits") or {}).get("crew") or []) if c.get("job") == "Director"][:2]
     people += (f.get("created_by") or [])[:2]
     best = (None, 0)
     for p in [p for p in people if p and p.get("id")]:
-        n = wiki_languages(p["id"]) or 0
+        n = wiki_languages(p["id"], p.get("name") if any(p is t for t in title_people) else None) or 0
         if n >= VOD_FAME_WIKIS:
             return p.get("name"), n
         best = max(best, (p.get("name"), n), key=lambda x: x[1])
