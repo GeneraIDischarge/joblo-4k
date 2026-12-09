@@ -141,7 +141,8 @@ class World:
             return {"title": v["title"], "release_date": f"{v.get('year', 2026)}-01-01", "vote_count": v["votes"],
                     "original_language": v.get("lang", "en"), "external_ids": {"imdb_id": path.split("/")[1]},
                     "release_dates": {"results": res},
-                    "genres": ([{"id": 99}] if v.get("doc") else []) + ([{"id": 80}] if v.get("crime") else []),
+                    "genres": ([{"id": 99}] if v.get("doc") else []) + ([{"id": 80}] if v.get("crime") else [])
+                              + ([{"id": 16}] if v.get("anime") else []),
                     "keywords": {"keywords": [{"name": "stand-up comedy"}] if v.get("standup") else
                                  [{"name": k} for k in v.get("keywords", [])]},
                     "runtime": v.get("runtime", 100), "origin_country": [v.get("country", "US")],
@@ -1657,9 +1658,18 @@ def test_vod_a_non_english_streaming_film_goes_in_with_1000_trakt_lists(w):
     w.vod = {"tt1110": vod("Troll 3", "2026-12-08", votes=0, cinema=False, lang="no", on="Netflix"),
              "tt1111": vod("Small Norwegian Film", "2026-12-08", votes=0, cinema=False, lang="no", on="Netflix"),
              "tt1112": vod("Hindi Netflix Film", "2026-12-08", votes=0, cinema=False, lang="hi", on="Netflix")}
-    w.trakt = {"tt1110": 2358, "tt1111": 400, "tt1112": 5000}   # South Asian films never (owner)
+    w.vod["tt1113"] = vod("Anime Film", "2026-12-08", votes=0, cinema=False, lang="ja", on="Netflix", anime=True)
+    w.vod["tt1114"] = vod("Old Norwegian Classic", "2026-12-08", votes=0, cinema=False, lang="no", on="Netflix",
+                          year=2025)
+    w.vod["tt1115"] = vod("Concert Doc Out Before", "2026-12-08", votes=0, cinema=False, doc=True, on="Netflix",
+                          disc="2025-05-01")
+    w.trakt = {"tt1110": 2358, "tt1111": 400, "tt1112": 5000,   # South Asian films never (owner)
+               "tt1113": 9000, "tt1114": 9000, "tt1115": 9000}  # nor anime, nor a doc out at home before
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", TRAKT_CLIENT_ID="x")
-    assert w.ids("4") == ["tt1110"]
+    assert w.ids("4") == ["tt1110", "tt1114"]               # 2025 counts as new (a year back)
+    w.vod["tt1114"]["year"] = 2019
+    w.run(today="2026-12-09", VOD_ONLY="1", VOD_LIVE="1", TRAKT_CLIENT_ID="x")
+    assert "tt1114" not in w.ids("4")
 
 
 def test_vod_a_cinema_film_short_of_votes_on_release_day_never_goes_in_later(w):
@@ -1672,6 +1682,10 @@ def test_vod_a_cinema_film_short_of_votes_on_release_day_never_goes_in_later(w):
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
     assert w.ids("4") == ["tt1007"]
     assert "1 × VOD: not popular" in w.summary
+    w.vod["tt1008"] = vod("Found Late", "2026-12-02", votes=5000)   # first seen 6 days after its release: out
+    w.vod["tt1009"] = vod("Out Yesterday", "2026-12-07", votes=5000)   # a day late (a missed night): fine
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
+    assert sorted(w.ids("4")) == ["tt1007", "tt1009"]
 
 
 def test_vod_votes_are_only_for_cinema_films_a_straight_to_vod_hit_without_a_studio_or_service_stays_out(w):

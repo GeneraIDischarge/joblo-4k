@@ -1490,6 +1490,7 @@ def vod_entry(mid, start, today, site=None, original=None):
              "title": (f"{title} ({year})" if year else title),
              "year": int(year) if year.isdigit() else None, "lang": f.get("original_language")}
     entry["doc"] = 99 in [g.get("id") for g in f.get("genres") or []]
+    entry["anime"] = is_anime(f)            # (anime is never added: not even a big one on Netflix via Trakt)
     if not day:
         return entry, "no home release date yet"
     if day < start.isoformat():
@@ -1980,7 +1981,9 @@ def vod_wanted(today, keep=()):
     for i, (e, why) in enumerate(got):
         e["votes"] = votes.get(e.get("imdb"), 0)
         if e.get("imdb") and (e.get("date") or "9") <= run_day.isoformat():   # out now: its votes on release day
-            RELEASE_VOTES.setdefault(e["imdb"], e["votes"])         # count, never later ones (no late entry, owner)
+            if e["imdb"] not in RELEASE_VOTES:                      # count, never later ones (no late entry, owner)
+                first_seen_late = RELEASE_STRICT[0] and e["date"] < (run_day - dt.timedelta(days=2)).isoformat()
+                RELEASE_VOTES[e["imdb"]] = -1 if first_seen_late else e["votes"]   # -1: only seen after release
             if e["imdb"] not in CRITIC_LISTED:
                 e["release_votes"] = RELEASE_VOTES[e["imdb"]]
         if not why and e.get("streaming") in VOD_SMALL_SERVICES:
@@ -1994,7 +1997,7 @@ def vod_wanted(today, keep=()):
         elif not why and e.get("foreign"):
             need = VOD_ASIAN_MIN_VOTES if e.get("asian") else VOD_FOREIGN_MIN_VOTES
             if e.get("release_votes", e["votes"]) < need:
-                got[i] = (e, f"not English (cinema film, {e.get('release_votes', e['votes']):,} IMDb votes by release day, needs {need:,})")
+                got[i] = (e, f"not English (cinema film, {release_votes_text(e)}, needs {need:,})")
             else:
                 e["where"] += f"; not English ({e.get('lang')}), cinema film with {need:,}+ votes"
         elif not why and not ((e.get("kind") or "").startswith("Cinema") or e.get("streaming_after_limited")):
@@ -2002,7 +2005,7 @@ def vod_wanted(today, keep=()):
             got[i] = (e, "straight to VOD, not a major studio's or a service's own film"   # no late entry (owner)
                          + (f" ({e['pickup']})" if e.get("pickup") else ""))
         elif not why and e.get("release_votes", e["votes"]) < VOD_IMDB_MIN_VOTES:
-            got[i] = (e, f"not popular ({e.get('release_votes', e['votes']):,} IMDb votes by release day, needs {VOD_IMDB_MIN_VOTES:,}"
+            got[i] = (e, f"not popular ({release_votes_text(e)}, needs {VOD_IMDB_MIN_VOTES:,}"
                          + (f"; {e['pickup']}" if e.get("pickup") else "") + ")")
     if VOD_TV:
         got += tv_season_entries(today, start, last)
@@ -2014,8 +2017,11 @@ def vod_wanted(today, keep=()):
                 e["kind"] = e.get("kind") or "Streaming"
                 got[i] = (e, None)
     for i, (e, why) in enumerate(got):            # people waiting for it: Trakt lists before its release day
-        foreign = why == "not English" and e.get("lang") not in SOUTH_ASIAN_LANGS   # skipped cinemas: Troll (Netflix)
-        if why and e.get("imdb") and (e.get("doc") or foreign or re.search(r"known lead|documentary|famous|^straight to VOD", why)):
+        foreign = (why == "not English" and e.get("lang") not in SOUTH_ASIAN_LANGS and not e.get("anime")   # Troll
+                   and (e.get("year") or 0) >= run_day.year - 1)   # (a new film: not an old one a service just added)
+        doc = e.get("doc") and why and re.search(r"documentary|^straight to VOD|^not popular", why or "")
+        #   (only docs left out by the doc rules: never an old one, a concert, a reality or a TV-channel show)
+        if why and e.get("imdb") and (doc or foreign or re.search(r"known lead|documentary|famous|^straight to VOD", why)):
             plain = why.startswith("straight to VOD") and not re.search(r"known lead|documentary", why)
             n = trakt_lists(e, run_day)                # a plain straight-to-VOD film (indie, rent/buy): 500+
             need = (TRAKT_MIN_LISTS_DOC if e.get("doc") else TRAKT_MIN_LISTS_FOREIGN if foreign
@@ -2072,6 +2078,15 @@ TRAKT_MIN_LISTS_FOREIGN = int(os.environ.get("TRAKT_MIN_LISTS_FOREIGN", "1000"))
 TRAKT_MIN_LISTS_DOC = int(os.environ.get("TRAKT_MIN_LISTS_DOC", "1000"))   # a documentary (owner, 9 Dec: 1000+)
 TRAKT_MIN_LISTS_VOD = int(os.environ.get("TRAKT_MIN_LISTS_VOD", "500"))   # a plain straight-to-VOD film: no
 #   cinema run, not a service's or major studio's (owner: 500, as some are shadow-dropped with little build-up)
+RELEASE_STRICT = [False]        # True once a run has saved release-day votes before (not in simulations): a film
+#   first seen more than 2 days after its release then never goes in (it would be a late entry)
+
+
+def release_votes_text(e):
+    rv = e.get("release_votes", e["votes"])
+    return "first seen after its release day: no late entry" if rv < 0 else f"{rv:,} IMDb votes by release day"
+
+
 RELEASE_VOTES = {}              # IMDb id -> IMDb votes on its release day (cache.json: VOD_RELEASE_VOTES): a cinema
 VOD_RELEASE_VOTES = "__vod_release_votes__"   # film without 1,000 by then never goes in (owner: Mary Magnum, 9 Dec)
 TRAKT = {}                      # IMDb id -> Trakt lists, as first seen (kept in cache.json: VOD_TRAKT)
@@ -2087,7 +2102,7 @@ def trakt_lists(e, today):
     imdb = e["imdb"]
     late = (e.get("date") or "") < (today - dt.timedelta(days=1)).isoformat()
     if imdb in TRAKT:
-        if TRAKT[imdb] >= TRAKT_MIN_LISTS or late:
+        if late:                                  # its count by the release day is final
             return TRAKT[imdb]
     elif late and imdb not in CRITIC_LISTED:
         return None
@@ -2101,8 +2116,8 @@ def trakt_lists(e, today):
         n = None
     if not isinstance(n, int):
         return TRAKT.get(imdb)
-    TRAKT[imdb] = n
-    return n
+    TRAKT[imdb] = max(n, TRAKT.get(imdb) or 0)   # before release it can still grow (1,000 for docs)
+    return TRAKT[imdb]
 
 
 def critic_reviews(e, today):
@@ -2362,6 +2377,7 @@ def update_vod(cache, today):
     CRITIC_LISTED.update(before)
     TRAKT.clear()
     TRAKT.update({i: n for i, n in (cache.get(VOD_TRAKT) or {}).items() if isinstance(n, int)})
+    RELEASE_STRICT[0] = VOD_RELEASE_VOTES in cache and MDB_KEY not in ("", "simulated")
     RELEASE_VOTES.clear()
     RELEASE_VOTES.update({i: n for i, n in (cache.get(VOD_RELEASE_VOTES) or {}).items() if isinstance(n, int)})
     try:

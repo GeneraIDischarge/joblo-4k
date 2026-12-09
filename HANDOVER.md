@@ -115,3 +115,11 @@ Ray Gunn (Skydance Animation; limited in the US and UK on 4 Dec, Netflix worldwi
 ## Non-English streaming films via Trakt (9 Dec 2026)
 
 Owner (Troll, Troll 2 on Netflix: 5,848 and 2,358 Trakt lists today): a non-English film that skipped cinemas goes in with **1,000+ Trakt lists** by its release day (`TRAKT_MIN_LISTS_FOREIGN`); never South Asian languages. To find them before they have votes, TMDB is also searched per big service (Netflix, Prime Video, Apple TV+, Disney+; US, flatrate) with no language filter. Non-English cinema films still need 10,000+ IMDb votes (Asian 25,000+) by release day.
+
+
+## Review fixes (9 Dec 2026, no runs)
+
+- Trakt rescue for documentaries now only for docs left out by the doc rules (reason: documentary / straight to VOD / not popular). Before, any doc with 1,000+ lists got in whatever the reason: a concert film, a TV-channel doc, a reality show.
+- Trakt rescue for non-English streaming films: never anime, never South Asian, and only films from this year or last (an old foreign film a service just added would have thousands of lists).
+- Trakt counts before release are looked up again each night (keeping the highest), instead of being frozen once they passed 300: a doc needs 1,000 and could reach it by release day.
+- Release-day votes: a cinema film first seen more than 2 days after its release day gets -1 ("first seen after its release day: no late entry") and never goes in. Not on the first run that saves release-day votes (no history yet) and not in simulations (`RELEASE_STRICT`).
