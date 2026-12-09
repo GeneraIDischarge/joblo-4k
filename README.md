@@ -26,7 +26,7 @@ A title is never in two disc lists at once. Dates are the **earliest official da
 Built to be the "what's actually new to watch" list, without the filler most new-release lists are full of.
 
 **Films**
-- **Cinema → home:** the first time a cinema film can be watched at home anywhere (digital rent/buy or streaming). Needs **1,000+ IMDb votes**.
+- **Cinema → home:** the first time a cinema film can be watched at home anywhere (digital rent/buy or streaming). Needs **1,000+ IMDb votes by its release day**; votes that come later never count.
 - **Streaming originals** made by Netflix, Prime Video, Apple TV+, Disney+, Max, Hulu, Paramount+, Peacock, Sky or BritBox: **day one**, no votes needed.
 - **Films a major service only streams** (pickups): day one if a **known actor** leads them. Known means proper roles (top 10 billing, or 3+ episodes of a show) in 3+ well-known titles. Walk-on parts and appearances as themselves don't count.
 - **Smaller services** (Tubi, Roku, Shudder, MUBI, Starz...): day one only with a known lead.

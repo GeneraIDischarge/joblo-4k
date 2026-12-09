@@ -1646,8 +1646,20 @@ def test_vod_a_coming_film_without_votes_shows_waiting_for_votes_not_not_popular
     w.vod = {"tt1004": vod("Cinema Next Week", "2026-12-12", votes=12),
              "tt1005": vod("Indie Next Week", "2026-12-12", votes=12, cinema=False)}     # straight to VOD: out
     w.run(today="2026-12-08", VOD_LIVE="1")
-    assert "- 2026-12-12 — Cinema Next Week (2026) — *waiting for votes: goes in once it has 1,000 IMDb votes (12 so far)*" in w.summary
+    assert "- 2026-12-12 — Cinema Next Week (2026) — *needs 1,000 IMDb votes by its release day, or it never goes in (12 so far)*" in w.summary
     assert "Indie Next Week" not in w.summary
+
+
+def test_vod_a_cinema_film_short_of_votes_on_release_day_never_goes_in_later(w):
+    w.have.add("4")
+    w.vod = {"tt1006": vod("Mary Magnum: Jiu-Jitsu Nun", "2026-12-05", votes=50),
+             "tt1007": vod("Big Cinema Film", "2026-12-05", votes=5000)}
+    w.run(today="2026-12-05", VOD_ONLY="1", VOD_LIVE="1")
+    assert w.ids("4") == ["tt1007"]
+    w.vod["tt1006"]["votes"] = 3000                              # it gets its votes later: still out (owner)
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
+    assert w.ids("4") == ["tt1007"]
+    assert "1 × VOD: not popular" in w.summary
 
 
 def test_vod_votes_are_only_for_cinema_films_a_straight_to_vod_hit_without_a_studio_or_service_stays_out(w):

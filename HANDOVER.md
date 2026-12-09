@@ -100,3 +100,8 @@ Later the same day (owner: popular docs like Tyson Fury, Rob Lowe: The Outsider 
 
 Secret `TRAKT_CLIENT_ID` (the owner's free Trakt app; read-only public data). A film or show that missed the other rules for want of a **known lead**, or a **documentary** outside the day-one services, goes in if Trakt users had it on **300+ lists** by its release day (`TRAKT_MIN_LISTS`; `/shows|movies/{imdb}/stats` "lists"; remembered in `__vod_trakt__`; same no-late-entry rule as critic reviews: looked at only up to the release day, or once for a title already in the list). Why 300: Trakt's 40 most anticipated new shows all had 300+ (The Rookie: North 2,945, Baywatch 2,487, The Rockford Files 1,376, Sunset P.I. 942); titles that slipped in before had few (My Favorite Murder 36, The Well 55, KILL/SAVE 31). A plain straight-to-VOD film (reason "straight to VOD", no service or major studio) needs **500+** (`TRAKT_MIN_LISTS_VOD`): shadow drops people wait for. Note: rent/buy films only reach this check if TMDB has 10+ votes (`VOD_SCAN_VOTES`) or a service/studio finds them.
 
+
+
+## Cinema films: 1,000 votes by release day, never later (9 Dec 2026)
+
+Owner (Mary Magnum: Jiu-Jitsu Nun, 50 votes): a cinema film that doesn't have its 1,000 IMDb votes (non-English: 10,000 / 25,000) by its release day never goes in, even if it gets them later. The first run on or after a film's release date saves its vote count (`RELEASE_VOTES`, cache.json `__vod_release_votes__`) and only that count is checked from then on; films already in the list are left alone. The summary's upcoming list now says "needs 1,000 IMDb votes by its release day, or it never goes in".

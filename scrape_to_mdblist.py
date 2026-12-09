@@ -1968,6 +1968,10 @@ def vod_wanted(today, keep=()):
     votes = imdb_votes(e["imdb"] for e, _ in got if e.get("imdb"))
     for i, (e, why) in enumerate(got):
         e["votes"] = votes.get(e.get("imdb"), 0)
+        if e.get("imdb") and (e.get("date") or "9") <= run_day.isoformat():   # out now: its votes on release day
+            RELEASE_VOTES.setdefault(e["imdb"], e["votes"])         # count, never later ones (no late entry, owner)
+            if e["imdb"] not in CRITIC_LISTED:
+                e["release_votes"] = RELEASE_VOTES[e["imdb"]]
         if not why and e.get("streaming") in VOD_SMALL_SERVICES:
             got[i] = (e, f"no known lead ({e.get('pickup') or e['streaming'] + ' original'}; needs one in "
                          f"{VOD_SMALL_SERVICES[e['streaming']]}+ well-known films/shows)")
@@ -1978,16 +1982,16 @@ def vod_wanted(today, keep=()):
             e["where"] += f"; {e['studio']} straight-to-VOD film: no votes needed"
         elif not why and e.get("foreign"):
             need = VOD_ASIAN_MIN_VOTES if e.get("asian") else VOD_FOREIGN_MIN_VOTES
-            if e["votes"] < need:
-                got[i] = (e, f"not English (cinema film, {e['votes']} IMDb votes, needs {need})")
+            if e.get("release_votes", e["votes"]) < need:
+                got[i] = (e, f"not English (cinema film, {e.get('release_votes', e['votes']):,} IMDb votes by release day, needs {need:,})")
             else:
                 e["where"] += f"; not English ({e.get('lang')}), cinema film with {need:,}+ votes"
         elif not why and not ((e.get("kind") or "").startswith("Cinema") or e.get("streaming_after_limited")):
             #   votes are only for cinema films (a limited run counts, if not the service's own film):
             got[i] = (e, "straight to VOD, not a major studio's or a service's own film"   # no late entry (owner)
                          + (f" ({e['pickup']})" if e.get("pickup") else ""))
-        elif not why and e["votes"] < VOD_IMDB_MIN_VOTES:
-            got[i] = (e, f"not popular ({e['votes']} IMDb votes, needs {VOD_IMDB_MIN_VOTES}"
+        elif not why and e.get("release_votes", e["votes"]) < VOD_IMDB_MIN_VOTES:
+            got[i] = (e, f"not popular ({e.get('release_votes', e['votes']):,} IMDb votes by release day, needs {VOD_IMDB_MIN_VOTES:,}"
                          + (f"; {e['pickup']}" if e.get("pickup") else "") + ")")
     if VOD_TV:
         got += tv_season_entries(today, start, last)
@@ -2027,7 +2031,7 @@ def vod_wanted(today, keep=()):
                         else VOD_IMDB_MIN_VOTES)
                 REPORT["vod_upcoming"].append((entry["date"], entry.get("title", "?"), entry.get("kind") or "?",
                                                "goes in the day before" if not why else
-                                               f"waiting for votes: goes in once it has {need:,} IMDb votes "
+                                               f"needs {need:,} IMDb votes by its release day, or it never goes in "
                                                f"({entry.get('votes') or 0:,} so far)"))
             continue
         if not why and entry["imdb"] not in want:
@@ -2053,6 +2057,8 @@ TRAKT_MIN_LISTS = int(os.environ.get("TRAKT_MIN_LISTS", "300"))   # Trakt users'
 TRAKT_MIN_LISTS_DOC = int(os.environ.get("TRAKT_MIN_LISTS_DOC", "1000"))   # a documentary (owner, 9 Dec: 1000+)
 TRAKT_MIN_LISTS_VOD = int(os.environ.get("TRAKT_MIN_LISTS_VOD", "500"))   # a plain straight-to-VOD film: no
 #   cinema run, not a service's or major studio's (owner: 500, as some are shadow-dropped with little build-up)
+RELEASE_VOTES = {}              # IMDb id -> IMDb votes on its release day (cache.json: VOD_RELEASE_VOTES): a cinema
+VOD_RELEASE_VOTES = "__vod_release_votes__"   # film without 1,000 by then never goes in (owner: Mary Magnum, 9 Dec)
 TRAKT = {}                      # IMDb id -> Trakt lists, as first seen (kept in cache.json: VOD_TRAKT)
 VOD_TRAKT = "__vod_trakt__"
 
@@ -2341,6 +2347,8 @@ def update_vod(cache, today):
     CRITIC_LISTED.update(before)
     TRAKT.clear()
     TRAKT.update({i: n for i, n in (cache.get(VOD_TRAKT) or {}).items() if isinstance(n, int)})
+    RELEASE_VOTES.clear()
+    RELEASE_VOTES.update({i: n for i, n in (cache.get(VOD_RELEASE_VOTES) or {}).items() if isinstance(n, int)})
     try:
         want, out, start = vod_wanted(today, [h.get("tmdb") for h in hist.values() if not h.get("tv")])
         cache[VOD_DISCS] = dict(DISC_MEMO)
@@ -2351,6 +2359,7 @@ def update_vod(cache, today):
         english_titles(want, hist)
         cache[VOD_CRITICS] = dict(list(CRITICS.items())[-2000:])   # the latest checks (a doc's count is fixed)
         cache[VOD_TRAKT] = dict(list(TRAKT.items())[-2000:])
+        cache[VOD_RELEASE_VOTES] = dict(list(RELEASE_VOTES.items())[-3000:])
     except Exception as e:
         print("  VOD: TMDB failed:", e)
         REPORT["notes"].append("VOD list: TMDB couldn't be read today, so the list was left as it is.")
