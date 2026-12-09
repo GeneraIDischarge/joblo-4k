@@ -349,8 +349,9 @@ def show_probe(names):
             print("   keywords:", [k.get("name") for k in (d.get("keywords") or {}).get("results") or []])
             print("   cast:", [(c.get("name"), c.get("character")) for c in (d.get("credits") or {}).get("cast", [])[:5]])
             os.environ.setdefault("MDBLIST_API_KEY", "not-needed")
-            from scrape_to_mdblist import named_subject
+            from scrape_to_mdblist import named_subject, famous_doc_person, VOD_FAME_WIKIS
             print("   named after someone in it:", named_subject(d))
+            print(f"   famous person it's about or by ({VOD_FAME_WIKIS}+ Wikipedias):", famous_doc_person(d))
             wp = (d.get("watch/providers") or {}).get("results") or {}
             print("   at home now (JustWatch via TMDB):", {c: sorted({k for k in v if k in ("rent", "buy", "flatrate", "ads", "free")})
                                                        for c, v in wp.items()} or "nowhere")

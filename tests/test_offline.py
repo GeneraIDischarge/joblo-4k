@@ -86,6 +86,8 @@ class World:
             parts = self.collections[path.split("/", 1)[1]]
             return {"parts": [{"id": i, "title": t, "release_date": r, "vote_count": v, "original_language": "en",
                                "genre_ids": []} for t, r, i, v in parts]}
+        if path.startswith("person/") and path.endswith("/external_ids"):   # Wikidata id: Q + TMDB person id
+            return {"wikidata_id": "Q" + path.split("/")[1]}
         if path.startswith("person/"):               # an actor's films and shows: known ones are in w.stars
             pid = int(path.split("/")[1])
             star = any(zlib.crc32(a.encode()) == pid for a in getattr(self, "stars", set()))
@@ -146,7 +148,9 @@ class World:
                     "keywords": {"keywords": [{"name": "stand-up comedy"}] if v.get("standup") else
                                  [{"name": k} for k in v.get("keywords", [])]},
                     "runtime": v.get("runtime", 100), "origin_country": [v.get("country", "US")],
-                    "credits": {"cast": [{"id": zlib.crc32(a.encode()), "name": a} for a in v.get("cast", [])]},
+                    "credits": {"cast": [{"id": zlib.crc32(a.encode()), "name": a} for a in v.get("cast", [])],
+                                "crew": [{"id": zlib.crc32(a.encode()), "name": a, "job": "Director"}
+                                         for a in v.get("directors", [])]},
                     "production_companies": ([{"name": v["on"]}] if v.get("on") and v.get("original", True) else [])
                                             + [{"name": n} for n in v.get("makers", [])]}
         if path.endswith("external_ids"):
@@ -224,6 +228,10 @@ class World:
             r = Resp(200, {})
             r.content = gzip.compress("\n".join(rows).encode())
             return r
+        if "wikidata.org" in url:                    # how many Wikipedias have an article on a person (w.fame)
+            q = params["ids"]
+            n = next((v for a, v in getattr(self, "fame", {}).items() if f"Q{zlib.crc32(a.encode())}" == q), 3)
+            return Resp(200, {"entities": {q: {"sitelinks": {f"{chr(97 + i % 26)}{chr(97 + i // 26)}wiki": {} for i in range(n)} | {"commonswiki": {}}}}})
         if "api.trakt.tv" in url:                    # Trakt: how many lists a title is on (not an MDBList call)
             self.trakt_asked = getattr(self, "trakt_asked", []) + [url.split("/")[-2]]
             return Resp(200, {"lists": getattr(self, "trakt", {}).get(url.split("/")[-2], 0)})
@@ -1824,7 +1832,12 @@ def test_vod_a_documentary_goes_in_only_with_1000_trakt_lists_wherever_it_stream
     def doc(t, svc, cast=("Someone Else",), **k):
         return vod(t, "2026-12-08", votes=0, cinema=False, doc=True, note=svc, on=svc, original=False,
                    cast=list(cast), **k)
-    w.vod = {"tt1060": doc("Darius Rucker: They Called Me Hootie", "Disney+", cast=["Darius Rucker"]),
+    w.fame = {"Michael Moore": 60, "Tyson Fury": 70, "Melania Trump": 110, "Louis Theroux": 30, "Darius Rucker": 18, "Derek Hough": 40}
+    w.vod = {"tt1060": doc("Darius Rucker: They Called Me Hootie", "Disney+", cast=["Darius Rucker"]),   # not big
+             "tt1069": doc("Louis Theroux: Inside the Manosphere", "Netflix", cast=["Louis Theroux", "HSTikkyTokky"]),
+             "tt1070": doc("A Hulu-Made Doc", "Hulu", cast=["Melania Trump"]),          # Hulu: not a big service
+             "tt1071": doc("Fight Night", "Netflix", directors=["Michael Moore"]),       # by a famous maker
+             "tt1072": doc("Small Doc", "Netflix", directors=["Nobody Known"]),
              "tt1061": doc("Tyson Fury", "Prime Video", cast=["Paris Fury", "Tyson Fury"]),
              "tt1062": doc("MELANIA the Series", "Apple TV+", cast=["Melania Trump"]),
              "tt1066": doc("The Symphony of Dance", "Disney+", cast=["Derek Hough"]),   # not named after him: out
@@ -1836,7 +1849,8 @@ def test_vod_a_documentary_goes_in_only_with_1000_trakt_lists_wherever_it_stream
     w.critics = {"tt1063": 3, "tt1064": 14}                      # the Hulu one had critics: in
     w.trakt = {"tt1068": 1886, "tt1067": 495}                     # people waiting for it: in
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", TRAKT_CLIENT_ID="x")
-    assert sorted(w.ids("4")) == ["tt1068"]      # owner, 9 Dec: a doc goes in only when popular on Trakt
+    assert sorted(w.ids("4")) == ["tt1061", "tt1062", "tt1068", "tt1069", "tt1071"]
+    #   famous subject in the title (Tyson Fury, MELANIA, Louis Theroux) or a famous maker; or 1,000+ Trakt lists
 
 
 def test_vod_true_crime_documentaries_also_need_trakt_lists(w):

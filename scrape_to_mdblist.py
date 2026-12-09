@@ -1654,7 +1654,7 @@ def streaming_service(f, day, original=None):
                     return f"{service} true-crime documentary"
                 if big_service_doc(f, service):
                     return f"{service} documentary"
-                f["_pickup"] = f"{service} documentary; {DOC_RULE}"
+                f["_pickup"] = f"{service} documentary ({f.get('_fame') or 'not famous'}); {DOC_RULE}"
                 f["_service"] = service
                 return None
             if service in VOD_SMALL_SERVICES:
@@ -1671,7 +1671,7 @@ def streaming_service(f, day, original=None):
             if doc:
                 if big_service_doc(f, service):
                     return f"{service} documentary"
-                f["_pickup"] = f"streams on {service}; {DOC_RULE}"
+                f["_pickup"] = f"streams on {service} ({f.get('_fame') or 'not famous'}); {DOC_RULE}"
                 f["_service"] = service
                 return None
             star, best = known_actor(f)              # day one, if a known actor leads it; otherwise it stays out
@@ -1683,7 +1683,7 @@ def streaming_service(f, day, original=None):
             return f"{original} true-crime documentary"
         if big_service_doc(f, original):
             return f"{original} documentary"
-        f["_pickup"] = f"{original} documentary; {DOC_RULE}"
+        f["_pickup"] = f"{original} documentary ({f.get('_fame') or 'not famous'}); {DOC_RULE}"
         f["_service"] = original
         return None
     return None
@@ -1723,19 +1723,37 @@ def true_crime(f):
                           r"scam|cult\b|heist|missing person|disappearance|crime", words))
 
 
-DOC_SERVICES = set()   # (owner, 9 Dec, last word: "only popular via Trakt": no documentary goes in on day one now;
-#   it was Netflix, Disney+, Prime Video and Apple TV+ for docs named after someone in them, which let in small ones
-#   like Darius Rucker: They Called Me Hootie, 75 votes)
+DOC_SERVICES = {"Netflix", "Disney+", "Prime Video", "Apple TV+"}   # their docs about or by a FAMOUS person: day one
+#   (owner, 9 Dec: Russell Brand, Rob Lowe, Tyson Fury, Louis Theroux: Inside the Manosphere. Famous = the person
+#   named in the title, or the doc's director/creator, has a Wikipedia article in VOD_FAME_WIKIS+ languages
+#   (Wikidata). Named-after alone let in small ones: Darius Rucker: They Called Me Hootie, Breaking Spencer Matthews)
+VOD_FAME_WIKIS = int(os.environ.get("VOD_FAME_WIKIS", "25"))   # Wikipedia languages with an article on the person
+FAME = {}                         # Wikidata id -> number of Wikipedias (cache.json: VOD_FAME; fame hardly changes)
+VOD_FAME = "__vod_fame__"
 #   (owner, 9 Dec: only the big documentaries, like Tyson Fury. Before release nothing else sets them apart: Tyson Fury
 #   had 57 Trakt lists and no critic reviews, The Symphony of Dance 56. What the big ones share is a famous person
 #   named in the title: Tyson Fury, Rob Lowe: The Outsider, Russell Brand: Open Secret, MELANIA the Series, The
 #   Murder of JonBenet Ramsey, The Trials of Karen Read, Portrait of an Artist: Stephen Curry)
-DOC_RULE = "a documentary goes in only with 1,000+ Trakt lists before release, or by vod_add"
+DOC_RULE = ("a documentary goes in on day one from Netflix, Disney+, Prime Video or Apple TV+ if it's about or by a "
+            "famous person; otherwise only with 1,000+ Trakt lists before release, or by vod_add")
 
 
 def named_subject(f):
-    """The person in the documentary's own cast whom its title is named after, or None: their full name in the
-    title, their surname (4+ letters), or their first name opening it (MELANIA the Series)."""
+    """The name of the person the documentary's title is named after (see named_person), or None."""
+    a = named_person(f)
+    return a.get("name") if a else None
+
+
+def named_person(f):
+    """The first person named_people finds, or None."""
+    return next(iter(named_people(f)), None)
+
+
+def named_people(f):
+    """The people (TMDB cast entries) in the documentary's own cast whom its title names: their full name in the
+    title, their surname (4+ letters), or their first name opening it (MELANIA the Series). All of them: in Tyson
+    Fury, Paris Fury is billed first."""
+    out = []
     title = f.get("title") or f.get("name") or ""
     words = re.findall(r"[^\W\d_]+", title.lower())
     for a in ((f.get("credits") or {}).get("cast") or [])[:15]:
@@ -1744,14 +1762,55 @@ def named_subject(f):
             continue
         full = " ".join(parts)
         if f" {full} " in f" {' '.join(words)} " or (len(parts[-1]) >= 4 and parts[-1] in words) or (len(parts[0]) >= 4 and words and words[0] == parts[0]):
-            return a.get("name")
-    return None
+            out.append(a)
+    return out
+
+
+def wiki_languages(person_id):
+    """In how many languages Wikipedia has an article on this TMDB person (Wikidata; TMDB gives the Wikidata id, so
+    no name search). None if unknown or Wikidata can't be read now (looked up again next night, until release)."""
+    q = ((tmdb(f"person/{person_id}/external_ids") or {}).get("wikidata_id") or "") if person_id else ""
+    if not re.fullmatch(r"Q\d+", q):
+        return None
+    if q in FAME:
+        return FAME[q]
+    try:
+        r = requests.get("https://www.wikidata.org/w/api.php", timeout=20, headers={"User-Agent": "release-lists/1.0"},
+                         params={"action": "wbgetentities", "ids": q, "props": "sitelinks", "format": "json"})
+        links = ((r.json().get("entities") or {}).get(q) or {}).get("sitelinks") or {}
+    except Exception:
+        return None
+    n = sum(1 for k in links if re.fullmatch(r"[a-z_]+wiki", k) and k not in
+            ("commonswiki", "specieswiki", "wikidatawiki", "metawiki", "mediawikiwiki", "sourceswiki"))
+    FAME[q] = n
+    return n
+
+
+def famous_doc_person(f):
+    """(name, languages) of the best-known person this documentary is about (named in its title) or by (its
+    director, or a series' creator), or (None, best) when nobody has VOD_FAME_WIKIS+ Wikipedias. Owner, 9 Dec:
+    Louis Theroux: Inside the Manosphere (HSTikkyTokky), Russell Brand: Open Secret, Rob Lowe, Tyson Fury."""
+    people = named_people(f)[:4]
+    people += [c for c in ((f.get("credits") or {}).get("crew") or []) if c.get("job") == "Director"][:2]
+    people += (f.get("created_by") or [])[:2]
+    best = (None, 0)
+    for p in [p for p in people if p and p.get("id")]:
+        n = wiki_languages(p["id"]) or 0
+        if n >= VOD_FAME_WIKIS:
+            return p.get("name"), n
+        best = max(best, (p.get("name"), n), key=lambda x: x[1])
+    return None, best
 
 
 def big_service_doc(f, service):
-    """A big service's documentary named after someone in it (DOC_SERVICES): day one, no votes. Not a podcast,
-    live-tour or comedy personality show (host_led: My Favorite Murder, OOBAH on Max)."""
-    return service in DOC_SERVICES and not host_led(f) and bool(named_subject(f))
+    """A big service's documentary about or by a famous person (DOC_SERVICES, famous_doc_person): day one, no votes.
+    Not a podcast, live-tour or comedy personality show (host_led: My Favorite Murder, OOBAH on Max)."""
+    if service not in DOC_SERVICES or host_led(f):
+        return False
+    who, n = famous_doc_person(f)
+    f["_fame"] = f"{who}, Wikipedia in {n} languages" if who else (
+        f"best-known person: {n[0]}, Wikipedia in {n[1]} languages" if n and n[0] else "nobody famous named or making it")
+    return bool(who)
 
 
 SELF_ROLE = re.compile(r"\b(self|himself|herself|themselves|narrator|host)\b", re.I)
@@ -2344,7 +2403,7 @@ def tv_entry(f, name, n, day):
         if big_service_doc(f, svc):
             e["kind"] = f"{what} ({svc} documentary)"
             return e, None
-        return e, f"documentary series ({svc or 'TV'}; {DOC_RULE})"
+        return e, f"documentary series ({svc or 'TV'}; {f.get('_fame') or 'not famous'}; {DOC_RULE})"
     if svc in VOD_SMALL_SERVICES and n == 1:     # a returning season has votes: its vote bar decides (P-Valley)
         star, best = known_actor(f, need=VOD_SMALL_SERVICES[svc])
         return (e, None) if star else (e, f"no known lead ({svc} show; best-known lead: {best})")
@@ -2377,6 +2436,8 @@ def update_vod(cache, today):
     CRITIC_LISTED.update(before)
     TRAKT.clear()
     TRAKT.update({i: n for i, n in (cache.get(VOD_TRAKT) or {}).items() if isinstance(n, int)})
+    FAME.clear()
+    FAME.update({q: n for q, n in (cache.get(VOD_FAME) or {}).items() if isinstance(n, int)})
     RELEASE_STRICT[0] = VOD_RELEASE_VOTES in cache and MDB_KEY not in ("", "simulated")
     RELEASE_VOTES.clear()
     RELEASE_VOTES.update({i: n for i, n in (cache.get(VOD_RELEASE_VOTES) or {}).items() if isinstance(n, int)})
@@ -2391,6 +2452,7 @@ def update_vod(cache, today):
         cache[VOD_CRITICS] = dict(list(CRITICS.items())[-2000:])   # the latest checks (a doc's count is fixed)
         cache[VOD_TRAKT] = dict(list(TRAKT.items())[-2000:])
         cache[VOD_RELEASE_VOTES] = dict(list(RELEASE_VOTES.items())[-3000:])
+        cache[VOD_FAME] = dict(list(FAME.items())[-3000:])
     except Exception as e:
         print("  VOD: TMDB failed:", e)
         REPORT["notes"].append("VOD list: TMDB couldn't be read today, so the list was left as it is.")
