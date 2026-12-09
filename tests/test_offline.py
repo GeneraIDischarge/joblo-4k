@@ -1746,7 +1746,7 @@ def test_vod_a_film_with_no_english_title_on_tmdb_gets_mdblists(w):
     w.have.add("4")
     w.vod = {"tt1040": vod("לשבור את ספנסר מתיוס", "2026-12-08", votes=0, cinema=False, doc=True,
                            note="Disney+", on="Disney+", original=False, cast=["Spencer Matthews"])}
-    w.trakt = {"tt1040": 400}
+    w.trakt = {"tt1040": 1400}
     w.mdb_titles = {"tt1040": "Breaking Spencer Matthews"}
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", TRAKT_CLIENT_ID="x")
     assert w.ids("4") == ["tt1040"]
@@ -1767,7 +1767,7 @@ def test_vod_a_film_kept_off_in_fixes_json_is_removed_and_stays_out(w):
     assert "kept off by you (fixes.json vod_skip)" in w.summary
 
 
-def test_vod_a_documentary_goes_in_only_with_300_trakt_lists_wherever_it_streams(w):
+def test_vod_a_documentary_goes_in_only_with_1000_trakt_lists_wherever_it_streams(w):
     w.have.add("4")
     def doc(t, svc, cast=("Someone Else",), **k):
         return vod(t, "2026-12-08", votes=0, cinema=False, doc=True, note=svc, on=svc, original=False,
@@ -1782,7 +1782,7 @@ def test_vod_a_documentary_goes_in_only_with_300_trakt_lists_wherever_it_streams
              "tt1068": doc("Witch Farm", "Netflix"),
              "tt1065": doc("Joe Rogan Live", "Netflix", keywords=["podcast"], cast=["Joe Rogan"])}   # podcast: never
     w.critics = {"tt1063": 3, "tt1064": 14}                      # the Hulu one had critics: in
-    w.trakt = {"tt1068": 495, "tt1067": 183}                     # people waiting for it: in
+    w.trakt = {"tt1068": 1886, "tt1067": 495}                     # people waiting for it: in
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", TRAKT_CLIENT_ID="x")
     assert sorted(w.ids("4")) == ["tt1068"]      # owner, 9 Dec: a doc goes in only when popular on Trakt
 
@@ -1801,7 +1801,7 @@ def test_vod_true_crime_documentaries_also_need_trakt_lists(w):
                            note="Netflix", on="Netflix", original=False, cast=["A Lawyer"]),
              "tt1075": vod("The Trials of Karen Read", "2026-12-05", votes=0, cinema=False, doc=True, crime=True,
                            makers=["Netflix"], cast=["Karen Read"])}
-    w.trakt = {"tt1075": 332, "tt1070": 120}
+    w.trakt = {"tt1075": 1352, "tt1070": 332}
     w.run(today="2026-12-05", VOD_ONLY="1", VOD_LIVE="1", TRAKT_CLIENT_ID="x")
     assert sorted(w.ids("4")) == ["tt1075"]          # owner, 9 Dec: only docs popular on Trakt
 

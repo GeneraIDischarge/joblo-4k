@@ -92,7 +92,7 @@ Later the same day (owner: popular docs like Tyson Fury, Rob Lowe: The Outsider 
 
 
 
-**Docs only via Trakt (9 Dec, owner's last word: "no docs like that, only popular via Trakt", after the named-after rule let in Darius Rucker: They Called Me Hootie, 75 votes):** no documentary goes in on day one any more (`DOC_SERVICES` empty, `TRUE_CRIME_SERVICES` empty) and critic reviews no longer let one in (`VOD_CRITIC_REVIEWS` defaults to 0; set 10 to switch back on). A documentary, film or series, from any service, goes in only with **300+ Trakt lists** by its release day, or by `vod_add`. `named_subject` is kept but unused.
+**Docs only via Trakt (9 Dec, owner's last word: "no docs like that, only popular via Trakt", after the named-after rule let in Darius Rucker: They Called Me Hootie, 75 votes):** no documentary goes in on day one any more (`DOC_SERVICES` empty, `TRUE_CRIME_SERVICES` empty) and critic reviews no longer let one in (`VOD_CRITIC_REVIEWS` defaults to 0; set 10 to switch back on). A documentary, film or series, from any service, goes in only with **1,000+ Trakt lists** by its release day (`TRAKT_MIN_LISTS_DOC`; owner raised it from 300 the same night), or by `vod_add`. `named_subject` is kept but unused.
 
 (Tried and undone the same night: making a big service's new doc SERIES need 300+ Trakt lists. It would have dropped series the owner wants, e.g. MELANIA the Series (20 lists), Collect & Praise (178), World War II: Behind Enemy Lines (183), The Boy Who Stole Billions (208); the filler they dislike all came from Max, Hulu or Paramount+ or was host-led, which the rules already keep out.)
 

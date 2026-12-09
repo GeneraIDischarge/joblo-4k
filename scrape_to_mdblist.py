@@ -1722,7 +1722,7 @@ DOC_SERVICES = set()   # (owner, 9 Dec, last word: "only popular via Trakt": no 
 #   had 57 Trakt lists and no critic reviews, The Symphony of Dance 56. What the big ones share is a famous person
 #   named in the title: Tyson Fury, Rob Lowe: The Outsider, Russell Brand: Open Secret, MELANIA the Series, The
 #   Murder of JonBenet Ramsey, The Trials of Karen Read, Portrait of an Artist: Stephen Curry)
-DOC_RULE = "a documentary goes in only with 300+ Trakt lists before release, or by vod_add"
+DOC_RULE = "a documentary goes in only with 1,000+ Trakt lists before release, or by vod_add"
 
 
 def named_subject(f):
@@ -2002,7 +2002,8 @@ def vod_wanted(today, keep=()):
         if why and e.get("imdb") and (e.get("doc") or re.search(r"known lead|documentary|famous|^straight to VOD", why)):
             plain = why.startswith("straight to VOD") and not re.search(r"known lead|documentary", why)
             n = trakt_lists(e, run_day)                # a plain straight-to-VOD film (indie, rent/buy): 500+
-            if n is not None and n >= (TRAKT_MIN_LISTS_VOD if plain else TRAKT_MIN_LISTS):
+            need = TRAKT_MIN_LISTS_DOC if e.get("doc") else TRAKT_MIN_LISTS_VOD if plain else TRAKT_MIN_LISTS
+            if n is not None and n >= need:
                 e["where"] = (e.get("where") or "") + f"; on {n:,} Trakt lists before release (rules said: {why})"
                 e["kind"] = e.get("kind") or "Streaming"
                 got[i] = (e, None)
@@ -2049,6 +2050,7 @@ CRITIC_LISTED = set()           # IMDb ids in the VOD list before this run (chec
 
 TRAKT_KEY = os.environ.get("TRAKT_CLIENT_ID", "")
 TRAKT_MIN_LISTS = int(os.environ.get("TRAKT_MIN_LISTS", "300"))   # Trakt users' lists it was on before release
+TRAKT_MIN_LISTS_DOC = int(os.environ.get("TRAKT_MIN_LISTS_DOC", "1000"))   # a documentary (owner, 9 Dec: 1000+)
 TRAKT_MIN_LISTS_VOD = int(os.environ.get("TRAKT_MIN_LISTS_VOD", "500"))   # a plain straight-to-VOD film: no
 #   cinema run, not a service's or major studio's (owner: 500, as some are shadow-dropped with little build-up)
 TRAKT = {}                      # IMDb id -> Trakt lists, as first seen (kept in cache.json: VOD_TRAKT)
