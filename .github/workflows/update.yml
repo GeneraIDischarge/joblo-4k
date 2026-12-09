@@ -1,22 +1,15 @@
 name: Update MDBList
 on:
   schedule:
-    # GitHub often starts scheduled runs hours late (7-8 h seen), so each run has backup times: whichever starts
-    # first does the work; the others see it's done today (cache.json) and stop within a minute.
-    - cron: "17 0 * * *"   # nightly, every day 00:17 UTC: just after the MDBList daily limit resets at UK midnight
-    # Backups and midday runs are off from 1 December to 5 January (owner, Dec 2026): saves the private repo's free
-    # minutes until they reset on the 5th; they come back by themselves on 6 January. Each needs two lines (cron can't
-    # say "from 6 January"). To run all year: one line each with "* * *" again.
-    - cron: "17 2 6-31 1 *"   # nightly backup
-    - cron: "17 2 * 2-11 *"
-    - cron: "17 4 6-31 1 *"   # nightly backup
-    - cron: "17 4 * 2-11 *"
-    - cron: "23 12 6-31 1 *"  # midday: the VOD list only (skipped until VOD is live)
-    - cron: "23 12 * 2-11 *"
-    - cron: "23 14 6-31 1 *"  # midday backup
-    - cron: "23 14 * 2-11 *"
-    - cron: "23 16 6-31 1 *"  # midday backup
-    - cron: "23 16 * 2-11 *"
+    # Public repo: unlimited Actions minutes (owner, 9 Dec 2026). Every list twice a day, the VOD list three times.
+    # GitHub often starts scheduled runs hours late, so each run has a backup time 2 hours later; a backup does
+    # nothing if that kind of run already finished in the last few hours (see the check job).
+    - cron: "17 0 * * *"    # full run: all four lists (just after the MDBList daily limit resets at UK midnight)
+    - cron: "17 2 * * *"    #   backup
+    - cron: "17 12 * * *"   # full run: all four lists (after the US midnight-Pacific drops at 08:00 UTC)
+    - cron: "17 14 * * *"   #   backup
+    - cron: "23 18 * * *"   # VOD list only (the evening's releases)
+    - cron: "23 20 * * *"   #   backup
   workflow_dispatch:
     inputs:
       allow_big_drop:
@@ -24,7 +17,7 @@ on:
         type: boolean
         default: false
       vod_only:
-        description: "VOD list only (about 8 minutes): like the midday run"
+        description: "VOD list only (about 8 minutes): like the evening run"
         type: boolean
         default: false
 permissions:
@@ -35,9 +28,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   check:
-    # Has today's run (nightly or midday) already happened? Then this backup time does nothing.
-    # The midday run only happens once the VOD list is live (repository variable VOD_LIVE = 1).
-    if: (!startsWith(github.event.schedule, '23 1')) || vars.VOD_LIVE == '1'
+    # Did this kind of run already finish recently? Then this (backup) time does nothing.
+    # The VOD-only run only happens once the VOD list is live (repository variable VOD_LIVE = 1).
+    if: (!startsWith(github.event.schedule, '23 ')) || vars.VOD_LIVE == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -52,12 +45,21 @@ jobs:
           SCHEDULE: ${{ github.event.schedule }}
           VOD_ONLY_INPUT: ${{ inputs.vod_only && '1' || '0' }}
         run: |
-          [ "$VOD_ONLY_INPUT" = 1 ] && SCHEDULE="23 12 * * *" && MANUAL=1
-          case "$SCHEDULE" in "23 12 "*|"23 14 "*|"23 16 "*) key=__last_vod_run__; echo "midday=1" >> "$GITHUB_OUTPUT";; *) key=__last_run__; echo "midday=0" >> "$GITHUB_OUTPUT";; esac
-          last=$(python3 -c "import json,sys; print((json.load(open('cache.json')).get(sys.argv[1]) or '')[:10])" "$key" 2>/dev/null || true)
-          today=$(date -u +%F)
-          if [ -z "$MANUAL" ] && [ -n "$SCHEDULE" ] && [ "$last" = "$today" ]; then
-            echo "Already ran today ($key = $last): this backup time does nothing."
+          [ "$VOD_ONLY_INPUT" = 1 ] && SCHEDULE="23 18 * * *" && MANUAL=1
+          case "$SCHEDULE" in "23 "*) vod=1; hours=4;; *) vod=0; hours=5;; esac
+          echo "midday=$vod" >> "$GITHUB_OUTPUT"
+          # the last run of this kind: a full run for a full run; a full or VOD-only run for a VOD-only run
+          ago=$(python3 - "$vod" "$hours" <<'PY' 2>/dev/null || echo 999
+          import json, sys, datetime as dt
+          c = json.load(open("cache.json"))
+          keys = ["__last_run__"] + (["__last_vod_run__"] if sys.argv[1] == "1" else [])
+          times = [dt.datetime.fromisoformat(c[k]) for k in keys if c.get(k)]
+          now = dt.datetime.now(dt.timezone.utc)
+          print(int(min((now - t).total_seconds() / 3600 for t in times)) if times else 999)
+          PY
+          )
+          if [ -z "$MANUAL" ] && [ -n "$SCHEDULE" ] && [ "$ago" -lt "$hours" ]; then
+            echo "This kind of run finished ${ago} h ago (under ${hours} h): this time does nothing."
             echo "go=0" >> "$GITHUB_OUTPUT"
           else
             echo "go=1" >> "$GITHUB_OUTPUT"

@@ -85,7 +85,7 @@ DV_KEY = "__dolby_vision__"   # blu-ray.com disc id -> true / false (has Dolby V
 VERIFIED = "__verified__"
 REPORT = {"attention": [], "notes": []}   # shown on the run's summary page
 LAST_RUN = "__last_run__"   # changes every run, so every run commits and GitHub keeps the schedule on
-LAST_VOD_RUN = "__last_vod_run__"   # the midday VOD run's: its backup times skip once it has run that day
+LAST_VOD_RUN = "__last_vod_run__"   # the VOD-only run's: its backup time skips if it (or a full run) ran in the last 4 h
 MDB = "https://api.mdblist.com"
 BROWSER = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",

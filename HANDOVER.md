@@ -138,3 +138,8 @@ Owner (Timberlake went in the day before): anything streaming (a service's film,
 ## Discs go in the day before (9 Dec 2026)
 
 Owner: a week ahead was too early for the 4K list. `LOOKAHEAD_DAYS` is now 2 (today + tomorrow), so a disc goes into the Latest 4K and Latest Blu-ray lists the day before its release (both lists use the same window). Tests keep running with 7 (they test the window's mechanics) plus one test for the default.
+
+
+## Public repo: runs twice a day, VOD three times (9 Dec 2026)
+
+The owner made the repo public (unlimited Actions minutes). Schedule (UTC): full runs 00:17 and 12:17, VOD-only 18:23, each with a backup 2 hours later. The check job no longer asks "did it run today?" but "did this kind of run finish in the last few hours?" (full: 5 h on `__last_run__`; VOD-only: 4 h on `__last_run__` or `__last_vod_run__`), so late starts can't block the next run. The December/January pause is gone. Tests run on every push again.

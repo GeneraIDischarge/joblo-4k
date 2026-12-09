@@ -1,7 +1,7 @@
 name: Tests
 on:
-  # Run by hand only (Actions -> Tests -> Run workflow): every change is tested before it's pushed, and running
-  # on every push used ~200 of the month's 2,000 free minutes in early December.
+  # On every push (public repo: unlimited Actions minutes), or by hand (Actions -> Tests -> Run workflow).
+  push:
   workflow_dispatch:
 jobs:
   test:
