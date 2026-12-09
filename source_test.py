@@ -334,12 +334,12 @@ def show_probe(names):
     for name in names:
         kind = "movie" if name.startswith("movie:") else "tv"     # "movie:1443151": that exact film
         if kind == "movie":
-            name = "id:" + name[6:]
+            name = ("id:" + name[6:]) if name[6:].isdigit() else name[6:]      # "movie:Ray Gunn": search films
         r = ({"results": [{"id": int(name[3:])}]} if name.startswith("id:") else      # "id:341813": that exact show
-             requests.get("https://api.themoviedb.org/3/search/tv", params={"api_key": key, "query": name}, timeout=30).json())
+             requests.get(f"https://api.themoviedb.org/3/search/{kind}", params={"api_key": key, "query": name}, timeout=30).json())
         for t in (r.get("results") or [])[:1]:
             d = requests.get(f"https://api.themoviedb.org/3/{kind}/{t['id']}", timeout=30, params={
-                "api_key": key, "append_to_response": "keywords,credits,external_ids"}).json()
+                "api_key": key, "append_to_response": "keywords,credits,external_ids,release_dates"}).json()
             print(f"== {d.get('title') or d.get('name')} (tmdb {d.get('id')}, imdb {(d.get('external_ids') or {}).get('imdb_id')})")
             print("   networks:", [n.get("name") for n in d.get("networks") or []])
             print("   made by:", [c.get("name") for c in d.get("production_companies") or []])
@@ -351,6 +351,9 @@ def show_probe(names):
             os.environ.setdefault("MDBLIST_API_KEY", "not-needed")
             from scrape_to_mdblist import named_subject
             print("   named after someone in it:", named_subject(d))
+            for c in (d.get("release_dates") or {}).get("results") or []:
+                print("   release", c.get("iso_3166_1"), [(r.get("release_date", "")[:10], r.get("type"), r.get("note"))
+                                                         for r in c.get("release_dates") or []])
             print("   created by:", [c.get("name") for c in d.get("created_by") or []])
             print("   overview:", (d.get("overview") or "")[:300])
 
