@@ -1,15 +1,13 @@
 name: Update MDBList
 on:
   schedule:
-    # Public repo: unlimited Actions minutes (owner, 9 Dec 2026). Every list twice a day, the VOD list three times.
-    # GitHub often starts scheduled runs hours late, so each run has a backup time 2 hours later; a backup does
-    # nothing if that kind of run already finished in the last few hours (see the check job).
-    - cron: "17 0 * * *"    # full run: all four lists (just after the MDBList daily limit resets at UK midnight)
-    - cron: "17 2 * * *"    #   backup
-    - cron: "17 12 * * *"   # full run: all four lists (after the US midnight-Pacific drops at 08:00 UTC)
-    - cron: "17 14 * * *"   #   backup
-    - cron: "23 18 * * *"   # VOD list only (the evening's releases)
-    - cron: "23 20 * * *"   #   backup
+    # Public repo: unlimited Actions minutes (owner, 9 Dec 2026). GitHub often starts scheduled runs hours late
+    # or skips them (10 Dec: nothing for 14 hours), so it TRIES every hour; the check job decides if work is due:
+    #   00:00-11:59 UTC: a full run (all four lists), once
+    #   12:00-17:59 UTC: a full run again, once (after the US midnight-Pacific drops at 08:00 UTC)
+    #   18:00-23:59 UTC: the VOD list only, once (the evening's releases)
+    # A try in a part of the day whose run already happened stops within a minute.
+    - cron: "17 * * * *"
   workflow_dispatch:
     inputs:
       allow_big_drop:
@@ -32,9 +30,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   check:
-    # Did this kind of run already finish recently? Then this (backup) time does nothing.
-    # The VOD-only run only happens once the VOD list is live (repository variable VOD_LIVE = 1).
-    if: (!startsWith(github.event.schedule || inputs.slot, '23 ')) || vars.VOD_LIVE == '1'
+    # Hourly tries: does this part of the day still need its run? (A run started by hand always goes.)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -46,24 +42,29 @@ jobs:
           sparse-checkout: cache.json
       - id: done
         env:
-          SCHEDULE: ${{ github.event.schedule || inputs.slot }}   # the outside timer passes its time as `slot`
+          SCHEDULE: ${{ github.event.schedule || inputs.slot }}   # an outside timer can pass a time as `slot`
           VOD_ONLY_INPUT: ${{ inputs.vod_only && '1' || '0' }}
         run: |
-          [ "$VOD_ONLY_INPUT" = 1 ] && SCHEDULE="23 18 * * *" && MANUAL=1
-          case "$SCHEDULE" in "23 "*) vod=1; hours=4;; *) vod=0; hours=5;; esac
-          echo "midday=$vod" >> "$GITHUB_OUTPUT"
-          # the last run of this kind: a full run for a full run; a full or VOD-only run for a VOD-only run
-          ago=$(python3 - "$vod" "$hours" <<'PY' 2>/dev/null || echo 999
-          import json, sys, datetime as dt
-          c = json.load(open("cache.json"))
-          keys = ["__last_run__"] + (["__last_vod_run__"] if sys.argv[1] == "1" else [])
-          times = [dt.datetime.fromisoformat(c[k]) for k in keys if c.get(k)]
+          # which part of the day it is now (not when GitHub meant to start it: starts can be hours late)
+          eval "$(python3 - <<'PY'
+          import json, datetime as dt
           now = dt.datetime.now(dt.timezone.utc)
-          print(int(min((now - t).total_seconds() / 3600 for t in times)) if times else 999)
+          start = now.replace(hour=0 if now.hour < 12 else 12 if now.hour < 18 else 18, minute=0, second=0, microsecond=0)
+          vod = 1 if now.hour >= 18 else 0
+          try:
+              c = json.load(open("cache.json"))
+          except Exception:
+              c = {}
+          keys = ["__last_run__"] + (["__last_vod_run__"] if vod else [])   # a full run also covers the VOD list
+          times = [dt.datetime.fromisoformat(c[k]) for k in keys if c.get(k)]
+          done = any(t >= start for t in times)
+          print(f"vod={vod}; done={int(done)}; since={start:%H:%M}")
           PY
-          )
-          if [ -z "$MANUAL" ] && [ -n "$SCHEDULE" ] && [ "$ago" -lt "$hours" ]; then
-            echo "This kind of run finished ${ago} h ago (under ${hours} h): this time does nothing."
+          )"
+          if [ -z "$SCHEDULE" ]; then vod=$VOD_ONLY_INPUT; fi   # started by hand: a full run unless "VOD only" is ticked
+          echo "midday=$vod" >> "$GITHUB_OUTPUT"
+          if [ "$VOD_ONLY_INPUT" != 1 ] && [ -n "$SCHEDULE" ] && [ "$done" = 1 ]; then
+            echo "This part of the day's run already happened (since ${since} UTC): this try does nothing."
             echo "go=0" >> "$GITHUB_OUTPUT"
           else
             echo "go=1" >> "$GITHUB_OUTPUT"

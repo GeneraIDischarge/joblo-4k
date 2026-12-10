@@ -71,13 +71,13 @@ If a site is down, what it gave last time is kept.
 
 ## When it runs
 
-| Time (UTC) | What |
+| Part of the day (UTC) | What |
 |---|---|
-| **00:17** every day (backup 02:17) | Everything: all four lists |
-| **12:17** every day (backup 14:17) | Everything again, after the US midnight-Pacific releases |
-| **18:23** every day (backup 20:23) | The VOD list only, to catch the evening's releases |
+| **00:00–11:59** | Everything: all four lists, once |
+| **12:00–17:59** | Everything again, once, after the US midnight-Pacific releases |
+| **18:00–23:59** | The VOD list only, once, to catch the evening's releases |
 
-GitHub sometimes starts scheduled runs late, so there are backup times. Whichever starts first does the work, and the others stop within a minute.
+GitHub tries at 17 minutes past **every hour**, because it sometimes starts scheduled runs hours late or skips them. The first try in each part of the day does the work; the others stop within a minute. If a run fails, the next hour tries again.
 
 Each run:
 1. runs the tests;
@@ -223,9 +223,9 @@ Add any of these under `env:` in `.github/workflows/update.yml` to change the de
 | `TMDB_WORKERS` | `8` | TMDB lookups done at the same time |
 | `ADD_DELAY` | `1.1` | Seconds between MDBList calls |
 
-## Outside timer
+## Outside timer (optional, not set up)
 
-GitHub sometimes starts scheduled runs hours late or not at all, so cron-job.org starts the update as well, three times a day. A timer call never doubles up: if that kind of run already finished recently, it does nothing.
+The update already tries every hour (GitHub sometimes starts scheduled runs hours late or not at all), so this isn't needed. If GitHub ever stops starting scheduled runs altogether, cron-job.org can start the update instead, three times a day. A timer call never doubles up: if that kind of run already finished recently, it does nothing.
 
 1. **GitHub token:** GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token. Name it `cron-job timer`, expiry up to a year, **Only select repositories** → `GeneraIDischarge/joblo-4k`, Repository permissions → **Actions: Read and write**. Copy the token (it's only shown once). Don't put it in the repository or in chat.
 2. **cron-job.org:** make a free account, set your time zone to **UTC** (Settings), then create three cron jobs, all the same except the time and body:
