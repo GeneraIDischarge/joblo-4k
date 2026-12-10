@@ -1151,7 +1151,7 @@ def test_a_new_film_on_disc_counts_imdb_votes_when_tmdb_is_slow(w):
     w.joblo["2026-12"] = [(d(14), "Sense and Sensibility (4K)"), (d(14), "Detroit Rock City (4K)"),
                           (d(14), "Small Film (4K)")]
     w.run(today="2026-12-13", LOOKAHEAD_DAYS="2")
-    assert w.ids("1") == ["ttSS", "ttDRC"]            # Detroit Rock City: an older film with 40,000+ IMDb votes
+    assert w.ids("1") == ["ttSS", "ttDRC"]            # Detroit Rock City: an older film with 20,000+ IMDb votes
     w.imdb = {"ttSS": 15000, "ttDRC": 40000, "ttSF": 9000}      # Small Film reaches 9,000 IMDb votes later
     w.run(today="2026-12-20", LOOKAHEAD_DAYS="2")
     assert w.ids("1") == ["ttSS", "ttDRC"]   # too late for Small Film: votes after its release day don't count

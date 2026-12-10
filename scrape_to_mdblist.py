@@ -1148,8 +1148,8 @@ NEW_IMDB_MIN_VOTES = int(os.environ.get("NEW_IMDB_MIN_VOTES", "5000"))   # a NEW
 #   popular enough with this many IMDb votes, whatever TMDB says: TMDB's votes come in slowly for new films
 #   (owner, 10 Dec: Sense and Sensibility (2026) had 200 TMDB votes but 15,000 on IMDb). Older films: TMDB only.
 _IMDB_SEEN = {}
-OLD_IMDB_MIN_VOTES = int(os.environ.get("OLD_IMDB_MIN_VOTES", "40000"))   # an OLDER film: popular with this many
-#   IMDb votes when TMDB's are short (owner, 10 Dec: Detroit Rock City, 486 TMDB / 42,000 IMDb)
+OLD_IMDB_MIN_VOTES = int(os.environ.get("OLD_IMDB_MIN_VOTES", "20000"))   # an OLDER film: popular with this many
+#   IMDb votes when TMDB's are short (owner, 10 Dec: Detroit Rock City, 486 TMDB / 42,000 IMDb; owner set 20,000)
 NEW_OK = {}                          # IMDb id -> disc date, for discs let in by the IMDb or day-one rule (cache.json
 NEW_OK_KEY = "__disc_new_ok__"       #   NEW_OK_KEY): judged by the release day only, then kept (no late entry)
 RUN_DAY = [None]

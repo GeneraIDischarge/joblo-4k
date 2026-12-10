@@ -162,4 +162,4 @@ The owner made the repo public (unlimited Actions minutes). Schedule (UTC): full
 
 **No late entry for the new disc rules (10 Dec).** The IMDb and day-one rules only count for discs out on/after 10 Dec (`NEW_FILM_RULES_FROM`; otherwise 73 older discs back to 2018 went in), and only up to the disc's release day: a disc that passes then is remembered (`__disc_new_ok__`) and stays; IMDb votes that arrive after release don't count.
 
-**Older films: IMDb too (10 Dec).** Owner: Detroit Rock City (1999) had 486 TMDB votes but 42,000 on IMDb. An older film on disc now also counts as popular with **40,000+ IMDb votes** (`OLD_IMDB_MIN_VOTES`), under the same terms as the other new rules: discs out from 10 Dec on, judged by release day, then remembered.
+**Older films: IMDb too (10 Dec).** Owner: Detroit Rock City (1999) had 486 TMDB votes but 42,000 on IMDb. An older film on disc now also counts as popular with **20,000+ IMDb votes** (`OLD_IMDB_MIN_VOTES`; owner lowered it from 40,000), under the same terms as the other new rules: discs out from 10 Dec on, judged by release day, then remembered.
