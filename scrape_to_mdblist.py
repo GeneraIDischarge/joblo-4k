@@ -1148,6 +1148,9 @@ NEW_IMDB_MIN_VOTES = int(os.environ.get("NEW_IMDB_MIN_VOTES", "5000"))   # a NEW
 #   popular enough with this many IMDb votes, whatever TMDB says: TMDB's votes come in slowly for new films
 #   (owner, 10 Dec: Sense and Sensibility (2026) had 200 TMDB votes but 15,000 on IMDb). Older films: TMDB only.
 _IMDB_SEEN = {}
+NEW_OK = {}                          # IMDb id -> disc date, for discs let in by the IMDb or day-one rule (cache.json
+NEW_OK_KEY = "__disc_new_ok__"       #   NEW_OK_KEY): judged by the release day only, then kept (no late entry)
+RUN_DAY = [None]
 NEW_FILM_RULES_FROM = "2026-12-10"   # the IMDb and day-one rules count for discs out from this day on (73 older
 #   discs back to 2018 would otherwise have gone in late: Hamilton, Watchmen, Planet Earth III...)
 
@@ -1163,7 +1166,12 @@ def enough_votes(raw, entry, day):
     imdb = entry.get("imdb") or ""
     if not (year.isdigit() and int(year) >= released - 1 and imdb.startswith("tt")):
         return False
+    if imdb in NEW_OK:                                # let in by its release day: it stays
+        return True
+    if RUN_DAY[0] and str(day)[:10] < (RUN_DAY[0] - dt.timedelta(days=1)).isoformat():
+        return False                                  # past its release day: votes that came later don't count
     if day_one_disc(entry, day):
+        NEW_OK[imdb] = str(day)[:10]
         return True
     if NEW_IMDB_MIN_VOTES <= 0:
         return False
@@ -1177,7 +1185,10 @@ def enough_votes(raw, entry, day):
         except Exception as e:
             print("  IMDb votes unreadable:", e)
         _IMDB_SEEN.setdefault("", 0)             # read (or failed): don't try again this run
-    return _IMDB_SEEN.get(imdb, 0) >= NEW_IMDB_MIN_VOTES
+    if _IMDB_SEEN.get(imdb, 0) >= NEW_IMDB_MIN_VOTES:
+        NEW_OK[imdb] = str(day)[:10]
+        return True
+    return False
 
 
 DAY_ONE_DAYS = int(os.environ.get("DAY_ONE_DAYS", "7"))
@@ -2630,6 +2641,11 @@ def main():
         return main_vod_only(today, start, cutoff)
 
     cache = load(CACHE_FILE, {})
+    RUN_DAY[0] = today
+    NEW_OK.clear()
+    NEW_OK.update({k: v for k, v in (cache.get(NEW_OK_KEY) or {}).items()
+                   if v >= (today - dt.timedelta(days=400)).isoformat()})   # long out of the 12-month lists: forgotten
+    cache[NEW_OK_KEY] = NEW_OK                                  # saved with the cache (the same dict)
     for k, v in (cache.get(DISCS_KEY) or {}).items():          # 4K discs seen before (blu-ray.com may be down today)
         if isinstance(v, list):
             DISCS.setdefault(k, set()).update(x for x in v if isinstance(x, str))

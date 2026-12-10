@@ -1152,6 +1152,9 @@ def test_a_new_film_on_disc_counts_imdb_votes_when_tmdb_is_slow(w):
                           (d(14), "Small Film (4K)")]
     w.run(today="2026-12-13", LOOKAHEAD_DAYS="2")
     assert w.ids("1") == ["ttSS"]
+    w.imdb = {"ttSS": 15000, "ttDRC": 40000, "ttSF": 9000}      # Small Film reaches 9,000 IMDb votes later
+    w.run(today="2026-12-20", LOOKAHEAD_DAYS="2")
+    assert w.ids("1") == ["ttSS"]        # too late: votes after its release day don't count; Sense and Sensibility stays
 
 
 def test_a_major_studio_s_day_one_disc_needs_no_votes(w):
