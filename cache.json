@@ -704,7 +704,7 @@
     "physicalmedia.news": {},
     "blu-ray.com": {},
     "releases.com": {
-      "runs": 5,
+      "runs": 6,
       "since": "2026-12-07"
     },
     "hd-report": {}
@@ -3695,7 +3695,11 @@
       "[blu-ray.com BD] The Devil's Bath (2024)": "2026-12-03",
       "[blu-ray.com BD] Joe Bonamassa: The Spirit of Rory - Live from Cork": "2026-06-19",
       "[blu-ray.com BD] Joe Bonamassa: The Spirit of Rory - Live from Cork (2026)": "2026-06-19",
-      "[blu-ray.com BD] Trainspotting (1996)": "2026-04-14"
+      "[blu-ray.com BD] Trainspotting (1996)": "2026-04-14",
+      "[blu-ray.com BD] Gordon Lightfoot: Cold on the Shoulder": "2026-11-06",
+      "[blu-ray.com BD] The Souther-Hillman-Furay Band: The Souther-Hillman-Furay Band / Trouble in Paradise": "2026-11-06",
+      "[blu-ray.com BD] Carly Simon: Hotcakes / Playing Possum": "2026-11-06",
+      "[blu-ray.com BD] Hot Tuna: Yellow Fever": "2026-11-06"
     },
     "releases.com": {
       "[releases.com] House of the Dragon Season 3": "2026-12-01",
@@ -13490,18 +13494,6 @@
     "imdb": "tt28088049",
     "type": "movie",
     "date": "2026-12-07"
-  },
-  "[hd-report] The Sopranos: The Complete Series": {
-    "type": "show",
-    "imdb": "tt0141842",
-    "tmdb": 1398,
-    "matched": "The Sopranos",
-    "v": 14,
-    "year": "1999",
-    "votes": 3843,
-    "anime": false,
-    "lang": "en",
-    "date": "2026-12-09"
   },
   "[blu-ray.com BD] Frank Zappa: Zoot Allures (1976)": {
     "v": 14,
@@ -88123,13 +88115,13 @@
       "year": "2011"
     }
   },
-  "__last_run__": "2026-12-09T13:52:05+00:00",
+  "__last_run__": "2026-12-10T02:23:12+00:00",
   "__verified__": {
     "__synced__": "2026-12-09",
     "__synced_bd__": "2026-12-09",
     "__synced_archive__": "2026-12-07",
     "__synced_archive___order": "2026-12",
-    "__synced_vod__": "2026-12-09"
+    "__synced_vod__": "2026-12-10"
   },
   "__synced__": [
     {
@@ -114923,6 +114915,20 @@
     ]
   },
   "__vod_history__": {
+    "tt52101992": {
+      "date": "2026-12-10",
+      "title": "Timberlake (2026)",
+      "votes": 0,
+      "tmdb": 343253,
+      "tv": true
+    },
+    "tt44082819": {
+      "date": "2026-12-10",
+      "title": "Who the Hell Is Hamish? (2026)",
+      "votes": 0,
+      "tmdb": 331480,
+      "tv": true
+    },
     "tt31614143": {
       "date": "2026-12-09",
       "title": "The Murder of JonBenét Ramsey (2026)",
@@ -114936,6 +114942,13 @@
       "votes": 27928,
       "tmdb": 250670,
       "tv": true
+    },
+    "tt53142050": {
+      "date": "2026-12-09",
+      "title": "Sing: Holiday Dance-Off (2026)",
+      "votes": 0,
+      "tmdb": 1866031,
+      "tv": false
     },
     "tt35866986": {
       "date": "2026-12-08",
@@ -115104,6 +115117,13 @@
       "votes": 4371,
       "tmdb": 262899,
       "tv": true
+    },
+    "tt35995947": {
+      "date": "2026-12-01",
+      "title": "Double Trouble (2026)",
+      "votes": 208,
+      "tmdb": 1443151,
+      "tv": false
     },
     "tt39126701": {
       "date": "2026-11-29",
@@ -115454,41 +115474,6 @@
       "votes": 0,
       "tmdb": 339992,
       "tv": true
-    },
-    "tt36586020": {
-      "date": "2026-11-10",
-      "title": "Other Mommy (2026)",
-      "votes": 31596,
-      "tmdb": 1400837,
-      "tv": false
-    },
-    "tt7526136": {
-      "date": "2026-11-10",
-      "title": "Heart of the Beast (2026)",
-      "votes": 76347,
-      "tmdb": 1263337,
-      "tv": false
-    },
-    "tt35995947": {
-      "date": "2026-11-10",
-      "title": "Double Trouble (2026)",
-      "votes": 208,
-      "tmdb": 1443151,
-      "tv": false
-    },
-    "tt44840680": {
-      "date": "2026-11-10",
-      "title": "Portrait of an Artist: Stephen Curry (2026)",
-      "votes": 145,
-      "tmdb": 1756286,
-      "tv": false
-    },
-    "tt39850240": {
-      "date": "2026-11-10",
-      "title": "Angel and the Badman (2026)",
-      "votes": 1047,
-      "tmdb": 1669915,
-      "tv": false
     }
   },
   "__vod_discs__": {
@@ -115555,9 +115540,18 @@
     "1828828": "none|2026-12-15",
     "1480665": "none|2026-12-16",
     "1780021": "none|2026-12-16",
-    "1559982": "none|2026-12-16"
+    "1559982": "none|2026-12-16",
+    "1866031": "none|2026-12-17"
   },
   "__synced_vod__": [
+    {
+      "type": "show",
+      "imdb": "tt52101992"
+    },
+    {
+      "type": "show",
+      "imdb": "tt44082819"
+    },
     {
       "type": "show",
       "imdb": "tt31614143"
@@ -115565,6 +115559,10 @@
     {
       "type": "show",
       "imdb": "tt27792190"
+    },
+    {
+      "type": "movie",
+      "imdb": "tt53142050"
     },
     {
       "type": "movie",
@@ -115661,6 +115659,10 @@
     {
       "type": "show",
       "imdb": "tt31259038"
+    },
+    {
+      "type": "movie",
+      "imdb": "tt35995947"
     },
     {
       "type": "movie",
@@ -115861,26 +115863,6 @@
     {
       "type": "show",
       "imdb": "tt37253101"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt36586020"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt7526136"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt35995947"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt44840680"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt39850240"
     }
   ],
   "__last_vod_run__": "2026-12-08T13:51:37+00:00",
@@ -115934,46 +115916,6 @@
     "lang": "en",
     "date": "2026-12-10"
   },
-  "[physicalmedia] The Sopranos: The Complete Series": {
-    "type": "show",
-    "imdb": "tt0141842",
-    "tmdb": 1398,
-    "matched": "The Sopranos",
-    "v": 14,
-    "year": "1999",
-    "votes": 3848,
-    "anime": false,
-    "lang": "en",
-    "date": "2026-12-09"
-  },
-  "[physicalmedia BD] Hope (2026)": {
-    "v": 14,
-    "unused": "not English (ko)",
-    "checked": "2026-12-08",
-    "imdb": "tt27369017",
-    "type": "movie",
-    "date": "2026-12-09"
-  },
-  "[blu-ray.com BD] Hope (2026)": {
-    "v": 14,
-    "unused": "not English (ko)",
-    "checked": "2026-12-08",
-    "imdb": "tt27369017",
-    "type": "movie",
-    "date": "2026-12-09"
-  },
-  "[blu-ray.com] The Sopranos: The Complete Series (1999)": {
-    "type": "show",
-    "imdb": "tt0141842",
-    "tmdb": 1398,
-    "matched": "The Sopranos",
-    "v": 14,
-    "year": "1999",
-    "votes": 3848,
-    "anime": false,
-    "lang": "en",
-    "date": "2026-12-09"
-  },
   "[blu-ray.com BD] Joe Bonamassa: The Spirit of Rory - Live from Cork (2026)": {
     "v": 14,
     "unused": "no match",
@@ -115999,10 +115941,10 @@
     "tt29621672": 7,
     "tt38952225": 97,
     "tt42047451": 32,
-    "tt38973703": 175,
+    "tt38973703": 188,
     "tt38583336": 0,
     "tt29817337": 2,
-    "tt39396318": 75,
+    "tt39396318": 76,
     "tt39196105": 56,
     "tt39385923": 21,
     "tt50986405": 187,
@@ -116014,7 +115956,7 @@
     "tt50135019": 93,
     "tt47021035": 1888,
     "tt0424601": 131,
-    "tt4903514": 579,
+    "tt4903514": 580,
     "tt50940908": 83,
     "tt37267166": 1307
   },
@@ -116530,7 +116472,20 @@
     "tt18257464": 13328,
     "tt14158346": 3291,
     "tt1763303": 76280,
-    "tt14827638": 11997
+    "tt14827638": 11997,
+    "tt32298956": -1,
+    "tt49042398": -1,
+    "tt43700107": 50,
+    "tt53142050": 0,
+    "tt39396318": 0,
+    "tt51201267": 0,
+    "tt33163853": -1,
+    "tt43738410": 2258,
+    "tt28773062": 3830,
+    "tt0152930": 97156,
+    "tt33481268": 99,
+    "tt17717416": -1,
+    "tt1674784": -1
   },
   "__vod_fame__": {
     "Q5637614": 11,
@@ -116553,5 +116508,167 @@
     "Q456727": 14,
     "Q24254912": 3,
     "Q155407": 52
+  },
+  "[physicalmedia BD] Billy Joel: Turnstiles (1976)": {
+    "v": 14,
+    "unused": "no match",
+    "checked": "2026-12-10",
+    "date": "2026-12-11"
+  },
+  "[physicalmedia] Black Sabbath: Back to the Beginning (2025)": {
+    "v": 14,
+    "unused": "not popular (2 votes)",
+    "checked": "2026-12-10",
+    "votes": 2,
+    "year": "2026",
+    "type": "movie",
+    "imdb": "tt46055956",
+    "date": "2026-12-11"
+  },
+  "[physicalmedia BD] Ozzy Osbourne & Black Sabbath: Back to the Beginning (2025)": {
+    "v": 14,
+    "unused": "not popular (2 votes)",
+    "checked": "2026-12-10",
+    "votes": 2,
+    "year": "2026",
+    "type": "movie",
+    "imdb": "tt46055956",
+    "date": "2026-12-11"
+  },
+  "[physicalmedia BD] Prince: 3121 (2006-2007)": {
+    "v": 14,
+    "unused": "not popular (0 votes)",
+    "checked": "2026-12-10",
+    "votes": 0,
+    "year": "2026",
+    "type": "movie",
+    "imdb": "tt52843422",
+    "date": "2026-12-11"
+  },
+  "[physicalmedia BD] Sigur Rós: Takk (2005)": {
+    "v": 14,
+    "unused": "no match",
+    "checked": "2026-12-10",
+    "date": "2026-12-11"
+  },
+  "[physicalmedia BD] Tex Avery Screwball Classics: Volume 4 (1942-1957)": {
+    "v": 14,
+    "unused": "no match",
+    "checked": "2026-12-10",
+    "date": "2026-12-11"
+  },
+  "[physicalmedia BD] Tex Avery: The Definitive Screwball Classics Collection (1942-1957)": {
+    "v": 14,
+    "checked": "2026-12-10",
+    "unused": "box set on regular Blu-ray",
+    "date": "2026-12-11"
+  },
+  "[physicalmedia BD] The Alan Parsons Project: Tales of Mystery and Imagination Edgar Allan Poe (1976)": {
+    "v": 14,
+    "unused": "no match",
+    "checked": "2026-12-10",
+    "date": "2026-12-11"
+  },
+  "[blu-ray.com BD] Tex Avery: The Definitive Screwball Classics Collection (1942)": {
+    "v": 14,
+    "checked": "2026-12-10",
+    "unused": "box set on regular Blu-ray",
+    "date": "2026-12-11"
+  },
+  "[blu-ray.com BD] Tex Avery Screwball Classics: Volume 4 (1942)": {
+    "v": 14,
+    "unused": "no match",
+    "checked": "2026-12-10",
+    "date": "2026-12-11"
+  },
+  "[blu-ray.com] Black Sabbath: Back to the Beginning (2025)": {
+    "v": 14,
+    "unused": "not popular (2 votes)",
+    "checked": "2026-12-10",
+    "votes": 2,
+    "year": "2026",
+    "type": "movie",
+    "imdb": "tt46055956",
+    "date": "2026-12-11"
+  },
+  "[blu-ray.com BD] Ozzy Osbourne & Black Sabbath: Back to the Beginning (2025)": {
+    "v": 14,
+    "unused": "not popular (2 votes)",
+    "checked": "2026-12-10",
+    "votes": 2,
+    "year": "2026",
+    "type": "movie",
+    "imdb": "tt46055956",
+    "date": "2026-12-11"
+  },
+  "[blu-ray.com BD] Sigur Rós: Takk (2005)": {
+    "v": 14,
+    "unused": "no match",
+    "checked": "2026-12-10",
+    "date": "2026-12-11"
+  },
+  "[blu-ray.com BD] Billy Joel: Turnstiles (1976)": {
+    "v": 14,
+    "unused": "no match",
+    "checked": "2026-12-10",
+    "date": "2026-12-11"
+  },
+  "[blu-ray.com BD] The Alan Parsons Project: Tales of Mystery and Imagination Edgar Allan Poe (1976)": {
+    "v": 14,
+    "unused": "no match",
+    "checked": "2026-12-10",
+    "date": "2026-12-11"
+  },
+  "[blu-ray.com BD] Prince: 3121 (2006)": {
+    "v": 14,
+    "unused": "not popular (12 votes)",
+    "checked": "2026-12-10",
+    "votes": 12,
+    "year": "2006",
+    "type": "movie",
+    "imdb": "tt0421156",
+    "date": "2026-12-11"
+  },
+  "[blu-ray.com BD] Gordon Lightfoot: Cold on the Shoulder": {
+    "v": 14,
+    "unused": "not popular (0 votes)",
+    "checked": "2026-12-10",
+    "votes": 0,
+    "year": "2002",
+    "type": "movie",
+    "imdb": "tt4518384",
+    "date": "2026-11-06"
+  },
+  "[blu-ray.com BD] The Souther-Hillman-Furay Band: The Souther-Hillman-Furay Band / Trouble in Paradise": {
+    "v": 14,
+    "checked": "2026-12-10",
+    "unused": "box set on regular Blu-ray",
+    "date": "2026-11-06"
+  },
+  "[blu-ray.com BD] Carly Simon: Hotcakes / Playing Possum": {
+    "v": 14,
+    "checked": "2026-12-10",
+    "unused": "box set on regular Blu-ray",
+    "date": "2026-11-06"
+  },
+  "[blu-ray.com BD] Hot Tuna: Yellow Fever": {
+    "v": 14,
+    "unused": "not popular (0 votes)",
+    "checked": "2026-12-10",
+    "votes": 0,
+    "year": "2012",
+    "type": "movie",
+    "imdb": "tt2507908",
+    "date": "2026-11-06"
+  },
+  "__mdb_missing__": {},
+  "__mdb_suspect__": {
+    "movie:tt53142050": "2026-12-10",
+    "movie:tt35866986": "2026-12-10",
+    "movie:tt10098420": "2026-12-10",
+    "movie:tt2056785": "2026-12-10",
+    "movie:tt14371256": "2026-12-10",
+    "movie:tt34890576": "2026-12-10",
+    "show:tt37179376": "2026-12-10"
   }
 }
