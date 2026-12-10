@@ -1147,21 +1147,25 @@ def test_a_new_film_on_disc_counts_imdb_votes_when_tmdb_is_slow(w):
                  "Small Film": movie("ttSF", votes=150, year=2026)}                # IMDb 2,000: out
     w.imdb = {"ttSS": 15000, "ttDRC": 40000, "ttSF": 2000}
     w.run()
+    assert w.ids("1") == []              # discs out before 10 Dec: TMDB votes only (no late entries)
+    w.joblo["2026-12"] = [(d(14), "Sense and Sensibility (4K)"), (d(14), "Detroit Rock City (4K)"),
+                          (d(14), "Small Film (4K)")]
+    w.run(today="2026-12-13", LOOKAHEAD_DAYS="2")
     assert w.ids("1") == ["ttSS"]
 
 
 def test_a_major_studio_s_day_one_disc_needs_no_votes(w):
-    w.joblo["2026-12"] = [(d(4), "Batman: Knightfall Part 2 (4K)"), (d(4), "Cheap Thriller (4K)"),
-                          (d(4), "Old Studio Film (4K)")]
+    w.joblo["2026-12"] = [(d(14), "Batman: Knightfall Part 2 (4K)"), (d(14), "Cheap Thriller (4K)"),
+                          (d(14), "Old Studio Film (4K)")]
     w.tmdb_db = {"Batman: Knightfall Part 2": movie("ttBK", votes=0, year=2026),
                  "Cheap Thriller": movie("ttCT", votes=0, year=2026),
                  "Old Studio Film": movie("ttOS", votes=10, year=2026)}
-    w.vod = {"ttBK": vod("Batman: Knightfall Part 2", "2026-12-05", votes=0, cinema=False,
-                         makers=["Warner Bros. Animation"]),                  # disc 4 Dec, digital 5 Dec: day one
-             "ttCT": vod("Cheap Thriller", "2026-12-05", votes=0, cinema=False, makers=["Tiny Films"]),
+    w.vod = {"ttBK": vod("Batman: Knightfall Part 2", "2026-12-15", votes=0, cinema=False,
+                         makers=["Warner Bros. Animation"]),                  # disc 14 Dec, digital 15 Dec: day one
+             "ttCT": vod("Cheap Thriller", "2026-12-15", votes=0, cinema=False, makers=["Tiny Films"]),
              "ttOS": vod("Old Studio Film", "2026-06-01", votes=0, cinema=False,
                          makers=["Warner Bros. Pictures"])}                   # out since June: needs its votes
-    w.run()
+    w.run(today="2026-12-13", LOOKAHEAD_DAYS="2")
     assert w.ids("1") == ["ttBK"]
 
 

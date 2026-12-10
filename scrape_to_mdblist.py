@@ -1148,12 +1148,16 @@ NEW_IMDB_MIN_VOTES = int(os.environ.get("NEW_IMDB_MIN_VOTES", "5000"))   # a NEW
 #   popular enough with this many IMDb votes, whatever TMDB says: TMDB's votes come in slowly for new films
 #   (owner, 10 Dec: Sense and Sensibility (2026) had 200 TMDB votes but 15,000 on IMDb). Older films: TMDB only.
 _IMDB_SEEN = {}
+NEW_FILM_RULES_FROM = "2026-12-10"   # the IMDb and day-one rules count for discs out from this day on (73 older
+#   discs back to 2018 would otherwise have gone in late: Hamilton, Watchmen, Planet Earth III...)
 
 
 def enough_votes(raw, entry, day):
     """Popular enough for the disc lists: TMDB votes at min_votes, or (a new film) NEW_IMDB_MIN_VOTES IMDb votes."""
     if (entry.get("votes") or 0) >= min_votes(raw, entry, day):
         return True
+    if str(day)[:10] < NEW_FILM_RULES_FROM:          # discs out before these rules began: TMDB votes only, so no
+        return False                                  #   older title goes in late (owner: no late entry)
     released = int(str(day)[:4]) if str(day)[:4].isdigit() else THIS_YEAR[0]
     year = str(entry.get("year") or "")[:4]
     imdb = entry.get("imdb") or ""
