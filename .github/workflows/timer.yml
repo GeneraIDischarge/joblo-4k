@@ -1,0 +1,42 @@
+name: Timer
+# GitHub stopped starting this repository's scheduled runs when it went public (nothing from 9 Dec 11:25 UTC on,
+# even after switching the workflow off and on), so this keeps time itself: it starts Update MDBList every hour
+# (that run's check job decides if work is due: one full run per half day, otherwise it stops within a minute),
+# and before GitHub's 6-hour job limit it starts a fresh copy of itself. Runs started with the repository's own
+# token are allowed to start other workflow_dispatch runs. Public repository: Actions minutes are free.
+# If the chain ever breaks: Actions -> Timer -> Run workflow (and the hourly schedule below restarts it too,
+# whenever GitHub's scheduler works again).
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "47 * * * *"
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: timer
+  cancel-in-progress: true      # the newest timer takes over; never two at once
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - name: Start the update every hour, then hand over to a fresh timer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          dispatch() {   # $1 = workflow file, $2 = JSON inputs
+            for i in 1 2 3 4 5; do
+              gh api -X POST "repos/$REPO/actions/workflows/$1/dispatches" --input - <<<"{\"ref\":\"main\",\"inputs\":$2}" && return 0
+              sleep 30
+            done
+            echo "::warning::could not start $1"
+          }
+          for hour in 1 2 3 4 5; do
+            echo "$(date -u +%H:%M) start Update MDBList (its check decides if a run is due)"
+            dispatch update.yml '{"slot":"17 * * * *"}'
+            sleep 3540
+          done
+          echo "$(date -u +%H:%M) handing over to a fresh timer"
+          dispatch timer.yml '{}'
