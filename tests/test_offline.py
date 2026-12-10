@@ -1527,7 +1527,7 @@ def test_vod_a_streaming_service_s_own_film_goes_in_on_day_one_without_votes(w):
              "tt935": vod("Small Service Film", [], on="Tubi", **out),
              "tt936": vod("Bought-in Film On Netflix", [], on="Netflix", original=False, **out),   # not its own film
              "tt937": vod("Netflix Holiday Special", [], on="Netflix", runtime=44, **out)}         # not feature length
-    w.run(today="2026-12-08", VOD_LIVE="1")
+    w.run(DOC_AUTO_SERVICES="", today="2026-12-08", VOD_LIVE="1")
     assert w.ids("4") == ["tt931"]                    # its documentary isn't named after anyone in it: not day one
 
 
@@ -1894,11 +1894,25 @@ def test_vod_a_documentary_goes_in_only_with_1000_trakt_lists_wherever_it_stream
              "tt1065": doc("Joe Rogan Live", "Netflix", keywords=["podcast"], cast=["Joe Rogan"])}   # podcast: never
     w.critics = {"tt1063": 3, "tt1064": 14}                      # the Hulu one had critics: in
     w.trakt = {"tt1068": 1886, "tt1067": 495}                     # people waiting for it: in
-    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", TRAKT_CLIENT_ID="x")
+    w.run(DOC_AUTO_SERVICES="", today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", TRAKT_CLIENT_ID="x")
     assert sorted(w.ids("4")) == ["tt1068"]      # owner, 10 Dec: fame rule off, only 1,000+ Trakt lists
-    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", TRAKT_CLIENT_ID="x", VOD_FAME_WIKIS="20")
+    w.run(DOC_AUTO_SERVICES="", today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", TRAKT_CLIENT_ID="x", VOD_FAME_WIKIS="20")
     assert sorted(w.ids("4")) == ["tt1061", "tt1062", "tt1068", "tt1069", "tt1071", "tt1073"]
     #   switched back on: famous subject in the title (Tyson Fury, MELANIA, Louis Theroux) or a famous maker
+
+
+def test_vod_netflix_documentaries_go_in_on_day_one(w):
+    w.have.add("4")
+    w.vod = {"tt1090": vod("A Netflix Doc", "2026-12-05", votes=0, cinema=False, doc=True, makers=["Netflix"],
+                           cast=["A Narrator"]),
+             "tt1091": vod("A Licensed Doc", "2026-12-05", votes=0, cinema=False, doc=True, note="Netflix",
+                           on="Netflix", original=False, cast=["A Lawyer"]),
+             "tt1092": vod("A Hulu Doc", "2026-12-05", votes=0, cinema=False, doc=True, note="Hulu", on="Hulu",
+                           original=False, cast=["A Lawyer"]),
+             "tt1093": vod("Joe Rogan Live", "2026-12-05", votes=0, cinema=False, doc=True, makers=["Netflix"],
+                           keywords=["podcast"], cast=["Joe Rogan"])}
+    w.run(today="2026-12-05", VOD_ONLY="1", VOD_LIVE="1", TRAKT_CLIENT_ID="x")
+    assert sorted(w.ids("4")) == ["tt1090", "tt1091"]   # owner, 10 Dec: Netflix docs auto enter; podcasts never
 
 
 def test_vod_true_crime_documentaries_also_need_trakt_lists(w):
@@ -1916,7 +1930,7 @@ def test_vod_true_crime_documentaries_also_need_trakt_lists(w):
              "tt1075": vod("The Trials of Karen Read", "2026-12-05", votes=0, cinema=False, doc=True, crime=True,
                            makers=["Netflix"], cast=["Karen Read"])}
     w.trakt = {"tt1075": 1352, "tt1070": 332}
-    w.run(today="2026-12-05", VOD_ONLY="1", VOD_LIVE="1", TRAKT_CLIENT_ID="x")
+    w.run(DOC_AUTO_SERVICES="", today="2026-12-05", VOD_ONLY="1", VOD_LIVE="1", TRAKT_CLIENT_ID="x")
     assert sorted(w.ids("4")) == ["tt1075"]          # owner, 9 Dec: only docs popular on Trakt
 
 
@@ -1986,12 +2000,12 @@ def test_vod_tv_new_series_and_seasons_follow_the_film_rules(w):
             "19": {"name": "Starz Returning", "seasons": [(1, "2022-05-01"), (3, "2026-12-05")], "network": "Starz",
                    "imdb_votes": 12583},                # no known lead needed: its votes decide
             "20": {"name": "Starz New", "seasons": [(1, "2026-12-05")], "network": "Starz"}}   # new: needs a lead
-    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="1")
+    w.run(DOC_AUTO_SERVICES="", today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="1")
     assert sorted(w.ids("4")) == sorted(["tt91", "tt92", "tt94", "tt915", "tt916", "tt917", "tt919"])
     assert "Tomorrow Show (2026) — TV series (Netflix) — *goes in on the day*" in w.summary   # streaming: on the day
     assert "Returning Hit (Season 2)" in w.summary and "TV season 2 (Max)" in w.summary
     assert "Next Week Show" in w.summary                       # coming up: shown, not added yet
-    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="0")   # TV off (the real runs, for now)
+    w.run(DOC_AUTO_SERVICES="", today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="0")   # TV off (the real runs, for now)
     assert all(not i.startswith("tt9") for i in w.ids("4"))
 
 
@@ -2052,7 +2066,7 @@ def test_vod_a_documentary_whose_title_says_murder_is_true_crime(w):
                   "cast": ["Karen K"], "role": "Self - Host", "keywords": ["true crime", "podcaster"]},
             "3": {"name": "Murder Tour Live", "seasons": [(1, "2026-12-03")], "genres": [99, 80],
                   "overview": "The hosts take their podcast on tour."}}
-    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="1")
+    w.run(DOC_AUTO_SERVICES="", today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="1")
     assert w.ids("4") == []                          # not named after anyone in it; podcast shows never
 
 

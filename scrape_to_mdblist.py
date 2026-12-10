@@ -1666,7 +1666,7 @@ def streaming_service(f, day, original=None):
             if doc and service not in VOD_SMALL_SERVICES:
                 if service in TRUE_CRIME_SERVICES and true_crime(f):   # its own true-crime doc: day one (owner)
                     return f"{service} true-crime documentary"
-                if big_service_doc(f, service):
+                if auto_doc(f, service) or big_service_doc(f, service):
                     return f"{service} documentary"
                 f["_pickup"] = f"{service} documentary ({f.get('_fame') or 'not famous'}); {DOC_RULE}"
                 f["_service"] = service
@@ -1683,7 +1683,7 @@ def streaming_service(f, day, original=None):
             if doc and service in TRUE_CRIME_SERVICES and true_crime(f):   # a Netflix true-crime doc: day one
                 return f"{service} true-crime documentary"
             if doc:
-                if big_service_doc(f, service):
+                if auto_doc(f, service) or big_service_doc(f, service):
                     return f"{service} documentary"
                 f["_pickup"] = f"streams on {service} ({f.get('_fame') or 'not famous'}); {DOC_RULE}"
                 f["_service"] = service
@@ -1695,7 +1695,7 @@ def streaming_service(f, day, original=None):
     if original and doc:                             # What's on Netflix says it's Netflix's
         if original in TRUE_CRIME_SERVICES and true_crime(f):
             return f"{original} true-crime documentary"
-        if big_service_doc(f, original):
+        if auto_doc(f, original) or big_service_doc(f, original):
             return f"{original} documentary"
         f["_pickup"] = f"{original} documentary ({f.get('_fame') or 'not famous'}); {DOC_RULE}"
         f["_service"] = original
@@ -1755,7 +1755,8 @@ VOD_FAME = "__vod_fame__"
 #   Murder of JonBenet Ramsey, The Trials of Karen Read, Portrait of an Artist: Stephen Curry)
 DOC_RULE = (("a documentary goes in on day one from Netflix, Disney+, Prime Video or Apple TV+ if it's about or by a "
              "famous person; otherwise only with 1,000+ Trakt lists before release, or by vod_add") if VOD_FAME_WIKIS > 0
-            else "a documentary goes in only with 1,000+ Trakt lists by its release day, or by vod_add")
+            else "a documentary goes in on day one if it's on Netflix; otherwise only with 1,000+ Trakt lists by its "
+                 "release day, or by vod_add")
 
 
 def named_subject(f):
@@ -1858,6 +1859,16 @@ def famous_doc_person(f):
             return p.get("name"), n
         best = max(best, (p.get("name"), n), key=lambda x: x[1])
     return None, best
+
+
+DOC_AUTO_SERVICES = {x.strip() for x in os.environ.get("DOC_AUTO_SERVICES", "Netflix").split(",") if x.strip()}
+#   (owner, 10 Dec: "Netflix docs can auto enter") their documentaries, films and series, made by them or only
+#   streaming there, go in on day one with no other test; not a podcast, live-tour or comedy show (host_led)
+
+
+def auto_doc(f, service):
+    """A documentary on a service whose docs all go in on day one (DOC_AUTO_SERVICES: Netflix)."""
+    return service in DOC_AUTO_SERVICES and not host_led(f)
 
 
 def big_service_doc(f, service):
@@ -2463,7 +2474,7 @@ def tv_entry(f, name, n, day):
         if svc in TRUE_CRIME_SERVICES and true_crime(f):
             e["kind"] = f"{what} ({svc} true-crime documentary)"
             return e, None
-        if big_service_doc(f, svc):
+        if auto_doc(f, svc) or big_service_doc(f, svc):
             e["kind"] = f"{what} ({svc} documentary)"
             return e, None
         return e, f"documentary series ({svc or 'TV'}; {f.get('_fame') or 'not famous'}; {DOC_RULE})"
