@@ -249,7 +249,7 @@ def simulate(out_path="simulation.md"):
     soon = sorted(((e, label) for label, rows in upcoming.items() for e in rows if e["date"] <= end),
                   key=lambda x: (x[0]["date"], x[1]))
     out += [f"## Coming up — {len(soon)} titles from {(today + dt.timedelta(days=ahead)).isoformat()} to {end}", "",
-            "Not in the lists yet: each one is added a week before its release date. Sources often add or move "
+            "Not in the lists yet: each disc is added the day before its release date (in a world-first country, the day before that). Sources often add or move "
             "titles, so this can change.", "", "| Date | Title | List | Source | TMDB votes |", "|---|---|---|---|---|"]
     soon_dv = sorted((day, t, why) for t, day, why in waiting if last_day < day <= end)
     for e, label in soon:
