@@ -74,10 +74,9 @@ If a site is down, what it gave last time is kept.
 | Part of the day (UTC) | What |
 |---|---|
 | **00:00–11:59** | Everything: all four lists, once |
-| **12:00–17:59** | Everything again, once, after the US midnight-Pacific releases |
-| **18:00–23:59** | The VOD list only, once, to catch the evening's releases |
+| **12:00–23:59** | Everything again, once, after the US midnight-Pacific releases |
 
-GitHub tries at 17 minutes past **every hour**, because it sometimes starts scheduled runs hours late or skips them. The first try in each part of the day does the work; the others stop within a minute. If a run fails, the next hour tries again.
+GitHub tries at 17 minutes past **every hour**, because it sometimes starts scheduled runs hours late or skips them. The first try in each half of the day does the work; the others stop within a minute. If a run fails, the next hour tries again.
 
 Each run:
 1. runs the tests;

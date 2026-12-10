@@ -4,8 +4,8 @@ on:
     # Public repo: unlimited Actions minutes (owner, 9 Dec 2026). GitHub often starts scheduled runs hours late
     # or skips them (10 Dec: nothing for 14 hours), so it TRIES every hour; the check job decides if work is due:
     #   00:00-11:59 UTC: a full run (all four lists), once
-    #   12:00-17:59 UTC: a full run again, once (after the US midnight-Pacific drops at 08:00 UTC)
-    #   18:00-23:59 UTC: the VOD list only, once (the evening's releases)
+    #   12:00-23:59 UTC: a full run again, once (after the US midnight-Pacific drops at 08:00 UTC)
+    #   (owner, 10 Dec: two runs a day for every list; the evening VOD-only run is gone)
     # A try in a part of the day whose run already happened stops within a minute.
     - cron: "17 * * * *"
   workflow_dispatch:
@@ -49,8 +49,8 @@ jobs:
           eval "$(python3 - <<'PY'
           import json, datetime as dt
           now = dt.datetime.now(dt.timezone.utc)
-          start = now.replace(hour=0 if now.hour < 12 else 12 if now.hour < 18 else 18, minute=0, second=0, microsecond=0)
-          vod = 1 if now.hour >= 18 else 0
+          start = now.replace(hour=0 if now.hour < 12 else 12, minute=0, second=0, microsecond=0)
+          vod = 0                                          # every scheduled run is a full run (all four lists)
           try:
               c = json.load(open("cache.json"))
           except Exception:
