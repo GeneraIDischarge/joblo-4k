@@ -20,6 +20,10 @@ on:
         description: "VOD list only (about 8 minutes): like the evening run"
         type: boolean
         default: false
+      slot:
+        description: "Leave empty. Used by the outside timer (cron-job.org): the schedule time it stands in for, e.g. '17 0 * * *'; the run is skipped if that kind of run already finished recently"
+        type: string
+        default: ""
 permissions:
   contents: write
   issues: write
@@ -30,7 +34,7 @@ jobs:
   check:
     # Did this kind of run already finish recently? Then this (backup) time does nothing.
     # The VOD-only run only happens once the VOD list is live (repository variable VOD_LIVE = 1).
-    if: (!startsWith(github.event.schedule, '23 ')) || vars.VOD_LIVE == '1'
+    if: (!startsWith(github.event.schedule || inputs.slot, '23 ')) || vars.VOD_LIVE == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -42,7 +46,7 @@ jobs:
           sparse-checkout: cache.json
       - id: done
         env:
-          SCHEDULE: ${{ github.event.schedule }}
+          SCHEDULE: ${{ github.event.schedule || inputs.slot }}   # the outside timer passes its time as `slot`
           VOD_ONLY_INPUT: ${{ inputs.vod_only && '1' || '0' }}
         run: |
           [ "$VOD_ONLY_INPUT" = 1 ] && SCHEDULE="23 18 * * *" && MANUAL=1

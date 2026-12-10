@@ -222,3 +222,20 @@ Add any of these under `env:` in `.github/workflows/update.yml` to change the de
 | `ADD_BATCH` | `100` | Titles per MDBList call |
 | `TMDB_WORKERS` | `8` | TMDB lookups done at the same time |
 | `ADD_DELAY` | `1.1` | Seconds between MDBList calls |
+
+## Outside timer
+
+GitHub sometimes starts scheduled runs hours late or not at all, so cron-job.org starts the update as well, three times a day. A timer call never doubles up: if that kind of run already finished recently, it does nothing.
+
+1. **GitHub token:** GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token. Name it `cron-job timer`, expiry up to a year, **Only select repositories** → `GeneraIDischarge/joblo-4k`, Repository permissions → **Actions: Read and write**. Copy the token (it's only shown once). Don't put it in the repository or in chat.
+2. **cron-job.org:** make a free account, set your time zone to **UTC** (Settings), then create three cron jobs, all the same except the time and body:
+   - URL: `https://api.github.com/repos/GeneraIDischarge/joblo-4k/actions/workflows/update.yml/dispatches`
+   - Advanced → Request method **POST**
+   - Headers: `Authorization` = `Bearer YOUR_TOKEN`, `Accept` = `application/vnd.github+json`, `Content-Type` = `application/json`
+   - Body and time:
+     - every day **00:40**: `{"ref":"main","inputs":{"slot":"17 0 * * *"}}`
+     - every day **12:40**: `{"ref":"main","inputs":{"slot":"17 12 * * *"}}`
+     - every day **18:45**: `{"ref":"main","inputs":{"slot":"23 18 * * *"}}`
+3. Press **Test run** on one: it should answer **204**. In GitHub → Actions → Update MDBList a run appears.
+4. When the token expires, make a new one the same way and paste it into the three jobs.
+
