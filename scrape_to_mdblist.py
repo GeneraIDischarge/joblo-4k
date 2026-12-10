@@ -2232,9 +2232,9 @@ def vod_wanted(today, keep=()):
                 e["where"] = (e.get("where") or "") + f"; on {n:,} Trakt lists before release (rules said: {why})"
                 e["kind"] = e.get("kind") or "Streaming"
                 got[i] = (e, None)
-    let_in = vod_skip("vod_add")
+    let_in, let_in_titles = vod_skip("vod_add"), vod_add_titles()
     for i, (e, why) in enumerate(got):                          # the owner's own picks (fixes.json vod_add)
-        if why and e.get("imdb") in let_in and start.isoformat() <= (e.get("date") or "") <= today.isoformat():
+        if why and (e.get("imdb") in let_in or _title_key(e.get("title")) in let_in_titles) and start.isoformat() <= (e.get("date") or "") <= today.isoformat():
             e["where"] = (e.get("where") or "") + f"; let in by you (fixes.json vod_add; rules said: {why})"
             e["kind"] = e.get("kind") or "Streaming"
             got[i] = (e, None)
@@ -2567,6 +2567,21 @@ def vod_skip(key="vod_skip"):
     except Exception:
         return set()
     return {i.strip() for i in ids if isinstance(i, str) and i.strip().startswith("tt")}
+
+
+def _title_key(t):
+    return re.sub(r"[^a-z0-9]", "", re.sub(r"\s*\(\d{4}\)$", "", str(t or "")).lower())
+
+
+def vod_add_titles():
+    """Titles in fixes.json "vod_add" (any entry not an IMDb id): for a film with no IMDb page yet (owner, 10 Dec:
+    Time For Teletubbies, Sundance 2027). Matched on the title without its year, case and punctuation ignored."""
+    try:
+        with open(FIXES_FILE, encoding="utf-8") as f:
+            ids = json.load(f).get("vod_add") or []
+    except Exception:
+        return set()
+    return {_title_key(i) for i in ids if isinstance(i, str) and i.strip() and not i.strip().startswith("tt")}
 
 
 def update_vod(cache, today):

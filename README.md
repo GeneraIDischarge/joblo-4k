@@ -115,7 +115,7 @@ Keys only ever go in GitHub secrets, never in the code.
 Everything you'd edit is in **`fixes.json`**. You never need to touch the script.
 
 - **`fixes`**: corrects a title the script gets wrong. Give a better search with a year, an exact IMDb id, the films in a box set, or `{"skip": true}`. The `_help` section shows each form.
-- **`vod_skip`** / **`vod_add`**: IMDb ids kept off the VOD list, or let into it whatever the rules say (while within its 30 days).
+- **`vod_skip`** / **`vod_add`**: IMDb ids kept off the VOD list, or let into it whatever the rules say (while within its 30 days). `vod_add` also takes a plain title for a film with no IMDb page yet (matched without year, case or punctuation; e.g. "Time For Teletubbies", Sundance 2027).
 - **`manual_adds`**: always adds a title to the disc lists, e.g.
   ```json
   {"date": "2026-12-08", "title": "Jerry Maguire (1996)"}

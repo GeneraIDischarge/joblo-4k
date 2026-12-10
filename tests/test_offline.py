@@ -2005,6 +2005,17 @@ def test_vod_a_film_let_in_by_hand_goes_in_while_it_is_in_its_30_days(w):
     assert w.ids("4") == []
 
 
+def test_vod_a_film_let_in_by_title_before_it_has_an_imdb_page(w):
+    w.have.add("4")
+    w.vod = {"tt1091": vod("Time for Teletubbies", "2026-12-01", votes=12, cinema=False,
+                           doc=True, note="Hulu", on="Hulu", original=False, cast=["Someone"])}
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
+    assert w.ids("4") == []
+    w.fixes["vod_add"] = ["Time For Teletubbies"]
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
+    assert w.ids("4") == ["tt1091"]
+
+
 def test_vod_tv_new_series_and_seasons_follow_the_film_rules(w):
     w.have.add("4")
     w.tv = {"1": {"name": "Big Netflix Show", "seasons": [(1, "2026-12-05")]},
