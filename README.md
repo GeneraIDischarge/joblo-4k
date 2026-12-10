@@ -50,7 +50,7 @@ Built to be the "what's actually new to watch" list, without the filler most new
 ## What gets into the disc lists
 
 - **English-language, popular on TMDB:** a new film needs **300+** votes, an older film or a TV show **600+**. No anime.
-- **New films on disc:** a film from this year or last also counts as popular with **5,000+ IMDb votes**, and a **major studio's day-one disc** (out within a week of the film's own release, e.g. *Batman: Knightfall Part 2*) needs no votes at all.
+- **IMDb votes count too:** TMDB has far fewer voters, so a film from this year or last also counts as popular with **5,000+ IMDb votes**, an older film with **40,000+** (*Detroit Rock City*: 486 TMDB, 42,000 IMDb), and a **major studio's day-one disc** (out within a week of the film's own release, e.g. *Batman: Knightfall Part 2*) needs no votes at all.
 - **First 4K release only:** re-releases, Steelbooks, limited editions and box sets of a film already on 4K are left out, **except** a real upgrade:
   - **Dolby Vision**, when every earlier 4K disc was HDR10 only (checked on blu-ray.com);
   - a **new 4K restoration**, confirmed by the film's own announcement.
