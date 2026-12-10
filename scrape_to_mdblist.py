@@ -1742,15 +1742,20 @@ DOC_SERVICES = {"Netflix", "Disney+", "Prime Video", "Apple TV+"}   # their docs
 #   named in the title, or the doc's director/creator, has a Wikipedia article in VOD_FAME_WIKIS+ languages
 #   (Wikidata; checked 9 Dec: Melania Trump 113, Stephen Curry 74, Rob Lowe 51, Russell Brand 45, Richard Avedon 34,
 #   Louis Theroux 21 | Darius Rucker 14, Joe Berlinger 11, Liz Garbus 11, Spencer Matthews 3). Named-after alone let in small ones: Darius Rucker: They Called Me Hootie, Breaking Spencer Matthews)
-VOD_FAME_WIKIS = int(os.environ.get("VOD_FAME_WIKIS", "20"))   # Wikipedia languages with an article on the person
+VOD_FAME_WIKIS = int(os.environ.get("VOD_FAME_WIKIS", "0"))    # Wikipedia languages with an article on the person;
+#   0 = the famous-person rule is OFF (owner, 10 Dec: Timberlake (Apple TV+, Justin Timberlake 97 Wikipedias) isn't
+#   really popular; docs only with 1,000+ Trakt lists by release day, the ones the owner wants by vod_add. Trakt
+#   can't tell the "big" ones apart: on 10 Dec Timberlake had 206 lists, Russell Brand: Open Secret 179, Rob Lowe:
+#   The Outsider 148, Tyson Fury 57, while The Murder of JonBenet Ramsey had 1,404)
 FAME = {}                         # Wikidata id -> number of Wikipedias (cache.json: VOD_FAME; fame hardly changes)
 VOD_FAME = "__vod_fame__"
 #   (owner, 9 Dec: only the big documentaries, like Tyson Fury. Before release nothing else sets them apart: Tyson Fury
 #   had 57 Trakt lists and no critic reviews, The Symphony of Dance 56. What the big ones share is a famous person
 #   named in the title: Tyson Fury, Rob Lowe: The Outsider, Russell Brand: Open Secret, MELANIA the Series, The
 #   Murder of JonBenet Ramsey, The Trials of Karen Read, Portrait of an Artist: Stephen Curry)
-DOC_RULE = ("a documentary goes in on day one from Netflix, Disney+, Prime Video or Apple TV+ if it's about or by a "
-            "famous person; otherwise only with 1,000+ Trakt lists before release, or by vod_add")
+DOC_RULE = (("a documentary goes in on day one from Netflix, Disney+, Prime Video or Apple TV+ if it's about or by a "
+             "famous person; otherwise only with 1,000+ Trakt lists before release, or by vod_add") if VOD_FAME_WIKIS > 0
+            else "a documentary goes in only with 1,000+ Trakt lists by its release day, or by vod_add")
 
 
 def named_subject(f):
@@ -1858,7 +1863,7 @@ def famous_doc_person(f):
 def big_service_doc(f, service):
     """A big service's documentary about or by a famous person (DOC_SERVICES, famous_doc_person): day one, no votes.
     Not a podcast, live-tour or comedy personality show (host_led: My Favorite Murder, OOBAH on Max)."""
-    if service not in DOC_SERVICES or host_led(f):
+    if VOD_FAME_WIKIS <= 0 or service not in DOC_SERVICES or host_led(f):
         return False
     who, n = famous_doc_person(f)
     f["_fame"] = f"{who}, Wikipedia in {n} languages" if who else (

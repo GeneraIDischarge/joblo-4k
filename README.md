@@ -32,7 +32,7 @@ Built to be the "what's actually new to watch" list, without the filler most new
 - **Smaller services** (Tubi, Roku, Shudder, MUBI, Starz...): day one only with a known lead.
 - **Major studios' straight-to-VOD films** (DC, Pixar, Marvel...): day one.
 - **Non-English films:** a cinema film needs 10,000+ IMDb votes by release day; a streaming film (like *Troll* on Netflix) needs **1,000+ Trakt lists** by release day.
-- **Documentaries:** **day one** from **Netflix, Disney+, Prime Video and Apple TV+** when it's **about or by a famous person**: someone named in the title, or its director/creator, with a Wikipedia article in **20+ languages** (*Tyson Fury*, *Rob Lowe: The Outsider*, *Louis Theroux: Inside the Manosphere*). Otherwise only with **1,000+ Trakt lists** by release day. Podcast, live-tour and comedy shows never count.
+- **Documentaries:** only with **1,000+ Trakt lists** by release day (people waiting for it, e.g. *The Murder of JonBenét Ramsey*: 1,404), whatever the service. Any other doc you want goes in by `vod_add` in fixes.json (*Tyson Fury*, *Russell Brand: Open Secret*, *Rob Lowe: The Outsider*, *14TH*). The famous-person rule is off (owner, 10 Dec: *Timberlake* wasn't really popular); `VOD_FAME_WIKIS=20` switches it back on. Podcast, live-tour and comedy shows never count.
 - English only, except big foreign cinema hits (10,000+ IMDb votes). No anime, no concerts, sports events or TV specials.
 
 **Series**

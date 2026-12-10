@@ -1895,8 +1895,10 @@ def test_vod_a_documentary_goes_in_only_with_1000_trakt_lists_wherever_it_stream
     w.critics = {"tt1063": 3, "tt1064": 14}                      # the Hulu one had critics: in
     w.trakt = {"tt1068": 1886, "tt1067": 495}                     # people waiting for it: in
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", TRAKT_CLIENT_ID="x")
+    assert sorted(w.ids("4")) == ["tt1068"]      # owner, 10 Dec: fame rule off, only 1,000+ Trakt lists
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", TRAKT_CLIENT_ID="x", VOD_FAME_WIKIS="20")
     assert sorted(w.ids("4")) == ["tt1061", "tt1062", "tt1068", "tt1069", "tt1071", "tt1073"]
-    #   famous subject in the title (Tyson Fury, MELANIA, Louis Theroux) or a famous maker; or 1,000+ Trakt lists
+    #   switched back on: famous subject in the title (Tyson Fury, MELANIA, Louis Theroux) or a famous maker
 
 
 def test_vod_true_crime_documentaries_also_need_trakt_lists(w):
