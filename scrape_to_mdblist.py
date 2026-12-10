@@ -1150,33 +1150,23 @@ NEW_IMDB_MIN_VOTES = int(os.environ.get("NEW_IMDB_MIN_VOTES", "5000"))   # a NEW
 _IMDB_SEEN = {}
 OLD_IMDB_MIN_VOTES = int(os.environ.get("OLD_IMDB_MIN_VOTES", "20000"))   # an OLDER film: popular with this many
 #   IMDb votes when TMDB's are short (owner, 10 Dec: Detroit Rock City, 486 TMDB / 42,000 IMDb; owner set 20,000)
-NEW_OK = {}                          # IMDb id -> disc date, for discs let in by the IMDb or day-one rule (cache.json
-NEW_OK_KEY = "__disc_new_ok__"       #   NEW_OK_KEY): judged by the release day only, then kept (no late entry)
-RUN_DAY = [None]
-NEW_FILM_RULES_FROM = "2026-12-10"   # the IMDb and day-one rules count for discs out from this day on (73 older
-#   discs back to 2018 would otherwise have gone in late: Hamilton, Watchmen, Planet Earth III...)
+
 
 
 def enough_votes(raw, entry, day):
-    """Popular enough for the disc lists: TMDB votes at min_votes; or, for discs out from NEW_FILM_RULES_FROM on and
-    judged by the release day: a new film's day-one major-studio disc, a new film with NEW_IMDB_MIN_VOTES IMDb votes,
-    or an older film with OLD_IMDB_MIN_VOTES IMDb votes (TMDB has far fewer users: Detroit Rock City 486 vs 42,000)."""
+    """Popular enough for the disc lists: TMDB votes at min_votes; or a new film's day-one major-studio disc, a new
+    film with NEW_IMDB_MIN_VOTES IMDb votes, or an older film with OLD_IMDB_MIN_VOTES IMDb votes (TMDB has far fewer
+    users: Detroit Rock City 486 vs 42,000). Any disc in the lists' window, whenever it came out."""
     if (entry.get("votes") or 0) >= min_votes(raw, entry, day):
         return True
-    if str(day)[:10] < NEW_FILM_RULES_FROM:          # discs out before these rules began: TMDB votes only, so no
-        return False                                  #   older title goes in late (owner: no late entry)
     released = int(str(day)[:4]) if str(day)[:4].isdigit() else THIS_YEAR[0]
     year = str(entry.get("year") or "")[:4]
     imdb = entry.get("imdb") or ""
     if not (year.isdigit() and imdb.startswith("tt")):
         return False
     new = int(year) >= released - 1
-    if imdb in NEW_OK:                                # let in by its release day: it stays
-        return True
-    if RUN_DAY[0] and str(day)[:10] < (RUN_DAY[0] - dt.timedelta(days=1)).isoformat():
-        return False                                  # past its release day: votes that came later don't count
+    # (owner, 10 Dec: discs the lists are missing go in too, at their own date: no release-day limit)
     if new and day_one_disc(entry, day):
-        NEW_OK[imdb] = str(day)[:10]
         return True
     need = NEW_IMDB_MIN_VOTES if new else OLD_IMDB_MIN_VOTES
     if need <= 0:
@@ -1192,7 +1182,6 @@ def enough_votes(raw, entry, day):
             print("  IMDb votes unreadable:", e)
         _IMDB_SEEN.setdefault("", 0)             # read (or failed): don't try again this run
     if _IMDB_SEEN.get(imdb, 0) >= need:
-        NEW_OK[imdb] = str(day)[:10]
         return True
     return False
 
@@ -2647,11 +2636,6 @@ def main():
         return main_vod_only(today, start, cutoff)
 
     cache = load(CACHE_FILE, {})
-    RUN_DAY[0] = today
-    NEW_OK.clear()
-    NEW_OK.update({k: v for k, v in (cache.get(NEW_OK_KEY) or {}).items()
-                   if v >= (today - dt.timedelta(days=400)).isoformat()})   # long out of the 12-month lists: forgotten
-    cache[NEW_OK_KEY] = NEW_OK                                  # saved with the cache (the same dict)
     for k, v in (cache.get(DISCS_KEY) or {}).items():          # 4K discs seen before (blu-ray.com may be down today)
         if isinstance(v, list):
             DISCS.setdefault(k, set()).update(x for x in v if isinstance(x, str))

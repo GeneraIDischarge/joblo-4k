@@ -1139,22 +1139,19 @@ def test_only_removals_take_titles_off_without_a_rebuild(w):
 
 
 # ---------------------------------------------------------------- regular Blu-ray list
-def test_a_new_film_on_disc_counts_imdb_votes_when_tmdb_is_slow(w):
+def test_a_film_on_disc_counts_imdb_votes_when_tmdb_is_short(w):
     w.joblo["2026-12"] = [(d(1), "Sense and Sensibility (4K)"), (d(2), "Detroit Rock City (4K)"),
-                          (d(3), "Small Film (4K)")]
-    w.tmdb_db = {"Sense and Sensibility": movie("ttSS", votes=200, year=2026),     # TMDB slow, IMDb 15,000: in
-                 "Detroit Rock City": movie("ttDRC", votes=486, year=1999),        # old film: 40,000 IMDb
-                 "Small Film": movie("ttSF", votes=150, year=2026)}                # IMDb 2,000: out
-    w.imdb = {"ttSS": 15000, "ttDRC": 40000, "ttSF": 2000}
+                          (d(3), "Small Film (4K)"), (d(4), "Old Small Film (4K)")]
+    w.tmdb_db = {"Sense and Sensibility": movie("ttSS", votes=200, year=2026),     # new: IMDb 15,000: in
+                 "Detroit Rock City": movie("ttDRC", votes=486, year=1999),        # older: IMDb 42,000: in
+                 "Small Film": movie("ttSF", votes=150, year=2026),                # new: IMDb 2,000: out
+                 "Old Small Film": movie("ttOSF", votes=300, year=1990)}           # older: IMDb 15,000: out
+    w.imdb = {"ttSS": 15000, "ttDRC": 42000, "ttSF": 2000, "ttOSF": 15000}
     w.run()
-    assert w.ids("1") == []              # discs out before 10 Dec: TMDB votes only (no late entries)
-    w.joblo["2026-12"] = [(d(14), "Sense and Sensibility (4K)"), (d(14), "Detroit Rock City (4K)"),
-                          (d(14), "Small Film (4K)")]
-    w.run(today="2026-12-13", LOOKAHEAD_DAYS="2")
-    assert w.ids("1") == ["ttSS", "ttDRC"]            # Detroit Rock City: an older film with 20,000+ IMDb votes
-    w.imdb = {"ttSS": 15000, "ttDRC": 40000, "ttSF": 9000}      # Small Film reaches 9,000 IMDb votes later
-    w.run(today="2026-12-20", LOOKAHEAD_DAYS="2")
-    assert w.ids("1") == ["ttSS", "ttDRC"]   # too late for Small Film: votes after its release day don't count
+    assert w.ids("1") == ["ttDRC", "ttSS"]
+    w.imdb["ttSF"] = 9000                 # a disc the list is missing goes in when it gets there, at its own date
+    w.run()
+    assert w.ids("1") == ["ttSF", "ttDRC", "ttSS"]
 
 
 def test_a_major_studio_s_day_one_disc_needs_no_votes(w):
