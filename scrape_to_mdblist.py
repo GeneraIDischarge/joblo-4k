@@ -1157,7 +1157,11 @@ def enough_votes(raw, entry, day):
     released = int(str(day)[:4]) if str(day)[:4].isdigit() else THIS_YEAR[0]
     year = str(entry.get("year") or "")[:4]
     imdb = entry.get("imdb") or ""
-    if not (year.isdigit() and int(year) >= released - 1 and imdb.startswith("tt")) or NEW_IMDB_MIN_VOTES <= 0:
+    if not (year.isdigit() and int(year) >= released - 1 and imdb.startswith("tt")):
+        return False
+    if day_one_disc(entry, day):
+        return True
+    if NEW_IMDB_MIN_VOTES <= 0:
         return False
     if not _IMDB_SEEN:                           # read IMDb's file once a run: every title's votes
         try:
@@ -1170,6 +1174,38 @@ def enough_votes(raw, entry, day):
             print("  IMDb votes unreadable:", e)
         _IMDB_SEEN.setdefault("", 0)             # read (or failed): don't try again this run
     return _IMDB_SEEN.get(imdb, 0) >= NEW_IMDB_MIN_VOTES
+
+
+DAY_ONE_DAYS = int(os.environ.get("DAY_ONE_DAYS", "7"))
+_DAY_ONE = {}
+
+
+def day_one_disc(entry, day):
+    """A major studio's new film out on disc within DAY_ONE_DAYS of its first release anywhere (cinema, digital or
+    TV): popular enough with no votes, as it has had no time to collect any (owner, 10 Dec: Batman: Knightfall
+    Part 2, Warner Bros., disc 14 Dec, digital 15 Dec, 0 votes). Only the major studios (VOD_MAJOR_STUDIOS), so
+    cheap direct-to-video films still need their votes. One TMDB call per such film a run."""
+    mid = entry.get("tmdb")
+    if entry.get("type") != "movie" or not mid:
+        return False
+    key = (mid, str(day))
+    if key not in _DAY_ONE:
+        _DAY_ONE[key] = False
+        try:
+            f = tmdb(f"movie/{mid}", append_to_response="release_dates") or {}
+        except Exception:
+            f = {}
+        firsts = [(r.get("release_date") or "")[:10] for c in (f.get("release_dates") or {}).get("results") or []
+                  for r in c.get("release_dates") or [] if r.get("type") in (1, 2, 3, 4, 6)]
+        firsts = [x for x in firsts if x] or ([f["release_date"]] if f.get("release_date") else [])
+        first = min(firsts) if firsts else ""
+        names = [c.get("name", "").strip() for c in f.get("production_companies") or []]
+        studio = next((st for st, pattern in VOD_MAJOR_STUDIOS if any(re.match(pattern, n, re.I) for n in names if n)), None)
+        if studio and 99 not in [g.get("id") for g in f.get("genres") or []] and (
+                not first or first >= (dt.date.fromisoformat(str(day)[:10]) - dt.timedelta(days=DAY_ONE_DAYS)).isoformat()):
+            print(f"  day-one disc of a {studio} film (first out {first or 'with the disc'}):", entry.get("matched"))
+            _DAY_ONE[key] = True
+    return _DAY_ONE[key]
 
 
 def not_english(entry):
@@ -2793,7 +2829,8 @@ def main():
                         # left out for too few votes, but the bar has changed since (a setting, or a new year): look again
                         or missing_id(entry)
                         or (str(entry.get("unused", "")).startswith("not popular") and "type" in entry
-                            and enough_votes(raw, entry, d)))
+                            and ("tmdb" not in entry or enough_votes(raw, entry, d))))   # (saved before 10 Dec:
+                        #   no TMDB id for the day-one check: looked up once more)
                     if not isinstance(entry, dict) or entry.get("v") != MATCH_VERSION or stale:
                         title = extra_title(raw)
                         is_set = bool(box_info(title))
@@ -2822,7 +2859,8 @@ def main():
                         elif not enough_votes(raw, entry, d):
                             entry = {"v": MATCH_VERSION, "unused": f"not popular ({entry.get('votes', 0)} votes)",
                                      "checked": today.isoformat(), "votes": entry.get("votes", 0),
-                                     "year": entry.get("year"), "type": entry.get("type"), "imdb": entry.get("imdb")}
+                                     "year": entry.get("year"), "type": entry.get("type"), "imdb": entry.get("imdb"),
+                                     "tmdb": entry.get("tmdb"), "matched": entry.get("matched")}
                         elif is_bd(raw) and entry["type"] == "movie" and has_4k(entry):
                             entry = {"v": MATCH_VERSION, "unused": "already has a 4K release"}
                         else:

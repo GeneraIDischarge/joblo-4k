@@ -1150,6 +1150,21 @@ def test_a_new_film_on_disc_counts_imdb_votes_when_tmdb_is_slow(w):
     assert w.ids("1") == ["ttSS"]
 
 
+def test_a_major_studio_s_day_one_disc_needs_no_votes(w):
+    w.joblo["2026-12"] = [(d(4), "Batman: Knightfall Part 2 (4K)"), (d(4), "Cheap Thriller (4K)"),
+                          (d(4), "Old Studio Film (4K)")]
+    w.tmdb_db = {"Batman: Knightfall Part 2": movie("ttBK", votes=0, year=2026),
+                 "Cheap Thriller": movie("ttCT", votes=0, year=2026),
+                 "Old Studio Film": movie("ttOS", votes=10, year=2026)}
+    w.vod = {"ttBK": vod("Batman: Knightfall Part 2", "2026-12-05", votes=0, cinema=False,
+                         makers=["Warner Bros. Animation"]),                  # disc 4 Dec, digital 5 Dec: day one
+             "ttCT": vod("Cheap Thriller", "2026-12-05", votes=0, cinema=False, makers=["Tiny Films"]),
+             "ttOS": vod("Old Studio Film", "2026-06-01", votes=0, cinema=False,
+                         makers=["Warner Bros. Pictures"])}                   # out since June: needs its votes
+    w.run()
+    assert w.ids("1") == ["ttBK"]
+
+
 def test_bluray_list_only_popular_titles_without_4k(w):
     w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
     w.calendar = [("Euphoria: Season Three", "2026", "2026-12-09"), ("Small Show: Season One", "2026", "2026-12-09"),
