@@ -228,6 +228,7 @@ class World:
                 raise RuntimeError("IMDb down")
             rows = ["tconst\taverageRating\tnumVotes"] + [f"{m}\t{v.get('rating', 7.5)}\t{v['votes']}" for m, v in (getattr(self, "vod", None) or {}).items()]
             rows += [f"tt9{i}\t8.0\t{v['imdb_votes']}" for i, v in getattr(self, "tv", {}).items() if v.get("imdb_votes")]
+            rows += [f"{m}\t7.0\t{n}" for m, n in getattr(self, "imdb", {}).items()]   # disc titles' IMDb votes
             r = Resp(200, {})
             r.content = gzip.compress("\n".join(rows).encode())
             return r
@@ -1138,6 +1139,17 @@ def test_only_removals_take_titles_off_without_a_rebuild(w):
 
 
 # ---------------------------------------------------------------- regular Blu-ray list
+def test_a_new_film_on_disc_counts_imdb_votes_when_tmdb_is_slow(w):
+    w.joblo["2026-12"] = [(d(1), "Sense and Sensibility (4K)"), (d(2), "Detroit Rock City (4K)"),
+                          (d(3), "Small Film (4K)")]
+    w.tmdb_db = {"Sense and Sensibility": movie("ttSS", votes=200, year=2026),     # TMDB slow, IMDb 15,000: in
+                 "Detroit Rock City": movie("ttDRC", votes=486, year=1999),        # old film: TMDB votes only
+                 "Small Film": movie("ttSF", votes=150, year=2026)}                # IMDb 2,000: out
+    w.imdb = {"ttSS": 15000, "ttDRC": 40000, "ttSF": 2000}
+    w.run()
+    assert w.ids("1") == ["ttSS"]
+
+
 def test_bluray_list_only_popular_titles_without_4k(w):
     w.joblo["2026-12"] = [(d(1), "Alien (4K)")]
     w.calendar = [("Euphoria: Season Three", "2026", "2026-12-09"), ("Small Show: Season One", "2026", "2026-12-09"),

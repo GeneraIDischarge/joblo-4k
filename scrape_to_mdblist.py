@@ -1144,6 +1144,34 @@ def min_votes(raw, entry, day):
     return NEW_4K_MIN_VOTES if recent else near(EXTRA_MIN_VOTES)
 
 
+NEW_IMDB_MIN_VOTES = int(os.environ.get("NEW_IMDB_MIN_VOTES", "5000"))   # a NEW film (this year or last) on disc is
+#   popular enough with this many IMDb votes, whatever TMDB says: TMDB's votes come in slowly for new films
+#   (owner, 10 Dec: Sense and Sensibility (2026) had 200 TMDB votes but 15,000 on IMDb). Older films: TMDB only.
+_IMDB_SEEN = {}
+
+
+def enough_votes(raw, entry, day):
+    """Popular enough for the disc lists: TMDB votes at min_votes, or (a new film) NEW_IMDB_MIN_VOTES IMDb votes."""
+    if (entry.get("votes") or 0) >= min_votes(raw, entry, day):
+        return True
+    released = int(str(day)[:4]) if str(day)[:4].isdigit() else THIS_YEAR[0]
+    year = str(entry.get("year") or "")[:4]
+    imdb = entry.get("imdb") or ""
+    if not (year.isdigit() and int(year) >= released - 1 and imdb.startswith("tt")) or NEW_IMDB_MIN_VOTES <= 0:
+        return False
+    if not _IMDB_SEEN:                           # read IMDb's file once a run: every title's votes
+        try:
+            imdb_votes([])
+            for line in _IMDB_FILE[0].splitlines():
+                k, _, rest = line.partition("\t")
+                if k.startswith("tt"):
+                    _IMDB_SEEN[k] = int(rest.rsplit("\t", 1)[-1] or 0)
+        except Exception as e:
+            print("  IMDb votes unreadable:", e)
+        _IMDB_SEEN.setdefault("", 0)             # read (or failed): don't try again this run
+    return _IMDB_SEEN.get(imdb, 0) >= NEW_IMDB_MIN_VOTES
+
+
 def not_english(entry):
     return ENGLISH_ONLY and entry.get("lang") not in (None, "", "en")
 
@@ -2765,7 +2793,7 @@ def main():
                         # left out for too few votes, but the bar has changed since (a setting, or a new year): look again
                         or missing_id(entry)
                         or (str(entry.get("unused", "")).startswith("not popular") and "type" in entry
-                            and entry.get("votes", 0) >= min_votes(raw, entry, d)))
+                            and enough_votes(raw, entry, d)))
                     if not isinstance(entry, dict) or entry.get("v") != MATCH_VERSION or stale:
                         title = extra_title(raw)
                         is_set = bool(box_info(title))
@@ -2775,7 +2803,7 @@ def main():
                                 is_set = False       # "The Complete Collection" of a TV show: it's the show itself
                             elif entry:
                                 entry["films"] = [f for f in entry["films"]
-                                                  if (f.get("votes") or 0) >= min_votes(raw, f, d) and not not_english(f)]
+                                                  if enough_votes(raw, f, d) and not not_english(f)]
                         else:
                             entry = match(title)
                         if is_set and not entry:
@@ -2791,7 +2819,7 @@ def main():
                         elif not_english(entry):
                             entry = {"v": MATCH_VERSION, "unused": f"not English ({entry.get('lang')})",
                                      "checked": today.isoformat(), "imdb": entry.get("imdb"), "type": entry.get("type")}
-                        elif entry.get("votes", 0) < min_votes(raw, entry, d):
+                        elif not enough_votes(raw, entry, d):
                             entry = {"v": MATCH_VERSION, "unused": f"not popular ({entry.get('votes', 0)} votes)",
                                      "checked": today.isoformat(), "votes": entry.get("votes", 0),
                                      "year": entry.get("year"), "type": entry.get("type"), "imdb": entry.get("imdb")}
@@ -2864,7 +2892,7 @@ def main():
                 REPORT.setdefault("joblo_out", []).append((title, joblo_out[f["imdb"]]))
                 continue
             need = min_votes(raw, f, entry["date"])
-            if raw not in manual_titles and (f.get("votes") or 0) < need:   # ...and popular (300 new, 600 older)
+            if raw not in manual_titles and not enough_votes(raw, f, entry["date"]):   # ...and popular (300 new, 600 older)
                 joblo_out[f["imdb"]] = f"not popular ({f.get('votes') or 0} votes, needs {need})"
                 REPORT.setdefault("joblo_out", []).append((title, joblo_out[f["imdb"]]))
                 continue
@@ -2882,7 +2910,7 @@ def main():
                 print("  skipped anime:", f.get("matched"))
             elif f["imdb"] in seen:
                 print("  already listed in 4K, ignoring copy from", raw.split("]")[0][1:] + ":", f.get("matched"))
-            elif (f.get("votes") or 0) < min_votes(raw, f, entry["date"]):     # 300 new, 600 older
+            elif not enough_votes(raw, f, entry["date"]):     # 300 new, 600 older (or a new film's 5,000 IMDb)
                 low[raw] = f["imdb"]
                 REPORT.setdefault("low", []).append((title, f.get("votes") or 0, min_votes(raw, f, entry["date"])))
             elif is_bd(raw) and known_4k(raw, f, keys4k, imdbs4k):
@@ -3041,7 +3069,7 @@ def main():
             films = entry.get("films") or [entry]
             for f in films:
                 if (f.get("anime") or f["imdb"] in seen_arch or not_english(f)
-                        or (f.get("votes") or 0) < min_votes(raw, f, entry["date"])):
+                        or not enough_votes(raw, f, entry["date"])):
                     continue
                 seen_arch.add(f["imdb"])
                 archive_wanted.append({"type": f["type"], "imdb": f["imdb"], "date": entry["date"], "votes": f.get("votes"),
