@@ -378,6 +378,7 @@ def ratings_probe(items):
         for x in d.get("ratings") or []:
             if x.get("value") is not None or x.get("votes"):
                 print(f"    {x.get('source')}: value {x.get('value')} score {x.get('score')} votes {x.get('votes')}")
+        print("    ids:", d.get("ids"))
         print("    other keys:", sorted(k for k in d if k not in ("ratings", "description", "trailer", "keywords",
                                                                    "production_companies", "genres", "streams")))
 
