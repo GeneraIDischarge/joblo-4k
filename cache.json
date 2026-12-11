@@ -20,7 +20,8 @@
       "tt50969289",
       "tt47597255",
       "tt37267166",
-      "tt43682722"
+      "tt43682722",
+      "Time For Teletubbies"
     ],
     "vod_skip": [
       "tt44810179",
@@ -717,10 +718,13 @@
     "physicalmedia.news": {},
     "blu-ray.com": {},
     "releases.com": {
-      "runs": 8,
+      "runs": 9,
       "since": "2026-12-07"
     },
-    "hd-report": {}
+    "hd-report": {
+      "runs": 1,
+      "since": "2026-12-11"
+    }
   },
   "__past_releases_seen__": {
     "blu-ray.com": {
@@ -1449,7 +1453,7 @@
       "[blu-ray.com BD] King Crimson: Islands (1971)": "2026-09-25",
       "[blu-ray.com BD] The Mothers of Invention: Freak Out! (1966)": "2026-09-25",
       "[blu-ray.com BD] XTC as The Dukes of Stratosphear: Psurroundabout Ride (1984)": "2026-09-25",
-      "[blu-ray.com BD] Sigur Rós: Takk (2005)": "2026-09-25",
+      "[blu-ray.com BD] Sigur Rós: Takk (2005)": "2026-12-11",
       "[blu-ray.com BD] Olivia Dean: The Art of Loving (2025)": "2026-09-25",
       "[blu-ray.com BD] Steve Hogarth: Ice Cream Genius (1997)": "2026-09-25",
       "[blu-ray.com] Interview with the Vampire (1994)": "2026-09-22",
@@ -3716,7 +3720,15 @@
       "[blu-ray.com] The Diary of a Big Man (1988)": "2026-11-17",
       "[blu-ray.com BD] Hot Tuna: Yellow Fever (1975)": "2026-11-06",
       "[blu-ray.com BD] Gordon Lightfoot: Cold on the Shoulder (1975)": "2026-11-06",
-      "[blu-ray.com BD] Carly Simon: Hotcakes / Playing Possum (1974)": "2026-11-06"
+      "[blu-ray.com BD] Carly Simon: Hotcakes / Playing Possum (1974)": "2026-11-06",
+      "[blu-ray.com BD] Tex Avery: The Definitive Screwball Classics Collection (1942)": "2026-12-11",
+      "[blu-ray.com BD] Tex Avery Screwball Classics: Volume 4 (1942)": "2026-12-11",
+      "[blu-ray.com] Black Sabbath: Back to the Beginning (2025)": "2026-12-11",
+      "[blu-ray.com BD] Ozzy Osbourne & Black Sabbath: Back to the Beginning (2025)": "2026-12-11",
+      "[blu-ray.com BD] Billy Joel: Turnstiles (1976)": "2026-12-11",
+      "[blu-ray.com BD] The Alan Parsons Project: Tales of Mystery and Imagination Edgar Allan Poe (1976)": "2026-12-11",
+      "[blu-ray.com BD] Prince: 3121 (2006)": "2026-12-11",
+      "[blu-ray.com BD] The Souther-Hillman-Furay Band: The Souther-Hillman-Furay Band / Trouble in Paradise (1974)": "2026-11-06"
     },
     "releases.com": {
       "[releases.com] House of the Dragon Season 3": "2026-12-01",
@@ -90704,7 +90716,7 @@
       "type": "movie",
       "imdb": "tt0363771",
       "date": "2026-12-10",
-      "title": "[physicalmedia] The Chronicles of Narnia: The Lion, the Witch and the Wardrobe (2005)",
+      "title": "[hd-report] The Chronicles Of Narnia: The Lion, The Witch, And The Wardrobe (2005)",
       "votes": 11995
     },
     "tt0073440": {
@@ -92678,13 +92690,13 @@
       "year": "2025"
     }
   },
-  "__last_run__": "2026-12-10T18:02:18+00:00",
+  "__last_run__": "2026-12-11T00:37:11+00:00",
   "__verified__": {
     "__synced__": "2026-12-10",
     "__synced_bd__": "2026-12-10",
     "__synced_archive__": "2026-12-10",
     "__synced_archive___order": "2026-12",
-    "__synced_vod__": "2026-12-10"
+    "__synced_vod__": "2026-12-11"
   },
   "__synced__": [
     {
@@ -120725,6 +120737,34 @@
     ]
   },
   "__vod_history__": {
+    "tt37593192": {
+      "date": "2026-12-11",
+      "title": "Bad Day (2026)",
+      "votes": 0,
+      "tmdb": 1515392,
+      "tv": false
+    },
+    "tt42047451": {
+      "date": "2026-12-11",
+      "title": "Jean-Michel Basquiat (2026)",
+      "votes": 0,
+      "tmdb": 1158642,
+      "tv": false
+    },
+    "tt45862036": {
+      "date": "2026-12-11",
+      "title": "Another Disaster Holiday (2026)",
+      "votes": 0,
+      "tmdb": 1780021,
+      "tv": false
+    },
+    "tt12098644": {
+      "date": "2026-12-11",
+      "title": "Garfield (2026)",
+      "votes": 0,
+      "tmdb": 255834,
+      "tv": true
+    },
     "tt44082819": {
       "date": "2026-12-10",
       "title": "Who the Hell Is Hamish? (2026)",
@@ -120745,6 +120785,13 @@
       "votes": 27963,
       "tmdb": 250670,
       "tv": true
+    },
+    "tt31450459": {
+      "date": "2026-12-09",
+      "title": "Digger (2026)",
+      "votes": 49704,
+      "tmdb": 1248832,
+      "tv": false
     },
     "tt35866986": {
       "date": "2026-12-08",
@@ -121221,48 +121268,6 @@
       "votes": 34120,
       "tmdb": 112745,
       "tv": true
-    },
-    "tt39316936": {
-      "date": "2026-11-11",
-      "title": "Clashing Through the Snow (2026)",
-      "votes": 7963,
-      "tmdb": 1611767,
-      "tv": false
-    },
-    "tt38420997": {
-      "date": "2026-11-11",
-      "title": "The Gospel of Christmas (2026)",
-      "votes": 1032,
-      "tmdb": 1559980,
-      "tv": false
-    },
-    "tt41593493": {
-      "date": "2026-11-11",
-      "title": "Avedon (2026)",
-      "votes": 819,
-      "tmdb": 1666787,
-      "tv": false
-    },
-    "tt7631058": {
-      "date": "2026-11-11",
-      "title": "The Lord of the Rings: The Rings of Power (Season 3)",
-      "votes": 457630,
-      "tmdb": 84773,
-      "tv": true
-    },
-    "tt8014982": {
-      "date": "2026-11-11",
-      "title": "The Body (2026)",
-      "votes": 0,
-      "tmdb": 291507,
-      "tv": true
-    },
-    "tt37253101": {
-      "date": "2026-11-11",
-      "title": "Hunting Alice Bell (2026)",
-      "votes": 0,
-      "tmdb": 339992,
-      "tv": true
     }
   },
   "__vod_discs__": {
@@ -121332,9 +121337,27 @@
     "1559982": "none|2026-12-16",
     "1866031": "none|2026-12-17",
     "1532787": "none|2026-12-17",
-    "1841173": "none|2026-12-17"
+    "1841173": "none|2026-12-17",
+    "940009": "none|2026-12-18",
+    "1248832": "none|2026-12-18"
   },
   "__synced_vod__": [
+    {
+      "type": "movie",
+      "imdb": "tt37593192"
+    },
+    {
+      "type": "movie",
+      "imdb": "tt42047451"
+    },
+    {
+      "type": "movie",
+      "imdb": "tt45862036"
+    },
+    {
+      "type": "show",
+      "imdb": "tt12098644"
+    },
     {
       "type": "show",
       "imdb": "tt44082819"
@@ -121346,6 +121369,10 @@
     {
       "type": "show",
       "imdb": "tt27792190"
+    },
+    {
+      "type": "movie",
+      "imdb": "tt31450459"
     },
     {
       "type": "movie",
@@ -121614,30 +121641,6 @@
     {
       "type": "show",
       "imdb": "tt11301642"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt39316936"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt38420997"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt41593493"
-    },
-    {
-      "type": "show",
-      "imdb": "tt7631058"
-    },
-    {
-      "type": "show",
-      "imdb": "tt8014982"
-    },
-    {
-      "type": "show",
-      "imdb": "tt37253101"
     }
   ],
   "__last_vod_run__": "2026-12-10T02:32:13+00:00",
@@ -121665,7 +121668,7 @@
     "votes": 11995,
     "anime": false,
     "lang": "en",
-    "date": "2026-12-10"
+    "date": "2026-12-11"
   },
   "[blu-ray.com] The Chronicles of Narnia: The Lion, the Witch and the Wardrobe (2005)": {
     "type": "movie",
@@ -121677,7 +121680,7 @@
     "votes": 11995,
     "anime": false,
     "lang": "en",
-    "date": "2026-12-10"
+    "date": "2026-12-11"
   },
   "[hd-report] The Chronicles Of Narnia: The Lion, The Witch, And The Wardrobe (2005)": {
     "type": "movie",
@@ -121716,12 +121719,12 @@
     "tt29621672": 7,
     "tt38952225": 97,
     "tt42047451": 33,
-    "tt38973703": 200,
+    "tt38973703": 213,
     "tt38583336": 0,
     "tt29817337": 2,
-    "tt39396318": 82,
+    "tt39396318": 104,
     "tt39196105": 56,
-    "tt39385923": 21,
+    "tt39385923": 23,
     "tt50986405": 187,
     "tt53110328": 13,
     "tt48343927": 208,
@@ -121740,10 +121743,13 @@
     "tt41593493": 143,
     "tt50307351": 57,
     "tt50666033": 20,
-    "tt52101992": 212,
+    "tt52101992": 228,
     "tt53142050": 0,
-    "tt51201267": 12,
-    "tt52829160": 0
+    "tt51201267": 16,
+    "tt52829160": 0,
+    "tt32637236": 18,
+    "tt35675558": 56,
+    "tt39379537": 17
   },
   "__vod_release_votes__": {
     "tt48503221": 251,
@@ -122276,7 +122282,32 @@
     "tt0427340": -1,
     "tt37520553": -1,
     "tt45048320": -1,
-    "tt41115465": -1
+    "tt41115465": -1,
+    "tt31450459": 49704,
+    "tt34895535": -1,
+    "tt15047880": -1,
+    "tt30827810": -1,
+    "tt0443295": -1,
+    "tt2458948": -1,
+    "tt0860907": -1,
+    "tt0860906": -1,
+    "tt0923811": -1,
+    "tt40699703": 0,
+    "tt46000907": 502,
+    "tt32569057": -1,
+    "tt37593192": 0,
+    "tt27672817": 444,
+    "tt13460398": 106,
+    "tt42047451": 0,
+    "tt38973703": 0,
+    "tt0113703": 13904,
+    "tt38583336": 21,
+    "tt52316149": 0,
+    "tt29817337": 0,
+    "tt1276419": 54761,
+    "tt3203606": 88363,
+    "tt45862036": 0,
+    "tt2267968": -1
   },
   "__vod_fame__": {
     "Q5637614": 11,
@@ -122479,7 +122510,14 @@
     "movie:tt2056785": "2026-12-10",
     "movie:tt14371256": "2026-12-10",
     "movie:tt34890576": "2026-12-10",
-    "show:tt37179376": "2026-12-10"
+    "show:tt37179376": "2026-12-10",
+    "movie:tt37593192": "2026-12-11",
+    "movie:tt42047451": "2026-12-11",
+    "movie:tt45862036": "2026-12-11",
+    "show:tt12098644": "2026-12-11",
+    "show:tt44082819": "2026-12-11",
+    "show:tt31614143": "2026-12-11",
+    "show:tt27792190": "2026-12-11"
   },
   "[blu-ray.com] The Diary of a Big Man (1988)": {
     "v": 14,
@@ -122504,6 +122542,12 @@
   "[blu-ray.com BD] Carly Simon: Hotcakes / Playing Possum (1974)": {
     "v": 14,
     "checked": "2026-12-10",
+    "unused": "box set on regular Blu-ray",
+    "date": "2026-11-06"
+  },
+  "[blu-ray.com BD] The Souther-Hillman-Furay Band: The Souther-Hillman-Furay Band / Trouble in Paradise (1974)": {
+    "v": 14,
+    "checked": "2026-12-11",
     "unused": "box set on regular Blu-ray",
     "date": "2026-11-06"
   }
