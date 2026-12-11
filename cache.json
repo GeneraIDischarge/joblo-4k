@@ -122500,5 +122500,12 @@
     "checked": "2026-12-11",
     "unused": "box set on regular Blu-ray",
     "date": "2026-11-06"
+  },
+  "__vod_recheck__": {
+    "tt44082819": {
+      "tmdb": 331480,
+      "tv": true,
+      "until": "2027-01-09"
+    }
   }
 }

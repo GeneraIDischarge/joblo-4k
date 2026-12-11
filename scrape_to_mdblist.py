@@ -1464,6 +1464,7 @@ VOD_SCAN_VOTES = int(os.environ.get("VOD_SCAN_VOTES", "10"))    # TMDB films loo
 VOD_IMDB_MIN_VOTES = int(os.environ.get("VOD_IMDB_MIN_VOTES", "1000"))   # popularity: IMDb votes (they come in far
 IMDB_RATINGS_URL = "https://datasets.imdbws.com/title.ratings.tsv.gz"     # sooner than TMDB's), IMDb's public file
 SYNCED_VOD = "__synced_vod__"
+VOD_RECHECK = "__vod_recheck__"   # VOD titles that dropped out, looked up again on TMDB for 30 days (owner: Hamish)
 VOD_HIST = "__vod_history__"   # imdb -> date and title of what the VOD list held, for the removal reasons
 VOD_STREAMER_IDS = "8|9|350|337|1899|384|15|531|386|387|29|39|207|99|526|11|43|73"   # TMDB's ids: Netflix, Prime Video, Apple TV+, Disney+, Max,
 #                                                         HBO Max, Hulu, Paramount+, Peacock (Premium / Plus),
@@ -2618,8 +2619,12 @@ def update_vod(cache, today):
     RELEASE_VOTES.clear()
     RELEASE_VOTES.update({i: n for i, n in (cache.get(VOD_RELEASE_VOTES) or {}).items() if isinstance(n, int)})
     try:
-        want, out, start = vod_wanted(today, [h.get("tmdb") for h in hist.values() if not h.get("tv")],
-                                     [h.get("tmdb") for h in hist.values() if h.get("tv")])
+        recheck = {k: v for k, v in (cache.get(VOD_RECHECK) or {}).items()
+                   if v.get("until", "") >= today.isoformat()}   # titles that dropped out: looked up again too
+        cache[VOD_RECHECK] = recheck
+        olds = list(hist.values()) + list(recheck.values())
+        want, out, start = vod_wanted(today, [h.get("tmdb") for h in olds if not h.get("tv")],
+                                     [h.get("tmdb") for h in olds if h.get("tv")])
         cache[VOD_DISCS] = dict(DISC_MEMO)
         skip = vod_skip()
         if skip & {e["imdb"] for e in want}:
@@ -2651,6 +2656,9 @@ def update_vod(cache, today):
                else f"older than {VOD_DAYS} days" if h.get("date", "9") < start.isoformat()
                else "no longer qualifies (TMDB's date, votes or details changed)")
         gone.append((h.get("date", ""), h.get("title", i), why))
+        if why.startswith("no longer") and h.get("tmdb"):   # TMDB's search may just have missed it this run:
+            cache.setdefault(VOD_RECHECK, {})[i] = {"tmdb": h["tmdb"], "tv": h.get("tv", False),   # it's looked
+                "until": (today + dt.timedelta(days=VOD_DAYS)).isoformat()}                      # up again each run
     if status in ("changed", "same"):
         cache[VOD_HIST] = {e["imdb"]: {"date": e["date"], "title": e["title"], "votes": e["votes"], "tmdb": e.get("tmdb"),
                                      "tv": e.get("tv", False)}
