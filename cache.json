@@ -120751,6 +120751,13 @@
       "tmdb": 270596,
       "tv": true
     },
+    "tt44082819": {
+      "date": "2026-12-10",
+      "title": "Who the Hell Is Hamish? (2026)",
+      "votes": 0,
+      "tmdb": 331480,
+      "tv": true
+    },
     "tt27792190": {
       "date": "2026-12-09",
       "title": "Maxton Hall – The World Between Us (Season 3)",
@@ -121317,6 +121324,10 @@
     },
     {
       "type": "show",
+      "imdb": "tt44082819"
+    },
+    {
+      "type": "show",
       "imdb": "tt27792190"
     },
     {
@@ -121592,7 +121603,7 @@
       "imdb": "tt11301642"
     }
   ],
-  "__last_vod_run__": "2026-12-11T05:08:37+00:00",
+  "__last_vod_run__": "2026-12-11T05:11:57+00:00",
   "[blu-ray.com BD] The Devil's Bath (2024)": {
     "v": 14,
     "unused": "not English (de)",
