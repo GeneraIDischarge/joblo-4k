@@ -102,7 +102,8 @@ class World:
         if path == "discover/tv":                     # TV: shows with an episode in the window
             lo, hi = k["air_date.gte"], k["air_date.lte"]
             return {"results": [{"id": i} for i, v in getattr(self, "tv", {}).items()
-                                if any(lo <= dd <= hi for _, dd in v["seasons"])], "total_pages": 1}
+                                if any(lo <= dd <= hi for _, dd in v["seasons"]) and not v.get("hidden")],
+                    "total_pages": 1}
         if path.startswith("tv/") and "append_to_response" in k:
             tid = path.split("/")[1]
             v = self.tv[tid]
@@ -1123,8 +1124,11 @@ def test_a_title_mdblist_doesnt_know_is_left_out_instead_of_rebuilding_every_run
     w.run(today="2026-12-13")                       # the weekly check finds Brazil missing: no rebuild for it
     assert w.adds == 0 and w.ids("1") == ["tt3", "tt1"]
     assert "movie:tt2" in json.loads((w.tmp / "cache.json").read_text())["__mdb_missing__"]
-    w.mdb_unknown = set()
-    w.run(today="2026-12-21")                       # a week on: tried again, MDBList knows it now
+    w.adds = 0
+    w.run(today="2026-12-14")                       # looked up again: still unknown, so still no rebuild
+    assert w.adds == 0 and w.ids("1") == ["tt3", "tt1"]
+    w.mdb_unknown, w.mdb_titles = set(), {"tt2": "Brazil"}
+    w.run(today="2026-12-14")                       # the next run: MDBList knows it now, so it goes in
     assert w.ids("1") == ["tt3", "tt2", "tt1"]
 
 
@@ -2014,6 +2018,16 @@ def test_vod_a_film_let_in_by_title_before_it_has_an_imdb_page(w):
     w.fixes["vod_add"] = ["Time For Teletubbies"]
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
     assert w.ids("4") == ["tt1091"]
+
+
+def test_vod_a_show_in_the_list_stays_when_tmdb_s_search_misses_it(w):
+    w.have.add("4")
+    w.tv = {"31": {"name": "Hamish Like", "seasons": [(1, "2026-12-05")]}}
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="1")
+    assert w.ids("4") == ["tt931"]
+    w.tv["31"]["hidden"] = True
+    w.run(today="2026-12-09", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="1")
+    assert w.ids("4") == ["tt931"]
 
 
 def test_vod_tv_new_series_and_seasons_follow_the_film_rules(w):

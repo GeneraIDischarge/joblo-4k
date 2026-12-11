@@ -54,7 +54,8 @@ BD_LIST_NAME = os.environ.get("MDBLIST_BD_LIST_NAME", "Latest Blu-ray Releases (
 ARCHIVE_LIST_NAME = os.environ.get("MDBLIST_ARCHIVE_LIST_NAME", "All 4K Blu-ray Releases (2016-)")   # optional
 MDB_MISSING = "__mdb_missing__"                                    # titles MDBList answered "not_found" for
 MDB_SUSPECT = "__mdb_suspect__"                                    # titles sent in an add that had a "not_found"
-MDB_MISSING_DAYS = int(os.environ.get("MDB_MISSING_DAYS", "1"))    # ...tried again after this many days
+_MISSING_AGED = []
+MDB_MISSING_DAYS = int(os.environ.get("MDB_MISSING_DAYS", "30"))   # ...looked up every run; re-added anyway after this
 LIST_CHECK_DAYS = int(os.environ.get("LIST_CHECK_DAYS", "7"))   # look at the real lists this often
 
 CACHE_FILE, OVERRIDE_FILE = "cache.json", "overrides.json"
@@ -2119,7 +2120,7 @@ def vod_sites(start, today):
     return out
 
 
-def vod_wanted(today, keep=()):
+def vod_wanted(today, keep=(), keep_tv=()):
     """Every film that qualifies for the VOD list today, newest first. Raises if TMDB fails.
     A film goes in VOD_AHEAD_DAYS before its release date (the run the day before), so it's there when it drops."""
     run_day = today
@@ -2210,7 +2211,7 @@ def vod_wanted(today, keep=()):
             got[i] = (e, f"not popular ({release_votes_text(e)}, needs {VOD_IMDB_MIN_VOTES:,}"
                          + (f"; {e['pickup']}" if e.get("pickup") else "") + ")")
     if VOD_TV:
-        got += tv_season_entries(today, start, last)
+        got += tv_season_entries(today, start, last, keep_tv)
     for i, (e, why) in enumerate(got):            # a documentary critics reviewed before it came out at home
         if VOD_CRITIC_REVIEWS and why and e.get("doc") and e.get("imdb") and re.search(r"famous|documentary|straight to VOD|not popular", why):
             n = critic_reviews(e, run_day)
@@ -2352,6 +2353,16 @@ def critic_reviews(e, today):
     return n
 
 
+def mdb_knows(kind, imdb):
+    """Does MDBList know this title yet? One MDBList call; no answer counts as no."""
+    try:
+        r = requests.get(f"{MDB}/imdb/{kind}/{imdb}", params={"apikey": MDB_KEY}, timeout=30)
+        return r.status_code == 200 and isinstance(r.json(), dict) and not r.json().get("error") and bool(
+            r.json().get("title") or r.json().get("ids"))
+    except Exception:
+        return False
+
+
 def mdb_title(imdb):
     """MDBList's own (English) title for a film, or None: for the rare film TMDB has no English title for at all
     (a Disney+ doc about Spencer Matthews came back in Hebrew). One MDBList call."""
@@ -2431,7 +2442,7 @@ def streamer_ids():
     return ids
 
 
-def tv_season_entries(today, start, last):
+def tv_season_entries(today, start, last, keep=()):
     """[(entry, why)] for TV seasons first out from `start` to `today` (incl. the days ahead)."""
     ids = []
     base = {"air_date.gte": start.isoformat(), "air_date.lte": today.isoformat(), "sort_by": "popularity.desc",
@@ -2452,6 +2463,8 @@ def tv_season_entries(today, start, last):
             pages = data.get("total_pages") or 1
             ids += [r["id"] for r in data.get("results") or [] if r.get("id") not in ids]
             page += 1
+    ids += [i for i in keep if i and i not in ids]   # shows already in the list are always checked again: TMDB's
+    #   searches don't return every show every run (owner, 11 Dec: Who the Hell Is Hamish? dropped out)
 
     def one(tid):
         f = tmdb(f"tv/{tid}", append_to_response="external_ids,keywords,credits") or {}
@@ -2605,7 +2618,8 @@ def update_vod(cache, today):
     RELEASE_VOTES.clear()
     RELEASE_VOTES.update({i: n for i, n in (cache.get(VOD_RELEASE_VOTES) or {}).items() if isinstance(n, int)})
     try:
-        want, out, start = vod_wanted(today, [h.get("tmdb") for h in hist.values() if not h.get("tv")])
+        want, out, start = vod_wanted(today, [h.get("tmdb") for h in hist.values() if not h.get("tv")],
+                                     [h.get("tmdb") for h in hist.values() if h.get("tv")])
         cache[VOD_DISCS] = dict(DISC_MEMO)
         skip = vod_skip()
         if skip & {e["imdb"] for e in want}:
@@ -2623,6 +2637,12 @@ def update_vod(cache, today):
     status = sync_list(cache, today, "VOD", VOD_LIST_NAME, os.environ.get("MDBLIST_VOD_LIST_ID"), want, SYNCED_VOD, False)
     if status == "missing":
         status = f"skipped: create a static list named '{VOD_LIST_NAME}' on mdblist.com to use it"
+    unknown = cache.get(MDB_MISSING) or {}
+    held = [e for e in want if f'{e["type"]}:{e["imdb"]}' in unknown]   # MDBList doesn't know them yet: not in
+    want = [e for e in want if e not in held]                           # the list, so not reported as added
+    for e in held:
+        REPORT["notes"].append(f"VOD list: **{e['title']}** ({e['imdb']}) qualifies but isn't in the list yet: MDBList "
+                               "doesn't know it. It goes in on the first run after MDBList adds it.")
     now = {e["imdb"] for e in want}
     gone = []
     for i in before - now:
@@ -3296,10 +3316,13 @@ def sync_list(cache, today, label, name, fixed_id, desired, key, required):
     keys = lambda L: [(e["type"], e["imdb"]) for e in L]
     synced = cache.get(key, [])
     # titles MDBList itself doesn't know yet (a brand-new show: its add comes back "not_found"; Alan's Universe,
-    # 9 Dec): left out until the next day (owner, 11 Dec: a week was too long, Garfield), then tried again, instead of the list being rebuilt every run for one title
+    # 9 Dec): left out, and looked up on MDBList every run until it knows them (owner, 11 Dec: a week was too long, Garfield), instead of the list being rebuilt every run for one title
     missing = cache.setdefault(MDB_MISSING, {})
-    for k in [k for k, d in missing.items() if d <= (today - dt.timedelta(days=MDB_MISSING_DAYS)).isoformat()]:
-        del missing[k]
+    if not _MISSING_AGED:                              # once a run (every list shares it), every left-out title
+        _MISSING_AGED.append(1)                        # is looked up on MDBList (one call each): it goes in the
+        for k in list(missing):                         # run MDBList knows it (owner, 11 Dec: Garfield)
+            if missing[k] < (today - dt.timedelta(days=MDB_MISSING_DAYS)).isoformat() or mdb_knows(*k.split(":", 1)):
+                del missing[k]
     suspect = cache.setdefault(MDB_SUSPECT, {})          # sent in an add MDBList answered partly "not_found"
     for k in [k for k, d in suspect.items() if d < (today - dt.timedelta(days=60)).isoformat()]:
         del suspect[k]
@@ -3340,9 +3363,9 @@ def sync_list(cache, today, label, name, fixed_id, desired, key, required):
             for e in lost:
                 missing[mkey(e)] = today.isoformat()
             print(f"MDBList doesn't know {len(lost)} title(s) yet ({', '.join(e['imdb'] for e in lost)}): "
-                  f"left out, tried again tomorrow.")
+                  f"left out until MDBList knows them (looked up every run).")
             REPORT["notes"].append(f"The {label} list: MDBList doesn't know {', '.join(e['imdb'] for e in lost)} "
-                                   f"yet, so it's left out and tried again tomorrow.")
+                                   f"yet, so it's left out until MDBList knows it (looked up every run).")
             synced = [e for e in synced if mkey(e) not in missing]
             cache[key] = synced
             desired = [e for e in desired if mkey(e) not in missing]
@@ -3409,7 +3432,10 @@ def sync_list(cache, today, label, name, fixed_id, desired, key, required):
         cache[key] = added
         save(cache)
         time.sleep(ADD_DELAY)
-    checked[key] = today.isoformat()
+    if any(mkey(e) in NOT_FOUND for e in desired_todo):
+        checked.pop(key, None)        # MDBList didn't know one: the next run reads the list to see which (owner)
+    else:
+        checked[key] = today.isoformat()
     save(cache)
     return "changed"
 
