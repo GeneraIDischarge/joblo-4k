@@ -120751,25 +120751,11 @@
       "tmdb": 1158642,
       "tv": false
     },
-    "tt45862036": {
-      "date": "2026-12-11",
-      "title": "Another Disaster Holiday (2026)",
-      "votes": 0,
-      "tmdb": 1780021,
-      "tv": false
-    },
     "tt12098644": {
       "date": "2026-12-11",
       "title": "Garfield (2026)",
       "votes": 0,
       "tmdb": 255834,
-      "tv": true
-    },
-    "tt44082819": {
-      "date": "2026-12-10",
-      "title": "Who the Hell Is Hamish? (2026)",
-      "votes": 0,
-      "tmdb": 331480,
       "tv": true
     },
     "tt31614143": {
@@ -121347,22 +121333,6 @@
       "imdb": "tt37593192"
     },
     {
-      "type": "movie",
-      "imdb": "tt42047451"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt45862036"
-    },
-    {
-      "type": "show",
-      "imdb": "tt12098644"
-    },
-    {
-      "type": "show",
-      "imdb": "tt44082819"
-    },
-    {
       "type": "show",
       "imdb": "tt31614143"
     },
@@ -121643,7 +121613,7 @@
       "imdb": "tt11301642"
     }
   ],
-  "__last_vod_run__": "2026-12-10T02:32:13+00:00",
+  "__last_vod_run__": "2026-12-11T05:01:30+00:00",
   "[blu-ray.com BD] The Devil's Bath (2024)": {
     "v": 14,
     "unused": "not English (de)",
@@ -122501,7 +122471,9 @@
   },
   "__mdb_missing__": {
     "movie:tt53142050": "2026-12-10",
-    "show:tt37179376": "2026-12-10"
+    "show:tt37179376": "2026-12-10",
+    "movie:tt42047451": "2026-12-11",
+    "show:tt12098644": "2026-12-11"
   },
   "__mdb_suspect__": {
     "movie:tt53142050": "2026-12-10",
