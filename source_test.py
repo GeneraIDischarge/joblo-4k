@@ -368,7 +368,10 @@ def ratings_probe(items):
     key = os.environ.get("MDBLIST_API_KEY", "")
     for it in items:
         kind, imdb = it.split(":", 1)
-        r = requests.get(f"https://api.mdblist.com/imdb/{kind}/{imdb}", params={"apikey": key}, timeout=30)
+        src = "imdb"
+        if imdb.startswith("tmdb:"):                  # show:tmdb:123 looks it up by TMDB id instead
+            src, imdb = "tmdb", imdb[5:]
+        r = requests.get(f"https://api.mdblist.com/{src}/{kind}/{imdb}", params={"apikey": key}, timeout=30)
         d = r.json() if r.status_code == 200 else {}
         print(f"== {d.get('title')} ({imdb}, {kind}) status {r.status_code} | released {d.get('released')}"
               f" | score {d.get('score')} | reviews {d.get('reviews')}")
