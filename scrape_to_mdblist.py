@@ -54,7 +54,7 @@ BD_LIST_NAME = os.environ.get("MDBLIST_BD_LIST_NAME", "Latest Blu-ray Releases (
 ARCHIVE_LIST_NAME = os.environ.get("MDBLIST_ARCHIVE_LIST_NAME", "All 4K Blu-ray Releases (2016-)")   # optional
 MDB_MISSING = "__mdb_missing__"                                    # titles MDBList answered "not_found" for
 MDB_SUSPECT = "__mdb_suspect__"                                    # titles sent in an add that had a "not_found"
-MDB_MISSING_DAYS = int(os.environ.get("MDB_MISSING_DAYS", "7"))    # ...tried again after this many days
+MDB_MISSING_DAYS = int(os.environ.get("MDB_MISSING_DAYS", "1"))    # ...tried again after this many days
 LIST_CHECK_DAYS = int(os.environ.get("LIST_CHECK_DAYS", "7"))   # look at the real lists this often
 
 CACHE_FILE, OVERRIDE_FILE = "cache.json", "overrides.json"
@@ -3296,9 +3296,9 @@ def sync_list(cache, today, label, name, fixed_id, desired, key, required):
     keys = lambda L: [(e["type"], e["imdb"]) for e in L]
     synced = cache.get(key, [])
     # titles MDBList itself doesn't know yet (a brand-new show: its add comes back "not_found"; Alan's Universe,
-    # 9 Dec): left out for a week, then tried again, instead of the list being rebuilt every run for one title
+    # 9 Dec): left out until the next day (owner, 11 Dec: a week was too long, Garfield), then tried again, instead of the list being rebuilt every run for one title
     missing = cache.setdefault(MDB_MISSING, {})
-    for k in [k for k, d in missing.items() if d < (today - dt.timedelta(days=MDB_MISSING_DAYS)).isoformat()]:
+    for k in [k for k, d in missing.items() if d <= (today - dt.timedelta(days=MDB_MISSING_DAYS)).isoformat()]:
         del missing[k]
     suspect = cache.setdefault(MDB_SUSPECT, {})          # sent in an add MDBList answered partly "not_found"
     for k in [k for k, d in suspect.items() if d < (today - dt.timedelta(days=60)).isoformat()]:
@@ -3336,13 +3336,13 @@ def sync_list(cache, today, label, name, fixed_id, desired, key, required):
         suspect = cache.setdefault(MDB_SUSPECT, {})
         if lost and have <= set(keys(synced)) and all(mkey(e) in suspect for e in lost):
             # only a title or two never made it in: MDBList didn't know them when they were added. Leave them out
-            # for a week rather than rebuild the whole list (a list emptied or edited by hand is still rebuilt)
+            # until the next day rather than rebuild the whole list (a list emptied or edited by hand is still rebuilt)
             for e in lost:
                 missing[mkey(e)] = today.isoformat()
             print(f"MDBList doesn't know {len(lost)} title(s) yet ({', '.join(e['imdb'] for e in lost)}): "
-                  f"left out, tried again in {MDB_MISSING_DAYS} days.")
+                  f"left out, tried again tomorrow.")
             REPORT["notes"].append(f"The {label} list: MDBList doesn't know {', '.join(e['imdb'] for e in lost)} "
-                                   f"yet, so it's left out and tried again in {MDB_MISSING_DAYS} days.")
+                                   f"yet, so it's left out and tried again tomorrow.")
             synced = [e for e in synced if mkey(e) not in missing]
             cache[key] = synced
             desired = [e for e in desired if mkey(e) not in missing]
