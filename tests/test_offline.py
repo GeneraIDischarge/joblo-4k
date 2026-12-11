@@ -1950,7 +1950,8 @@ def test_vod_a_documentary_goes_in_only_with_1000_trakt_lists_wherever_it_stream
     w.trakt = {"tt1068": 1886, "tt1067": 495}                     # people waiting for it: in
     w.run(DOC_AUTO_SERVICES="", today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", TRAKT_CLIENT_ID="x")
     assert sorted(w.ids("4")) == ["tt1068"]      # owner, 10 Dec: fame rule off, only 1,000+ Trakt lists
-    w.run(DOC_AUTO_SERVICES="", today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", TRAKT_CLIENT_ID="x", VOD_FAME_WIKIS="20")
+    w.run(DOC_AUTO_SERVICES="", today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", TRAKT_CLIENT_ID="x", VOD_FAME_WIKIS="20",
+          NETFLIX_DOC_TRAKT="0")
     assert sorted(w.ids("4")) == ["tt1061", "tt1062", "tt1068", "tt1069", "tt1071", "tt1073"]
     #   switched back on: famous subject in the title (Tyson Fury, MELANIA, Louis Theroux) or a famous maker
 
@@ -1965,8 +1966,21 @@ def test_vod_netflix_documentaries_go_in_on_day_one(w):
                            original=False, cast=["A Lawyer"]),
              "tt1093": vod("Joe Rogan Live", "2026-12-05", votes=0, cinema=False, doc=True, makers=["Netflix"],
                            keywords=["podcast"], cast=["Joe Rogan"])}
+    w.trakt = {"tt1090": 120, "tt1091": 60, "tt1092": 120, "tt1093": 500}
     w.run(today="2026-12-05", VOD_ONLY="1", VOD_LIVE="1", TRAKT_CLIENT_ID="x")
     assert sorted(w.ids("4")) == ["tt1090", "tt1091"]   # owner, 10 Dec: Netflix docs auto enter; podcasts never
+
+
+def test_vod_a_netflix_documentary_needs_50_trakt_lists(w):
+    w.have.add("4")
+    w.vod = {"tt1094": vod("Basquiat Like", "2026-12-05", votes=0, cinema=False, doc=True, makers=["Netflix"],
+                           cast=["A Friend"]),
+             "tt1095": vod("Fury Like", "2026-12-05", votes=0, cinema=False, doc=True, makers=["Netflix"],
+                           cast=["A Boxer"])}
+    w.trakt = {"tt1094": 33, "tt1095": 57}
+    w.run(today="2026-12-05", VOD_ONLY="1", VOD_LIVE="1", TRAKT_CLIENT_ID="x")
+    assert w.ids("4") == ["tt1095"]                    # owner, 11 Dec: 33 lists was trash
+    assert "Netflix documentary on 33 Trakt lists by its release day, needs 50" in w.summary
 
 
 def test_vod_true_crime_documentaries_also_need_trakt_lists(w):

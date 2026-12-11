@@ -32,7 +32,7 @@ Built to be the "what's actually new to watch" list, without the filler most new
 - **Smaller services** (Tubi, Roku, Shudder, MUBI, Starz...): day one only with a known lead.
 - **Major studios' straight-to-VOD films** (DC, Pixar, Marvel...): day one.
 - **Non-English films:** a cinema film needs 10,000+ IMDb votes by release day; a streaming film (like *Troll* on Netflix) needs **1,000+ Trakt lists** by release day.
-- **Documentaries:** every **Netflix** documentary (film or series, Netflix-made or only streaming there) goes in **on day one** (owner, 10 Dec). On any other service a doc needs **1,000+ Trakt lists** by release day (e.g. *The Murder of JonBenét Ramsey*: 1,404); any other doc you want goes in by `vod_add`. Apple TV+'s *Timberlake* and *MELANIA the Series* are out. The famous-person rule is off (`VOD_FAME_WIKIS=20` switches it back on). Podcast, live-tour and comedy shows never count.
+- **Documentaries:** every **Netflix** documentary (film or series, Netflix-made or only streaming there) goes in **on day one** (owner, 10 Dec) if it is on **50+ Trakt lists** by its release day (`NETFLIX_DOC_TRAKT`; owner, 11 Dec: Jean-Michel Basquiat had 33 and was trash; the ones kept had 57–192). On any other service a doc needs **1,000+ Trakt lists** by release day (e.g. *The Murder of JonBenét Ramsey*: 1,404); any other doc you want goes in by `vod_add`. Apple TV+'s *Timberlake* and *MELANIA the Series* are out. The famous-person rule is off (`VOD_FAME_WIKIS=20` switches it back on). Podcast, live-tour and comedy shows never count.
 - English only, except big foreign cinema hits (10,000+ IMDb votes). No anime, no concerts, sports events or TV specials.
 
 **Series**

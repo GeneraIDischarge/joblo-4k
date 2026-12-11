@@ -1839,8 +1839,8 @@ VOD_FAME = "__vod_fame__"
 #   Murder of JonBenet Ramsey, The Trials of Karen Read, Portrait of an Artist: Stephen Curry)
 DOC_RULE = (("a documentary goes in on day one from Netflix, Disney+, Prime Video or Apple TV+ if it's about or by a "
              "famous person; otherwise only with 1,000+ Trakt lists before release, or by vod_add") if VOD_FAME_WIKIS > 0
-            else "a documentary goes in on day one if it's on Netflix; otherwise only with 1,000+ Trakt lists by its "
-                 "release day, or by vod_add")
+            else "a documentary goes in on day one if it's on Netflix and on 50+ Trakt lists; otherwise only with "
+                 "1,000+ Trakt lists by its release day, or by vod_add")
 
 
 def named_subject(f):
@@ -1945,6 +1945,8 @@ def famous_doc_person(f):
     return None, best
 
 
+NETFLIX_DOC_TRAKT = int(os.environ.get("NETFLIX_DOC_TRAKT", "50"))   # ...and a Netflix doc needs this many Trakt
+#   lists by its release day (owner, 11 Dec; 0 = no bar); vod_add still lets one in
 DOC_AUTO_SERVICES = {x.strip() for x in os.environ.get("DOC_AUTO_SERVICES", "Netflix").split(",") if x.strip()}
 #   (owner, 10 Dec: "Netflix docs can auto enter") their documentaries, films and series, made by them or only
 #   streaming there, go in on day one with no other test; not a podcast, live-tour or comedy show (host_led)
@@ -2221,6 +2223,12 @@ def vod_wanted(today, keep=(), keep_tv=()):
                          + (f"; {e['pickup']}" if e.get("pickup") else "") + ")")
     if VOD_TV:
         got += tv_season_entries(today, start, last, keep_tv)
+    for i, (e, why) in enumerate(got):            # a Netflix documentary: day one only if people are waiting for it
+        if (why is None and e.get("doc") and NETFLIX_DOC_TRAKT and e.get("imdb")
+                and re.search(r"\bNetflix\b.*documentary", f'{e.get("streaming") or ""} {e.get("kind") or ""}')):
+            n = trakt_lists(e, run_day)            # (owner, 11 Dec: Jean-Michel Basquiat, 33 lists, was trash;
+            if n is not None and n < NETFLIX_DOC_TRAKT:    # the ones kept had 57-192)
+                got[i] = (e, f"Netflix documentary on {n:,} Trakt lists by its release day, needs {NETFLIX_DOC_TRAKT}")
     for i, (e, why) in enumerate(got):            # a documentary critics reviewed before it came out at home
         if VOD_CRITIC_REVIEWS and why and e.get("doc") and e.get("imdb") and re.search(r"famous|documentary|straight to VOD|not popular", why):
             n = critic_reviews(e, run_day)
