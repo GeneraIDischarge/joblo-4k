@@ -243,6 +243,9 @@ class World:
         self.calls += 1
         if self.calls > self.limit:
             return Resp(429, {"error": "Daily API limit exceeded"})
+        if "/tmdb/movie/" in url or "/tmdb/show/" in url:   # MDBList looked up by TMDB id
+            known = url.rsplit("/", 1)[1] in getattr(self, "mdb_tmdb_known", set())
+            return Resp(200, {"title": "x", "ids": {"imdb": None}}) if known else Resp(404, {})
         if "/imdb/movie/" in url or "/imdb/show/" in url:   # MDBList's own title and ratings for one title
             i = url.rsplit("/", 1)[1]
             t = getattr(self, "mdb_titles", {}).get(i)
@@ -258,8 +261,10 @@ class World:
         if self.page:                                  # MDBList giving a long list a page at a time
             off = int((params or {}).get("offset") or 0)
             items = items[off:off + self.page]
-        return Resp(200, {"movies": [{"imdb_id": x} for t, x in items if t == "movie"],
-                          "shows": [{"imdb_id": x} for t, x in items if t == "show"]})
+        row = lambda x: ({"imdb_id": None, "ids": {"imdb": None, "tmdb": int(x[5:])}} if x.startswith("tmdb:")
+                         else {"imdb_id": x})
+        return Resp(200, {"movies": [row(x) for t, x in items if t == "movie"],
+                          "shows": [row(x) for t, x in items if t == "show"]})
 
     def _post(self, url, params=None, json=None, timeout=None):
         self.calls += 1
@@ -267,7 +272,8 @@ class World:
             return Resp(429, {"error": "Daily API limit exceeded"})
         assert not (url.endswith("/add") and json["movies"] and json["shows"]), "films and shows mixed in one add"
         lid = url.split("/lists/")[1].split("/")[0]
-        items = [("movie", m["imdb"]) for m in json["movies"]] + [("show", m["imdb"]) for m in json["shows"]]
+        key = lambda m: m.get("imdb") or f'tmdb:{m["tmdb"]}'
+        items = [("movie", key(m)) for m in json["movies"]] + [("show", key(m)) for m in json["shows"]]
         if url.endswith("/add"):
             self.adds = getattr(self, "adds", 0) + 1
             unknown = [x for x in items if x[1] in getattr(self, "mdb_unknown", ())]
@@ -1130,6 +1136,19 @@ def test_a_title_mdblist_doesnt_know_is_left_out_instead_of_rebuilding_every_run
     w.mdb_unknown, w.mdb_titles = set(), {"tt2": "Brazil"}
     w.run(today="2026-12-14")                       # the next run: MDBList knows it now, so it goes in
     assert w.ids("1") == ["tt3", "tt2", "tt1"]
+
+
+def test_a_show_mdblist_knows_only_by_tmdb_id_goes_in_that_way(w):
+    w.have.add("4")
+    w.tv = {"32": {"name": "Garfield Like", "seasons": [(1, "2026-12-07")]}}
+    w.mdb_unknown, w.mdb_tmdb_known = {"tt932"}, {"32"}
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="1")
+    assert w.ids("4") == []                          # MDBList has no IMDb id for it
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="1")
+    assert w.ids("4") == ["tmdb:32"]                  # the next run: sent by its TMDB id
+    w.adds = 0
+    w.run(today="2026-12-09", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="1")
+    assert w.adds == 0 and w.ids("4") == ["tmdb:32"]  # and then left alone
 
 
 def test_only_removals_take_titles_off_without_a_rebuild(w):

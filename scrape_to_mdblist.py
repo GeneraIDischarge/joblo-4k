@@ -55,6 +55,8 @@ ARCHIVE_LIST_NAME = os.environ.get("MDBLIST_ARCHIVE_LIST_NAME", "All 4K Blu-ray 
 MDB_MISSING = "__mdb_missing__"                                    # titles MDBList answered "not_found" for
 MDB_SUSPECT = "__mdb_suspect__"                                    # titles sent in an add that had a "not_found"
 _MISSING_AGED = []
+MDB_BY_TMDB = "__mdb_by_tmdb__"   # "show:tt..." -> TMDB id: titles MDBList has with no IMDb id, sent by TMDB id
+BY_TMDB = {}
 MDB_MISSING_DAYS = int(os.environ.get("MDB_MISSING_DAYS", "30"))   # ...looked up every run; re-added anyway after this
 LIST_CHECK_DAYS = int(os.environ.get("LIST_CHECK_DAYS", "7"))   # look at the real lists this often
 
@@ -1333,8 +1335,10 @@ NOT_FOUND = set()       # "type:imdb" of every title sent in an add that MDBList
 
 def mdb_items_call(list_id, action, entries):
     """One MDBList call for many titles (counts once against the daily limit)."""
-    body = {"movies": [{"imdb": e["imdb"]} for e in entries if e["type"] == "movie"],
-            "shows": [{"imdb": e["imdb"]} for e in entries if e["type"] == "show"]}
+    one = lambda e: ({"tmdb": BY_TMDB[f'{e["type"]}:{e["imdb"]}']} if f'{e["type"]}:{e["imdb"]}' in BY_TMDB
+                     else {"imdb": e["imdb"]})        # MDBList knows a few new shows only by TMDB id (Garfield)
+    body = {"movies": [one(e) for e in entries if e["type"] == "movie"],
+            "shows": [one(e) for e in entries if e["type"] == "show"]}
     for attempt in range(3):              # a passing MDBList hiccup (timeout, 5xx) is tried again; the daily limit isn't
         try:
             r = requests.post(f"{MDB}/lists/{list_id}/items/{action}", params={"apikey": MDB_KEY},
@@ -1384,6 +1388,10 @@ def mdb_list_items(list_id):
                     continue
                 imdb = it.get("imdb_id") or (it.get("ids") or {}).get("imdb")
                 t = kind or ("show" if str(it.get("mediatype", "")).lower() in ("show", "tv") else "movie")
+                if not imdb:                          # added by TMDB id (MDBList has no IMDb id for it): our key
+                    tm = it.get("tmdb_id") or (it.get("ids") or {}).get("tmdb") or it.get("id")
+                    imdb = next((k.split(":", 1)[1] for k, v in BY_TMDB.items()
+                                 if k.startswith(t + ":") and str(v) == str(tm)), None)
                 if imdb and (t, imdb) not in seen:
                     seen.add((t, imdb))
                     new.append({"type": t, "imdb": imdb})
@@ -2364,6 +2372,15 @@ def mdb_knows(kind, imdb):
         return False
 
 
+def mdb_knows_tmdb(kind, tmdb):
+    """Does MDBList know this title by its TMDB id? One MDBList call; no answer counts as no."""
+    try:
+        r = requests.get(f"{MDB}/tmdb/{kind}/{tmdb}", params={"apikey": MDB_KEY}, timeout=30)
+        return r.status_code == 200 and isinstance(r.json(), dict) and bool(r.json().get("title"))
+    except Exception:
+        return False
+
+
 def mdb_title(imdb):
     """MDBList's own (English) title for a film, or None: for the rare film TMDB has no English title for at all
     (a Disney+ doc about Spencer Matthews came back in Hebrew). One MDBList call."""
@@ -3326,11 +3343,21 @@ def sync_list(cache, today, label, name, fixed_id, desired, key, required):
     # titles MDBList itself doesn't know yet (a brand-new show: its add comes back "not_found"; Alan's Universe,
     # 9 Dec): left out, and looked up on MDBList every run until it knows them (owner, 11 Dec: a week was too long, Garfield), instead of the list being rebuilt every run for one title
     missing = cache.setdefault(MDB_MISSING, {})
-    if not _MISSING_AGED:                              # once a run (every list shares it), every left-out title
-        _MISSING_AGED.append(1)                        # is looked up on MDBList (one call each): it goes in the
-        for k in list(missing):                         # run MDBList knows it (owner, 11 Dec: Garfield)
-            if missing[k] < (today - dt.timedelta(days=MDB_MISSING_DAYS)).isoformat() or mdb_knows(*k.split(":", 1)):
-                del missing[k]
+    BY_TMDB.update(cache.get(MDB_BY_TMDB) or {})
+    tm = {f'{e["type"]}:{e["imdb"]}': e.get("tmdb") for e in desired if e.get("tmdb")}
+
+    def by_tmdb(k):        # MDBList doesn't know the IMDb id: does it know the TMDB id? (Garfield, Alan's Universe)
+        if k in tm and mdb_knows_tmdb(k.split(":", 1)[0], tm[k]):
+            BY_TMDB[k] = tm[k]
+            cache[MDB_BY_TMDB] = dict(BY_TMDB)
+            return True
+        return False
+    mine = {f'{e["type"]}:{e["imdb"]}' for e in desired}
+    for k in [k for k in missing if k in mine or missing[k] < (today - dt.timedelta(days=MDB_MISSING_DAYS)).isoformat()]:
+        # every left-out title of this list is looked up on MDBList each run (owner, 11 Dec: Garfield)
+        if missing[k] < (today - dt.timedelta(days=MDB_MISSING_DAYS)).isoformat() or mdb_knows(*k.split(":", 1)) \
+                or by_tmdb(k):
+            del missing[k]
     suspect = cache.setdefault(MDB_SUSPECT, {})          # sent in an add MDBList answered partly "not_found"
     for k in [k for k, d in suspect.items() if d < (today - dt.timedelta(days=60)).isoformat()]:
         del suspect[k]
@@ -3369,12 +3396,14 @@ def sync_list(cache, today, label, name, fixed_id, desired, key, required):
             # only a title or two never made it in: MDBList didn't know them when they were added. Leave them out
             # until the next day rather than rebuild the whole list (a list emptied or edited by hand is still rebuilt)
             for e in lost:
-                missing[mkey(e)] = today.isoformat()
+                if not by_tmdb(mkey(e)):         # known by TMDB id: just added again, that way
+                    missing[mkey(e)] = today.isoformat()
+            lost = [e for e in lost if mkey(e) in missing]
             print(f"MDBList doesn't know {len(lost)} title(s) yet ({', '.join(e['imdb'] for e in lost)}): "
                   f"left out until MDBList knows them (looked up every run).")
             REPORT["notes"].append(f"The {label} list: MDBList doesn't know {', '.join(e['imdb'] for e in lost)} "
                                    f"yet, so it's left out until MDBList knows it (looked up every run).")
-            synced = [e for e in synced if mkey(e) not in missing]
+            synced = [e for e in synced if mkey(e) not in missing and mkey(e) not in BY_TMDB or (e["type"], e["imdb"]) in have]
             cache[key] = synced
             desired = [e for e in desired if mkey(e) not in missing]
             save(cache)
