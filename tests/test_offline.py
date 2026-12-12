@@ -1170,6 +1170,16 @@ def test_a_show_that_gets_new_ids_on_tmdb_stays_in_the_list(w):
     assert w.adds == 0 and w.ids("4") == ["tt933"]
 
 
+def test_a_title_added_later_goes_above_its_day(w):
+    w.joblo["2026-12"] = [(d(1), "Alien (4K)"), (d(3), "Brazil (4K)"), (d(3), "Casino (4K)")]
+    w.tmdb_db = {"Alien": movie("tt1"), "Brazil": movie("tt2"), "Casino": movie("tt3"), "Dune": movie("tt4")}
+    w.run()
+    assert w.ids("1") == ["tt2", "tt3", "tt1"]
+    w.joblo["2026-12"].append((d(3), "Dune (4K)"))             # same day, found a run later
+    w.run()
+    assert w.ids("1") == ["tt4", "tt2", "tt3", "tt1"]          # owner, 12 Dec: above the ones already in
+
+
 def test_only_removals_take_titles_off_without_a_rebuild(w):
     w.joblo["2026-12"] = [(d(1), "Alien (4K)"), (d(2), "Brazil (4K)"), (d(3), "Casino (4K)")]
     w.tmdb_db = {"Alien": movie("tt1"), "Brazil": movie("tt2"), "Casino": movie("tt3")}

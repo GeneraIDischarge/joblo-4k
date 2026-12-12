@@ -3397,9 +3397,10 @@ def sync_list(cache, today, label, name, fixed_id, desired, key, required):
         del suspect[k]
     mkey = lambda e: f'{e["type"]}:{e["imdb"]}'
     # titles out the same day keep the order they already have in the list: sites change the order of a day's
-    # releases from one day to the next, and a new order alone would rebuild the whole list for nothing
+    # releases from one day to the next, and a new order alone would rebuild the whole list for nothing. A title
+    # added later goes ABOVE the ones already in from its day (owner, 12 Dec: Queen at Sea under Garfield)
     pos = {(e["type"], e["imdb"]): i for i, e in enumerate(synced)}
-    order = {id(e): pos.get((e["type"], e["imdb"]), len(synced) + i) for i, e in enumerate(desired)}
+    order = {id(e): pos.get((e["type"], e["imdb"]), i - len(desired)) for i, e in enumerate(desired)}
     desired.sort(key=lambda e: order[id(e)])
     desired.sort(key=lambda e: e["date"], reverse=True)
     desired = [e for e in desired if mkey(e) not in missing]
