@@ -120729,14 +120729,14 @@
     "tt27541205": {
       "date": "2026-12-11",
       "title": "Queen at Sea (2026)",
-      "votes": 1605,
+      "votes": 1620,
       "tmdb": 1021848,
       "tv": false
     },
     "tt37593192": {
       "date": "2026-12-11",
       "title": "Bad Day (2026)",
-      "votes": 0,
+      "votes": 1811,
       "tmdb": 1515392,
       "tv": false
     },
@@ -120761,94 +120761,101 @@
       "tmdb": 331480,
       "tv": true
     },
+    "tt31450459": {
+      "date": "2026-12-09",
+      "title": "Digger (2026)",
+      "votes": 50291,
+      "tmdb": 1248832,
+      "tv": false
+    },
     "tt27792190": {
       "date": "2026-12-09",
       "title": "Maxton Hall – The World Between Us (Season 3)",
-      "votes": 28011,
+      "votes": 28028,
       "tmdb": 250670,
       "tv": true
     },
     "tt35866986": {
       "date": "2026-12-08",
       "title": "How to Rob a Bank (2026)",
-      "votes": 8398,
+      "votes": 9174,
       "tmdb": 1437511,
       "tv": false
     },
     "tt10098420": {
       "date": "2026-12-08",
       "title": "Drummer Boy (2026)",
-      "votes": 3338,
+      "votes": 3449,
       "tmdb": 1697911,
       "tv": false
     },
     "tt2056785": {
       "date": "2026-12-08",
       "title": "Wildwood (2026)",
-      "votes": 39206,
+      "votes": 40729,
       "tmdb": 791523,
       "tv": false
     },
     "tt14371256": {
       "date": "2026-12-08",
       "title": "Klara and the Sun (2026)",
-      "votes": 4081,
+      "votes": 4642,
       "tmdb": 858035,
       "tv": false
     },
     "tt34890576": {
       "date": "2026-12-08",
       "title": "Clayface (2026)",
-      "votes": 73548,
+      "votes": 75247,
       "tmdb": 1400940,
       "tv": false
     },
     "tt11691774": {
       "date": "2026-12-08",
       "title": "Only Murders in the Building (Season 6)",
-      "votes": 209685,
+      "votes": 209742,
       "tmdb": 107113,
       "tv": true
     },
     "tt44766123": {
       "date": "2026-12-07",
       "title": "NAZA (2026)",
-      "votes": 10130,
+      "votes": 10619,
       "tmdb": 1755291,
       "tv": false
     },
     "tt4276618": {
       "date": "2026-12-06",
       "title": "Strike (Season 7)",
-      "votes": 34288,
+      "votes": 34315,
       "tmdb": 72748,
       "tv": true
     },
     "tt34382912": {
       "date": "2026-12-04",
       "title": "The Gallerist (2026)",
-      "votes": 4299,
+      "votes": 4977,
       "tmdb": 1379537,
       "tv": false
     },
     "tt48503221": {
       "date": "2026-12-04",
       "title": "Diary of a Wimpy Kid Christmas: The Getaway (2026)",
-      "votes": 322,
+      "votes": 364,
       "tmdb": 1519780,
       "tv": false
     },
     "tt14379784": {
       "date": "2026-12-04",
       "title": "The Devil's Hour (Season 3)",
-      "votes": 35476,
+      "votes": 35612,
       "tmdb": 157061,
       "tv": true
     },
     "tt9340526": {
       "date": "2026-12-04",
       "title": "P-Valley (Season 3)",
-      "votes": 12623,
+      "votes": 12637,
       "tmdb": 87017,
       "tv": true
     },
@@ -120862,7 +120869,7 @@
     "tt43682722": {
       "date": "2026-12-04",
       "title": "14TH (2026)",
-      "votes": 667,
+      "votes": 749,
       "tmdb": 1732479,
       "tv": false
     },
@@ -120876,21 +120883,21 @@
     "tt34691287": {
       "date": "2026-12-02",
       "title": "In a Holidaze (2026)",
-      "votes": 6197,
+      "votes": 7159,
       "tmdb": 1588626,
       "tv": false
     },
     "tt16995302": {
       "date": "2026-12-02",
       "title": "The Man with the Bag (2026)",
-      "votes": 15532,
+      "votes": 17350,
       "tmdb": 1137888,
       "tv": false
     },
     "tt35511966": {
       "date": "2026-12-02",
       "title": "LA BOLA NEGRA (2026)",
-      "votes": 21548,
+      "votes": 21873,
       "tmdb": 1422041,
       "tv": false
     },
@@ -120904,7 +120911,7 @@
     "tt28535715": {
       "date": "2026-12-01",
       "title": "Whalefall (2026)",
-      "votes": 19462,
+      "votes": 19880,
       "tmdb": 1255833,
       "tv": false
     },
@@ -120918,7 +120925,7 @@
     "tt15203646": {
       "date": "2026-12-01",
       "title": "Bad Monkey (Season 2)",
-      "votes": 31985,
+      "votes": 32127,
       "tmdb": 130853,
       "tv": true
     },
@@ -120932,77 +120939,77 @@
     "tt31259038": {
       "date": "2026-12-01",
       "title": "I, Jack Wright (Season 2)",
-      "votes": 4385,
+      "votes": 4399,
       "tmdb": 262899,
       "tv": true
     },
     "tt35995947": {
       "date": "2026-12-01",
       "title": "Double Trouble (2026)",
-      "votes": 218,
+      "votes": 227,
       "tmdb": 1443151,
       "tv": false
     },
     "tt39126701": {
       "date": "2026-11-29",
       "title": "Holiday Ever After: A Disney World Wish Come True (2026)",
-      "votes": 2195,
+      "votes": 2352,
       "tmdb": 1594516,
       "tv": false
     },
     "tt50307351": {
       "date": "2026-11-27",
       "title": "Tyson Fury (2026)",
-      "votes": 681,
+      "votes": 728,
       "tmdb": 1811599,
       "tv": false
     },
     "tt42940046": {
       "date": "2026-11-27",
       "title": "On the Last Day of Christmas (2026)",
-      "votes": 138,
+      "votes": 147,
       "tmdb": 1828828,
       "tv": false
     },
     "tt0206512": {
       "date": "2026-11-27",
       "title": "SpongeBob SquarePants (Season 18)",
-      "votes": 129545,
+      "votes": 129560,
       "tmdb": 387,
       "tv": true
     },
     "tt37267166": {
       "date": "2026-11-27",
       "title": "The Hunchback, Soul of Paris (2026)",
-      "votes": 4979,
+      "votes": 5185,
       "tmdb": 1480665,
       "tv": false
     },
     "tt27419420": {
       "date": "2026-11-26",
       "title": "Street Fighter (2026)",
-      "votes": 35451,
+      "votes": 36104,
       "tmdb": 1153576,
       "tv": false
     },
     "tt42576213": {
       "date": "2026-11-26",
       "title": "Sidelined 3: End Game (2026)",
-      "votes": 289,
+      "votes": 301,
       "tmdb": 1690098,
       "tv": false
     },
     "tt31038430": {
       "date": "2026-11-26",
       "title": "The Hunting Wives (Season 2)",
-      "votes": 23977,
+      "votes": 24281,
       "tmdb": 244447,
       "tv": true
     },
     "tt11218290": {
       "date": "2026-11-26",
       "title": "Sweetpea (Season 2)",
-      "votes": 24576,
+      "votes": 24647,
       "tmdb": 218347,
       "tv": true
     },
@@ -121016,63 +121023,63 @@
     "tt36413910": {
       "date": "2026-11-25",
       "title": "The Mosquito Bowl (2026)",
-      "votes": 13441,
+      "votes": 13744,
       "tmdb": 1458300,
       "tv": false
     },
     "tt47597255": {
       "date": "2026-11-24",
       "title": "Rob Lowe: The Outsider (2026)",
-      "votes": 1212,
+      "votes": 1246,
       "tmdb": 1802703,
       "tv": false
     },
     "tt32213169": {
       "date": "2026-11-24",
       "title": "Way of the Warrior Kid (2026)",
-      "votes": 6723,
+      "votes": 6980,
       "tmdb": 1280115,
       "tv": false
     },
     "tt9213874": {
       "date": "2026-11-24",
       "title": "Breeder (2026)",
-      "votes": 5960,
+      "votes": 6279,
       "tmdb": 1496696,
       "tv": false
     },
     "tt40311603": {
       "date": "2026-11-24",
       "title": "Ghosts: The Possession of Button House (2026)",
-      "votes": 3924,
+      "votes": 3982,
       "tmdb": 1643567,
       "tv": false
     },
     "tt29611136": {
       "date": "2026-11-24",
       "title": "Wicker (2026)",
-      "votes": 17630,
+      "votes": 17941,
       "tmdb": 1195803,
       "tv": false
     },
     "tt45368240": {
       "date": "2026-11-24",
       "title": "You Can See Everything (2026)",
-      "votes": 83610,
+      "votes": 86048,
       "tmdb": 1765072,
       "tv": false
     },
     "tt37510326": {
       "date": "2026-11-24",
       "title": "The Social Reckoning (2026)",
-      "votes": 17920,
+      "votes": 18255,
       "tmdb": 1281331,
       "tv": false
     },
     "tt35410859": {
       "date": "2026-11-24",
       "title": "Fjord (2026)",
-      "votes": 13403,
+      "votes": 13802,
       "tmdb": 1401459,
       "tv": false
     },
@@ -121100,7 +121107,7 @@
     "tt11041332": {
       "date": "2026-11-22",
       "title": "Yellowjackets (Season 4)",
-      "votes": 120359,
+      "votes": 120416,
       "tmdb": 117488,
       "tv": true
     },
@@ -121114,14 +121121,14 @@
     "tt14413964": {
       "date": "2026-11-20",
       "title": "Steps (2026)",
-      "votes": 7508,
+      "votes": 7651,
       "tmdb": 1595124,
       "tv": false
     },
     "tt12324366": {
       "date": "2026-11-20",
       "title": "Percy Jackson and the Olympians (Season 3)",
-      "votes": 58281,
+      "votes": 58557,
       "tmdb": 103540,
       "tv": true
     },
@@ -121142,35 +121149,35 @@
     "tt6611324": {
       "date": "2026-11-18",
       "title": "Guarding Stars (2026)",
-      "votes": 16677,
+      "votes": 17221,
       "tmdb": 1551025,
       "tv": false
     },
     "tt24818230": {
       "date": "2026-11-18",
       "title": "Madden (2026)",
-      "votes": 9784,
+      "votes": 9874,
       "tmdb": 1131943,
       "tv": false
     },
     "tt14129116": {
       "date": "2026-11-17",
       "title": "A Talent for Murder (2026)",
-      "votes": 3822,
+      "votes": 3893,
       "tmdb": 1084409,
       "tv": false
     },
     "tt29256561": {
       "date": "2026-11-17",
       "title": "The Beast (2026)",
-      "votes": 2870,
+      "votes": 3048,
       "tmdb": 1185344,
       "tv": false
     },
     "tt33764258": {
       "date": "2026-11-17",
       "title": "The Odyssey (2026)",
-      "votes": 619141,
+      "votes": 620686,
       "tmdb": 1368337,
       "tv": false
     },
@@ -121184,14 +121191,14 @@
     "tt50969289": {
       "date": "2026-11-13",
       "title": "Russell Brand: Open Secret (2026)",
-      "votes": 1818,
+      "votes": 1832,
       "tmdb": 1823907,
       "tv": false
     },
     "tt38213251": {
       "date": "2026-11-13",
       "title": "Heartland (2026)",
-      "votes": 8177,
+      "votes": 8273,
       "tmdb": 1543469,
       "tv": false
     }
@@ -121289,6 +121296,10 @@
     {
       "type": "show",
       "imdb": "tt44082819"
+    },
+    {
+      "type": "movie",
+      "imdb": "tt31450459"
     },
     {
       "type": "show",
@@ -121539,7 +121550,7 @@
       "imdb": "tt38213251"
     }
   ],
-  "__last_vod_run__": "2026-12-12T14:14:21+00:00",
+  "__last_vod_run__": "2026-12-12T14:18:11+00:00",
   "[blu-ray.com BD] The Devil's Bath (2024)": {
     "v": 14,
     "unused": "not English (de)",
