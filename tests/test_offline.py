@@ -1149,6 +1149,10 @@ def test_a_show_mdblist_knows_only_by_tmdb_id_goes_in_that_way(w):
     w.adds = 0
     w.run(today="2026-12-09", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="1")
     assert w.adds == 0 and w.ids("4") == ["tmdb:32"]  # and then left alone
+    w.tv["32"]["imdb"] = "tt9320"                     # TMDB gives it a new IMDb id MDBList doesn't know either
+    w.mdb_unknown.add("tt9320")
+    w.run(today="2026-12-09", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="1")
+    assert w.ids("4") == ["tmdb:32"]                  # still in, by its TMDB id
 
 
 def test_only_removals_take_titles_off_without_a_rebuild(w):

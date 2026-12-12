@@ -3353,6 +3353,12 @@ def sync_list(cache, today, label, name, fixed_id, desired, key, required):
     missing = cache.setdefault(MDB_MISSING, {})
     BY_TMDB.update(cache.get(MDB_BY_TMDB) or {})
     tm = {f'{e["type"]}:{e["imdb"]}': e.get("tmdb") for e in desired if e.get("tmdb")}
+    for k, t in tm.items():            # TMDB gave a title MDBList only knows by TMDB id a new IMDb id (Garfield,
+        if k not in BY_TMDB and any(v == t and o.split(":")[0] == k.split(":")[0] for o, v in BY_TMDB.items()):
+            for o in [o for o, v in BY_TMDB.items() if v == t and o not in tm]:
+                del BY_TMDB[o]         # (its old IMDb id is dropped: the list is read back by TMDB id)
+            BY_TMDB[k] = t             # 12 Dec): still sent by its TMDB id
+            cache[MDB_BY_TMDB] = dict(BY_TMDB)
 
     def by_tmdb(k):        # MDBList doesn't know the IMDb id: does it know the TMDB id? (Garfield, Alan's Universe)
         if k in tm and mdb_knows_tmdb(k.split(":", 1)[0], tm[k]):
@@ -3407,10 +3413,11 @@ def sync_list(cache, today, label, name, fixed_id, desired, key, required):
                 if not by_tmdb(mkey(e)):         # known by TMDB id: just added again, that way
                     missing[mkey(e)] = today.isoformat()
             lost = [e for e in lost if mkey(e) in missing]
-            print(f"MDBList doesn't know {len(lost)} title(s) yet ({', '.join(e['imdb'] for e in lost)}): "
-                  f"left out until MDBList knows them (looked up every run).")
-            REPORT["notes"].append(f"The {label} list: MDBList doesn't know {', '.join(e['imdb'] for e in lost)} "
-                                   f"yet, so it's left out until MDBList knows it (looked up every run).")
+            if lost:
+                print(f"MDBList doesn't know {len(lost)} title(s) yet ({', '.join(e['imdb'] for e in lost)}): "
+                      f"left out until MDBList knows them (looked up every run).")
+                REPORT["notes"].append(f"The {label} list: MDBList doesn't know {', '.join(e['imdb'] for e in lost)} "
+                                       f"yet, so it's left out until MDBList knows it (looked up every run).")
             synced = [e for e in synced if mkey(e) not in missing and mkey(e) not in BY_TMDB or (e["type"], e["imdb"]) in have]
             cache[key] = synced
             desired = [e for e in desired if mkey(e) not in missing]
