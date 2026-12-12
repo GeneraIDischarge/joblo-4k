@@ -30,7 +30,9 @@
       "tt50986427",
       "tt33004920",
       "tt48434154",
-      "tt45862036"
+      "tt45862036",
+      "tt42047451",
+      "tt36957857"
     ],
     "fixes": {
       "The Flinstones: Collector's Edition 4K": {
@@ -501,6 +503,10 @@
       {
         "date": "2026-12-14",
         "title": "Detroit Rock City (1999)"
+      },
+      {
+        "date": "2026-12-22",
+        "title": "The Gentlemen (2019)"
       }
     ]
   },
@@ -720,7 +726,7 @@
     "physicalmedia.news": {},
     "blu-ray.com": {},
     "releases.com": {
-      "runs": 10,
+      "runs": 11,
       "since": "2026-12-07"
     },
     "hd-report": {}
@@ -3729,7 +3735,8 @@
       "[blu-ray.com BD] Prince: 3121 (2006)": "2026-12-11",
       "[blu-ray.com BD] The Souther-Hillman-Furay Band: The Souther-Hillman-Furay Band / Trouble in Paradise (1974)": "2026-11-06",
       "[blu-ray.com BD] Wind Up Dead: Celluloid Discoveries from the Pittsburghers Behind Night of the Living Dead (1968)": "2026-12-08",
-      "[blu-ray.com BD] The Missouri Traveler (1958)": "2026-11-10"
+      "[blu-ray.com BD] The Missouri Traveler (1958)": "2026-11-10",
+      "[blu-ray.com BD] Carly Simon: Hotcakes/Playing Possum (1974)": "2026-11-06"
     },
     "releases.com": {
       "[releases.com] House of the Dragon Season 3": "2026-12-01",
@@ -90701,13 +90708,6 @@
       "title": "Evil Dead Rise (Limited Edition) (4K)",
       "votes": 4142
     },
-    "tt0363771": {
-      "type": "movie",
-      "imdb": "tt0363771",
-      "date": "2026-12-11",
-      "title": "[physicalmedia] The Chronicles of Narnia: The Lion, the Witch and the Wardrobe (2005)",
-      "votes": 11995
-    },
     "tt0073440": {
       "type": "movie",
       "imdb": "tt0073440",
@@ -92679,19 +92679,14 @@
       "year": "2025"
     }
   },
-  "__last_run__": "2026-12-11T12:12:16+00:00",
+  "__last_run__": "2026-12-12T00:58:51+00:00",
   "__verified__": {
-    "__synced__": "2026-12-10",
+    "__synced__": "2026-12-12",
     "__synced_bd__": "2026-12-10",
     "__synced_archive__": "2026-12-10",
-    "__synced_archive___order": "2026-12",
-    "__synced_vod__": "2026-12-11"
+    "__synced_archive___order": "2026-12"
   },
   "__synced__": [
-    {
-      "type": "movie",
-      "imdb": "tt0363771"
-    },
     {
       "type": "show",
       "imdb": "tt0141842"
@@ -120736,7 +120731,14 @@
       "tmdb": 1515392,
       "tv": false
     },
-    "tt12098644": {
+    "tt12704978": {
+      "date": "2026-12-11",
+      "title": "Audrey's Children (2025)",
+      "votes": 1051,
+      "tmdb": 1003083,
+      "tv": false
+    },
+    "tt40476444": {
       "date": "2026-12-11",
       "title": "Garfield (2026)",
       "votes": 0,
@@ -121190,62 +121192,6 @@
       "votes": 8177,
       "tmdb": 1543469,
       "tv": false
-    },
-    "tt37675123": {
-      "date": "2026-11-12",
-      "title": "Allen (2026)",
-      "votes": 2407,
-      "tmdb": 1518204,
-      "tv": false
-    },
-    "tt15095848": {
-      "date": "2026-11-12",
-      "title": "Being Heumann (2026)",
-      "votes": 2688,
-      "tmdb": 1050981,
-      "tv": false
-    },
-    "tt32375763": {
-      "date": "2026-11-12",
-      "title": "12 12 12 (2026)",
-      "votes": 0,
-      "tmdb": 254630,
-      "tv": true
-    },
-    "tt31842126": {
-      "date": "2026-11-12",
-      "title": "The Good Daughter (2026)",
-      "votes": 0,
-      "tmdb": 249565,
-      "tv": true
-    },
-    "tt47021035": {
-      "date": "2026-11-12",
-      "title": "Cunk on Cinema (2026)",
-      "votes": 0,
-      "tmdb": 335981,
-      "tv": true
-    },
-    "tt2396135": {
-      "date": "2026-11-12",
-      "title": "Shetland (Season 11)",
-      "votes": 33357,
-      "tmdb": 46923,
-      "tv": true
-    },
-    "tt13720112": {
-      "date": "2026-11-12",
-      "title": "The Empress (Season 3)",
-      "votes": 23715,
-      "tmdb": 131488,
-      "tv": true
-    },
-    "tt11301642": {
-      "date": "2026-11-12",
-      "title": "Ethos (Season 2)",
-      "votes": 34130,
-      "tmdb": 112745,
-      "tv": true
     }
   },
   "__vod_discs__": {
@@ -121317,7 +121263,8 @@
     "1532787": "none|2026-12-17",
     "1841173": "none|2026-12-17",
     "940009": "none|2026-12-18",
-    "1248832": "none|2026-12-18"
+    "1248832": "none|2026-12-18",
+    "1003083": "none|2026-12-19"
   },
   "__synced_vod__": [
     {
@@ -121325,8 +121272,12 @@
       "imdb": "tt37593192"
     },
     {
+      "type": "movie",
+      "imdb": "tt12704978"
+    },
+    {
       "type": "show",
-      "imdb": "tt12098644"
+      "imdb": "tt40476444"
     },
     {
       "type": "show",
@@ -121583,38 +121534,6 @@
     {
       "type": "movie",
       "imdb": "tt38213251"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt37675123"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt15095848"
-    },
-    {
-      "type": "show",
-      "imdb": "tt32375763"
-    },
-    {
-      "type": "show",
-      "imdb": "tt31842126"
-    },
-    {
-      "type": "show",
-      "imdb": "tt47021035"
-    },
-    {
-      "type": "show",
-      "imdb": "tt2396135"
-    },
-    {
-      "type": "show",
-      "imdb": "tt13720112"
-    },
-    {
-      "type": "show",
-      "imdb": "tt11301642"
     }
   ],
   "__last_vod_run__": "2026-12-11T14:06:03+00:00",
@@ -121631,42 +121550,6 @@
     "unused": "no match",
     "checked": "2026-12-08",
     "date": "2026-06-19"
-  },
-  "[physicalmedia] The Chronicles of Narnia: The Lion, the Witch and the Wardrobe (2005)": {
-    "type": "movie",
-    "imdb": "tt0363771",
-    "tmdb": 411,
-    "matched": "The Chronicles of Narnia: The Lion, the Witch and the Wardrobe",
-    "v": 14,
-    "year": "2005",
-    "votes": 11995,
-    "anime": false,
-    "lang": "en",
-    "date": "2026-12-11"
-  },
-  "[blu-ray.com] The Chronicles of Narnia: The Lion, the Witch and the Wardrobe (2005)": {
-    "type": "movie",
-    "imdb": "tt0363771",
-    "tmdb": 411,
-    "matched": "The Chronicles of Narnia: The Lion, the Witch and the Wardrobe",
-    "v": 14,
-    "year": "2005",
-    "votes": 11995,
-    "anime": false,
-    "lang": "en",
-    "date": "2026-12-11"
-  },
-  "[hd-report] The Chronicles Of Narnia: The Lion, The Witch, And The Wardrobe (2005)": {
-    "type": "movie",
-    "imdb": "tt0363771",
-    "tmdb": 411,
-    "matched": "The Chronicles of Narnia: The Lion, the Witch and the Wardrobe",
-    "v": 14,
-    "year": "2005",
-    "votes": 11995,
-    "anime": false,
-    "lang": "en",
-    "date": "2026-12-11"
   },
   "[blu-ray.com BD] Joe Bonamassa: The Spirit of Rory - Live from Cork (2026)": {
     "v": 14,
@@ -121693,7 +121576,7 @@
     "tt29621672": 7,
     "tt38952225": 97,
     "tt42047451": 33,
-    "tt38973703": 235,
+    "tt38973703": 319,
     "tt38583336": 0,
     "tt29817337": 2,
     "tt39396318": 124,
@@ -121721,9 +121604,9 @@
     "tt53142050": 0,
     "tt51201267": 21,
     "tt52829160": 0,
-    "tt32637236": 18,
+    "tt32637236": 19,
     "tt35675558": 56,
-    "tt39379537": 17
+    "tt39379537": 18
   },
   "__vod_release_votes__": {
     "tt48503221": 251,
@@ -122283,7 +122166,16 @@
     "tt45862036": 0,
     "tt2267968": -1,
     "tt36957857": 37,
-    "tt43715317": -1
+    "tt43715317": -1,
+    "tt1341338": -1,
+    "tt5950044": -1,
+    "tt12704978": 1051,
+    "tt26468888": -1,
+    "tt26420130": 304,
+    "tt49855692": 2269,
+    "tt33056753": 1025,
+    "tt42694116": 0,
+    "tt11388416": -1
   },
   "__vod_fame__": {
     "Q5637614": 11,
@@ -122490,9 +122382,10 @@
     "movie:tt42047451": "2026-12-11",
     "movie:tt45862036": "2026-12-11",
     "show:tt12098644": "2026-12-11",
-    "show:tt44082819": "2026-12-11",
-    "show:tt31614143": "2026-12-11",
-    "show:tt27792190": "2026-12-11"
+    "show:tt44082819": "2026-12-12",
+    "show:tt31614143": "2026-12-12",
+    "show:tt27792190": "2026-12-12",
+    "show:tt40476444": "2026-12-12"
   },
   "[blu-ray.com] The Diary of a Big Man (1988)": {
     "v": 14,
@@ -122531,6 +122424,11 @@
       "tmdb": 331480,
       "tv": true,
       "until": "2027-01-09"
+    },
+    "tt12098644": {
+      "tmdb": 255834,
+      "tv": true,
+      "until": "2027-01-11"
     }
   },
   "[blu-ray.com BD] Wind Up Dead: Celluloid Discoveries from the Pittsburghers Behind Night of the Living Dead (1968)": {
@@ -122554,5 +122452,11 @@
   "__mdb_by_tmdb__": {
     "show:tt37179376": 341602,
     "show:tt12098644": 255834
+  },
+  "[blu-ray.com BD] Carly Simon: Hotcakes/Playing Possum (1974)": {
+    "v": 14,
+    "unused": "no match",
+    "checked": "2026-12-12",
+    "date": "2026-11-06"
   }
 }
