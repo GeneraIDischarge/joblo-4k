@@ -1618,6 +1618,15 @@ def vod_entry(mid, start, today, site=None, original=None):
         entry["asian"] = bool(asian)
     if is_anime(f):
         return entry, "anime"
+    shown = sorted((r["release_date"][:10], c.get("iso_3166_1") or "?")      # in cinemas long before its "first"
+                   for c in (f.get("release_dates") or {}).get("results") or []   # home date: TMDB just missed its
+                   for r in c.get("release_dates") or [] if r.get("type") in (2, 3) and r.get("release_date"))
+    if (shown and str(mid) not in LISTED_DATES and VOD_LATE_HOME_DAYS
+            and (dt.date.fromisoformat(day) - dt.date.fromisoformat(shown[0][0])).days > VOD_LATE_HOME_DAYS):
+        #   earlier digital release (owner, 12 Dec: Audrey's Children, in cinemas March 2025, long on Peacock and
+        #   Prime Video, came in with a 2026 home date). Cinema films are at home within months.
+        return entry, (f"already out at home before, most likely (in cinemas {shown[0][0]}, {shown[0][1]}: "
+                       f"over {VOD_LATE_HOME_DAYS} days before this home date)")
     for kind, label in ((5, "on disc"), (6, "on TV")):          # out on DVD/Blu-ray, or shown on TV, before the
         seen = sorted((r["release_date"][:10], c.get("iso_3166_1") or "?")   # window: already at home somewhere
                       for c in (f.get("release_dates") or {}).get("results") or []
@@ -1695,6 +1704,7 @@ VOD_STUDIO_IDS = "174|2785|9993|128064|2|3|420|1|127928|25|33|521|6704|5|2251|4|
 VOD_UPCOMING_DAYS = int(os.environ.get("VOD_UPCOMING_DAYS", "7"))   # the summary also shows films coming this soon
 VOD_SMALL_SERVICES = {"The Roku Channel": 3, "Shudder": 3, "MUBI": 3, "Starz": 3, "Tubi": 2}
 IMDB_RATING = {}        # IMDb id -> average rating, filled by imdb_votes
+VOD_LATE_HOME_DAYS = int(os.environ.get("VOD_LATE_HOME_DAYS", "365"))   # in cinemas longer ago than this: already at home
 LISTED_DATES = {}       # TMDB id -> date of a film already in the VOD list: a later date from a source doesn't move it
 WON_ORIGINALS = set()   # (day, lower-case title) of films What's on Netflix calls Netflix originals
 VOD_MAX_AGE_YEARS = int(os.environ.get("VOD_MAX_AGE_YEARS", "3"))   # first released more than this long before its

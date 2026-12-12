@@ -1190,6 +1190,15 @@ def test_vod_a_film_whose_home_date_moves_later_stays_in(w):
     assert w.ids("4") == ["tt1096"]                   # owner, 12 Dec: it was out already, so it stays
 
 
+def test_vod_a_cinema_film_with_a_home_date_long_after_cinemas_stays_out(w):
+    w.have.add("4")
+    w.vod = {"tt1097": vod("Audrey Like", "2026-12-07", votes=5000, year=2025, cinema=False, limited="2025-03-28"),
+             "tt1098": vod("Normal Cinema Film", "2026-12-07", votes=5000)}
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
+    assert w.ids("4") == ["tt1098"]                   # owner, 12 Dec: it was out at home long before
+    assert "already out at home before, most likely" in w.summary
+
+
 def test_only_removals_take_titles_off_without_a_rebuild(w):
     w.joblo["2026-12"] = [(d(1), "Alien (4K)"), (d(2), "Brazil (4K)"), (d(3), "Casino (4K)")]
     w.tmdb_db = {"Alien": movie("tt1"), "Brazil": movie("tt2"), "Casino": movie("tt3")}
