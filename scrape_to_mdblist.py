@@ -1582,6 +1582,10 @@ def vod_entry(mid, start, today, site=None, original=None):
     src = f"TMDB, {where}" if day else ""
     if site and (not day or site[0] < day):
         day, src = site
+    listed = LISTED_DATES.get(str(mid))
+    if listed and (not day or listed < day) and listed <= today.isoformat():
+        day, src = listed, (src + "; " if src else "") + "date it was listed under (a source moved it later)"
+        #   (owner, 12 Dec: Digger was out at home on 9 Dec, then TMDB moved its US date to 29 Dec and it dropped out)
     year = (f.get("release_date") or "")[:4]
     entry = {"type": "movie", "imdb": (f.get("external_ids") or {}).get("imdb_id") or f.get("imdb_id"),
              "date": day or "", "where": src, "tmdb": mid, "tmdb_votes": f.get("vote_count") or 0, "votes": 0,
@@ -1691,6 +1695,7 @@ VOD_STUDIO_IDS = "174|2785|9993|128064|2|3|420|1|127928|25|33|521|6704|5|2251|4|
 VOD_UPCOMING_DAYS = int(os.environ.get("VOD_UPCOMING_DAYS", "7"))   # the summary also shows films coming this soon
 VOD_SMALL_SERVICES = {"The Roku Channel": 3, "Shudder": 3, "MUBI": 3, "Starz": 3, "Tubi": 2}
 IMDB_RATING = {}        # IMDb id -> average rating, filled by imdb_votes
+LISTED_DATES = {}       # TMDB id -> date of a film already in the VOD list: a later date from a source doesn't move it
 WON_ORIGINALS = set()   # (day, lower-case title) of films What's on Netflix calls Netflix originals
 VOD_MAX_AGE_YEARS = int(os.environ.get("VOD_MAX_AGE_YEARS", "3"))   # first released more than this long before its
 #   "first" home date: TMDB's date is a slip, not a real first release (festival films often wait a year or two)
@@ -2667,6 +2672,9 @@ def update_vod(cache, today):
                    if v.get("until", "") >= today.isoformat()}   # titles that dropped out: looked up again too
         cache[VOD_RECHECK] = recheck
         olds = list(hist.values()) + list(recheck.values())
+        LISTED_DATES.clear()
+        LISTED_DATES.update({str(h["tmdb"]): h["date"] for h in hist.values() if h.get("tmdb") and h.get("date")})
+        LISTED_DATES.update({str(h["tmdb"]): h["date"] for h in recheck.values() if h.get("tmdb") and h.get("date")})
         want, out, start = vod_wanted(today, [h.get("tmdb") for h in olds if not h.get("tv")],
                                      [h.get("tmdb") for h in olds if h.get("tv")])
         cache[VOD_DISCS] = dict(DISC_MEMO)
@@ -2703,7 +2711,7 @@ def update_vod(cache, today):
         gone.append((h.get("date", ""), h.get("title", i), why))
         if why.startswith("no longer") and h.get("tmdb"):   # TMDB's search may just have missed it this run:
             cache.setdefault(VOD_RECHECK, {})[i] = {"tmdb": h["tmdb"], "tv": h.get("tv", False),   # it's looked
-                "until": (today + dt.timedelta(days=VOD_DAYS)).isoformat()}                      # up again each run
+                "until": (today + dt.timedelta(days=VOD_DAYS)).isoformat(), "date": h.get("date")}                      # up again each run
     if status in ("changed", "same"):
         cache[VOD_HIST] = {e["imdb"]: {"date": e["date"], "title": e["title"], "votes": e["votes"], "tmdb": e.get("tmdb"),
                                      "tv": e.get("tv", False)}

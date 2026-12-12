@@ -122430,17 +122430,20 @@
     "tt44082819": {
       "tmdb": 331480,
       "tv": true,
-      "until": "2027-01-09"
+      "until": "2027-01-09",
+      "date": "2026-12-10"
     },
     "tt12098644": {
       "tmdb": 255834,
       "tv": true,
-      "until": "2027-01-11"
+      "until": "2027-01-11",
+      "date": "2026-12-11"
     },
     "tt31450459": {
       "tmdb": 1248832,
       "tv": false,
-      "until": "2027-01-11"
+      "until": "2027-01-11",
+      "date": "2026-12-09"
     }
   },
   "[blu-ray.com BD] Wind Up Dead: Celluloid Discoveries from the Pittsburghers Behind Night of the Living Dead (1968)": {

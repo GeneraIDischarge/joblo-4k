@@ -1180,6 +1180,16 @@ def test_a_title_added_later_goes_above_its_day(w):
     assert w.ids("1") == ["tt4", "tt2", "tt3", "tt1"]          # owner, 12 Dec: above the ones already in
 
 
+def test_vod_a_film_whose_home_date_moves_later_stays_in(w):
+    w.have.add("4")
+    w.vod = {"tt1096": vod("Digger Like", "2026-12-05", votes=50000, cinema=True)}
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
+    assert w.ids("4") == ["tt1096"]
+    w.vod["tt1096"] = vod("Digger Like", "2026-12-29", votes=50000, cinema=True)   # a source moves it later
+    w.run(today="2026-12-09", VOD_ONLY="1", VOD_LIVE="1")
+    assert w.ids("4") == ["tt1096"]                   # owner, 12 Dec: it was out already, so it stays
+
+
 def test_only_removals_take_titles_off_without_a_rebuild(w):
     w.joblo["2026-12"] = [(d(1), "Alien (4K)"), (d(2), "Brazil (4K)"), (d(3), "Casino (4K)")]
     w.tmdb_db = {"Alien": movie("tt1"), "Brazil": movie("tt2"), "Casino": movie("tt3")}
