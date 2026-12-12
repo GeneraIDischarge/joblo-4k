@@ -1813,6 +1813,9 @@ def test_vod_a_non_english_streaming_film_goes_in_with_1000_trakt_lists(w):
     assert w.ids("4") == ["tt1110", "tt1114"]               # 2025 counts as new (a year back)
     w.vod["tt1114"]["year"] = 2019
     w.run(today="2026-12-09", VOD_ONLY="1", VOD_LIVE="1", TRAKT_CLIENT_ID="x")
+    assert "tt1114" in w.ids("4")              # owner, 12 Dec: once listed it stays its 30 days (only vod_skip removes)
+    w.fixes["vod_skip"] = ["tt1114"]
+    w.run(today="2026-12-09", VOD_ONLY="1", VOD_LIVE="1", TRAKT_CLIENT_ID="x")
     assert "tt1114" not in w.ids("4")
 
 

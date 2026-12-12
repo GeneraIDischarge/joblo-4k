@@ -2683,6 +2683,18 @@ def update_vod(cache, today):
         if skip & {e["imdb"] for e in want}:
             print("  VOD: kept off by fixes.json (vod_skip):", sorted(skip & {e["imdb"] for e in want}))
         want = [e for e in want if e["imdb"] not in skip]
+        # (owner, 12 Dec: "don't let this happen again") a title already in the list stays for its 30 days: it only
+        # leaves by age or by vod_skip, never because a source changed (Hamish, Garfield, Digger all dropped out)
+        listed = {e["imdb"] for e in cache.get(SYNCED_VOD, [])}
+        have = {e["imdb"] for e in want}
+        for i, h in hist.items():
+            if (i in listed and i not in have and i not in skip and h.get("date", "") >= start.isoformat()
+                    and (VOD_TV or not h.get("tv"))):          # (TV switched off: shows do leave)
+                print(f"  VOD: {h.get('title')} no longer comes back from TMDB as it did; kept (already in the list)")
+                want.append({"type": "show" if h.get("tv") else "movie", "imdb": i, "date": h["date"],
+                             "title": h.get("title", i), "votes": h.get("votes", 0), "tmdb": h.get("tmdb"),
+                             "tv": h.get("tv", False), "kind": h.get("kind") or "kept: already in the list"})
+        want.sort(key=lambda e: e["date"], reverse=True)
         english_titles(want, hist)
         cache[VOD_CRITICS] = dict(list(CRITICS.items())[-2000:])   # the latest checks (a doc's count is fixed)
         cache[VOD_TRAKT] = dict(list(TRAKT.items())[-2000:])
@@ -2714,7 +2726,7 @@ def update_vod(cache, today):
                 "until": (today + dt.timedelta(days=VOD_DAYS)).isoformat(), "date": h.get("date")}                      # up again each run
     if status in ("changed", "same"):
         cache[VOD_HIST] = {e["imdb"]: {"date": e["date"], "title": e["title"], "votes": e["votes"], "tmdb": e.get("tmdb"),
-                                     "tv": e.get("tv", False)}
+                                     "tv": e.get("tv", False), "kind": e.get("kind")}
                            for e in want}
         save(cache)
     return ("VOD", VOD_LIST_NAME, status, want, before, sorted(gone, reverse=True)), out
