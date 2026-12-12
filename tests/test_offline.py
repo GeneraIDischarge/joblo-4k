@@ -1155,6 +1155,21 @@ def test_a_show_mdblist_knows_only_by_tmdb_id_goes_in_that_way(w):
     assert w.ids("4") == ["tmdb:32"]                  # still in, by its TMDB id
 
 
+def test_a_show_that_gets_new_ids_on_tmdb_stays_in_the_list(w):
+    w.have.add("4")
+    w.tv = {"33": {"name": "Garfield Two", "seasons": [(1, "2026-12-07")]}}
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="1")
+    assert w.ids("4") == ["tt933"]
+    w.tv = {"34": {"name": "Garfield Two", "seasons": [(1, "2026-12-07")], "imdb": "tt9340"}}   # new TMDB and IMDb ids
+    w.adds = 0
+    w.run(today="2026-12-09", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="1")
+    assert w.adds == 0 and w.ids("4") == ["tt933"]   # kept as it was: not removed, not re-added
+    assert "no longer qualifies" not in w.summary
+    w.tv = {"35": {"name": "Garfield Two", "seasons": [(1, "2026-12-07")], "imdb": "tt9340"}}   # TMDB id only
+    w.run(today="2026-12-10", VOD_ONLY="1", VOD_LIVE="1", VOD_TV="1")
+    assert w.adds == 0 and w.ids("4") == ["tt933"]
+
+
 def test_only_removals_take_titles_off_without_a_rebuild(w):
     w.joblo["2026-12"] = [(d(1), "Alien (4K)"), (d(2), "Brazil (4K)"), (d(3), "Casino (4K)")]
     w.tmdb_db = {"Alien": movie("tt1"), "Brazil": movie("tt2"), "Casino": movie("tt3")}

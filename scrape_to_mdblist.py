@@ -2623,6 +2623,25 @@ def vod_add_titles():
     return {_title_key(i) for i in ids if isinstance(i, str) and i.strip() and not i.strip().startswith("tt")}
 
 
+def same_title(want, hist, listed, skip=()):
+    """A title already in the list that TMDB now gives a new IMDb id or a new TMDB id (Garfield, 12 Dec: a new IMDb
+    id MDBList didn't know made it drop out) keeps the id it is listed under: nothing is removed or re-added.
+    Matched by TMDB id, or by the same title (without year) and the same date."""
+    now = {e["imdb"] for e in want}
+    for e in want:
+        if e["imdb"] in hist or e["imdb"] in skip:
+            continue
+        old = next((i for i, h in hist.items() if i in listed and i not in now and bool(h.get("tv")) == bool(e.get("tv"))
+                    and ((h.get("tmdb") and str(h.get("tmdb")) == str(e.get("tmdb")))
+                         or (_title_key(h.get("title")) == _title_key(e.get("title")) and h.get("date") == e.get("date")))),
+                   None)
+        if old:
+            print(f"  VOD: {e['title']} has a new id on TMDB ({e['imdb']}, TMDB {e.get('tmdb')}); kept as {old}")
+            now.discard(e["imdb"])
+            e["imdb"] = old
+            now.add(old)
+
+
 def update_vod(cache, today):
     """Builds and syncs the VOD list. Returns its summary row, or None when it's switched off."""
     if not VOD_LIST_NAME:
@@ -2652,6 +2671,7 @@ def update_vod(cache, today):
                                      [h.get("tmdb") for h in olds if h.get("tv")])
         cache[VOD_DISCS] = dict(DISC_MEMO)
         skip = vod_skip()
+        same_title(want, hist, {e["imdb"] for e in cache.get(SYNCED_VOD, [])}, skip)
         if skip & {e["imdb"] for e in want}:
             print("  VOD: kept off by fixes.json (vod_skip):", sorted(skip & {e["imdb"] for e in want}))
         want = [e for e in want if e["imdb"] not in skip]
