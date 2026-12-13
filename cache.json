@@ -727,7 +727,7 @@
     "physicalmedia.news": {},
     "blu-ray.com": {},
     "releases.com": {
-      "runs": 12,
+      "runs": 13,
       "since": "2026-12-07"
     },
     "hd-report": {}
@@ -62364,7 +62364,7 @@
     "votes": 4227,
     "anime": false,
     "lang": "en",
-    "date": "2025-02-18"
+    "date": "2026-12-14"
   },
   "[blu-ray.com] Panic Room (2002)": {
     "type": "movie",
@@ -91016,6 +91016,48 @@
       "date": "2026-01-13",
       "title": "[blu-ray.com] Revenge of the Pink Panther (1978)",
       "votes": 525
+    },
+    "tt22084616": {
+      "type": "movie",
+      "imdb": "tt22084616",
+      "date": "2026-12-14",
+      "title": "Spider-Man: Brand New Day 4K",
+      "votes": 7531
+    },
+    "tt0074812": {
+      "type": "movie",
+      "imdb": "tt0074812",
+      "date": "2026-12-14",
+      "title": "Logan's Run - Limited Edition 4K",
+      "votes": 1122
+    },
+    "tt0212720": {
+      "type": "movie",
+      "imdb": "tt0212720",
+      "date": "2026-12-14",
+      "title": "A.I. Artificial Intelligence Steelbook 4K",
+      "votes": 7052
+    },
+    "tt0165710": {
+      "type": "movie",
+      "imdb": "tt0165710",
+      "date": "2026-12-14",
+      "title": "Detroit Rock City 4K",
+      "votes": 486
+    },
+    "tt38807532": {
+      "type": "movie",
+      "imdb": "tt38807532",
+      "date": "2026-12-14",
+      "title": "Batman: Knightfall Part 2: Knightquest (2026)",
+      "votes": 6
+    },
+    "tt0363771": {
+      "type": "movie",
+      "imdb": "tt0363771",
+      "date": "2026-12-14",
+      "title": "[physicalmedia] The Chronicles of Narnia: The Lion, the Witch and the Wardrobe (2005)",
+      "votes": 12011
     }
   },
   "__bd_history__": {
@@ -92678,17 +92720,51 @@
       "raw": "[blu-ray.com BD] Plainclothes (2025)",
       "matched": "Plainclothes",
       "year": "2025"
+    },
+    "tt8772296": {
+      "type": "show",
+      "imdb": "tt8772296",
+      "date": "2026-12-14",
+      "title": "[physicalmedia BD] Euphoria: The Complete Series",
+      "votes": 11202,
+      "raw": "[physicalmedia BD] Euphoria: The Complete Series",
+      "matched": "Euphoria",
+      "year": "2019"
     }
   },
-  "__last_run__": "2026-12-12T12:47:46+00:00",
+  "__last_run__": "2026-12-13T01:01:03+00:00",
   "__verified__": {
-    "__synced__": "2026-12-12",
-    "__synced_bd__": "2026-12-10",
+    "__synced__": "2026-12-13",
+    "__synced_bd__": "2026-12-13",
     "__synced_archive__": "2026-12-10",
     "__synced_archive___order": "2026-12",
-    "__synced_vod__": "2026-12-12"
+    "__synced_vod__": "2026-12-13"
   },
   "__synced__": [
+    {
+      "type": "movie",
+      "imdb": "tt22084616"
+    },
+    {
+      "type": "movie",
+      "imdb": "tt0074812"
+    },
+    {
+      "type": "movie",
+      "imdb": "tt0212720"
+    },
+    {
+      "type": "movie",
+      "imdb": "tt0165710"
+    },
+    {
+      "type": "movie",
+      "imdb": "tt38807532"
+    },
+    {
+      "type": "movie",
+      "imdb": "tt0363771"
+    },
     {
       "type": "show",
       "imdb": "tt0141842"
@@ -94011,6 +94087,10 @@
     }
   ],
   "__synced_bd__": [
+    {
+      "type": "show",
+      "imdb": "tt8772296"
+    },
     {
       "type": "movie",
       "imdb": "tt37281055"
@@ -121253,22 +121333,6 @@
       "tmdb": 341602,
       "tv": true,
       "kind": "TV series (Netflix)"
-    },
-    "tt50969289": {
-      "date": "2026-11-13",
-      "title": "Russell Brand: Open Secret (2026)",
-      "votes": 1828,
-      "tmdb": 1823907,
-      "tv": false,
-      "kind": "Streaming (Netflix documentary)"
-    },
-    "tt38213251": {
-      "date": "2026-11-13",
-      "title": "Heartland (2026)",
-      "votes": 8233,
-      "tmdb": 1543469,
-      "tv": false,
-      "kind": "Streaming (Netflix)"
     }
   },
   "__vod_discs__": {
@@ -121608,14 +121672,6 @@
     {
       "type": "show",
       "imdb": "tt37179376"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt50969289"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt38213251"
     }
   ],
   "__last_vod_run__": "2026-12-12T14:24:15+00:00",
@@ -121688,7 +121744,8 @@
     "tt52829160": 0,
     "tt32637236": 21,
     "tt35675558": 56,
-    "tt39379537": 18
+    "tt39379537": 19,
+    "tt51325377": 3
   },
   "__vod_release_votes__": {
     "tt48503221": 251,
@@ -122261,7 +122318,19 @@
     "tt27541205": 1609,
     "tt8337290": -1,
     "tt22043484": 297,
-    "tt41371949": -1
+    "tt41371949": -1,
+    "tt34735922": -1,
+    "tt35303601": -1,
+    "tt12978036": -1,
+    "tt9792884": -1,
+    "tt2904626": -1,
+    "tt0905994": -1,
+    "tt0410097": -1,
+    "tt0119256": -1,
+    "tt0087078": 91995,
+    "tt30223844": -1,
+    "tt1527793": -1,
+    "tt0134983": -1
   },
   "__vod_fame__": {
     "Q5637614": 11,
@@ -122552,5 +122621,605 @@
     "unused": "no match",
     "checked": "2026-12-12",
     "date": "2026-11-06"
+  },
+  "[physicalmedia] A.I. Artificial Intelligence (2001)": {
+    "type": "movie",
+    "imdb": "tt0212720",
+    "tmdb": 644,
+    "matched": "A.I. Artificial Intelligence",
+    "v": 14,
+    "year": "2001",
+    "votes": 7052,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia BD] Batman Knightfall: Part 2: Knightquest (2026)": {
+    "v": 14,
+    "unused": "already has a 4K release",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia] Batman Knightfall: Part 2: Knightquest (2026)": {
+    "type": "movie",
+    "imdb": "tt38807532",
+    "tmdb": 1389765,
+    "matched": "Batman: Knightfall Part 2: Knightquest",
+    "v": 14,
+    "year": "2026",
+    "votes": 6,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia BD] CITY: The Animation (2025)": {
+    "v": 14,
+    "unused": "not English (ja)",
+    "checked": "2026-12-13",
+    "imdb": "tt33472011",
+    "type": "show",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia] Detroit Rock City (1999)": {
+    "type": "movie",
+    "imdb": "tt0165710",
+    "tmdb": 9781,
+    "matched": "Detroit Rock City",
+    "v": 14,
+    "year": "1999",
+    "votes": 486,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia BD] Euphoria: The Complete Series": {
+    "type": "show",
+    "imdb": "tt8772296",
+    "tmdb": 85552,
+    "matched": "Euphoria",
+    "v": 14,
+    "year": "2019",
+    "votes": 11202,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia BD] Logan’s Run (1976)": {
+    "v": 14,
+    "unused": "already has a 4K release",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia] Logan’s Run (1976)": {
+    "type": "movie",
+    "imdb": "tt0074812",
+    "tmdb": 10803,
+    "matched": "Logan's Run",
+    "v": 14,
+    "year": "1976",
+    "votes": 1123,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia] Nosferatu (2024)": {
+    "type": "movie",
+    "imdb": "tt5040012",
+    "tmdb": 426063,
+    "matched": "Nosferatu",
+    "v": 14,
+    "year": "2024",
+    "votes": 4256,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia BD] Pedicab Driver (1989)": {
+    "v": 14,
+    "unused": "not English (cn)",
+    "checked": "2026-12-13",
+    "imdb": "tt0098155",
+    "type": "movie",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia] Pedicab Driver (1989)": {
+    "v": 14,
+    "unused": "not English (cn)",
+    "checked": "2026-12-13",
+    "imdb": "tt0098155",
+    "type": "movie",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia BD] Spider-Man: 4-Movie Collection (2017-2026)": {
+    "v": 14,
+    "checked": "2026-12-13",
+    "unused": "box set on regular Blu-ray",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia BD] Spider-Man: Brand New Day (2026)": {
+    "v": 14,
+    "unused": "already has a 4K release",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia] Spider-Man: Brand New Day (2026)": {
+    "type": "movie",
+    "imdb": "tt22084616",
+    "tmdb": 969681,
+    "matched": "Spider-Man: Brand New Day",
+    "v": 14,
+    "year": "2026",
+    "votes": 7528,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia BD] Teenage Sex and Death at Camp Miasma (2026)": {
+    "v": 14,
+    "unused": "already has a 4K release",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia] The Chronicles of Narnia: The Lion, the Witch and the Wardrobe (2005)": {
+    "type": "movie",
+    "imdb": "tt0363771",
+    "tmdb": 411,
+    "matched": "The Chronicles of Narnia: The Lion, the Witch and the Wardrobe",
+    "v": 14,
+    "year": "2005",
+    "votes": 12011,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia] The Sopranos: The Complete Series": {
+    "type": "show",
+    "imdb": "tt0141842",
+    "tmdb": 1398,
+    "matched": "The Sopranos",
+    "v": 14,
+    "year": "1999",
+    "votes": 3856,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia BD] Turkey Shoot (1982)": {
+    "v": 14,
+    "unused": "not popular (107 votes)",
+    "checked": "2026-12-13",
+    "votes": 107,
+    "year": "1982",
+    "type": "movie",
+    "imdb": "tt0082338",
+    "tmdb": 39899,
+    "matched": "Turkey Shoot",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia] Turkey Shoot (1982)": {
+    "v": 14,
+    "unused": "not popular (107 votes)",
+    "checked": "2026-12-13",
+    "votes": 107,
+    "year": "1982",
+    "type": "movie",
+    "imdb": "tt0082338",
+    "tmdb": 39899,
+    "matched": "Turkey Shoot",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia BD] Verity (2026)": {
+    "type": "movie",
+    "imdb": "tt32261958",
+    "tmdb": 1283515,
+    "matched": "Verity",
+    "v": 14,
+    "year": "2026",
+    "votes": 860,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[physicalmedia] A Quiet Place in the Country (1968)": {
+    "v": 14,
+    "unused": "not English (it)",
+    "checked": "2026-12-13",
+    "imdb": "tt0065119",
+    "type": "movie",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com] A Quiet Place in the Country (1968)": {
+    "v": 14,
+    "unused": "not English (it)",
+    "checked": "2026-12-13",
+    "imdb": "tt0065119",
+    "type": "movie",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com] Spider-Man: Brand New Day (2026)": {
+    "type": "movie",
+    "imdb": "tt22084616",
+    "tmdb": 969681,
+    "matched": "Spider-Man: Brand New Day",
+    "v": 14,
+    "year": "2026",
+    "votes": 7528,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com] Logan's Run (1976)": {
+    "type": "movie",
+    "imdb": "tt0074812",
+    "tmdb": 10803,
+    "matched": "Logan's Run",
+    "v": 14,
+    "year": "1976",
+    "votes": 1122,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com] A.I. Artificial Intelligence (2001)": {
+    "type": "movie",
+    "imdb": "tt0212720",
+    "tmdb": 644,
+    "matched": "A.I. Artificial Intelligence",
+    "v": 14,
+    "year": "2001",
+    "votes": 7052,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com] The Sopranos: The Complete Series (1999)": {
+    "type": "show",
+    "imdb": "tt0141842",
+    "tmdb": 1398,
+    "matched": "The Sopranos",
+    "v": 14,
+    "year": "1999",
+    "votes": 3856,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com] The Chronicles of Narnia: The Lion, the Witch and the Wardrobe (2005)": {
+    "type": "movie",
+    "imdb": "tt0363771",
+    "tmdb": 411,
+    "matched": "The Chronicles of Narnia: The Lion, the Witch and the Wardrobe",
+    "v": 14,
+    "year": "2005",
+    "votes": 12011,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com] Detroit Rock City (1999)": {
+    "type": "movie",
+    "imdb": "tt0165710",
+    "tmdb": 9781,
+    "matched": "Detroit Rock City",
+    "v": 14,
+    "year": "1999",
+    "votes": 486,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com] Pedicab Driver (1989)": {
+    "v": 14,
+    "unused": "not English (cn)",
+    "checked": "2026-12-13",
+    "imdb": "tt0098155",
+    "type": "movie",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com BD] Spider-Man: Brand New Day (2026)": {
+    "v": 14,
+    "unused": "already has a 4K release",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com BD] Euphoria: The Complete Series": {
+    "type": "show",
+    "imdb": "tt8772296",
+    "tmdb": 85552,
+    "matched": "Euphoria",
+    "v": 14,
+    "year": "2019",
+    "votes": 11202,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com] Batman Knightfall: Part 2: Knightquest (2026)": {
+    "type": "movie",
+    "imdb": "tt38807532",
+    "tmdb": 1389765,
+    "matched": "Batman: Knightfall Part 2: Knightquest",
+    "v": 14,
+    "year": "2026",
+    "votes": 6,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com BD] Teenage Sex and Death at Camp Miasma (2026)": {
+    "v": 14,
+    "unused": "already has a 4K release",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com] Turkey Shoot (1982)": {
+    "v": 14,
+    "unused": "not popular (107 votes)",
+    "checked": "2026-12-13",
+    "votes": 107,
+    "year": "1982",
+    "type": "movie",
+    "imdb": "tt0082338",
+    "tmdb": 39899,
+    "matched": "Turkey Shoot",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com BD] Logan's Run (1976)": {
+    "v": 14,
+    "unused": "already has a 4K release",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com BD] CITY: The Animation (2025)": {
+    "v": 14,
+    "unused": "not English (ja)",
+    "checked": "2026-12-13",
+    "imdb": "tt33472011",
+    "type": "show",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com BD] Batman Knightfall: Part 2: Knightquest (2026)": {
+    "v": 14,
+    "unused": "already has a 4K release",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com BD] Pedicab Driver (1989)": {
+    "v": 14,
+    "unused": "not English (cn)",
+    "checked": "2026-12-13",
+    "imdb": "tt0098155",
+    "type": "movie",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com BD] Spider-Man: 4-Movie Collection (2017)": {
+    "v": 14,
+    "checked": "2026-12-13",
+    "unused": "box set on regular Blu-ray",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com BD] Verity (2026)": {
+    "type": "movie",
+    "imdb": "tt32261958",
+    "tmdb": 1283515,
+    "matched": "Verity",
+    "v": 14,
+    "year": "2026",
+    "votes": 860,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[blu-ray.com BD] Turkey Shoot (1982)": {
+    "v": 14,
+    "unused": "not popular (107 votes)",
+    "checked": "2026-12-13",
+    "votes": 107,
+    "year": "1982",
+    "type": "movie",
+    "imdb": "tt0082338",
+    "tmdb": 39899,
+    "matched": "Turkey Shoot",
+    "date": "2026-12-14"
+  },
+  "[hd-report] A Quiet Place in the Country (1968)": {
+    "v": 14,
+    "unused": "not English (it)",
+    "checked": "2026-12-13",
+    "imdb": "tt0065119",
+    "type": "movie",
+    "date": "2026-12-14"
+  },
+  "[hd-report] A.I. Artificial Intelligence (2001)": {
+    "type": "movie",
+    "imdb": "tt0212720",
+    "tmdb": 644,
+    "matched": "A.I. Artificial Intelligence",
+    "v": 14,
+    "year": "2001",
+    "votes": 7052,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[hd-report] Batman: Knightfall Part 2: Knightquest (2026)": {
+    "type": "movie",
+    "imdb": "tt38807532",
+    "tmdb": 1389765,
+    "matched": "Batman: Knightfall Part 2: Knightquest",
+    "v": 14,
+    "year": "2026",
+    "votes": 6,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[hd-report] Detroit Rock City (1999)": {
+    "type": "movie",
+    "imdb": "tt0165710",
+    "tmdb": 9781,
+    "matched": "Detroit Rock City",
+    "v": 14,
+    "year": "1999",
+    "votes": 486,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[hd-report] Logan’s Run (1976)": {
+    "type": "movie",
+    "imdb": "tt0074812",
+    "tmdb": 10803,
+    "matched": "Logan's Run",
+    "v": 14,
+    "year": "1976",
+    "votes": 1123,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[hd-report] Nosferatu (2025)": {
+    "type": "movie",
+    "imdb": "tt5040012",
+    "tmdb": 426063,
+    "matched": "Nosferatu",
+    "v": 14,
+    "year": "2024",
+    "votes": 4256,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[hd-report] Pedicab Driver (1989)": {
+    "v": 14,
+    "unused": "not English (cn)",
+    "checked": "2026-12-13",
+    "imdb": "tt0098155",
+    "type": "movie",
+    "date": "2026-12-14"
+  },
+  "[hd-report] Spider-Man- Brand New Day (2026)": {
+    "type": "movie",
+    "imdb": "tt22084616",
+    "tmdb": 969681,
+    "matched": "Spider-Man: Brand New Day",
+    "v": 14,
+    "year": "2026",
+    "votes": 7528,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[hd-report] Spider-Man: Brand New Day (2026)": {
+    "type": "movie",
+    "imdb": "tt22084616",
+    "tmdb": 969681,
+    "matched": "Spider-Man: Brand New Day",
+    "v": 14,
+    "year": "2026",
+    "votes": 7528,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[hd-report] The Chronicles Of Narnia: The Lion, The Witch, And The Wardrobe (2005)": {
+    "type": "movie",
+    "imdb": "tt0363771",
+    "tmdb": 411,
+    "matched": "The Chronicles of Narnia: The Lion, the Witch and the Wardrobe",
+    "v": 14,
+    "year": "2005",
+    "votes": 12011,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[hd-report] The Sopranos: The Complete Series": {
+    "type": "show",
+    "imdb": "tt0141842",
+    "tmdb": 1398,
+    "matched": "The Sopranos",
+    "v": 14,
+    "year": "1999",
+    "votes": 3856,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "[hd-report] Turkey Shoot (1982)": {
+    "v": 14,
+    "unused": "not popular (107 votes)",
+    "checked": "2026-12-13",
+    "votes": 107,
+    "year": "1982",
+    "type": "movie",
+    "imdb": "tt0082338",
+    "tmdb": 39899,
+    "matched": "Turkey Shoot",
+    "date": "2026-12-14"
+  },
+  "Spider-Man: Brand New Day 4K": {
+    "type": "movie",
+    "imdb": "tt22084616",
+    "tmdb": 969681,
+    "matched": "Spider-Man: Brand New Day",
+    "v": 14,
+    "year": "2026",
+    "votes": 7531,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "Logan's Run - Limited Edition 4K": {
+    "type": "movie",
+    "imdb": "tt0074812",
+    "tmdb": 10803,
+    "matched": "Logan's Run",
+    "v": 14,
+    "year": "1976",
+    "votes": 1122,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "A.I. Artificial Intelligence Steelbook 4K": {
+    "type": "movie",
+    "imdb": "tt0212720",
+    "tmdb": 644,
+    "matched": "A.I. Artificial Intelligence",
+    "v": 14,
+    "year": "2001",
+    "votes": 7052,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "Detroit Rock City 4K": {
+    "type": "movie",
+    "imdb": "tt0165710",
+    "tmdb": 9781,
+    "matched": "Detroit Rock City",
+    "v": 14,
+    "year": "1999",
+    "votes": 486,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "Batman: Knightfall Part 2: Knightquest (2026)": {
+    "type": "movie",
+    "imdb": "tt38807532",
+    "tmdb": 1389765,
+    "matched": "Batman: Knightfall Part 2: Knightquest",
+    "v": 14,
+    "year": "2026",
+    "votes": 6,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
+  },
+  "Detroit Rock City (1999)": {
+    "type": "movie",
+    "imdb": "tt0165710",
+    "tmdb": 9781,
+    "matched": "Detroit Rock City",
+    "v": 14,
+    "year": "1999",
+    "votes": 486,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-14"
   }
 }
