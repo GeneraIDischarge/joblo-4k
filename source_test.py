@@ -308,8 +308,8 @@ def list_probe():
         d = r.json() if r.status_code == 200 else {}
         rows = (d.get("movies") or []) + (d.get("shows") or []) if isinstance(d, dict) else (d or [])
         print(f"   really in it: {len(rows)} (status {r.status_code})")
-        for it in sorted(rows, key=lambda x: x.get("rank") or 0)[:6]:
-            print("   ", it.get("rank"), it.get("title"), it.get("release_year"), it.get("imdb_id"))
+        for it in sorted(rows, key=lambda x: x.get("rank") or 0)[:6 if len(rows) > 150 else None]:
+            print("   ", it.get("rank"), it.get("title"), it.get("release_year"), it.get("imdb_id"), it.get("mediatype"))
 
 
 def person_probe(name):
