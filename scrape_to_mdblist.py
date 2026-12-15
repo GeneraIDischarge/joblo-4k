@@ -55,6 +55,7 @@ ARCHIVE_LIST_NAME = os.environ.get("MDBLIST_ARCHIVE_LIST_NAME", "All 4K Blu-ray 
 MDB_MISSING = "__mdb_missing__"                                    # titles MDBList answered "not_found" for
 MDB_SUSPECT = "__mdb_suspect__"                                    # titles sent in an add that had a "not_found"
 _MISSING_AGED = []
+POPULAR_ORDER = "__popular_order__"   # lists already put in popularity order within each day
 MDB_BY_TMDB = "__mdb_by_tmdb__"   # "show:tt..." -> TMDB id: titles MDBList has with no IMDb id, sent by TMDB id
 BY_TMDB = {}
 MDB_MISSING_DAYS = int(os.environ.get("MDB_MISSING_DAYS", "30"))   # ...looked up every run; re-added anyway after this
@@ -3431,7 +3432,15 @@ def sync_list(cache, today, label, name, fixed_id, desired, key, required):
     # added later goes ABOVE the ones already in from its day (owner, 12 Dec: Queen at Sea under Garfield)
     pos = {(e["type"], e["imdb"]): i for i, e in enumerate(synced)}
     order = {id(e): pos.get((e["type"], e["imdb"]), i - len(desired)) for i, e in enumerate(desired)}
+    # (owner, 15 Dec) a day that gets a new title is put in order of popularity, most popular first (IMDb votes,
+    # then TMDB votes); a day with nothing new keeps its order, so growing votes alone never rebuild the list
+    popular = cache.setdefault(POPULAR_ORDER, {})
+    new_days = ({e["date"] for e in desired if (e["type"], e["imdb"]) not in pos} if popular.get(key)
+                else {e["date"] for e in desired})           # (once, the first run: every day)
+    popular[key] = True
+    pop = lambda e: ((e.get("votes") or 0) + (e.get("tmdb_votes") or 0)) if e["date"] in new_days else 0
     desired.sort(key=lambda e: order[id(e)])
+    desired.sort(key=lambda e: pop(e), reverse=True)
     desired.sort(key=lambda e: e["date"], reverse=True)
     desired = [e for e in desired if mkey(e) not in missing]
     checked = cache.setdefault(VERIFIED, {})

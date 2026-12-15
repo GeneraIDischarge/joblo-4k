@@ -792,7 +792,7 @@ def test_backup_source_box_set_adds_its_popular_films_newest_4k_first(w):
                                        ("Kung Fu Panda 2", "2011-05-25", "ttK2", 6000),
                                        ("Kung Fu Panda 3", "2016-01-23", "ttK3", 300)]}   # 3 isn't popular
     w.run()
-    assert w.ids("1") == ["ttK2", "ttK1", "tt1"]   # set films (newest film first, popular only), then Alien
+    assert w.ids("1") == ["ttK1", "ttK2", "tt1"]   # set films (same day: most popular first, owner 15 Dec), then Alien
 
 
 def test_box_set_names_and_film_counts_pick_the_right_collection(w):
@@ -859,7 +859,7 @@ def test_parallel_tmdb_lookups_give_exactly_the_same_lists(tmp_path, monkeypatch
         world.run(TMDB_WORKERS=workers)
         results.append((world.ids("1"), world.ids("2"), world.summary))
     assert results[0] == results[1]
-    assert results[0][0][:2] == ["ttK2", "ttK1"]
+    assert results[0][0][:2] == ["ttK1", "ttK2"]
 
 
 def test_complete_collection_of_a_tv_show_is_the_show(w):
@@ -912,7 +912,7 @@ def test_regular_bluray_movies_300_votes_if_new_3000_if_older_never_if_4k(w):
                  "Has Both": movie("ttHB", votes=5000, year=2026), "Old Film": movie("ttOF", votes=90000, year=1999),
                  "Obscure Old": movie("ttOO", votes=750, year=1999), "Little Old": movie("ttLO", votes=550, year=1999)}
     w.run(today="2026-12-07")
-    assert w.ids("2") == ["ttBUD", "ttOF", "ttOO"]  # new film: 341 votes is enough; old: 600+ (1000 less the grace); never 4K titles
+    assert w.ids("2") == ["ttOF", "ttOO", "ttBUD"]  # new film: 341 votes is enough; old: 600+ (1000 less the grace); never 4K titles
     assert "ttHB" in w.ids("1") and "ttHB" not in w.ids("2")    # it has a 4K release: 4K list only
 
 
@@ -1197,6 +1197,14 @@ def test_vod_a_cinema_film_with_a_home_date_long_after_cinemas_stays_out(w):
     w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
     assert w.ids("4") == ["tt1098"]                   # owner, 12 Dec: it was out at home long before
     assert "already out at home before, most likely" in w.summary
+
+
+def test_titles_out_the_same_day_go_most_popular_first(w):
+    w.have.add("4")
+    w.vod = {"tt1201": vod("Small Film", "2026-12-07", votes=1200), "tt1202": vod("Big Film", "2026-12-07", votes=90000),
+             "tt1203": vod("Middle Film", "2026-12-07", votes=8000)}
+    w.run(today="2026-12-08", VOD_ONLY="1", VOD_LIVE="1")
+    assert w.ids("4") == ["tt1202", "tt1203", "tt1201"]     # owner, 15 Dec: most popular first within a day
 
 
 def test_only_removals_take_titles_off_without_a_rebuild(w):
