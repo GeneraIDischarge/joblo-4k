@@ -308,6 +308,13 @@ def list_probe():
         d = r.json() if r.status_code == 200 else {}
         rows = (d.get("movies") or []) + (d.get("shows") or []) if isinstance(d, dict) else (d or [])
         print(f"   really in it: {len(rows)} (status {r.status_code})")
+        for pub in (f"https://mdblist.com/lists/{l.get('user_name') or l.get('username')}/{l.get('slug')}/json",):
+            try:                                     # the public feed add-ons read (MDBList may cache it)
+                pr = requests.get(pub, timeout=60)
+                pj = pr.json() if pr.status_code == 200 else []
+                print(f"   public feed: {len(pj) if isinstance(pj, list) else '?'} items (status {pr.status_code})")
+            except Exception as e:
+                print("   public feed failed:", e)
         for it in sorted(rows, key=lambda x: x.get("rank") or 0)[:6 if len(rows) > 150 else None]:
             print("   ", it.get("rank"), it.get("title"), it.get("release_year"), it.get("imdb_id"), it.get("mediatype"))
 
