@@ -726,9 +726,15 @@
     "[physicalmedia] Soderbergh’s 7 (1991-2010)": "2026-12-29"
   },
   "__source_zero__": {
-    "physicalmedia.news": {},
+    "physicalmedia.news": {
+      "runs": 1,
+      "since": "2026-12-16"
+    },
     "blu-ray.com": {},
-    "releases.com": {},
+    "releases.com": {
+      "runs": 1,
+      "since": "2026-12-16"
+    },
     "hd-report": {}
   },
   "__past_releases_seen__": {
@@ -760,7 +766,7 @@
       "[blu-ray.com] A Better Tomorrow (1986)": "2026-12-01",
       "[blu-ray.com BD] Divorce Italian Style (1961)": "2026-12-01",
       "[blu-ray.com BD] Practical Magic 2 (2026)": "2026-12-01",
-      "[blu-ray.com BD] Nashville (1975)": "2026-12-01",
+      "[blu-ray.com BD] Nashville (1975)": "2026-04-28",
       "[blu-ray.com BD] 100 Meters (2025)": "2026-12-01",
       "[blu-ray.com] A Better Tomorrow II (1987)": "2026-12-01",
       "[blu-ray.com BD] Tojima Wants to Be a Kamen Rider (2025)": "2026-12-01",
@@ -862,7 +868,7 @@
       "[blu-ray.com BD] Patlabor: The Mobile Police - TV Series": "2026-11-24",
       "[blu-ray.com BD] Bad Blood: The Movie (2016)": "2026-11-24",
       "[blu-ray.com BD] Bunnylovr (2026)": "2026-11-24",
-      "[blu-ray.com BD] Digimon: Digital Monsters - Season 3": "2026-11-24",
+      "[blu-ray.com BD] Digimon: Digital Monsters - Season 3": "2026-08-25",
       "[blu-ray.com BD] Horror of Dracula (1958)": "2026-11-24",
       "[blu-ray.com BD] Suddenly (1954)": "2026-11-24",
       "[blu-ray.com BD] Slaves (1977)": "2026-11-24",
@@ -870,7 +876,7 @@
       "[blu-ray.com BD] The Art of the Benshi": "2026-11-24",
       "[blu-ray.com BD] Hundreds of Beavers (2022)": "2026-11-24",
       "[blu-ray.com BD] Argento Soma (2000)": "2026-11-24",
-      "[blu-ray.com BD] Digimon: Digital Monsters - Season 4": "2026-11-24",
+      "[blu-ray.com BD] Digimon: Digital Monsters - Season 4": "2026-10-27",
       "[blu-ray.com BD] Indera (2024)": "2026-11-24",
       "[blu-ray.com BD] Pani Poni Dash! (2005)": "2026-11-24",
       "[blu-ray.com BD] Nina Forever (2015)": "2026-11-24",
@@ -984,9 +990,9 @@
       "[blu-ray.com BD] Salon Kitty (1976)": "2026-11-10",
       "[blu-ray.com BD] Miranda (1985)": "2026-11-10",
       "[blu-ray.com BD] Beatrice Cenci (1969)": "2026-11-10",
-      "[blu-ray.com] Cutter's Way (1981)": "2026-11-10",
+      "[blu-ray.com] Cutter's Way (1981)": "2026-03-24",
       "[blu-ray.com BD] Shoot the Piano Player (1960)": "2026-11-10",
-      "[blu-ray.com BD] Hayop Ka! (2020)": "2026-11-10",
+      "[blu-ray.com BD] Hayop Ka! (2020)": "2026-09-01",
       "[blu-ray.com BD] We're Not Dressing (1934)": "2026-11-10",
       "[blu-ray.com BD] Genshiken 2: Season Two": "2026-11-10",
       "[blu-ray.com BD] Lock Up: Season One, Volume One": "2026-11-10",
@@ -998,15 +1004,15 @@
       "[blu-ray.com] Never Let Go (2024)": "2026-11-10",
       "[blu-ray.com BD] Sakon the Ventriloquist (1999)": "2026-11-10",
       "[blu-ray.com BD] Honor Among Lovers (1931)": "2026-11-10",
-      "[blu-ray.com BD] Demigod: The Legend Begins (2022)": "2026-11-10",
+      "[blu-ray.com BD] Demigod: The Legend Begins (2022)": "2026-09-01",
       "[blu-ray.com BD] The Amazing Mrs. Holliday (1943)": "2026-11-10",
-      "[blu-ray.com BD] The Japanese Godfather Trilogy (1977)": "2026-11-10",
-      "[blu-ray.com BD] Magnificent Bodyguards 3D (1978)": "2026-11-10",
+      "[blu-ray.com BD] The Japanese Godfather Trilogy (1977)": "2026-02-24",
+      "[blu-ray.com BD] Magnificent Bodyguards 3D (1978)": "2026-06-30",
       "[blu-ray.com BD] Failan (2001)": "2026-11-10",
       "[blu-ray.com BD] Mad Bills to Pay (2025)": "2026-11-10",
-      "[blu-ray.com BD] Grease: 3-Movie Collection (1978)": "2026-11-10",
+      "[blu-ray.com BD] Grease: 3-Movie Collection (1978)": "2026-06-16",
       "[blu-ray.com BD] Second Chorus (1940)": "2026-11-10",
-      "[blu-ray.com BD] Aesthetics of a Bullet (1973)": "2026-11-10",
+      "[blu-ray.com BD] Aesthetics of a Bullet (1973)": "2026-06-02",
       "[blu-ray.com BD] Bandits of Orgosolo (1961)": "2026-11-10",
       "[blu-ray.com BD] Uncommon Valor (1983)": "2026-11-10",
       "[blu-ray.com BD] Anne of Green Gables (1985)": "2026-11-10",
@@ -1026,7 +1032,7 @@
       "[blu-ray.com] Gone with the Wind (1939)": "2026-11-03",
       "[blu-ray.com] The End of Oak Street (2026)": "2026-11-03",
       "[blu-ray.com] Harold and Maude (1971)": "2026-11-03",
-      "[blu-ray.com] Game of Thrones: The Complete Collection (2011)": "2026-11-03",
+      "[blu-ray.com] Game of Thrones: The Complete Collection (2011)": "2026-03-10",
       "[blu-ray.com] The Family Man (2000)": "2026-11-03",
       "[blu-ray.com BD] He-Man and the Masters of the Universe: The Complete Series": "2026-11-03",
       "[blu-ray.com BD] KPop Demon Hunters (2025)": "2026-11-03",
@@ -1041,7 +1047,7 @@
       "[blu-ray.com BD] Dr. Seuss Classic TV Treasures Collection (1966)": "2026-11-03",
       "[blu-ray.com] The Uprising (2026)": "2026-11-03",
       "[blu-ray.com BD] Doctor Who: The Complete Matt Smith Years (2010)": "2026-11-03",
-      "[blu-ray.com] Epic: Elvis Presley in Concert (2025)": "2026-11-03",
+      "[blu-ray.com] Epic: Elvis Presley in Concert (2025)": "2026-08-11",
       "[blu-ray.com] The Last Airbender (2010)": "2026-11-03",
       "[blu-ray.com BD] Superstore: The Complete Series": "2026-11-03",
       "[blu-ray.com BD] Doctor Who: The Complete Peter Capaldi Years (2014)": "2026-11-03",
@@ -1362,7 +1368,7 @@
       "[blu-ray.com BD] Invasion of the Bee Girls 3D (1973)": "2026-10-01",
       "[blu-ray.com BD] Beyond Belief (2026)": "2026-10-01",
       "[blu-ray.com BD] Women in Cellblock 9 (1978)": "2026-09-30",
-      "[blu-ray.com BD] Scarlet Sails (1961)": "2026-12-15",
+      "[blu-ray.com BD] Scarlet Sails (1961)": "2026-09-30",
       "[blu-ray.com BD] Roy from Space (1983)": "2026-09-30",
       "[blu-ray.com BD] Charli (1981)": "2026-09-01",
       "[blu-ray.com BD] Alice in Wonderland (1915)": "2026-09-30",
@@ -1654,7 +1660,7 @@
       "[blu-ray.com BD] Carolina Caroline (2025)": "2026-08-25",
       "[blu-ray.com] Auntie Mame (1958)": "2026-08-25",
       "[blu-ray.com] The War Wagon (1967)": "2026-08-25",
-      "[blu-ray.com] The Black Belly of the Tarantula (1971)": "2026-12-15",
+      "[blu-ray.com] The Black Belly of the Tarantula (1971)": "2026-08-25",
       "[blu-ray.com BD] Monster: Collection 1 (2004)": "2026-08-25",
       "[blu-ray.com BD] Star Wars: The Mandalorian and Grogu (2026)": "2026-08-25",
       "[blu-ray.com BD] Shogun's Ninja (1980)": "2026-08-25",
@@ -1801,7 +1807,7 @@
       "[blu-ray.com BD] Badland Rising (2025)": "2026-08-18",
       "[blu-ray.com BD] Jethro Tull: J-Tull Dot Com - Another Cast of the Net (1999)": "2026-08-14",
       "[blu-ray.com BD] The Monkees: Made for TV - Favorite Episodes and Biggest Hits From Season 1": "2026-08-14",
-      "[blu-ray.com] Dark Waters (1993)": "2026-12-15",
+      "[blu-ray.com] Dark Waters (1993)": "2026-08-12",
       "[blu-ray.com BD] Spiderbaby 3D (1967)": "2026-08-12",
       "[blu-ray.com] Mars Attacks! (1996)": "2026-08-11",
       "[blu-ray.com] Hokum (2026)": "2026-08-11",
@@ -1850,9 +1856,9 @@
       "[blu-ray.com BD] Die Die Delta Pi II: The Burnt One (2026)": "2026-08-11",
       "[blu-ray.com BD] The Barrel (2026)": "2026-08-11",
       "[blu-ray.com BD] Burn (2004)": "2026-08-09",
-      "[blu-ray.com BD] Memoria (1976)": "2026-12-08",
-      "[blu-ray.com BD] The Satin Spider (1986)": "2026-12-08",
-      "[blu-ray.com BD] Bo Ba Bu (1998)": "2026-12-08",
+      "[blu-ray.com BD] Memoria (1976)": "2026-08-07",
+      "[blu-ray.com BD] The Satin Spider (1986)": "2026-08-07",
+      "[blu-ray.com BD] Bo Ba Bu (1998)": "2026-08-07",
       "[blu-ray.com BD] James Taylor: Gorilla (1975)": "2026-08-07",
       "[blu-ray.com BD] James Gang: Miami (1974)": "2026-08-07",
       "[blu-ray.com BD] Herbie Mann: Hold On, I'm Comin' (1973)": "2026-08-07",
@@ -1992,7 +1998,7 @@
       "[blu-ray.com BD] Battle of the Worlds (1961)": "2026-07-28",
       "[blu-ray.com BD] Daggers Inn (2025)": "2026-07-28",
       "[blu-ray.com BD] I Was a Teenage Sex Pistol (2025)": "2026-07-28",
-      "[blu-ray.com] Bride of Re-Animator (1990)": "2026-12-15",
+      "[blu-ray.com] Bride of Re-Animator (1990)": "2026-06-11",
       "[blu-ray.com BD] Bride of Re-Animator (1990)": "2026-07-27",
       "[blu-ray.com BD] Natchez (2025)": "2026-07-24",
       "[blu-ray.com] Falling Down (1993)": "2026-07-21",
@@ -2228,7 +2234,7 @@
       "[blu-ray.com] Hang 'Em High (1968)": "2026-06-23",
       "[blu-ray.com] Desperate Living (1977)": "2026-06-23",
       "[blu-ray.com] What Dreams May Come (1998)": "2026-06-23",
-      "[blu-ray.com] Slither (2006)": "2026-12-08",
+      "[blu-ray.com] Slither (2006)": "2026-06-23",
       "[blu-ray.com] Click (2006)": "2026-06-23",
       "[blu-ray.com] 50 First Dates (2004)": "2026-06-23",
       "[blu-ray.com BD] Major Payne (1995)": "2026-06-23",
@@ -2375,7 +2381,7 @@
       "[blu-ray.com] BMX Bandits (1983)": "2026-06-12",
       "[blu-ray.com BD] Yes: Aurora (2026)": "2026-06-12",
       "[blu-ray.com BD] The Thing Expanded (2025)": "2026-06-11",
-      "[blu-ray.com] The 'Burbs (1989)": "2026-12-15",
+      "[blu-ray.com] The 'Burbs (1989)": "2026-06-09",
       "[blu-ray.com] Scream 4 (2011)": "2026-06-09",
       "[blu-ray.com] The Patriot (2000)": "2026-06-09",
       "[blu-ray.com] Notting Hill (1999)": "2026-06-09",
@@ -2386,7 +2392,7 @@
       "[blu-ray.com] Steven Spielberg: The Spotlight Collection (1975)": "2026-06-09",
       "[blu-ray.com] The Blood Rose (1970)": "2026-06-09",
       "[blu-ray.com BD] West Indies: The Fugitive Slaves of Liberty (1979)": "2026-06-09",
-      "[blu-ray.com BD] Lust in the Swamps / Secrets of Sinful Athens (1966)": "2026-12-08",
+      "[blu-ray.com BD] Lust in the Swamps / Secrets of Sinful Athens (1966)": "2026-06-09",
       "[blu-ray.com] The Chronicles of Riddick (2004)": "2026-06-09",
       "[blu-ray.com BD] Teenage Mutant Ninja Turtles Trilogy (1990)": "2026-06-09",
       "[blu-ray.com] Dead Mountaineer's Hotel (1979)": "2026-03-24",
@@ -2422,7 +2428,7 @@
       "[blu-ray.com] One Battle After Another (2025)": "2026-01-20",
       "[blu-ray.com] Charade (1963)": "2026-06-02",
       "[blu-ray.com] Hoppers (2026)": "2026-06-02",
-      "[blu-ray.com] The Flintstones (1994)": "2026-12-08",
+      "[blu-ray.com] The Flintstones (1994)": "2026-06-02",
       "[blu-ray.com] Five Easy Pieces (1970)": "2026-06-02",
       "[blu-ray.com] 10 Cloverfield Lane (2016)": "2026-06-02",
       "[blu-ray.com] Escape from L.A. (1996)": "2026-06-02",
@@ -2563,7 +2569,7 @@
       "[blu-ray.com BD] Bruce Soord: Ghosts In the Park (2026)": "2026-05-22",
       "[blu-ray.com BD] It's in Our Blood: Red Rockers (2023)": "2026-05-22",
       "[blu-ray.com] Speed Racer (2008)": "2026-05-19",
-      "[blu-ray.com] Avatar: Fire and Ash (2025)": "2026-12-08",
+      "[blu-ray.com] Avatar: Fire and Ash (2025)": "2026-05-19",
       "[blu-ray.com] Body Heat (1981)": "2026-05-19",
       "[blu-ray.com] Fallout: Season Two (2025)": "2026-05-19",
       "[blu-ray.com] Ginger Snaps (2000)": "2026-05-19",
@@ -3089,7 +3095,7 @@
       "[blu-ray.com BD] Teddy, Out of Tune (2020)": "2026-03-24",
       "[blu-ray.com BD] Antonio Margheriti & The Jungles of Doom: His '80s Adventure Films (1982)": "2026-03-24",
       "[blu-ray.com BD] Sachai Ki Taqat (1989)": "2026-03-24",
-      "[blu-ray.com] The Big Combo (1949)": "2026-12-15",
+      "[blu-ray.com] The Big Combo (1949)": "2026-03-20",
       "[blu-ray.com] The Big Combo (1955)": "2026-03-20",
       "[blu-ray.com BD] Zappa / Beefheart / Mothers: Bongo Fury (1975)": "2026-03-20",
       "[blu-ray.com BD] Crime Squad 3D (2015)": "2026-03-19",
@@ -3238,7 +3244,7 @@
       "[blu-ray.com BD] Hawkwind: Hawkwind (1970)": "2026-02-27",
       "[blu-ray.com BD] The Grotesque & The Sublime (2025)": "2026-02-27",
       "[blu-ray.com] Donnie Darko (2001)": "2026-02-25",
-      "[blu-ray.com] Excalibur (1981)": "2026-12-08",
+      "[blu-ray.com] Excalibur (1981)": "2026-02-24",
       "[blu-ray.com] Network (1976)": "2026-02-24",
       "[blu-ray.com] The Man Who Wasn't There (2001)": "2026-02-24",
       "[blu-ray.com] Westworld (1973)": "2026-02-24",
@@ -3250,7 +3256,7 @@
       "[blu-ray.com] Terror Firmer (1999)": "2026-02-24",
       "[blu-ray.com BD] Made in Hong Kong: Volume Two (1982)": "2026-02-24",
       "[blu-ray.com BD] She Shoots Straight (1990)": "2026-02-24",
-      "[blu-ray.com BD] Excalibur (1981)": "2026-12-08",
+      "[blu-ray.com BD] Excalibur (1981)": "2026-02-24",
       "[blu-ray.com BD] The Films of Hisayasu Satô: Volume Three (1991)": "2026-02-24",
       "[blu-ray.com] True Romance (1993)": "2026-02-24",
       "[blu-ray.com BD] Debbie Does Dallas (1978)": "2026-02-24",
@@ -3328,7 +3334,7 @@
       "[blu-ray.com] The Visitor (1979)": "2026-02-17",
       "[blu-ray.com BD] Cloud (2024)": "2026-02-17",
       "[blu-ray.com] Silent Night, Deadly Night (2025)": "2026-02-17",
-      "[blu-ray.com] Scream (1996)": "2026-12-15",
+      "[blu-ray.com] Scream (1996)": "2026-02-17",
       "[blu-ray.com] Double Impact (1991)": "2026-02-17",
       "[blu-ray.com] Small Soldiers (1998)": "2026-02-17",
       "[blu-ray.com] Now You See Me, Now You Don't (2025)": "2026-02-17",
@@ -3823,7 +3829,8 @@
       "[blu-ray.com BD] The Case Files of Jeweler Richard (2020)": "2026-12-15",
       "[blu-ray.com BD] The Chosen: Season Six": "2026-12-08",
       "[blu-ray.com BD] Reviver 5 (2026)": "2026-12-03",
-      "[blu-ray.com BD] Monster (2003)": "2026-12-03"
+      "[blu-ray.com BD] Monster (2003)": "2026-12-03",
+      "[blu-ray.com BD] Necrologies (2018)": "2026-07-31"
     },
     "releases.com": {
       "[releases.com] House of the Dragon Season 3": "2026-12-01",
@@ -12515,7 +12522,7 @@
   "[physicalmedia BD] Diamond Ninja Force + Demon’s Apartment (1985-1988)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-12-08"
   },
   "[physicalmedia BD] Excalibur (1981)": {
@@ -12834,7 +12841,7 @@
   "[physicalmedia BD] The Satin Spider (1986)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-12-08"
   },
   "[physicalmedia BD] The Uninvited Guest of the Star Ferry (1984)": {
@@ -13158,7 +13165,7 @@
   "[blu-ray.com BD] Diamond Ninja Force + Demons Apartment (1985)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-12-08"
   },
   "[blu-ray.com BD] The Wrong Girls (2026)": {
@@ -13286,7 +13293,7 @@
   "[blu-ray.com BD] The Satin Spider (1986)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-12-08"
   },
   "[blu-ray.com BD] Memoria (1976)": {
@@ -13748,7 +13755,7 @@
   "[blu-ray.com BD] Frank Zappa: Zoot Allures (1976)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-12-04"
   },
   "[blu-ray.com] Coyote vs. Acme (2026)": {
@@ -14234,7 +14241,7 @@
   "[blu-ray.com BD] Living in the Universe 3D (2021)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-12-01"
   },
   "[releases.com] House of the Dragon Season 3": {
@@ -14736,7 +14743,7 @@
   "[blu-ray.com BD] Sodom and Gomorrah: The Last Seven Days (1975)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-11-27"
   },
   "[blu-ray.com BD] Jungle Blue / Marilyn and the Senator (1975)": {
@@ -14760,7 +14767,7 @@
   "[blu-ray.com BD] Popol Vuh: Mantras - The Albums 1970-1972 (1970)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-11-27"
   },
   "[releases.com] The Goodbye Kiss": {
@@ -14898,7 +14905,7 @@
   "[blu-ray.com BD] Made in Hong Kong: Volume Three (1982)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-11-24"
   },
   "[blu-ray.com] Arcane Sorcerer (1996)": {
@@ -14924,7 +14931,7 @@
   "[blu-ray.com BD] The Films of Hisayasu Satô: Volume Five (1988)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-11-24"
   },
   "[blu-ray.com] Desperately Seeking Susan (1985)": {
@@ -14978,7 +14985,7 @@
   "[blu-ray.com BD] Shawscope Presents: Street Gangs of Hong Kong (1973)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-11-24"
   },
   "[blu-ray.com] Night of the Vamp-Friars (2026)": {
@@ -14996,7 +15003,7 @@
   "[blu-ray.com BD] Krimis in Black & White (1963)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-11-24"
   },
   "[blu-ray.com BD] My Favorite Wife (1940)": {
@@ -15192,7 +15199,7 @@
   "[blu-ray.com BD] Henry Jaglom: Volume 1 (1976)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-11-24"
   },
   "[blu-ray.com BD] The Right Stuff (1983)": {
@@ -15374,7 +15381,7 @@
   "[blu-ray.com] The Art of the Benshi": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-11-24"
   },
   "[blu-ray.com BD] Madness (1969)": {
@@ -15550,7 +15557,7 @@
   "[blu-ray.com BD] The Art of the Benshi": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-11-24"
   },
   "[blu-ray.com BD] Hundreds of Beavers (2022)": {
@@ -15612,7 +15619,7 @@
   "[blu-ray.com BD] Sergei Eisenstein ¡MÉXICO! (2002)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-11-24"
   },
   "[blu-ray.com BD] The Ugly Stepsister (2025)": {
@@ -15822,7 +15829,7 @@
   "[blu-ray.com BD] Scorpio Films 2: The Final Films (1972)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-11-24"
   },
   "[blu-ray.com BD] The Workout (2025)": {
@@ -15904,7 +15911,7 @@
   "[hd-report] Faces of Death Part I (1978)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-11-24"
   },
   "[hd-report] Faces of Death Part II (1981)": {
@@ -16074,7 +16081,7 @@
   "[hd-report] The Art of the Benshi": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-11-24"
   },
   "[hd-report] The Deadly Spawn (1983)": {
@@ -16240,7 +16247,7 @@
   "[blu-ray.com] Fear the Reapers (1980)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-11-20"
   },
   "[blu-ray.com BD] Rammstein: Live in Mexico City (2026)": {
@@ -16254,7 +16261,7 @@
   "[blu-ray.com BD] R.E.M. Reveal (2001)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-11-20"
   },
   "[hd-report] The Odyssey (2026)": {
@@ -16429,7 +16436,7 @@
   },
   "[blu-ray.com] Women in Prison Collection (1971)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2026-11-17"
   },
@@ -16471,7 +16478,7 @@
   },
   "[blu-ray.com] The Chow Yun-Fat Collection: Volume One (1984)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2026-11-17"
   },
@@ -16570,7 +16577,7 @@
   "[blu-ray.com BD] Film Noir: The Dark Side of Cinema XXVIII (1941)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-11-17"
   },
   "[blu-ray.com BD] Scooby-Doo! and the Witch's Ghost (1999)": {
@@ -16588,7 +16595,7 @@
   "[blu-ray.com BD] K-9 Patrol Pack (1989)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-11-17"
   },
   "[blu-ray.com BD] PAW Patrol: The Dino Movie (2026)": {
@@ -16993,7 +17000,7 @@
   },
   "[hd-report] The Chow Yun-Fat Collection: Volume One (1984-1988)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2026-11-17"
   },
@@ -17023,7 +17030,7 @@
   },
   "[hd-report] Women in Prison Collection (1971-1985)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2026-11-17"
   },
@@ -17270,7 +17277,7 @@
   "[blu-ray.com BD] Fantastique: The Dreams and Nightmares of French Cinema (1930)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-11-10"
   },
   "[blu-ray.com BD] Blue Heron (2025)": {
@@ -17376,7 +17383,7 @@
   "[blu-ray.com BD] Nora Miao in The Blade Spares None & The Hurricane (1971)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-11-10"
   },
   "[blu-ray.com BD] Salon Kitty (1976)": {
@@ -17508,7 +17515,7 @@
   "[blu-ray.com BD] Dark Romances Vol. 1+2 (1990)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-11-10"
   },
   "[blu-ray.com] Never Let Go (2024)": {
@@ -17526,7 +17533,7 @@
   "[blu-ray.com BD] Sakon the Ventriloquist (1999)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-11-10"
   },
   "[blu-ray.com BD] Honor Among Lovers (1931)": {
@@ -18037,13 +18044,13 @@
   "[blu-ray.com BD] Tom Petty and the Heartbreakers: Origins (1971)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-11-06"
   },
   "[blu-ray.com BD] Steven Wilson: Requiem for a Village (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-11-06"
   },
   "[blu-ray.com BD] Queen: Budapest (1986)": {
@@ -18418,7 +18425,7 @@
   },
   "[blu-ray.com] Peanuts: Holiday Collection (1965)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2026-11-03"
   },
@@ -18901,7 +18908,7 @@
   "[blu-ray.com BD] Outlaw Ladies (1981)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-10-31"
   },
   "[blu-ray.com BD] Foreigner: Head Games (1979)": {
@@ -18919,7 +18926,7 @@
   "[blu-ray.com BD] King Crimson: 2014 - The Complete US Tour (2014)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-10-30"
   },
   "[blu-ray.com BD] The Who: The Who by Numbers (1975)": {
@@ -19009,7 +19016,7 @@
   "[blu-ray.com BD] Enter the Video Store: Video Vengeance (1987)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-10-27"
   },
   "[blu-ray.com] Fear No Evil (1981)": {
@@ -19050,7 +19057,7 @@
     "checked": "2026-12-07",
     "imdb": "tt0097929",
     "type": "movie",
-    "date": "2026-09-29"
+    "date": "2026-10-27"
   },
   "[blu-ray.com BD] Frankenstein (2025)": {
     "v": 14,
@@ -19060,7 +19067,7 @@
   "[blu-ray.com BD] Eurocrime Rarities: Volume 2 (1977)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-10-27"
   },
   "[blu-ray.com BD] Jacknife (1989)": {
@@ -19078,7 +19085,7 @@
   "[blu-ray.com BD] Phantasmatapes II (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-10-27"
   },
   "[blu-ray.com BD] Frankenstein: Legend of Terror (1981)": {
@@ -19242,7 +19249,7 @@
   "[blu-ray.com BD] Maple Syrup Pix: Volume 1 (1970)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-10-27"
   },
   "[blu-ray.com BD] Megadoc (2025)": {
@@ -19493,7 +19500,7 @@
   },
   "[blu-ray.com] DC Super-Villains 6-Film Steelbook Library Case (1978)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2026-10-27"
   },
@@ -19525,8 +19532,14 @@
   },
   "[blu-ray.com BD] Tales of the Damned: Three Movies by Kevin Coon (1996)": {
     "v": 14,
-    "unused": "no match",
-    "checked": "2026-12-06",
+    "unused": "not popular (0 votes)",
+    "checked": "2026-12-16",
+    "votes": 0,
+    "year": "1998",
+    "type": "movie",
+    "imdb": "tt2051982",
+    "tmdb": 1365843,
+    "matched": "Tales of the Damned",
     "date": "2026-10-27"
   },
   "[blu-ray.com BD] Diabolic (2025)": {
@@ -19808,7 +19821,7 @@
   "[blu-ray.com BD] Hate Horses (2017)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-10-27"
   },
   "[blu-ray.com BD] Experiment of Death (1996)": {
@@ -19837,8 +19850,14 @@
   },
   "[blu-ray.com BD] Tales of the Damned (1998)": {
     "v": 14,
-    "unused": "no match",
-    "checked": "2026-12-06",
+    "unused": "not popular (0 votes)",
+    "checked": "2026-12-16",
+    "votes": 0,
+    "year": "1998",
+    "type": "movie",
+    "imdb": "tt2051982",
+    "tmdb": 1365843,
+    "matched": "Tales of the Damned",
     "date": "2026-10-27"
   },
   "[blu-ray.com BD] Blue Nude (1978)": {
@@ -19891,7 +19910,7 @@
   },
   "[hd-report] DC Villains 6-Film Limited Edition (1978-2022)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2026-10-27"
   },
@@ -20128,7 +20147,7 @@
     "imdb": "tt31021863",
     "tmdb": 1235137,
     "matched": "Boys Go to Jupiter",
-    "date": "2026-02-24"
+    "date": "2026-10-26"
   },
   "[releases.com] Frankenstein (2025)": {
     "type": "movie",
@@ -20193,19 +20212,19 @@
   "[blu-ray.com BD] The Flower Kings: Hope (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-10-23"
   },
   "[blu-ray.com BD] Antiphonarium Nidrosiense - Gregorian chant from Nidaros (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-10-23"
   },
   "[blu-ray.com BD] The Marshmallow Ghosts Presents Corpse Reviver No 3: Possessions (2011)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-10-22"
   },
   "[blu-ray.com] The Silence of the Lambs (1991)": {
@@ -20223,7 +20242,7 @@
   "[blu-ray.com] The Complete Kubrick (1952)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-10-20"
   },
   "[blu-ray.com] The Cable Guy (1996)": {
@@ -20296,7 +20315,7 @@
     "votes": 3752,
     "anime": false,
     "lang": "en",
-    "date": "2026-08-11"
+    "date": "2026-10-20"
   },
   "[blu-ray.com] Christiane F. (1981)": {
     "v": 14,
@@ -20328,7 +20347,7 @@
     "votes": 2876,
     "anime": false,
     "lang": "en",
-    "date": "2026-10-06"
+    "date": "2026-10-20"
   },
   "[blu-ray.com BD] Adventure Time: The Complete Collection (2010)": {
     "v": 14,
@@ -20526,7 +20545,7 @@
     "votes": 466,
     "anime": false,
     "lang": "en",
-    "date": "2026-08-04"
+    "date": "2026-10-20"
   },
   "[blu-ray.com] What Have You Done to Solange? (1972)": {
     "v": 14,
@@ -20534,7 +20553,7 @@
     "checked": "2026-12-07",
     "imdb": "tt0068416",
     "type": "movie",
-    "date": "2026-08-25"
+    "date": "2026-10-20"
   },
   "[blu-ray.com BD] Kaiju No. 8: Season 1": {
     "v": 14,
@@ -20990,7 +21009,7 @@
   "[hd-report] Christian F. (1981)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-10-20"
   },
   "[hd-report] Cutters Way (1981)": {
@@ -21100,7 +21119,7 @@
   "[hd-report] The Complete Kubrick (1952-1999)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-10-20"
   },
   "[hd-report] The Pirates of Penzance (1983)": {
@@ -21268,19 +21287,19 @@
   "[blu-ray.com BD] Rick Wakeman: Return to the Red Planet (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-10-16"
   },
   "[blu-ray.com BD] The Limitless Orchestra: From Zimmer to Strauss (2025)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-10-16"
   },
   "[blu-ray.com BD] Blake Williams  Short Video Works 2009-2025 3D (2009)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-10-15"
   },
   "[blu-ray.com] Project Hail Mary (2026)": {
@@ -21293,7 +21312,7 @@
     "votes": 9149,
     "anime": false,
     "lang": "en",
-    "date": "2026-08-11"
+    "date": "2026-10-13"
   },
   "[blu-ray.com] The Last Boy Scout (1991)": {
     "type": "movie",
@@ -21317,7 +21336,7 @@
     "votes": 2804,
     "anime": false,
     "lang": "en",
-    "date": "2026-09-08"
+    "date": "2026-10-13"
   },
   "[blu-ray.com] The Autopsy of Jane Doe (2016)": {
     "type": "movie",
@@ -21353,7 +21372,7 @@
     "votes": 2004,
     "anime": false,
     "lang": "en",
-    "date": "2026-09-22"
+    "date": "2026-10-13"
   },
   "[blu-ray.com] Hostel / Hostel: Part II (2005)": {
     "films": [
@@ -21400,7 +21419,7 @@
   },
   "[blu-ray.com] Rob Zombie's Firefly Trilogy (2003)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2026-10-13"
   },
@@ -21431,7 +21450,7 @@
   "[blu-ray.com BD] Eclipse Series 5: The First Films of Samuel Fuller (1949)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-10-13"
   },
   "[blu-ray.com] Rollercoaster (1977)": {
@@ -21468,7 +21487,7 @@
     "imdb": "tt0099611",
     "tmdb": 27274,
     "matched": "Frankenhooker",
-    "date": "2026-04-07"
+    "date": "2026-10-13"
   },
   "[blu-ray.com BD] The Last Boy Scout (1991)": {
     "type": "movie",
@@ -21500,13 +21519,13 @@
     "checked": "2026-12-07",
     "imdb": "tt0080440",
     "type": "movie",
-    "date": "2026-08-25"
+    "date": "2026-10-13"
   },
   "[blu-ray.com BD] The Arrival from the Darkness / St. Wenceslas (1921)": {
     "v": 14,
     "checked": "2026-12-06",
     "unused": "box set on regular Blu-ray",
-    "date": "2026-07-28"
+    "date": "2026-10-13"
   },
   "[blu-ray.com BD] Ryan's Daughter (1970)": {
     "v": 14,
@@ -21548,7 +21567,7 @@
     "v": 14,
     "checked": "2026-12-06",
     "unused": "box set on regular Blu-ray",
-    "date": "2026-07-28"
+    "date": "2026-10-13"
   },
   "[blu-ray.com BD] Models vs. Werewolves (2026)": {
     "v": 14,
@@ -21564,7 +21583,7 @@
   },
   "[blu-ray.com] Essential Holiday Collection (1983)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2026-10-13"
   },
@@ -21582,7 +21601,7 @@
     "checked": "2026-12-07",
     "imdb": "tt0097839",
     "type": "movie",
-    "date": "2026-06-09"
+    "date": "2026-10-13"
   },
   "[blu-ray.com BD] The Rising of the Shield Hero: Season Four": {
     "v": 14,
@@ -21610,7 +21629,7 @@
     "checked": "2026-12-07",
     "imdb": "tt0068969",
     "type": "movie",
-    "date": "2026-06-09"
+    "date": "2026-10-13"
   },
   "[blu-ray.com BD] Gator Face (2026)": {
     "v": 14,
@@ -21634,7 +21653,7 @@
     "imdb": "tt0111558",
     "tmdb": 133535,
     "matched": "Aswang",
-    "date": "2026-03-24"
+    "date": "2026-10-13"
   },
   "[blu-ray.com BD] Frankenhooker (1990)": {
     "v": 14,
@@ -21715,25 +21734,25 @@
   "[blu-ray.com BD] J-Girl Yummy: Yura Sakura (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-10-13"
   },
   "[blu-ray.com BD] J-Girl Yummy: Kotono Suzukaze (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-10-13"
   },
   "[blu-ray.com BD] J-Girl Yummy: Karina Nishida (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-10-13"
   },
   "[blu-ray.com BD] J-Girl Yummy: Miku Abeno (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-10-13"
   },
   "[blu-ray.com BD] Amityville Easter (2026)": {
@@ -21751,7 +21770,7 @@
   "[blu-ray.com BD] The Exotic Zoo of Terror (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-10-13"
   },
   "[blu-ray.com BD] Fur (2025)": {
@@ -21777,7 +21796,7 @@
   "[blu-ray.com BD] This Old Man (2025)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-10-13"
   },
   "[blu-ray.com BD] The Inner Voice (1995)": {
@@ -21806,7 +21825,7 @@
   },
   "[hd-report] Essential Holiday Collection (1983-2004)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2026-10-13"
   },
@@ -21901,7 +21920,7 @@
   },
   "[hd-report] Rob Zombie’s Firefly Trilogy (2003-2019)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2026-10-13"
   },
@@ -22139,13 +22158,13 @@
   "[blu-ray.com BD] The Pineapple Thief: Far and Wide (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-10-09"
   },
   "[blu-ray.com BD] Loreena McKennitt: The Mask and Mirror (1994)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-10-09"
   },
   "[blu-ray.com BD] Porcupine Tree: Arriving Somewhere... (2006)": {
@@ -22163,7 +22182,7 @@
   "[blu-ray.com BD] The Bloody Beetroots: Live at Montreux (2017)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-10-09"
   },
   "[blu-ray.com BD] Nudist Colony of the Dead (1991)": {
@@ -22242,7 +22261,7 @@
     "votes": 4139,
     "anime": false,
     "lang": "en",
-    "date": "2026-08-25"
+    "date": "2026-10-06"
   },
   "[blu-ray.com] Godzilla Minus One (2023)": {
     "v": 14,
@@ -22369,7 +22388,7 @@
     "votes": 6998,
     "anime": false,
     "lang": "en",
-    "date": "2026-08-25"
+    "date": "2026-10-06"
   },
   "[blu-ray.com BD] Jackass: Best and Last (2026)": {
     "type": "movie",
@@ -22434,7 +22453,7 @@
   "[blu-ray.com] Aces Go Places Collection (1982)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-10-06"
   },
   "[blu-ray.com BD] Love & Pop (1998)": {
@@ -22494,7 +22513,7 @@
   },
   "[blu-ray.com] '80s Horror 5-Film SteelBook Library Case (1980)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2026-10-06"
   },
@@ -22525,7 +22544,7 @@
   "[blu-ray.com BD] A Spooky Cartoony Halloween (1920)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-10-06"
   },
   "[blu-ray.com] The Addiction (1995)": {
@@ -23128,7 +23147,7 @@
     "imdb": "tt0128232",
     "tmdb": 85189,
     "matched": "Ghostkeeper",
-    "date": "2026-01-27"
+    "date": "2026-10-01"
   },
   "[blu-ray.com BD] The Incredible Hulk: The Complete Series": {
     "v": 14,
@@ -23212,7 +23231,7 @@
     "imdb": "tt0080461",
     "tmdb": 31112,
     "matched": "Bon Voyage, Charlie Brown (and Don't Come Back!)",
-    "date": "2026-09-01"
+    "date": "2026-09-30"
   },
   "[blu-ray.com BD] Alice in Wonderland (1915)": {
     "v": 14,
@@ -23297,7 +23316,7 @@
   "[blu-ray.com] Three Films by Leos Carax (1984)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-09-29"
   },
   "[blu-ray.com] Bloody Psycho (1989)": {
@@ -23306,12 +23325,12 @@
     "checked": "2026-12-07",
     "imdb": "tt0157412",
     "type": "movie",
-    "date": "2026-08-25"
+    "date": "2026-09-29"
   },
   "[blu-ray.com] Frankenstein: Complete Legacy Collection (1931)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-09-29"
   },
   "[blu-ray.com] Days and Nights in the Forest (1970)": {
@@ -23632,7 +23651,7 @@
     "checked": "2026-12-07",
     "imdb": "tt0099426",
     "type": "movie",
-    "date": "2026-01-06"
+    "date": "2026-09-29"
   },
   "[blu-ray.com BD] Brit Noir: Collection IV (1954)": {
     "v": 14,
@@ -23731,7 +23750,7 @@
   "[blu-ray.com BD] Action Figure Adventure Set (2021)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-09-29"
   },
   "[blu-ray.com BD] Goodbye Paradise (1983)": {
@@ -23904,7 +23923,7 @@
     ],
     "v": 14,
     "matched": "(box set from TMDB collection) The Godfather Part III / The Godfather Part II / The Godfather",
-    "date": "2026-09-26"
+    "date": "2026-09-29"
   },
   "[blu-ray.com BD] Catch a Fire (2006)": {
     "v": 14,
@@ -23929,7 +23948,7 @@
   "[blu-ray.com BD] Three Films by Leos Carax (1984)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-09-29"
   },
   "[blu-ray.com BD] The Tale of the Princess Kaguya (2013)": {
@@ -24041,7 +24060,7 @@
   "[blu-ray.com BD] Forgotten Gialli: Volume 5 (1972)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-09-29"
   },
   "[blu-ray.com BD] Happy's Place: Season Two": {
@@ -24067,7 +24086,7 @@
   "[blu-ray.com BD] Forgotten Gialli: Volume 4 (1978)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-09-29"
   },
   "[blu-ray.com BD] Operation Hadal (2025)": {
@@ -24169,7 +24188,7 @@
   "[hd-report] Frankenstein: Complete Legacy": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-09-29"
   },
   "[hd-report] Go (1999)": {
@@ -24261,7 +24280,7 @@
   "[hd-report] Three Films by Leos Carax (1984-1991)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-09-29"
   },
   "Maniac (2012)": {
@@ -24388,31 +24407,31 @@
   "[blu-ray.com BD] King Crimson: Islands (1971)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-09-25"
   },
   "[blu-ray.com BD] The Mothers of Invention: Freak Out! (1966)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-09-25"
   },
   "[blu-ray.com BD] XTC as The Dukes of Stratosphear: Psurroundabout Ride (1984)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-09-25"
   },
   "[blu-ray.com BD] Olivia Dean: The Art of Loving (2025)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-09-25"
   },
   "[blu-ray.com BD] Steve Hogarth: Ice Cream Genius (1997)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-09-25"
   },
   "[blu-ray.com] Interview with the Vampire (1994)": {
@@ -24628,7 +24647,7 @@
   },
   "[blu-ray.com] Italo-Crime Collection (1973)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2026-09-22"
   },
@@ -24726,7 +24745,7 @@
     "imdb": "tt0066469",
     "tmdb": 121113,
     "matched": "Toomorrow",
-    "date": "2026-06-30"
+    "date": "2026-09-22"
   },
   "[blu-ray.com BD] Outlander: Season Eight": {
     "type": "show",
@@ -24802,7 +24821,7 @@
     "checked": "2026-12-07",
     "imdb": "tt1849772",
     "type": "movie",
-    "date": "2026-06-30"
+    "date": "2026-09-22"
   },
   "[blu-ray.com BD] Nouvelle Vague (2025)": {
     "v": 14,
@@ -25060,7 +25079,7 @@
   },
   "[hd-report] Italo-Crime Collection (1973-1977)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2026-09-22"
   },
@@ -25247,7 +25266,7 @@
   "[blu-ray.com BD] Morsefest 2025 (2025)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-09-18"
   },
   "[blu-ray.com BD] The Night God Screamed / The Boob Tube (1971)": {
@@ -25599,13 +25618,13 @@
   "[blu-ray.com BD] Consenting Adultery (2006)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-09-15"
   },
   "[blu-ray.com BD] Resort Boin: Boobs on the Beach (2007)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-09-15"
   },
   "[blu-ray.com BD] Sisters of Death (1976)": {
@@ -25894,19 +25913,19 @@
   "[blu-ray.com BD] Jethro Tull: Aqualung (1971)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-09-11"
   },
   "[blu-ray.com BD] Jethro Tull: War Child (1974)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-09-11"
   },
   "[blu-ray.com BD] Quiet Sun: Mainstream (1975)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-09-11"
   },
   "[blu-ray.com BD] Tag: The Assassination Game (1982)": {
@@ -25919,7 +25938,7 @@
     "imdb": "tt0084756",
     "tmdb": 48313,
     "matched": "Tag: The Assassination Game",
-    "date": "2026-02-24"
+    "date": "2026-09-09"
   },
   "[blu-ray.com] 12 Angry Men (1957)": {
     "type": "movie",
@@ -25972,7 +25991,7 @@
   "[blu-ray.com BD] Looney Tunes Collector's Vault: Volume 3 (1930)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-09-08"
   },
   "[blu-ray.com] Batman Knightfall: Part 1 (2026)": {
@@ -26228,7 +26247,7 @@
   "[blu-ray.com BD] Dinosaurs Forever! with Gary Owens and Eric Boardman (1985)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-09-08"
   },
   "[blu-ray.com BD] Ricco the Mean Machine (1973)": {
@@ -26250,13 +26269,13 @@
   "[blu-ray.com BD] Brivido Giallo Vol. 1 (1987)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-09-08"
   },
   "[blu-ray.com BD] Brivido Giallo Vol. 2 (1988)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-09-08"
   },
   "[blu-ray.com BD] Graduation Day (1981)": {
@@ -26305,7 +26324,7 @@
     "checked": "2026-12-07",
     "imdb": "tt2147319",
     "type": "movie",
-    "date": "2026-03-24"
+    "date": "2026-09-08"
   },
   "[blu-ray.com BD] Sweet Meats (2024)": {
     "v": 14,
@@ -26322,25 +26341,25 @@
   "[blu-ray.com BD] J-Girl Yummy: Yuna Ogura (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-09-08"
   },
   "[blu-ray.com BD] J-Girl Yummy: Chika Arimura (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-09-08"
   },
   "[blu-ray.com BD] J-Girl Yummy: An Tsujimoto (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-09-08"
   },
   "[blu-ray.com BD] J-Girl Yummy: Miyu Kotohara (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-09-08"
   },
   "[blu-ray.com BD] Toy (2026)": {
@@ -26390,7 +26409,7 @@
   "[blu-ray.com BD] Red Flag Down (1992)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-09-08"
   },
   "[blu-ray.com BD] Nosferatu (2024)": {
@@ -26401,7 +26420,7 @@
   "[blu-ray.com BD] Deadly Night Shade (1996)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-09-08"
   },
   "[releases.com] Supergirl (2026)": {
@@ -26666,13 +26685,13 @@
   "[blu-ray.com BD] Rainbow Parade Cartoons: Volume 2 (1934)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-09-03"
   },
   "[blu-ray.com BD] Reviver 4 (1979)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-09-02"
   },
   "[blu-ray.com] 28 Days Later (2002)": {
@@ -26766,19 +26785,19 @@
   "[blu-ray.com BD] Dry Leaf (2017)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-09-01"
   },
   "[blu-ray.com BD] Endless eXXXstasy: Vol. 2 (1970)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-09-01"
   },
   "[blu-ray.com BD] Black Butler: Emerald Witch Arc (2025)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-09-01"
   },
   "[blu-ray.com BD] Bury Your Dead (2024)": {
@@ -26812,7 +26831,7 @@
   "[blu-ray.com BD] The Magic Sword in 3D (1962)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-09-01"
   },
   "[blu-ray.com BD] The Mauritanian (2021)": {
@@ -26859,7 +26878,7 @@
   "[releases.com] Tekkonkinkreet 4K Remaster": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-09-01"
   },
   "[hd-report] 28 Days Later (2002)": {
@@ -26953,7 +26972,7 @@
   "[blu-ray.com BD] Candy Stripers (1978)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-08-31"
   },
   "[blu-ray.com BD] A Thousand and One Erotic Nights 1 & 2 + China Girl (1974)": {
@@ -26965,7 +26984,7 @@
   "[blu-ray.com BD] Genesis: The Lamb Lies Down on Broadway (1974)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-08-28"
   },
   "[blu-ray.com BD] I Even Met Happy Gypsies (1967)": {
@@ -26979,7 +26998,7 @@
   "[blu-ray.com BD] Steve Hackett & Steve Rothery: The Roaring Waves (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-08-28"
   },
   "[blu-ray.com BD] Are We Not Cats (2016)": {
@@ -27321,7 +27340,7 @@
   "[blu-ray.com BD] Teenage Riot Video Party (1956)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-08-25"
   },
   "[blu-ray.com] Happy Hell Night (1992)": {
@@ -27371,7 +27390,7 @@
   "[blu-ray.com BD] Eclipse Series 49: Five Radical Documentaries by Kazuo Hara and Sachiko Kobayashi (1972)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-08-25"
   },
   "[blu-ray.com BD] The Hand of Night (1968)": {
@@ -27469,7 +27488,7 @@
   "[blu-ray.com BD] Film Noir: The Dark Side of Cinema XXVII (1941)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-08-25"
   },
   "[blu-ray.com BD] I Live Here Now (2025)": {
@@ -27494,7 +27513,7 @@
     "votes": 571,
     "anime": false,
     "lang": "en",
-    "date": "2026-07-14"
+    "date": "2026-08-25"
   },
   "[blu-ray.com BD] The Voice of Hind Rajab (2025)": {
     "v": 14,
@@ -27789,7 +27808,7 @@
   "[blu-ray.com BD] Maladonna and Malombra (1984)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-08-25"
   },
   "[blu-ray.com BD] ReAnimator Academy (1992)": {
@@ -28023,7 +28042,7 @@
   "[blu-ray.com BD] L'insatisfaite + L'amour aux trousses (1972)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-08-25"
   },
   "[blu-ray.com BD] All That's Left of You (2025)": {
@@ -28075,7 +28094,7 @@
     "checked": "2026-12-07",
     "imdb": "tt0347996",
     "type": "movie",
-    "date": "2026-05-26"
+    "date": "2026-08-25"
   },
   "[blu-ray.com BD] Hana Yori Dango: Complete TV Series & Movie Collection": {
     "v": 14,
@@ -28086,13 +28105,13 @@
   "[blu-ray.com BD] Eternity's Pillar (1988)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-08-25"
   },
   "[blu-ray.com BD] Mars Attacks! (1996)": {
     "v": 14,
     "unused": "already has a 4K release",
-    "date": "2026-01-06"
+    "date": "2026-08-25"
   },
   "[blu-ray.com BD] Radio Free Steve (2000)": {
     "v": 14,
@@ -28130,7 +28149,7 @@
     "v": 14,
     "checked": "2026-12-06",
     "unused": "box set on regular Blu-ray",
-    "date": "2026-06-16"
+    "date": "2026-08-25"
   },
   "[blu-ray.com BD] The War Wagon (1967)": {
     "v": 14,
@@ -28202,7 +28221,7 @@
     "checked": "2026-12-07",
     "imdb": "tt37981111",
     "type": "movie",
-    "date": "2026-05-26"
+    "date": "2026-08-25"
   },
   "[blu-ray.com BD] The House with Laughing Windows (1976)": {
     "v": 14,
@@ -28247,7 +28266,7 @@
   "[blu-ray.com BD] Harlem School 1970 (2018)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-08-25"
   },
   "[blu-ray.com BD] Buffet Froid (1979)": {
@@ -28708,7 +28727,7 @@
     "votes": 12348,
     "anime": false,
     "lang": "en",
-    "date": "2026-02-17"
+    "date": "2026-08-18"
   },
   "[blu-ray.com] Daylight (1996)": {
     "type": "movie",
@@ -28965,7 +28984,7 @@
   "[blu-ray.com BD] Longing for Innocence (2023)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-08-18"
   },
   "[blu-ray.com BD] One Piece: Season 14 Voyage 10": {
@@ -28979,7 +28998,7 @@
   "[blu-ray.com BD] Forrest Treasure (2019)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-08-18"
   },
   "[blu-ray.com BD] Badland Rising (2025)": {
@@ -29198,7 +29217,7 @@
   "[blu-ray.com BD] Jethro Tull: J-Tull Dot Com - Another Cast of the Net (1999)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-08-14"
   },
   "[blu-ray.com BD] The Monkees: Made for TV - Favorite Episodes and Biggest Hits From Season 1": {
@@ -29216,7 +29235,7 @@
   "[blu-ray.com BD] Spiderbaby 3D (1967)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-08-12"
   },
   "[blu-ray.com] Mars Attacks! (1996)": {
@@ -29531,7 +29550,7 @@
   "[blu-ray.com BD] Elementary Cinema: The Early Films of Sherlock Holmes (1912)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-08-11"
   },
   "[blu-ray.com BD] I'll Be Yours (1947)": {
@@ -29654,7 +29673,7 @@
     "imdb": "tt15534562",
     "tmdb": 1034673,
     "matched": "Bathtub Shark Attack",
-    "date": "2026-05-19"
+    "date": "2026-08-11"
   },
   "[blu-ray.com BD] Swollen Creek (2025)": {
     "v": 14,
@@ -29951,19 +29970,19 @@
   "[blu-ray.com BD] James Taylor: Gorilla (1975)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-08-07"
   },
   "[blu-ray.com BD] James Gang: Miami (1974)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-08-07"
   },
   "[blu-ray.com BD] Herbie Mann: Hold On, I'm Comin' (1973)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-08-07"
   },
   "[blu-ray.com BD] David Gates: First / Never Let Her Go (1973)": {
@@ -29975,7 +29994,7 @@
   "[blu-ray.com BD] Hates Haunted Hay Ride (2008)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-08-07"
   },
   "[blu-ray.com BD] Hate's Haunted Slay Ride (2010)": {
@@ -30483,7 +30502,7 @@
   "[blu-ray.com BD] Billy and Bobby: The Wacky Duo on Vacation (2010)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-08-01"
   },
   "[blu-ray.com BD] Yes: Fragile (1971)": {
@@ -30501,7 +30520,7 @@
   "[blu-ray.com BD] Yes: Close to the Edge (1972)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-07-31"
   },
   "[blu-ray.com BD] Yes: The Yes Album (1971)": {
@@ -30519,7 +30538,7 @@
   "[blu-ray.com BD] Marillion: Marillion.com (1999)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-07-31"
   },
   "[blu-ray.com BD] Mockbuster / The Land That Time Forgot (2025)": {
@@ -30770,7 +30789,7 @@
   "[blu-ray.com BD] The Films of Hisayasu Satô: Volume Four (1986)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-07-28"
   },
   "[blu-ray.com] Explorers (1985)": {
@@ -30783,7 +30802,7 @@
     "votes": 546,
     "anime": false,
     "lang": "en",
-    "date": "2026-05-26"
+    "date": "2026-07-28"
   },
   "[blu-ray.com] King Creole (1958)": {
     "v": 14,
@@ -30855,7 +30874,7 @@
     "votes": 3887,
     "anime": false,
     "lang": "en",
-    "date": "2026-01-20"
+    "date": "2026-07-28"
   },
   "[blu-ray.com] The Executioner, Part II (1984)": {
     "v": 14,
@@ -30872,7 +30891,7 @@
   "[blu-ray.com BD] Voices of Desire (1969)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-07-28"
   },
   "[blu-ray.com BD] Without Apparent Motive (1971)": {
@@ -30935,7 +30954,7 @@
   "[blu-ray.com BD] Disco Italiana (1978)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-07-28"
   },
   "[blu-ray.com BD] The Lustful Turk / The Joys of Jezebel (1968)": {
@@ -31031,13 +31050,13 @@
   "[blu-ray.com BD] The Other French New Wave Vol. 2 (1964)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-07-28"
   },
   "[blu-ray.com BD] Larry Cohen: Mystery & Misdirection (1977)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-07-28"
   },
   "[blu-ray.com BD] Violator (2018)": {
@@ -31108,7 +31127,7 @@
     "imdb": "tt0083745",
     "tmdb": 67772,
     "matched": "Come Back to the 5 & Dime, Jimmy Dean, Jimmy Dean",
-    "date": "2026-05-26"
+    "date": "2026-07-28"
   },
   "[blu-ray.com BD] Lucky (2020)": {
     "v": 14,
@@ -31128,7 +31147,7 @@
     "checked": "2026-12-07",
     "imdb": "tt26743760",
     "type": "show",
-    "date": "2026-05-19"
+    "date": "2026-07-28"
   },
   "[blu-ray.com] The Boys in the Band (1970)": {
     "v": 14,
@@ -31140,7 +31159,7 @@
     "imdb": "tt0065488",
     "tmdb": 34377,
     "matched": "The Boys in the Band",
-    "date": "2026-06-02"
+    "date": "2026-07-28"
   },
   "[blu-ray.com BD] Scream Dream (1989)": {
     "v": 14,
@@ -31319,7 +31338,7 @@
   "[blu-ray.com BD] Howard Hughes in Hollywood: Volume One (1927)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-07-28"
   },
   "[blu-ray.com BD] The Serpent's Skin (2025)": {
@@ -31369,13 +31388,13 @@
   "[blu-ray.com BD] Nintendo Quest 64 Set (2025)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-07-28"
   },
   "[blu-ray.com BD] Three By Wojciech J. Has (1963)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-07-28"
   },
   "[blu-ray.com BD] Deadly Blessing (1981)": {
@@ -31393,7 +31412,7 @@
   "[blu-ray.com BD] The Gits (2005)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-07-28"
   },
   "[blu-ray.com BD] A Year In A Field (2023)": {
@@ -31435,7 +31454,7 @@
   "[blu-ray.com BD] Erotic Nature: The Films of Pierre Creton (2005)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-07-28"
   },
   "[blu-ray.com] Mortal Kombat: 2-Film Collection (2021)": {
@@ -32035,7 +32054,7 @@
   "[blu-ray.com] I'll Remind You of Everything: The Films of Mike Mills (2010)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-07-21"
   },
   "[blu-ray.com] Cruel Story of Youth (1959)": {
@@ -32049,7 +32068,7 @@
   "[blu-ray.com BD] Reviver 3 (1958)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-07-21"
   },
   "[blu-ray.com] Madagascar: Escape 2 Africa (2008)": {
@@ -32187,7 +32206,7 @@
   "[blu-ray.com BD] I'll Remind You of Everything: The Films of Mike Mills (2010)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-07-21"
   },
   "[blu-ray.com BD] Amazing Grace (2006)": {
@@ -32259,7 +32278,7 @@
   "[blu-ray.com BD] The Night of the Living Dead in 3D (1968)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-07-21"
   },
   "[blu-ray.com BD] Hokuriku Proxy War (1977)": {
@@ -32317,7 +32336,7 @@
   "[blu-ray.com BD] The Cocoanuts in 3D (1929)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-07-21"
   },
   "[blu-ray.com BD] Otoboku Maidens Are Falling for Me!: Complete Collection (2006)": {
@@ -32329,7 +32348,7 @@
   "[blu-ray.com BD] Animal Crackers in 3D (1930)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-07-21"
   },
   "[blu-ray.com BD] The Brave One (2007)": {
@@ -32487,7 +32506,7 @@
   "[hd-report] I’ll Remind You of Everything: The Films of Mike Mills": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-07-21"
   },
   "[hd-report] Falling Down (1993)": {
@@ -32680,7 +32699,7 @@
   "[blu-ray.com BD] Cinema Gems From the Vault of Dr. Film": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-07-17"
   },
   "[blu-ray.com] Obsession (2025)": {
@@ -33114,8 +33133,8 @@
   "[blu-ray.com BD] DEFA Fairy Tales (1961)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
-    "date": "2026-04-28"
+    "checked": "2026-12-16",
+    "date": "2026-07-14"
   },
   "[blu-ray.com BD] Poverty Row Classics: East Side Kids / Let's Get Tough (1940)": {
     "v": 14,
@@ -33280,7 +33299,7 @@
   "[blu-ray.com BD] Monty Banks: Silent Comedian (1926)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-07-14"
   },
   "[blu-ray.com BD] Wolf Blood (1925)": {
@@ -33314,7 +33333,7 @@
   "[blu-ray.com BD] Edgar Allan Poe's The Mummy (2025)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-07-14"
   },
   "[blu-ray.com BD] Stabby Chic (2026)": {
@@ -33327,7 +33346,7 @@
     "imdb": "tt37976475",
     "tmdb": 1643120,
     "matched": "Stabby Chic",
-    "date": "2026-02-24"
+    "date": "2026-07-14"
   },
   "[releases.com] Obsession (2026)": {
     "type": "movie",
@@ -33412,7 +33431,7 @@
   "[hd-report] Howard the Duck (1996)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-07-14"
   },
   "[hd-report] Ip Man: Kung Fu Legend (2026)": {
@@ -33602,19 +33621,19 @@
   "[blu-ray.com BD] Grateful Dead: Workingman's Dead (1970)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-07-10"
   },
   "[blu-ray.com BD] The Rolling Stones: Foreign Tongues (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-07-10"
   },
   "[blu-ray.com BD] Thin Lizzy: Thin Lizzy (1971)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-07-10"
   },
   "[releases.com] Ultraman: The Complete Series (1966-1967)": {
@@ -34004,7 +34023,7 @@
   "[blu-ray.com BD] Glampers (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-07-05"
   },
   "[blu-ray.com BD] Highway to Heaven: The Complete Series": {
@@ -34142,19 +34161,19 @@
   "[blu-ray.com BD] Forgotten Gialli: Volume 6 (1968)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-07-01"
   },
   "[blu-ray.com] Mortal Kombat Kollection (1995)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-06-30"
   },
   "[blu-ray.com] Jackie Chan's Breakout Hits! (1994)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-06-30"
   },
   "[blu-ray.com] They Will Kill You (2026)": {
@@ -34312,7 +34331,7 @@
   "[blu-ray.com BD] Mortal Kombat Kollection (1995)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-06-30"
   },
   "[blu-ray.com BD] Genndy Tartakovsky's Primal: The Complete Third Season": {
@@ -34347,7 +34366,7 @@
   "[blu-ray.com] Deathstalker Triple Feature (1983)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-06-30"
   },
   "[blu-ray.com BD] Eclipse Series 6: Carlos Saura's Flamenco Trilogy (1981)": {
@@ -34371,7 +34390,7 @@
   "[blu-ray.com] Sangster Directs Hammer (1970)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-06-30"
   },
   "[blu-ray.com] Kiss of the Spider Woman (2025)": {
@@ -34450,7 +34469,7 @@
   "[blu-ray.com BD] The Worlds of Lucile Hadihalilović (2004)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-06-30"
   },
   "[blu-ray.com BD] Lupin the 3rd: Specials Collection 2, Specials 6-10 (1994)": {
@@ -34647,7 +34666,7 @@
   "[blu-ray.com BD] Edward Everett Horton: 8 Silent Comedies (1927)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-06-30"
   },
   "[blu-ray.com BD] Aliens Expanded (2024)": {
@@ -34791,7 +34810,7 @@
   "[hd-report] Deathstalker Triple Feature": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-06-30"
   },
   "[hd-report] Fire and Ice (1983)": {
@@ -34817,7 +34836,7 @@
   "[hd-report] Jackie Chan’s Breakout Hits": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-06-30"
   },
   "[hd-report] King Kong (1976)": {
@@ -34859,13 +34878,13 @@
   "[hd-report] Mortal Kombat Kollection": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-06-30"
   },
   "[hd-report] Sangster Directs Hammer (1970 – 1972)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-06-30"
   },
   "[hd-report] Super 8 (2011)": {
@@ -35107,7 +35126,7 @@
   "[blu-ray.com BD] Detective Heart of America: The Final Freedom (2015)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-06-26"
   },
   "[blu-ray.com BD] Nick: The Feature Film (2013)": {
@@ -35703,7 +35722,7 @@
   "[blu-ray.com BD] Shinobi Vol. 2 (1964)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-06-23"
   },
   "[blu-ray.com BD] A Simple Plan (1998)": {
@@ -36112,7 +36131,7 @@
   "[blu-ray.com BD] Jaws (1975)": {
     "v": 14,
     "unused": "already has a 4K release",
-    "date": "2026-04-01"
+    "date": "2026-06-17"
   },
   "[blu-ray.com BD] E.T.: The Extra-Terrestrial (1982)": {
     "v": 14,
@@ -36392,7 +36411,7 @@
     "checked": "2026-12-07",
     "imdb": "tt33050528",
     "type": "movie",
-    "date": "2026-04-14"
+    "date": "2026-06-16"
   },
   "[blu-ray.com BD] Jurassic Park Trilogy (1993)": {
     "v": 14,
@@ -36523,7 +36542,7 @@
     "checked": "2026-12-07",
     "imdb": "tt3837246",
     "type": "show",
-    "date": "2026-01-13"
+    "date": "2026-06-16"
   },
   "[blu-ray.com BD] Berserk (2022)": {
     "v": 14,
@@ -36539,7 +36558,7 @@
     "checked": "2026-12-07",
     "imdb": "tt35437763",
     "type": "show",
-    "date": "2026-04-28"
+    "date": "2026-06-16"
   },
   "[blu-ray.com BD] The Super Mario 2-Movie Collection (2023)": {
     "v": 14,
@@ -36807,7 +36826,7 @@
   "[blu-ray.com BD] Awesome Sauces (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-06-16"
   },
   "[releases.com] The Super Mario Galaxy Movie": {
@@ -37331,7 +37350,7 @@
   },
   "[blu-ray.com] Steven Spielberg: The Spotlight Collection (1975)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2026-06-09"
   },
@@ -37375,7 +37394,7 @@
     "checked": "2026-12-07",
     "imdb": "tt0204526",
     "type": "movie",
-    "date": "2026-03-24"
+    "date": "2026-06-09"
   },
   "[blu-ray.com BD] Birds of Prey (1968)": {
     "v": 14,
@@ -37619,7 +37638,7 @@
   "[blu-ray.com BD] The Trouble with Terkel (2010)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-06-09"
   },
   "[blu-ray.com BD] Close Encounters of the Third Kind (1977)": {
@@ -37765,7 +37784,7 @@
   },
   "[hd-report] Steven Spielberg: The Spotlight Collection": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2026-06-09"
   },
@@ -38003,7 +38022,7 @@
   "[blu-ray.com BD] Jeff Goldblum & the Mildred Snitzer Orchestra: Night Blooms (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-06-05"
   },
   "[releases.com] Return to Silent Hill": {
@@ -38028,7 +38047,7 @@
     "votes": 4627,
     "anime": false,
     "lang": "en",
-    "date": "2026-01-20"
+    "date": "2026-06-02"
   },
   "[blu-ray.com] Charade (1963)": {
     "type": "movie",
@@ -38122,13 +38141,13 @@
   "[blu-ray.com BD] Shoestring Slashers: Part II (1988)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-06-02"
   },
   "[blu-ray.com BD] '90s Nightmares: Volume 1 (1991)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-06-02"
   },
   "[blu-ray.com BD] Doctor Who: Season Two": {
@@ -38196,8 +38215,8 @@
   "[blu-ray.com BD] Dicknado (2017)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
-    "date": "2026-02-03"
+    "checked": "2026-12-16",
+    "date": "2026-06-02"
   },
   "[blu-ray.com BD] Nana: Complete Collection (2006)": {
     "v": 14,
@@ -38220,13 +38239,13 @@
   "[blu-ray.com BD] Dark Future (2006)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-06-02"
   },
   "[blu-ray.com BD] Uktena Returns (2025)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-06-02"
   },
   "[blu-ray.com BD] Cry Panic (1974)": {
@@ -38264,7 +38283,7 @@
   "[blu-ray.com BD] Gentle Giant: In a Glass House (1973)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-06-02"
   },
   "[blu-ray.com BD] The Young Pope (2016)": {
@@ -38565,13 +38584,13 @@
   "[blu-ray.com BD] Ichigo Aika: Strawberry Elegy (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-06-01"
   },
   "[blu-ray.com BD] Ren Arisugawa Is Actually a Girl (2025)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-06-01"
   },
   "[blu-ray.com BD] Junichi Yamakawa Collection (2024)": {
@@ -38595,7 +38614,7 @@
   "[blu-ray.com BD] Supertramp: Crime of the Century - In Concert at Hammersmith Odeon 1975 (1975)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-05-29"
   },
   "[blu-ray.com BD] Devin Townsend: The Moth (2026)": {
@@ -38613,7 +38632,7 @@
   "[blu-ray.com BD] Lynch Mob - The Final Ride Live (2005)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-05-29"
   },
   "[blu-ray.com] Rambo: The Complete Collection (1982)": {
@@ -38822,7 +38841,7 @@
   "[blu-ray.com BD] Eurocrime Rarities: Volume 1 (1977)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-05-26"
   },
   "[blu-ray.com BD] If I Had Legs I'd Kick You (2025)": {
@@ -38833,7 +38852,7 @@
   "[blu-ray.com BD] Fleischer Cartoons: Greatest Hits, Volume 1 (1924)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-05-26"
   },
   "[blu-ray.com] I Love Maria (1988)": {
@@ -38850,18 +38869,18 @@
     "checked": "2026-12-07",
     "imdb": "tt0097400",
     "type": "movie",
-    "date": "2026-04-28"
+    "date": "2026-05-26"
   },
   "[blu-ray.com BD] Suzzanna: Empress of Darkness (1986)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-05-26"
   },
   "[blu-ray.com BD] Ténèbres Françaises (1970)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-05-26"
   },
   "[blu-ray.com BD] 7 Faces of Dr. Lao (1964)": {
@@ -38955,7 +38974,7 @@
   "[blu-ray.com BD] Rolls Royce Baby (1975)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-05-26"
   },
   "[blu-ray.com BD] Bunny Yeager's Nude Camera / Nude Las Vegas (1963)": {
@@ -38981,7 +39000,7 @@
   "[blu-ray.com BD] The Naughty World of Stanley Long (1970)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-05-26"
   },
   "[blu-ray.com BD] Sentimental Value (2025)": {
@@ -39028,7 +39047,7 @@
     "checked": "2026-12-07",
     "imdb": "tt0100881",
     "type": "movie",
-    "date": "2026-04-28"
+    "date": "2026-05-26"
   },
   "[blu-ray.com BD] It's a Wise Child (1931)": {
     "v": 14,
@@ -39060,7 +39079,7 @@
     "checked": "2026-12-07",
     "imdb": "tt31434030",
     "type": "movie",
-    "date": "2026-05-05"
+    "date": "2026-05-26"
   },
   "[blu-ray.com BD] Crosstalk (1982)": {
     "v": 14,
@@ -39103,7 +39122,7 @@
   "[blu-ray.com BD] Slope's Game Room: Arcade Classics the Complete History Vol. 1 (2025)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-05-26"
   },
   "[blu-ray.com BD] The Bronson Lee Za Karate Collection (1974)": {
@@ -39127,7 +39146,7 @@
   "[blu-ray.com BD] Monogram Matinee: Volume 3 (1946)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-05-26"
   },
   "[blu-ray.com BD] Terror Train (1980)": {
@@ -39270,7 +39289,7 @@
     "imdb": "tt6682084",
     "tmdb": 1232470,
     "matched": "The Bizarre World of Jess Franco",
-    "date": "2026-04-28"
+    "date": "2026-05-26"
   },
   "[blu-ray.com BD] Dreams (2025)": {
     "v": 14,
@@ -39315,7 +39334,7 @@
   "[blu-ray.com BD] The Time Bending Mysteries of Shahram Mokri (2008)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-05-26"
   },
   "[blu-ray.com BD] Fungicide (2002)": {
@@ -39340,7 +39359,7 @@
     "imdb": "tt0102299",
     "tmdb": 44414,
     "matched": "Liebestraum",
-    "date": "2026-04-28"
+    "date": "2026-05-26"
   },
   "[blu-ray.com BD] VD (1972)": {
     "v": 14,
@@ -39857,25 +39876,25 @@
   "[blu-ray.com BD] Nun in Rope Hell (1984)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-05-22"
   },
   "[blu-ray.com BD] Ayreon: 30th Anniversary - An Amazing Flight Through Time (2025)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-05-22"
   },
   "[blu-ray.com BD] Bruce Soord: Ghosts In the Park (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-05-22"
   },
   "[blu-ray.com BD] It's in Our Blood: Red Rockers (2023)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-05-22"
   },
   "[blu-ray.com] Speed Racer (2008)": {
@@ -40256,7 +40275,7 @@
   },
   "[blu-ray.com] Harry Potter / Fantastic Beasts: 11-Film Collection (2001)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2026-05-19"
   },
@@ -40312,7 +40331,7 @@
     "checked": "2026-12-07",
     "imdb": "tt39216314",
     "type": "movie",
-    "date": "2026-05-18"
+    "date": "2026-05-19"
   },
   "[blu-ray.com] The Demoniacs (1974)": {
     "v": 14,
@@ -40476,7 +40495,7 @@
   },
   "[releases.com] Wizarding World 11-Film Collection (2001-2022)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2026-05-19"
   },
@@ -40818,13 +40837,13 @@
   "[blu-ray.com BD] Kraftwerk: Radio-Activity (1975)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-05-15"
   },
   "[blu-ray.com BD] The Alan Parsons Project: Eye in the Sky (1982)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-05-15"
   },
   "[blu-ray.com BD] Ishiro Honda: Memoirs of a Film Director (2025)": {
@@ -40854,25 +40873,25 @@
   "[blu-ray.com BD] Randy Newman: Sail Away (1972)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-05-15"
   },
   "[blu-ray.com BD] Seals & Crofts: Diamond Girl (1973)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-05-15"
   },
   "[blu-ray.com BD] Carly Simon: Carly Simon (1971)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-05-15"
   },
   "[blu-ray.com BD] Mongo Santamaria: Mongo at Montreux (1971)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-05-15"
   },
   "[blu-ray.com] Fight Club (1999)": {
@@ -41101,7 +41120,7 @@
     "checked": "2026-12-07",
     "imdb": "tt0039539",
     "type": "movie",
-    "date": "2026-02-10"
+    "date": "2026-05-12"
   },
   "[blu-ray.com BD] Island of the Doomed (1967)": {
     "v": 14,
@@ -41109,7 +41128,7 @@
     "checked": "2026-12-07",
     "imdb": "tt0059215",
     "type": "movie",
-    "date": "2026-03-24"
+    "date": "2026-05-12"
   },
   "[blu-ray.com BD] Cradle of Fear (2001)": {
     "v": 14,
@@ -41190,7 +41209,7 @@
   "[blu-ray.com BD] I Carry My .45 (1952)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-05-12"
   },
   "[blu-ray.com BD] Janitzio (1935)": {
@@ -41236,7 +41255,7 @@
   "[blu-ray.com BD] Never Make a Movie in Texas (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-05-12"
   },
   "[blu-ray.com BD] Capitán de Rurales (1951)": {
@@ -41278,7 +41297,7 @@
   "[blu-ray.com BD] James Balsamo Knows How to Rock 7 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-05-12"
   },
   "[releases.com] Bridesmaids": {
@@ -41524,7 +41543,7 @@
   "[blu-ray.com] The Pusher Trilogy (1996)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-05-05"
   },
   "[blu-ray.com] \"Wuthering Heights\" (2026)": {
@@ -41987,7 +42006,7 @@
   "[hd-report] Pusher Trilogy": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-05-05"
   },
   "[hd-report] Stray Dog (1949)": {
@@ -42085,7 +42104,7 @@
   "[blu-ray.com BD] Endless eXXXstasy: Vol. 1 (1970)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-05-01"
   },
   "[blu-ray.com BD] The Moment (2026)": {
@@ -42115,7 +42134,7 @@
   "[blu-ray.com BD] Fully Ramblomatic, Vol. 2 (2025)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-05-01"
   },
   "[blu-ray.com BD] Richard Barbieri: Hauntings (2026)": {
@@ -42263,7 +42282,7 @@
   "[blu-ray.com] Tiger on the Beat I & II (1988)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-04-28"
   },
   "[blu-ray.com] The Grapes of Death (1978)": {
@@ -42288,7 +42307,7 @@
     "checked": "2026-12-07",
     "imdb": "tt0097845",
     "type": "movie",
-    "date": "2026-03-31"
+    "date": "2026-04-28"
   },
   "[blu-ray.com] Stardust (2007)": {
     "type": "movie",
@@ -42369,7 +42388,7 @@
   "[blu-ray.com BD] Eclipse Series 48: Kinuyo Tanaka Directs (1953)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-04-28"
   },
   "[blu-ray.com BD] Something's Gotta Give (2003)": {
@@ -42422,7 +42441,7 @@
     "imdb": "tt0068309",
     "tmdb": 22784,
     "matched": "Boxcar Bertha",
-    "date": "2026-02-24"
+    "date": "2026-04-28"
   },
   "[blu-ray.com BD] Innerspace (1987)": {
     "type": "movie",
@@ -42515,7 +42534,7 @@
   "[blu-ray.com BD] Come Blow the Horn! (1978)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-04-28"
   },
   "[blu-ray.com BD] Nightlife (1989)": {
@@ -42533,7 +42552,7 @@
   "[blu-ray.com BD] Gutter Auteur: The Lost Legacy of Andy Milligan (1966)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-04-28"
   },
   "[blu-ray.com BD] Cuddly Toys (2021)": {
@@ -42551,7 +42570,7 @@
   "[blu-ray.com BD] Adventure Calls! Karl May at CCC (1964)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-04-28"
   },
   "[blu-ray.com BD] John Singleton's Hood Trilogy (1991)": {
@@ -42563,7 +42582,7 @@
   "[blu-ray.com BD] Snake Eyes (1985)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-04-28"
   },
   "[blu-ray.com BD] Throw Momma from the Train (1987)": {
@@ -42629,7 +42648,7 @@
   "[blu-ray.com BD] There Are No More Closets: The Films and Videos of Wakefield Poole, Volume 1 (1974)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-04-28"
   },
   "[blu-ray.com BD] Vinyl (2000)": {
@@ -42719,7 +42738,7 @@
   "[blu-ray.com BD] Monogram Matinee: Volume 2 (1944)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-04-28"
   },
   "[blu-ray.com BD] Cold Storage (2026)": {
@@ -42919,25 +42938,25 @@
   "[blu-ray.com BD] Pizza Boyz (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-04-28"
   },
   "[blu-ray.com BD] Mai Lin vs. Serena (1982)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-04-28"
   },
   "[blu-ray.com BD] Oriental Hawaii (1982)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-04-28"
   },
   "[blu-ray.com BD] Las Vegas Girls (1983)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-04-28"
   },
   "[blu-ray.com BD] Toomie: The Hungry Tumor (2022)": {
@@ -42967,25 +42986,25 @@
   "[blu-ray.com BD] The WereTiger Queen": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-04-28"
   },
   "[blu-ray.com BD] Sexy Time 15 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-04-28"
   },
   "[blu-ray.com BD] James Balsamo Knows How to Rock 5 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-04-28"
   },
   "[blu-ray.com BD] James Balsamo Knows How to Rock 6 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-04-28"
   },
   "[hd-report] Boxcar Bertha (1972)": {
@@ -43077,7 +43096,7 @@
   "[hd-report] Masscare (1989)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-04-28"
   },
   "[hd-report] Office Killer (1997)": {
@@ -43171,7 +43190,7 @@
   "[hd-report] Tiger on the Beat I & II (1988-1990)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-04-28"
   },
   "John Singleton's Hood Trilogy": {
@@ -43287,7 +43306,7 @@
   "[blu-ray.com BD] Jeff Buckley: Grace (1994)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-04-26"
   },
   "[blu-ray.com] Mantrap (1953)": {
@@ -43516,7 +43535,7 @@
     "imdb": "tt0365296",
     "tmdb": 27300,
     "matched": "Hair High",
-    "date": "2026-03-10"
+    "date": "2026-04-21"
   },
   "[blu-ray.com] The House of Seven Corpses (1974)": {
     "v": 14,
@@ -43702,7 +43721,7 @@
     "checked": "2026-12-07",
     "imdb": "tt0309114",
     "type": "movie",
-    "date": "2026-03-10"
+    "date": "2026-04-21"
   },
   "[blu-ray.com BD] Here Comes Cookie (1935)": {
     "v": 14,
@@ -43773,19 +43792,19 @@
   "[blu-ray.com BD] Murder Zone 8 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-04-21"
   },
   "[blu-ray.com BD] Murder Zone 10 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-04-21"
   },
   "[blu-ray.com BD] Murder Zone 9 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-04-21"
   },
   "[blu-ray.com BD] Gothic Slayers (2025)": {
@@ -43811,19 +43830,19 @@
   "[blu-ray.com BD] Murder Zone 7 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-04-21"
   },
   "[blu-ray.com BD] Party Patrol 31 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-04-21"
   },
   "[blu-ray.com BD] Party Patrol 32 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-04-21"
   },
   "[blu-ray.com BD] The Death of Snow White (2025)": {
@@ -44213,7 +44232,7 @@
   "[blu-ray.com BD] Motorhead: On Parole Sessions (1976)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-04-17"
   },
   "[blu-ray.com BD] A Minecraft Movie (2025)": {
@@ -44419,7 +44438,7 @@
   "[blu-ray.com BD] Malfeasance: Four Films by Yves Boisset (1971)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-04-14"
   },
   "[blu-ray.com] Bohachi Bushido: Code of the Forgotten Eight (1973)": {
@@ -44921,7 +44940,7 @@
   "[blu-ray.com BD] Visit the World: Volumes 1-3 (2022)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-04-09"
   },
   "[blu-ray.com BD] Over the Garden Wall: The Complete Series": {
@@ -45230,19 +45249,19 @@
   "[blu-ray.com BD] Party Patrol 28 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-04-07"
   },
   "[blu-ray.com BD] Party Patrol 29 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-04-07"
   },
   "[blu-ray.com BD] Party Patrol 30 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-04-07"
   },
   "[releases.com] Mercy (2026)": {
@@ -45596,13 +45615,13 @@
   "[blu-ray.com BD] Forgotten Gialli: Volume 9 (1991)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-31"
   },
   "[blu-ray.com BD] Reviver 2 (1965)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-31"
   },
   "[blu-ray.com] Greenland (2020)": {
@@ -45687,7 +45706,7 @@
     "imdb": "tt0071532",
     "tmdb": 44800,
     "matched": "The Gambler",
-    "date": "2026-01-03"
+    "date": "2026-03-31"
   },
   "[blu-ray.com] The Devil's Rain (1975)": {
     "v": 14,
@@ -45743,7 +45762,7 @@
     "votes": 358,
     "anime": false,
     "lang": "en",
-    "date": "2026-01-27"
+    "date": "2026-03-31"
   },
   "[blu-ray.com BD] The SpongeBob Movie: Search for SquarePants (2025)": {
     "type": "movie",
@@ -45932,7 +45951,7 @@
   "[blu-ray.com BD] Anytime Anyplace (1981)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-31"
   },
   "[blu-ray.com BD] The Blade (1995)": {
@@ -46006,7 +46025,7 @@
   "[blu-ray.com BD] The Stupefying Siren Tales of Pamela Sutch (2000)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-31"
   },
   "[blu-ray.com BD] The Return of the Pink Panther (1975)": {
@@ -46268,31 +46287,31 @@
   "[blu-ray.com BD] Murder Zone 4 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-31"
   },
   "[blu-ray.com BD] Nasty Nurses (1982)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-31"
   },
   "[blu-ray.com BD] Let's Talk Sex (1983)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-31"
   },
   "[blu-ray.com BD] Robot Dracula Director's Cut (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-31"
   },
   "[blu-ray.com BD] Murder Zone 6 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-31"
   },
   "[blu-ray.com BD] Armed (2025)": {
@@ -46310,7 +46329,7 @@
   "[blu-ray.com BD] Party Patrol 23 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-31"
   },
   "[blu-ray.com BD] It Wants Blood 2 (2023)": {
@@ -46328,43 +46347,43 @@
   "[blu-ray.com BD] Murder Zone 5 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-31"
   },
   "[blu-ray.com BD] Party Patrol 26 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-31"
   },
   "[blu-ray.com BD] Party Patrol 21 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-31"
   },
   "[blu-ray.com BD] Party Patrol 22 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-31"
   },
   "[blu-ray.com BD] Party Patrol 24 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-31"
   },
   "[blu-ray.com BD] Party Patrol 25 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-31"
   },
   "[blu-ray.com BD] Party Patrol 27 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-31"
   },
   "[hd-report] Greenland (2020)": {
@@ -46598,19 +46617,19 @@
   "[blu-ray.com] Dracula Legacy (1931)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-30"
   },
   "[blu-ray.com BD] Van Halen: 5150 (1986)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-27"
   },
   "[blu-ray.com BD] Heaven & Hell: Breaking Out of Heaven 2007-2009 (2007)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-27"
   },
   "[blu-ray.com BD] The Puppetoon Movie (1987)": {
@@ -46652,7 +46671,7 @@
   "[blu-ray.com BD] Looney Tunes Collector's Vault: Volume 2 (1930)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-24"
   },
   "[blu-ray.com] Uncommon Valor (1983)": {
@@ -46838,7 +46857,7 @@
   "[blu-ray.com BD] Folies Meurtrières and the Films of Antoine Pellissier (1977)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-24"
   },
   "[blu-ray.com BD] Bad Luck Banging or Loony Porn (2021)": {
@@ -46864,7 +46883,7 @@
   "[blu-ray.com BD] Suo Duo: Two Films by Masayuki Suo (1989)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-24"
   },
   "[blu-ray.com BD] The Glassworker (2024)": {
@@ -46878,7 +46897,7 @@
   "[blu-ray.com] Antonio Margheriti & The Jungles of Doom: His '80s Adventure Films (1982)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-24"
   },
   "[blu-ray.com BD] The History of Sound (2025)": {
@@ -47039,7 +47058,7 @@
     "imdb": "tt18310498",
     "tmdb": 916588,
     "matched": "Mars",
-    "date": "2026-03-10"
+    "date": "2026-03-24"
   },
   "[blu-ray.com BD] White Sun of the Desert (1970)": {
     "v": 14,
@@ -47047,7 +47066,7 @@
     "checked": "2026-12-07",
     "imdb": "tt0066565",
     "type": "movie",
-    "date": "2026-02-10"
+    "date": "2026-03-24"
   },
   "[blu-ray.com BD] La Cocina (2024)": {
     "v": 14,
@@ -47206,7 +47225,7 @@
   "[blu-ray.com BD] Antonio Margheriti & The Jungles of Doom: His '80s Adventure Films (1982)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-24"
   },
   "[blu-ray.com BD] Sachai Ki Taqat (1989)": {
@@ -47380,7 +47399,7 @@
   "[hd-report] Red Sonya (1985)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-24"
   },
   "[hd-report] Shanghai Blues (1984)": {
@@ -47809,7 +47828,7 @@
   "[blu-ray.com BD] Jack Benny: Comedy Classics (1937)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-17"
   },
   "[blu-ray.com BD] For All Mankind: Season Two": {
@@ -48569,7 +48588,7 @@
     "checked": "2026-12-07",
     "imdb": "tt2848044",
     "type": "movie",
-    "date": "2026-02-10"
+    "date": "2026-03-10"
   },
   "[blu-ray.com BD] The Last Screening (2011)": {
     "v": 14,
@@ -48582,7 +48601,7 @@
   "[blu-ray.com BD] Peter Sellers Early Classics (1959)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-10"
   },
   "[blu-ray.com BD] The Hi-Lo Country (1998)": {
@@ -48806,7 +48825,7 @@
   "[blu-ray.com BD] Midnight Romance (2019)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-10"
   },
   "[blu-ray.com BD] School Teacher (2016)": {
@@ -48828,37 +48847,37 @@
   "[blu-ray.com BD] Use and Throw (2019)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-10"
   },
   "[blu-ray.com BD] Party Patrol 20 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-10"
   },
   "[blu-ray.com BD] Party Patrol 16 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-10"
   },
   "[blu-ray.com BD] Party Patrol 19 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-10"
   },
   "[blu-ray.com BD] Party Patrol 17 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-10"
   },
   "[blu-ray.com BD] Party Patrol 18 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-10"
   },
   "[releases.com] The Devil's Advocate (1997)": {
@@ -49020,7 +49039,7 @@
   "[blu-ray.com BD] Cinderella: In Concert (1991)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-06"
   },
   "[blu-ray.com BD] Squeeze: Trixies (2025)": {
@@ -49142,7 +49161,7 @@
   "[blu-ray.com] The Swordsman Trilogy (1990)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-03"
   },
   "[blu-ray.com] The Girl Who Leapt Through Time (1983)": {
@@ -49319,7 +49338,7 @@
   },
   "[blu-ray.com] The Running Man 2-Movie Collection (1987)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2026-03-03"
   },
@@ -49370,61 +49389,61 @@
   "[blu-ray.com BD] From Dusk Til Bong 5 Year Anniversary (2022)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-03"
   },
   "[blu-ray.com BD] What's in the Locker? (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-03"
   },
   "[blu-ray.com BD] Hack Job 15 Year Anniversary (2011)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-03"
   },
   "[blu-ray.com BD] I Spill Your Guts 14 Year Anniversary (2012)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-03"
   },
   "[blu-ray.com BD] Party Patrol 15 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-03"
   },
   "[blu-ray.com BD] Killer Waves 10 Year Anniversary (2016)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-03"
   },
   "[blu-ray.com BD] It Wants Blood! 5 Year Anniversary (2019)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-03"
   },
   "[blu-ray.com BD] Bite School 11 Year Anniversary (2015)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-03"
   },
   "[blu-ray.com BD] The Litch 9 Year Anniversary (2017)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-03"
   },
   "[blu-ray.com BD] Cool as Hell 13 Year Anniversary (2013)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-03"
   },
   "[blu-ray.com BD] Cool As Hell 2: The Quest for God's Bong! 7 Year Anniversary (2017)": {
@@ -49442,7 +49461,7 @@
   "[blu-ray.com BD] Party Patrol 14 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-03"
   },
   "[releases.com] Zootopia 2": {
@@ -49532,7 +49551,7 @@
   "[releases.com] The Swordsman Trilogy (1990-1993)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-03"
   },
   "[releases.com] Bakterion": {
@@ -49676,14 +49695,14 @@
   },
   "[hd-report] The Running Man 2-Movie Collection": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2026-03-03"
   },
   "[hd-report] The Swordsman Trilogy": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-03-03"
   },
   "[hd-report] The Wild Robot (2024)": {
@@ -49860,18 +49879,18 @@
     "votes": 3372,
     "anime": false,
     "lang": "en",
-    "date": "2026-02-17"
+    "date": "2026-02-27"
   },
   "[blu-ray.com BD] Hawkwind: Hawkwind (1970)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-02-27"
   },
   "[blu-ray.com BD] The Grotesque & The Sublime (2025)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-02-27"
   },
   "[blu-ray.com] Donnie Darko (2001)": {
@@ -49969,7 +49988,7 @@
   "[blu-ray.com] Prison on Fire I & II (1987)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-02-24"
   },
   "[blu-ray.com] The Great Silence (1968)": {
@@ -49978,7 +49997,7 @@
     "checked": "2026-12-07",
     "imdb": "tt0063032",
     "type": "movie",
-    "date": "2026-01-27"
+    "date": "2026-02-24"
   },
   "[blu-ray.com] Terror Firmer (1999)": {
     "v": 14,
@@ -49995,7 +50014,7 @@
   "[blu-ray.com BD] Made in Hong Kong: Volume Two (1982)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-02-24"
   },
   "[blu-ray.com BD] She Shoots Straight (1990)": {
@@ -50009,7 +50028,7 @@
   "[blu-ray.com BD] The Films of Hisayasu Satô: Volume Three (1991)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-02-24"
   },
   "[blu-ray.com] True Romance (1993)": {
@@ -50027,7 +50046,7 @@
   "[blu-ray.com BD] Debbie Does Dallas (1978)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-02-24"
   },
   "[blu-ray.com BD] Network (1976)": {
@@ -50225,7 +50244,7 @@
   "[blu-ray.com BD] High School Memories (1980)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-02-24"
   },
   "[blu-ray.com BD] The Dead Thing (2024)": {
@@ -50243,7 +50262,7 @@
   "[blu-ray.com BD] Raw Talent (1984)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-02-24"
   },
   "[blu-ray.com BD] The Man Who Wasn't There (2001)": {
@@ -50261,8 +50280,8 @@
   "[blu-ray.com BD] Treasures of Soviet Animation: Volume 3 (1968)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
-    "date": "2026-01-27"
+    "checked": "2026-12-16",
+    "date": "2026-02-24"
   },
   "[blu-ray.com BD] Driller (1984)": {
     "v": 14,
@@ -50513,7 +50532,7 @@
   "[blu-ray.com BD] Your Life is On the Line!: A Joe Christ Anthology Vol. 1 (1988)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-02-24"
   },
   "[blu-ray.com BD] Rurouni Kenshin: Kyoto Disturbance - Complete Box 1 (2024)": {
@@ -50535,7 +50554,7 @@
   "[blu-ray.com BD] Shoestring Slashers Volume 1 (1988)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-02-24"
   },
   "[blu-ray.com BD] Doomsdays (2013)": {
@@ -50645,7 +50664,7 @@
   "[blu-ray.com BD] Aap Aye Bahar Aayee (1971)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-02-24"
   },
   "[blu-ray.com BD] Chhailla Babu (1977)": {
@@ -50727,7 +50746,7 @@
   "[releases.com] Prison On Fire 1 & 2 (1987-1991)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-02-24"
   },
   "[releases.com] Boxcar Bertha": {
@@ -50797,7 +50816,7 @@
   "[hd-report] Prison on Fire I & II": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-02-24"
   },
   "[hd-report] Retribution (1987)": {
@@ -51230,7 +51249,7 @@
   "[blu-ray.com BD] Eclipse Series 8: Lubitsch Musicals (1929)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-02-17"
   },
   "[blu-ray.com] The Godfather (1972)": {
@@ -51381,7 +51400,7 @@
   "[blu-ray.com BD] Cliff in Color!: The Technicolor Musicals of Cliff Richard, 19611964 (1961)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-02-17"
   },
   "[blu-ray.com BD] Spencer Tracy 4-Film Collection (1936)": {
@@ -51715,7 +51734,7 @@
   "[blu-ray.com BD] Party Patrol 2 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-02-17"
   },
   "[blu-ray.com BD] House of Abraham (2025)": {
@@ -51745,67 +51764,67 @@
   "[blu-ray.com BD] Party Patrol 3 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-02-17"
   },
   "[blu-ray.com BD] Party Patrol 7 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-02-17"
   },
   "[blu-ray.com BD] Party Patrol 5 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-02-17"
   },
   "[blu-ray.com BD] Party Patrol 8 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-02-17"
   },
   "[blu-ray.com BD] Party Patrol 9 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-02-17"
   },
   "[blu-ray.com BD] Party Patrol 12 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-02-17"
   },
   "[blu-ray.com BD] Party Patrol 4 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-02-17"
   },
   "[blu-ray.com BD] Party Patrol 13 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-02-17"
   },
   "[blu-ray.com BD] Party Patrol 6 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-02-17"
   },
   "[blu-ray.com BD] Party Patrol 10 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-02-17"
   },
   "[blu-ray.com BD] Party Patrol 11 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-02-17"
   },
   "[releases.com] Predator: Badlands": {
@@ -52207,7 +52226,7 @@
   "[blu-ray.com BD] Focus on Louise Brooks (1925)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-02-13"
   },
   "[blu-ray.com] Seal: Purpose (2025)": {
@@ -52229,7 +52248,7 @@
   "[hd-report] Seal Purpose: Celebrating 30 years…": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-02-13"
   },
   "[blu-ray.com] Se7en (1995)": {
@@ -52382,12 +52401,12 @@
     "votes": 1262,
     "anime": false,
     "lang": "en",
-    "date": "2026-01-20"
+    "date": "2026-02-10"
   },
   "[blu-ray.com BD] Martial Law: Lo Wei's Wuxia World (1968)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-02-10"
   },
   "[blu-ray.com BD] The Mermaids of Tiburon (1962)": {
@@ -52501,7 +52520,7 @@
   "[blu-ray.com BD] Mulva: Demon Ass Kicker (2023)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-02-10"
   },
   "[releases.com] Se7en (1995)": {
@@ -52693,25 +52712,25 @@
   "[blu-ray.com BD] The Modern Jazz Quartet: The Last Concert (1974)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-02-06"
   },
   "[blu-ray.com BD] Curtis Mayfield: Back to the World (1973)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-02-06"
   },
   "[blu-ray.com BD] Spinners: New and Improved (1974)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-02-06"
   },
   "[blu-ray.com BD] Graham Central Station: Ain't No 'Bout-A-Doubt It (1975)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-02-06"
   },
   "[blu-ray.com] 3:10 to Yuma (1957)": {
@@ -53248,7 +53267,7 @@
   "[blu-ray.com BD] The Official Review of the 2025 FIA Formula One World Championship (2025)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-01-29"
   },
   "[blu-ray.com BD] The Hellgate (2026)": {
@@ -53442,13 +53461,13 @@
   "[blu-ray.com BD] Doriana Gray (1976)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-01-27"
   },
   "[blu-ray.com BD] Courtesans and Criminals: The Underworld of Hideo Gosha (1982)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-01-27"
   },
   "[blu-ray.com BD] The New Fred and Barney Show (1979)": {
@@ -53560,7 +53579,7 @@
   "[blu-ray.com BD] Resurrection of Eve (1973)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-01-27"
   },
   "[blu-ray.com BD] Manpower (1941)": {
@@ -53598,7 +53617,7 @@
   "[blu-ray.com BD] Maraschino Cherry (1978)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-01-27"
   },
   "[blu-ray.com BD] House Party (1990)": {
@@ -53616,7 +53635,7 @@
   "[blu-ray.com BD] Forgotten Gialli: Volume 7 (1983)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-01-27"
   },
   "[blu-ray.com BD] 100 Yen Love (2014)": {
@@ -53986,7 +54005,7 @@
   "[blu-ray.com BD] Crying Free Sex (2018)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-01-27"
   },
   "[blu-ray.com BD] One Piece: Season 14 Voyage 8": {
@@ -54156,7 +54175,7 @@
   "[releases.com] Behind the Green Door (1972)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-01-27"
   },
   "[releases.com] House Party (1990)": {
@@ -54694,7 +54713,7 @@
   "[blu-ray.com BD] Martin Scorsese's World Cinema Project, No. 5 (1975)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-01-20"
   },
   "[blu-ray.com BD] Wicked: For Good (2025)": {
@@ -54916,7 +54935,7 @@
   "[blu-ray.com BD] Ozone: Attack of the Redneck Mutants (1986)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-01-20"
   },
   "[blu-ray.com BD] Girls und Panzer: das Finale - Part 4 (2023)": {
@@ -55126,7 +55145,7 @@
   "[blu-ray.com BD] The Body of Crime (1970)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-01-20"
   },
   "[blu-ray.com BD] Diva (1981)": {
@@ -55313,7 +55332,7 @@
   "[releases.com] Martin Scorsese's World Cinema Project, No. 5 (1975-1991)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-01-20"
   },
   "[releases.com] Rolling Stones: Let's Spend the Night Together (1982)": {
@@ -55712,7 +55731,7 @@
   "[blu-ray.com BD] Warrant: They Came From Hollywood (2008)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-01-16"
   },
   "[blu-ray.com] Dante's Peak (1997)": {
@@ -56019,7 +56038,7 @@
   "[blu-ray.com BD] The Kamen Rider Dyad Legacy Kollection Standard Edition (1994)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-01-13"
   },
   "[blu-ray.com BD] Naked Ambition (2023)": {
@@ -56097,19 +56116,19 @@
   "[blu-ray.com BD] Sexy Time 14 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-01-13"
   },
   "[blu-ray.com BD] James Balsamo Knows How to Rock 4 (2025)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-01-13"
   },
   "[blu-ray.com BD] Breast Friends Club 6 (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-01-13"
   },
   "[releases.com] Yi Yi (2000)": {
@@ -56347,7 +56366,7 @@
   "[blu-ray.com BD] The Doobie Brothers: The Captain and Me (1973)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-01-09"
   },
   "[blu-ray.com] Under Siege (1992)": {
@@ -56579,7 +56598,7 @@
   "[blu-ray.com BD] Dragonfly Squadron & Tri-Opticon 3D (1954)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-01-06"
   },
   "[blu-ray.com BD] Roots: The Complete Original Series (1977)": {
@@ -56653,13 +56672,13 @@
   "[blu-ray.com BD] Amityville Bloodlines (2025)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-01-06"
   },
   "[blu-ray.com BD] Black Tiger (2021)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2026-01-06"
   },
   "[releases.com] Tron: Ares": {
@@ -56958,7 +56977,7 @@
   "[blu-ray.com] Totally Awesome 80s (1983)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2025-12-16"
   },
   "[blu-ray.com] Dogma (1999)": {
@@ -57135,7 +57154,7 @@
   },
   "[blu-ray.com] Saga Erotica: The Emmanuelle Collection (1969)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2025-12-09"
   },
@@ -57166,7 +57185,7 @@
   "[blu-ray.com] His Girl Friday (1931)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2025-12-02"
   },
   "[blu-ray.com] The House with Laughing Windows (1976)": {
@@ -57192,7 +57211,7 @@
   "[blu-ray.com] The Ninja Trilogy (1981)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2025-12-02"
   },
   "[blu-ray.com] Wild Style (1983)": {
@@ -57374,7 +57393,7 @@
   "[blu-ray.com] Behind the Green Door (1972)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2025-11-25"
   },
   "[blu-ray.com] Ruby (1977)": {
@@ -57439,7 +57458,7 @@
   },
   "[blu-ray.com] Alec Guinness: Masterpiece Collection (1949)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2025-11-25"
   },
@@ -57526,13 +57545,13 @@
   "[blu-ray.com] Def Leppard: Diamond Star Heroes Live From Sheffield (2023)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2025-11-21"
   },
   "[blu-ray.com] A Better Tomorrow Trilogy (1986)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2025-11-18"
   },
   "[blu-ray.com] Red Planet (2000)": {
@@ -57580,9 +57599,21 @@
     "date": "2025-11-18"
   },
   "[blu-ray.com] Airport: The Complete Collection (1970)": {
+    "films": [
+      {
+        "type": "movie",
+        "imdb": "tt0065377",
+        "tmdb": 10671,
+        "matched": "Airport",
+        "year": "1970",
+        "anime": false,
+        "votes": 488,
+        "lang": "en",
+        "k4": "2025-11-18"
+      }
+    ],
     "v": 14,
-    "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "matched": "(box set from TMDB collection) The Concorde... Airport '79 / Airport '77 / Airport 1975 / Airport",
     "date": "2025-11-18"
   },
   "[blu-ray.com] Howards End (1992)": {
@@ -57775,7 +57806,7 @@
   },
   "[blu-ray.com] The Luc Besson Collection (1983)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2025-11-11"
   },
@@ -58282,7 +58313,7 @@
   },
   "[blu-ray.com] Back to the Future: The 40th Anniversary Trilogy (1985)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2025-10-14"
   },
@@ -58368,7 +58399,7 @@
   },
   "[blu-ray.com] Alfred Hitchcock: The Ultimate Collection (1942)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2025-10-14"
   },
@@ -58620,7 +58651,7 @@
   "[blu-ray.com] The Wes Anderson Archive: Ten Films, Twenty-Five Years (1996)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2025-09-30"
   },
   "[blu-ray.com] Isle of Dogs (2018)": {
@@ -58712,7 +58743,7 @@
   "[blu-ray.com] Of Monsters and Madness: The Films of Larry Fessenden Volume 2 (2001)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2025-09-30"
   },
   "[blu-ray.com] Mama (2013)": {
@@ -58741,7 +58772,7 @@
   },
   "[blu-ray.com] Danza Macabra: Volume Four  The Italian Gothic Collection (1965)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2025-09-30"
   },
@@ -59051,7 +59082,7 @@
   },
   "[blu-ray.com] M3GAN 2-Movie Bestie Bundle (2022)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2025-09-23"
   },
@@ -59233,7 +59264,7 @@
   },
   "[blu-ray.com] Jurassic World: 7-Movie Collection (1993)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2025-09-09"
   },
@@ -59360,7 +59391,7 @@
   "[blu-ray.com] Deathstalker / Deathstalker II (1983)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2025-08-26"
   },
   "[blu-ray.com] The Rage: Carrie 2 (1999)": {
@@ -59430,7 +59461,7 @@
   "[blu-ray.com] Of Monsters and Madness: The Films of Larry Fessenden Volume 1 (1991)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2025-08-26"
   },
   "[blu-ray.com] Karate Kid: Legends (2025)": {
@@ -59540,7 +59571,7 @@
   },
   "[blu-ray.com] Twisters Double Feature (1996)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2025-08-26"
   },
@@ -59643,7 +59674,7 @@
   "[blu-ray.com] Blaxploitation Classics Vol. 2 (1970)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2025-08-19"
   },
   "[blu-ray.com] Shoeshine (1946)": {
@@ -60061,7 +60092,7 @@
   },
   "[blu-ray.com] The Jet Li Collection (1993)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2025-07-29"
   },
@@ -60328,7 +60359,7 @@
   "[blu-ray.com] The Adventures of Antoine Doinel (1959)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2025-07-15"
   },
   "[blu-ray.com] Battle Beyond the Stars (1980)": {
@@ -60781,7 +60812,7 @@
   },
   "[blu-ray.com] Total Extermination: The Peter Cushing Doctor Who Collection (1965)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2025-06-24"
   },
@@ -60864,7 +60895,7 @@
   "[blu-ray.com] Jurassic World Trilogy (2015)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2025-06-17"
   },
   "[blu-ray.com] Swordfish (2001)": {
@@ -60881,7 +60912,7 @@
   },
   "[blu-ray.com] 007: The Sean Connery James Bond 6-Film Collection (1962)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2025-06-10"
   },
@@ -61155,7 +61186,7 @@
   "[blu-ray.com] Naked Came the Stranger (1975)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2025-05-27"
   },
   "[blu-ray.com] In My Skin (2002)": {
@@ -61237,7 +61268,7 @@
   "[blu-ray.com] Blaxploitation Classics Vol. 1 (1972)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2025-05-20"
   },
   "[blu-ray.com] Presence (2024)": {
@@ -61411,7 +61442,7 @@
   "[blu-ray.com] Gladiator + Gladiator II (2000)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2025-05-06"
   },
   "[blu-ray.com] Anora (2024)": {
@@ -61685,7 +61716,7 @@
   "[blu-ray.com] Jean de Florette / Manon of the Spring: Two Films by Claude Berri (1986)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2025-04-22"
   },
   "[blu-ray.com] Sonic the Hedgehog 3 (2024)": {
@@ -62126,7 +62157,7 @@
   },
   "[blu-ray.com] Middle-Earth: 6-Film Collection (2001)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2025-03-18"
   },
@@ -62326,7 +62357,7 @@
   "[blu-ray.com] Peril & Distress: Endless Night / Picture Mommy Dead (1966)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2025-03-04"
   },
   "[blu-ray.com] Girl Slaves of Morgana Le Fay (1971)": {
@@ -62792,7 +62823,7 @@
   "[blu-ray.com] Two Spaghetti Western Classics: Kill Them All and Come Back Alone / The Hellbenders (1967)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2025-02-04"
   },
   "[blu-ray.com] The Keep (1983)": {
@@ -62930,13 +62961,13 @@
   "[blu-ray.com] The Image (1975)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2025-01-28"
   },
   "[blu-ray.com] Cafe Flesh (1982)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2025-01-27"
   },
   "[blu-ray.com] The Substance (2024)": {
@@ -63182,7 +63213,7 @@
   "[blu-ray.com] Yojimbo / Sanjuro (1961)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2025-01-07"
   },
   "[blu-ray.com] Sanctum (2011)": {
@@ -63539,7 +63570,7 @@
   },
   "[blu-ray.com] Wallace & Gromit: The Complete Cracking Collection (1989)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2024-12-10"
   },
@@ -63973,7 +64004,7 @@
   },
   "[blu-ray.com] Alfred Hitchcock: The Iconic Film Collection (1954)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2024-11-26"
   },
@@ -64071,7 +64102,7 @@
   },
   "[blu-ray.com] ZAZ: The Collection! (1980)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2024-11-19"
   },
@@ -64101,7 +64132,7 @@
   },
   "[blu-ray.com] Frank Capra at Columbia Collection (1928)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2024-11-19"
   },
@@ -64299,7 +64330,7 @@
   },
   "[blu-ray.com] The 4:30 Movie (2024)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2024-11-05"
   },
@@ -64613,7 +64644,7 @@
   },
   "[blu-ray.com] Columbia Classics Collection: Volume 5 (1924)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2024-10-22"
   },
@@ -64735,7 +64766,7 @@
   },
   "[blu-ray.com] The Project A Collection (1983)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2024-10-15"
   },
@@ -64818,7 +64849,7 @@
   "[blu-ray.com] I Walked with a Zombie / The Seventh Victim: Produced by Val Lewton (1943)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2024-10-08"
   },
   "[blu-ray.com] A Quiet Place: Day One (2024)": {
@@ -64867,14 +64898,14 @@
   },
   "[blu-ray.com] Get Out / Us: 2-Movie (2017)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2024-10-08"
   },
   "[blu-ray.com] Paramount Scares: Volume 2 (1981)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2024-10-01"
   },
   "[blu-ray.com] Imaginary (2024)": {
@@ -64963,7 +64994,7 @@
   },
   "[blu-ray.com] Gregg Araki's Teen Apocalypse Trilogy (1993)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2024-09-24"
   },
@@ -65091,7 +65122,7 @@
   },
   "[blu-ray.com] Transformers 7-Movie Collection (2007)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2024-09-24"
   },
@@ -65133,7 +65164,7 @@
   },
   "[blu-ray.com] Universal Classic Monsters: The Essential Collection (1931)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2024-09-17"
   },
@@ -65287,7 +65318,7 @@
   },
   "[blu-ray.com] Dark Night of the Scarecrows 1&2 (1981)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2024-09-10"
   },
@@ -65305,7 +65336,7 @@
   },
   "[blu-ray.com] Batman 85th Anniversary Collection (1993)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2024-09-10"
   },
@@ -65569,7 +65600,7 @@
   "[blu-ray.com] When Titans Ruled the Earth (2010)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2024-08-20"
   },
   "[blu-ray.com] Prime Cut (1972)": {
@@ -65611,7 +65642,7 @@
   "[blu-ray.com] Peril & Distress: And Soon the Darkness / Sudden Terror (1970)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2024-08-20"
   },
   "[blu-ray.com] Let Him Go (2020)": {
@@ -65768,7 +65799,7 @@
   },
   "[blu-ray.com] Bill & Ted's Most Triumphant Trilogy (1989)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2024-08-06"
   },
@@ -66074,7 +66105,7 @@
   },
   "[blu-ray.com] Rocky: Ultimate Knockout Collection (1976)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2024-07-16"
   },
@@ -66497,7 +66528,7 @@
   "[blu-ray.com] China O'Brien 1 & 2 (1990)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2024-06-25"
   },
   "[blu-ray.com] The Case of the Bloody Iris (1972)": {
@@ -66518,7 +66549,7 @@
   },
   "[blu-ray.com] Godzilla/Kong Monsterverse: 5-Film Collector's Edition (2014)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2024-06-25"
   },
@@ -67065,7 +67096,7 @@
   "[blu-ray.com] Queen Rock Montreal & Live Aid (1981)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2024-05-10"
   },
   "[blu-ray.com] Peter Gabriel: Back to Front - Live in London (2013)": {
@@ -67119,7 +67150,7 @@
   "[blu-ray.com] Frivolous Lola (1998)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2024-05-07"
   },
   "[blu-ray.com] One from the Heart (1982)": {
@@ -67489,7 +67520,7 @@
   },
   "[blu-ray.com] Jack Ryan Ultimate 5-Movie Collection (1990)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2024-04-16"
   },
@@ -67560,7 +67591,7 @@
   "[blu-ray.com] All Ladies Do It (1992)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2024-04-02"
   },
   "[blu-ray.com] To Die For (1995)": {
@@ -67666,7 +67697,7 @@
   "[blu-ray.com] Blonde Ambition (1981)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2024-03-26"
   },
   "[blu-ray.com] Dark Night of the Scarecrow (1981)": {
@@ -67696,7 +67727,7 @@
   "[blu-ray.com] The Ring Collection (2002)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2024-03-19"
   },
   "[blu-ray.com] The Manchurian Candidate (2004)": {
@@ -68026,7 +68057,7 @@
   "[blu-ray.com] The Heroic Trio / Executioners (1993)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2024-02-20"
   },
   "[blu-ray.com] Darkman (1990)": {
@@ -68143,7 +68174,7 @@
   },
   "[blu-ray.com] Columbia Classics Collection: Volume 4 (1940)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2024-02-13"
   },
@@ -68173,7 +68204,7 @@
   },
   "[blu-ray.com] Universal Classic Monsters: Limited Edition Collection (1931)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2024-02-13"
   },
@@ -68236,7 +68267,7 @@
   "[blu-ray.com] The Conan Chronicles (1982)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2024-01-30"
   },
   "[blu-ray.com] Little Darlings (1980)": {
@@ -68452,15 +68483,27 @@
     "date": "2024-01-09"
   },
   "[blu-ray.com] Freeway 1 & 2 (1996)": {
+    "films": [
+      {
+        "type": "movie",
+        "imdb": "tt0116361",
+        "tmdb": 11229,
+        "matched": "Freeway",
+        "year": "1996",
+        "anime": false,
+        "votes": 471,
+        "lang": "en",
+        "k4": "2024-01-04"
+      }
+    ],
     "v": 14,
-    "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "matched": "(box set from TMDB collection) Freeway II: Confessions of a Trickbaby / Freeway",
     "date": "2024-01-04"
   },
   "[blu-ray.com] The Apu Trilogy (1955)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2024-01-02"
   },
   "[blu-ray.com] The Man in the Iron Mask (1998)": {
@@ -68994,7 +69037,7 @@
   "[blu-ray.com] The Prophecy 1-3 (1995)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2023-11-24"
   },
   "[blu-ray.com] D.A.R.Y.L. (1985)": {
@@ -69128,7 +69171,7 @@
   "[blu-ray.com] The Expendables 1-4 (2010)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2023-11-21"
   },
   "[blu-ray.com] Dragon Ball Super: Super Hero (2022)": {
@@ -69225,7 +69268,7 @@
   },
   "[blu-ray.com] The Twilight Saga: 5-Movie Collection (2008)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2023-11-14"
   },
@@ -69403,7 +69446,7 @@
   },
   "[blu-ray.com] The Alfred Hitchcock Classics Collection (1948)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2023-10-31"
   },
@@ -69469,7 +69512,7 @@
   },
   "[blu-ray.com] Jurassic World: The Ultimate Collection (1993)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2023-10-31"
   },
@@ -69594,7 +69637,7 @@
   "[blu-ray.com] Paramount Scares: Volume 1 (1968)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2023-10-24"
   },
   "[blu-ray.com] Fascination (1979)": {
@@ -69871,7 +69914,7 @@
   },
   "[blu-ray.com] Scream: The Original Trilogy (1996)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2023-10-03"
   },
@@ -70518,7 +70561,7 @@
   "[blu-ray.com] Chucky 4-7 (1998)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2023-08-29"
   },
   "[blu-ray.com] The Nightmare Before Christmas (1993)": {
@@ -70647,7 +70690,7 @@
   },
   "[blu-ray.com] Fast & Furious 10-Movie Collection (2001)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2023-08-08"
   },
@@ -70890,7 +70933,7 @@
   "[blu-ray.com] The Ranown Westerns: Five Films Directed by Budd Boetticher (1957)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2023-07-18"
   },
   "[blu-ray.com] Breathless (1960)": {
@@ -70947,7 +70990,7 @@
   },
   "[blu-ray.com] Scream VI | Scream: 2-Movie Collection (2022)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2023-07-11"
   },
@@ -71333,7 +71376,7 @@
   },
   "[blu-ray.com] Transformers 6-Movie Collection (2007)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2023-05-30"
   },
@@ -71491,7 +71534,7 @@
   },
   "[blu-ray.com] Superman I-IV 5-Film Collection (1978)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2023-05-09"
   },
@@ -72204,7 +72247,7 @@
   },
   "[blu-ray.com] Rocky: The Knockout Collection (1976)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2023-02-28"
   },
@@ -72293,9 +72336,22 @@
     "date": "2023-02-21"
   },
   "[blu-ray.com] The Slumber Party Massacre / Slumber Party Massacre II (1982)": {
+    "films": [
+      {
+        "type": "movie",
+        "imdb": "tt0084695",
+        "tmdb": 27475,
+        "matched": "The Slumber Party Massacre",
+        "v": 14,
+        "year": "1982",
+        "votes": 438,
+        "anime": false,
+        "lang": "en",
+        "k4": "2023-02-21"
+      }
+    ],
     "v": 14,
-    "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "matched": "(box set from its titles) Slumber Party Massacre II / The Slumber Party Massacre",
     "date": "2023-02-21"
   },
   "[blu-ray.com] The Remains of the Day (1993)": {
@@ -72781,7 +72837,7 @@
   "[blu-ray.com] The Godfather Steelbook Bundle (1972)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2022-12-20"
   },
   "[blu-ray.com] Invaders from Mars (1953)": {
@@ -73264,7 +73320,7 @@
   },
   "[blu-ray.com] Sony Pictures Classics: 30th Anniversary Collection (1992)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2022-11-22"
   },
@@ -73400,7 +73456,7 @@
   "[blu-ray.com] Dr Who and the Daleks / Daleks' Invasion Earth 2150 A.D. (1965)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2022-11-09"
   },
   "[blu-ray.com] Casablanca (1942)": {
@@ -73553,7 +73609,7 @@
   },
   "[blu-ray.com] The Classic Christmas Specials Collection (1964)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2022-11-01"
   },
@@ -73583,7 +73639,7 @@
   },
   "[blu-ray.com] The Evil Dead Double Feature (1981)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2022-11-01"
   },
@@ -73714,7 +73770,7 @@
   },
   "[blu-ray.com] Columbia Classics Collection: Volume 3 (1932)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2022-10-25"
   },
@@ -73836,7 +73892,7 @@
   },
   "[blu-ray.com] Operation: Revenge 5-Film Collection (2014)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2022-10-18"
   },
@@ -73866,7 +73922,7 @@
   },
   "[blu-ray.com] Universal Classic Monsters: Icons of Horror Collection Vol. 2 (1932)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2022-10-11"
   },
@@ -74329,7 +74385,7 @@
   "[blu-ray.com] Blow Out (1968)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2022-09-06"
   },
   "[blu-ray.com] The Funhouse (1981)": {
@@ -74467,7 +74523,7 @@
   },
   "[blu-ray.com] The Young Like It Hot / Sweet Young Foxes (1983)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2022-08-30"
   },
@@ -74557,7 +74613,7 @@
   },
   "[blu-ray.com] Jurassic World: Ultimate Collection (1993)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2022-08-16"
   },
@@ -74576,7 +74632,7 @@
   "[blu-ray.com] Child's Play 1-3 (1988)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2022-08-16"
   },
   "[blu-ray.com] Heat (1995)": {
@@ -75423,7 +75479,7 @@
   },
   "[blu-ray.com] The Alfred Hitchcock Classics Collection (1942)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2022-05-10"
   },
@@ -75526,7 +75582,7 @@
   "[blu-ray.com] Oh! For the Love of Trains (2022)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2022-04-28"
   },
   "[blu-ray.com] Singin' in the Rain (1952)": {
@@ -75604,13 +75660,13 @@
   "[blu-ray.com] Stiff Competition (1985)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2022-04-26"
   },
   "[blu-ray.com] X-Ray / Schizoid (1980)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2022-04-26"
   },
   "[blu-ray.com] X-Ray (1982)": {
@@ -75765,7 +75821,7 @@
   "[blu-ray.com] Schizoid / X-Ray (1980)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2022-03-29"
   },
   "[blu-ray.com] Mary Shelley's Frankenstein (1994)": {
@@ -75978,7 +76034,7 @@
   },
   "[blu-ray.com] The Matrix: 4-Film Déjà Vu Collection (1999)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2022-03-08"
   },
@@ -76020,7 +76076,7 @@
   },
   "[blu-ray.com] 007: The Daniel Craig 5-Film Collection (2006)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2022-03-01"
   },
@@ -76163,7 +76219,7 @@
   "[blu-ray.com] Dracula Sucks (1978)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2022-02-11"
   },
   "[blu-ray.com] Spider-Man Trilogy (2002)": {
@@ -76457,7 +76513,7 @@
   "[blu-ray.com] Robot Carnival (1987)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2021-12-28"
   },
   "[blu-ray.com] No Time to Die (2021)": {
@@ -76804,7 +76860,7 @@
   },
   "[blu-ray.com] The Evil Dead Groovy Collection (1981)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2021-11-16"
   },
@@ -76922,7 +76978,7 @@
   "[blu-ray.com] Middle Earth 31-Disc Ultimate Collector's Edition (2001)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2021-11-16"
   },
   "[blu-ray.com] Mad Max: The Road Warrior (1981)": {
@@ -77186,7 +77242,7 @@
   "[blu-ray.com] Demons 1 & 2 (1985)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2021-10-19"
   },
   "[blu-ray.com] Injustice (2021)": {
@@ -77204,7 +77260,7 @@
   "[blu-ray.com] G.I. Joe 3-Movie Collection (2009)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2021-10-19"
   },
   "[blu-ray.com] Inglourious Basterds (2009)": {
@@ -77257,7 +77313,7 @@
   },
   "[blu-ray.com] Columbia Classics Collection: Volume 2 (1959)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2021-10-12"
   },
@@ -77323,7 +77379,7 @@
   },
   "[blu-ray.com] Universal Classic Monsters: Icons of Horror Collection (1931)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2021-10-05"
   },
@@ -77625,13 +77681,13 @@
   },
   "[blu-ray.com] Zack Snyder's Justice League Trilogy (2013)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2021-09-07"
   },
   "[blu-ray.com] Resident Evil Six Movie Collection (2002)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2021-09-01"
   },
@@ -77662,7 +77718,7 @@
   "[blu-ray.com] Awaken (2018)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2021-08-31"
   },
   "[blu-ray.com] Mortal Kombat Legends: Battle of the Realms (2021)": {
@@ -77720,7 +77776,7 @@
   "[blu-ray.com] Final Fantasy VII: Advent Children Complete / Kingsglaive: Final Fantasy XV (2005)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2021-08-23"
   },
   "[blu-ray.com] Hitman's Wife's Bodyguard (2021)": {
@@ -77738,7 +77794,7 @@
   "[blu-ray.com] Airplane Spectacular: Volume 1 (2021)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2021-08-08"
   },
   "[blu-ray.com] Luca (2021)": {
@@ -78127,7 +78183,7 @@
   },
   "[blu-ray.com] Lara Croft: Tomb Raider 2-Movie Collection (2001)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2021-06-01"
   },
@@ -78146,7 +78202,7 @@
   "[blu-ray.com] Scanner Cop 1 & 2 (1994)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2021-05-28"
   },
   "[blu-ray.com] Scanner Cop (1994)": {
@@ -78456,7 +78512,7 @@
   "[blu-ray.com] Wonder Woman 1984 (2017)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2021-03-30"
   },
   "[blu-ray.com] Godzilla (2014)": {
@@ -78554,7 +78610,7 @@
   "[blu-ray.com] The Light and Sound Show (2021)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2021-02-06"
   },
   "[blu-ray.com] Do the Right Thing (1989)": {
@@ -78684,7 +78740,7 @@
   "[blu-ray.com] Ip Man: The Complete Collection (2008)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2020-12-15"
   },
   "[blu-ray.com] Total Recall (1990)": {
@@ -78733,7 +78789,7 @@
   },
   "[blu-ray.com] The Lord of the Rings: The Motion Picture Trilogy (2001)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2020-12-01"
   },
@@ -78751,7 +78807,7 @@
   },
   "[blu-ray.com] The Hobbit: The Motion Picture Trilogy (2012)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2020-12-01"
   },
@@ -79259,7 +79315,7 @@
   },
   "[blu-ray.com] Back to the Future: 35th Anniversary Limited Edition Trilogy (1985)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2020-10-20"
   },
@@ -79353,7 +79409,7 @@
   },
   "[blu-ray.com] The Evil Dead 1 & 2 (1981)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2020-09-29"
   },
@@ -79383,7 +79439,7 @@
   },
   "[blu-ray.com] Stanley Kubrick: 3-Film (1968)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2020-09-22"
   },
@@ -79445,7 +79501,7 @@
   },
   "[blu-ray.com] The Alfred Hitchcock Classics Collection (1954)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2020-09-08"
   },
@@ -79623,13 +79679,13 @@
   },
   "[blu-ray.com] Gladiator / Braveheart 2-Movie Collection (1995)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2020-06-16"
   },
   "[blu-ray.com] Columbia Classics Collection: Volume 1 (1939)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2020-06-16"
   },
@@ -79880,7 +79936,7 @@
   "[blu-ray.com] Aircraft Carrier: Guardian of the Seas / Fighter Pilot (2004)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2020-04-27"
   },
   "[blu-ray.com] Bad Boys for Life (2020)": {
@@ -80643,7 +80699,7 @@
   "[blu-ray.com] The Infinity Saga Collector's Edition (2008)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2019-11-15"
   },
   "[blu-ray.com] The Angry Birds Movie 2 (2019)": {
@@ -80816,7 +80872,7 @@
   },
   "[blu-ray.com] 007: The Daniel Craig Collection (2006)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2019-10-22"
   },
@@ -80930,7 +80986,7 @@
   },
   "[blu-ray.com] Us / Get Out: Double Feature (2017)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2019-10-08"
   },
@@ -81032,14 +81088,14 @@
   },
   "[blu-ray.com] The Death and Return of Superman: The Complete Film Collection Giftset (2007)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2019-10-01"
   },
   "[blu-ray.com] DC 7-Film Collection (2013)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2019-10-01"
   },
   "[blu-ray.com] Wonders of the Sea (2017)": {
@@ -81843,7 +81899,7 @@
   "[blu-ray.com] Spears & Munsil UHD HDR Benchmark (2019)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2019-06-28"
   },
   "[blu-ray.com] Dumbo (2019)": {
@@ -81908,7 +81964,7 @@
   },
   "[blu-ray.com] Fast & Furious 8-Movie Collection (2001)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2019-06-11"
   },
@@ -81927,7 +81983,7 @@
   "[blu-ray.com] Ghostbusters and Ghostbusters II (1984)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2019-06-11"
   },
   "[blu-ray.com] Fast Five (2011)": {
@@ -82185,12 +82241,12 @@
   "[blu-ray.com] Weber: Der Freischütz (2015)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2019-05-03"
   },
   "[blu-ray.com] X-Men: Beginnings Trilogy (2011)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2019-04-30"
   },
@@ -82624,7 +82680,7 @@
   },
   "[blu-ray.com] The Lego Movie: 3-Film Collection (2014)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2019-02-05"
   },
@@ -83127,7 +83183,7 @@
   "[blu-ray.com] DVS UltraHD HDR-10 (2018)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2018-12-04"
   },
   "[blu-ray.com] Verdi: Un Ballo in Maschera (2016)": {
@@ -83272,7 +83328,7 @@
   },
   "[blu-ray.com] Transformers: The Ultimate Five Movie Collection (2007)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2018-11-06"
   },
@@ -83339,7 +83395,7 @@
   "[blu-ray.com] RED: 2-Film Collection (2010)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2018-11-06"
   },
   "[blu-ray.com] Planet of the Apes 3-Movie Collection (2011)": {
@@ -83477,7 +83533,7 @@
   },
   "[blu-ray.com] Planet Earth II and Blue Planet II: The Collection (2016)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2018-10-30"
   },
@@ -83855,13 +83911,13 @@
   },
   "[blu-ray.com] Jurassic World Collection (1993)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2018-09-18"
   },
   "[blu-ray.com] Jurassic World: 5-Movie Collection (1993)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2018-09-18"
   },
@@ -84009,14 +84065,14 @@
   },
   "[blu-ray.com] Jack Ryan: 5-Film Collection (1990)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2018-08-21"
   },
   "[blu-ray.com] Deadpool 1 + 2 (2016)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2018-08-21"
   },
   "[blu-ray.com] Avengers: Infinity War (2018)": {
@@ -85396,7 +85452,7 @@
   },
   "[blu-ray.com] Christopher Nolan Collection (2005)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2017-12-19"
   },
@@ -86207,7 +86263,7 @@
   "[blu-ray.com] DC 4-Film (2013)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2017-09-19"
   },
   "[blu-ray.com] Get Out (2017)": {
@@ -86565,7 +86621,7 @@
   "[blu-ray.com] Wagner: Lohengrin (2016)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2017-07-21"
   },
   "[blu-ray.com] Kong: Skull Island (2017)": {
@@ -86738,7 +86794,7 @@
   },
   "[blu-ray.com] X-Men 3-Film Collection: First Class (2011)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2017-06-13"
   },
@@ -87068,7 +87124,7 @@
   "[blu-ray.com] The Expendables 1, 2 & 3 (2010)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2017-05-02"
   },
   "[blu-ray.com] The Divergent Series (2014)": {
@@ -87342,7 +87398,7 @@
   },
   "[blu-ray.com] Robert Langdon 3-Movie Set (2006)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2017-02-20"
   },
@@ -87709,7 +87765,7 @@
   "[blu-ray.com] Wild Africa / Tiny Giants (2014)": {
     "v": 14,
     "unused": "box set with no popular films",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2016-11-29"
   },
   "[blu-ray.com] War Dogs (2016)": {
@@ -88073,7 +88129,7 @@
   },
   "[blu-ray.com] IMAX: Extreme Adventure Collection (2008)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2016-09-13"
   },
@@ -88091,7 +88147,7 @@
   },
   "[blu-ray.com] IMAX: Extreme Nature Collection (2013)": {
     "v": 14,
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "unused": "box set whose films couldn't be worked out",
     "date": "2016-09-13"
   },
@@ -88542,7 +88598,7 @@
   "[blu-ray.com] Massage Palace": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-06",
+    "checked": "2026-12-16",
     "date": "2016-04-16"
   },
   "[blu-ray.com] Concussion (2015)": {
@@ -90542,7 +90598,7 @@
       "type": "movie",
       "imdb": "tt0082348",
       "date": "2026-02-24",
-      "title": "Exaclibur (Limited Edition)",
+      "title": "[blu-ray.com] Excalibur (1981)",
       "votes": 1243
     },
     "tt0119675": {
@@ -91489,7 +91545,7 @@
     "tt35309713": {
       "type": "movie",
       "imdb": "tt35309713",
-      "date": "2026-08-04",
+      "date": "2026-10-20",
       "title": "[blu-ray.com BD] Citizen Vigilante (2026)",
       "votes": 466,
       "raw": "[blu-ray.com BD] Citizen Vigilante (2026)",
@@ -92997,13 +93053,13 @@
       "year": "2003"
     }
   },
-  "__last_run__": "2026-12-15T13:00:29+00:00",
+  "__last_run__": "2026-12-16T02:03:41+00:00",
   "__verified__": {
     "__synced__": "2026-12-15",
-    "__synced_bd__": "2026-12-15",
+    "__synced_bd__": "2026-12-16",
     "__synced_archive__": "2026-12-15",
     "__synced_archive___order": "2026-12",
-    "__synced_vod__": "2026-12-15"
+    "__synced_vod__": "2026-12-16"
   },
   "__synced__": [
     {
@@ -94554,6 +94610,10 @@
     },
     {
       "type": "movie",
+      "imdb": "tt35309713"
+    },
+    {
+      "type": "movie",
       "imdb": "tt32499466"
     },
     {
@@ -94683,10 +94743,6 @@
     {
       "type": "movie",
       "imdb": "tt2652092"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt35309713"
     },
     {
       "type": "movie",
@@ -120332,7 +120388,11 @@
     "400194": true,
     "401783": true,
     "403586": true,
-    "423458": false
+    "423458": false,
+    "414487": true,
+    "411884": true,
+    "405793": true,
+    "404110": true
   },
   "__new_restoration__": {
     "scrooged|2026-11-03": [
@@ -121142,10 +121202,34 @@
     ]
   },
   "__vod_history__": {
+    "tt31812476": {
+      "date": "2026-12-16",
+      "title": "Beast Games (Season 3)",
+      "votes": 23606,
+      "tmdb": 249522,
+      "tv": true,
+      "kind": "TV season 3 (Prime Video)"
+    },
+    "tt38884617": {
+      "date": "2026-12-16",
+      "title": "Give Me Some Sugah (2026)",
+      "votes": 0,
+      "tmdb": 1559982,
+      "tv": false,
+      "kind": "Streaming (Netflix)"
+    },
+    "tt51547873": {
+      "date": "2026-12-16",
+      "title": "A Deadly Affair: The Pamela Smart Story (2026)",
+      "votes": 0,
+      "tmdb": 1831555,
+      "tv": false,
+      "kind": "Streaming (Netflix documentary)"
+    },
     "tt11995650": {
       "date": "2026-12-15",
       "title": "I Play Rocky (2026)",
-      "votes": 20842,
+      "votes": 21153,
       "tmdb": 1286656,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121153,7 +121237,7 @@
     "tt34385689": {
       "date": "2026-12-15",
       "title": "Paper Tiger (2026)",
-      "votes": 5832,
+      "votes": 5915,
       "tmdb": 1381273,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121161,7 +121245,7 @@
     "tt36482679": {
       "date": "2026-12-15",
       "title": "The Only Living Pickpocket in New York (2026)",
-      "votes": 4013,
+      "votes": 4044,
       "tmdb": 1458099,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121169,7 +121253,7 @@
     "tt8760666": {
       "date": "2026-12-15",
       "title": "Truly Naked (2026)",
-      "votes": 2272,
+      "votes": 2276,
       "tmdb": 1281195,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121177,7 +121261,7 @@
     "tt34374553": {
       "date": "2026-12-15",
       "title": "Victorian Psycho (2026)",
-      "votes": 1966,
+      "votes": 1993,
       "tmdb": 1379486,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121185,7 +121269,7 @@
     "tt17055444": {
       "date": "2026-12-15",
       "title": "Hershey (2026)",
-      "votes": 1405,
+      "votes": 1420,
       "tmdb": 1461490,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121225,7 +121309,7 @@
     "tt39380754": {
       "date": "2026-12-13",
       "title": "A Grand Biltmore Christmas (2026)",
-      "votes": 713,
+      "votes": 765,
       "tmdb": 1602653,
       "tv": false,
       "kind": "Streaming (Sky)"
@@ -121233,7 +121317,7 @@
     "tt37593192": {
       "date": "2026-12-11",
       "title": "Bad Day (2026)",
-      "votes": 6364,
+      "votes": 7992,
       "tmdb": 1515392,
       "tv": false,
       "kind": "Streaming (Netflix)"
@@ -121241,7 +121325,7 @@
     "tt27541205": {
       "date": "2026-12-11",
       "title": "Queen at Sea (2026)",
-      "votes": 1648,
+      "votes": 1667,
       "tmdb": 1021848,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121273,7 +121357,7 @@
     "tt31450459": {
       "date": "2026-12-09",
       "title": "Digger (2026)",
-      "votes": 51001,
+      "votes": 51272,
       "tmdb": 1248832,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121281,7 +121365,7 @@
     "tt27792190": {
       "date": "2026-12-09",
       "title": "Maxton Hall – The World Between Us (Season 3)",
-      "votes": 28078,
+      "votes": 28099,
       "tmdb": 250670,
       "tv": true,
       "kind": "TV season 3 (Prime Video)"
@@ -121289,7 +121373,7 @@
     "tt11691774": {
       "date": "2026-12-08",
       "title": "Only Murders in the Building (Season 6)",
-      "votes": 209873,
+      "votes": 209930,
       "tmdb": 107113,
       "tv": true,
       "kind": "TV season 6 (Hulu)"
@@ -121297,7 +121381,7 @@
     "tt34890576": {
       "date": "2026-12-08",
       "title": "Clayface (2026)",
-      "votes": 79005,
+      "votes": 80370,
       "tmdb": 1400940,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121305,7 +121389,7 @@
     "tt2056785": {
       "date": "2026-12-08",
       "title": "Wildwood (2026)",
-      "votes": 43051,
+      "votes": 43889,
       "tmdb": 791523,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121313,7 +121397,7 @@
     "tt35866986": {
       "date": "2026-12-08",
       "title": "How to Rob a Bank (2026)",
-      "votes": 10684,
+      "votes": 11253,
       "tmdb": 1437511,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121321,7 +121405,7 @@
     "tt14371256": {
       "date": "2026-12-08",
       "title": "Klara and the Sun (2026)",
-      "votes": 5276,
+      "votes": 5503,
       "tmdb": 858035,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121329,7 +121413,7 @@
     "tt10098420": {
       "date": "2026-12-08",
       "title": "Drummer Boy (2026)",
-      "votes": 3637,
+      "votes": 3699,
       "tmdb": 1697911,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121337,7 +121421,7 @@
     "tt44766123": {
       "date": "2026-12-07",
       "title": "NAZA (2026)",
-      "votes": 11194,
+      "votes": 11418,
       "tmdb": 1755291,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121345,7 +121429,7 @@
     "tt4276618": {
       "date": "2026-12-06",
       "title": "Strike (Season 7)",
-      "votes": 34449,
+      "votes": 34541,
       "tmdb": 72748,
       "tv": true,
       "kind": "TV season 7 (BBC)"
@@ -121353,7 +121437,7 @@
     "tt14379784": {
       "date": "2026-12-04",
       "title": "The Devil's Hour (Season 3)",
-      "votes": 35779,
+      "votes": 35849,
       "tmdb": 157061,
       "tv": true,
       "kind": "TV season 3 (Prime Video)"
@@ -121361,7 +121445,7 @@
     "tt9340526": {
       "date": "2026-12-04",
       "title": "P-Valley (Season 3)",
-      "votes": 12658,
+      "votes": 12664,
       "tmdb": 87017,
       "tv": true,
       "kind": "TV season 3 (Starz)"
@@ -121369,7 +121453,7 @@
     "tt34382912": {
       "date": "2026-12-04",
       "title": "The Gallerist (2026)",
-      "votes": 5669,
+      "votes": 5928,
       "tmdb": 1379537,
       "tv": false,
       "kind": "Streaming (Netflix)"
@@ -121377,7 +121461,7 @@
     "tt43682722": {
       "date": "2026-12-04",
       "title": "14TH (2026)",
-      "votes": 845,
+      "votes": 896,
       "tmdb": 1732479,
       "tv": false,
       "kind": "Limited cinema → Streaming (Netflix documentary)"
@@ -121385,7 +121469,7 @@
     "tt48503221": {
       "date": "2026-12-04",
       "title": "Diary of a Wimpy Kid Christmas: The Getaway (2026)",
-      "votes": 415,
+      "votes": 440,
       "tmdb": 1519780,
       "tv": false,
       "kind": "Streaming (Disney+)"
@@ -121409,7 +121493,7 @@
     "tt35511966": {
       "date": "2026-12-02",
       "title": "LA BOLA NEGRA (2026)",
-      "votes": 22751,
+      "votes": 23090,
       "tmdb": 1422041,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121417,7 +121501,7 @@
     "tt16995302": {
       "date": "2026-12-02",
       "title": "The Man with the Bag (2026)",
-      "votes": 20352,
+      "votes": 21385,
       "tmdb": 1137888,
       "tv": false,
       "kind": "Streaming (Prime Video)"
@@ -121425,7 +121509,7 @@
     "tt34691287": {
       "date": "2026-12-02",
       "title": "In a Holidaze (2026)",
-      "votes": 8379,
+      "votes": 8776,
       "tmdb": 1588626,
       "tv": false,
       "kind": "Streaming (Netflix)"
@@ -121441,7 +121525,7 @@
     "tt15203646": {
       "date": "2026-12-01",
       "title": "Bad Monkey (Season 2)",
-      "votes": 32304,
+      "votes": 32382,
       "tmdb": 130853,
       "tv": true,
       "kind": "TV season 2 (Apple TV+)"
@@ -121449,7 +121533,7 @@
     "tt28535715": {
       "date": "2026-12-01",
       "title": "Whalefall (2026)",
-      "votes": 20828,
+      "votes": 21153,
       "tmdb": 1255833,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121457,7 +121541,7 @@
     "tt31259038": {
       "date": "2026-12-01",
       "title": "I, Jack Wright (Season 2)",
-      "votes": 4415,
+      "votes": 4427,
       "tmdb": 262899,
       "tv": true,
       "kind": "TV season 2 (BBC)"
@@ -121465,7 +121549,7 @@
     "tt35995947": {
       "date": "2026-12-01",
       "title": "Double Trouble (2026)",
-      "votes": 237,
+      "votes": 242,
       "tmdb": 1443151,
       "tv": false,
       "kind": "Limited cinema → Streaming (Prime Video)"
@@ -121489,7 +121573,7 @@
     "tt39126701": {
       "date": "2026-11-29",
       "title": "Holiday Ever After: A Disney World Wish Come True (2026)",
-      "votes": 2602,
+      "votes": 2690,
       "tmdb": 1594516,
       "tv": false,
       "kind": "Streaming (Disney+)"
@@ -121497,7 +121581,7 @@
     "tt0206512": {
       "date": "2026-11-27",
       "title": "SpongeBob SquarePants (Season 18)",
-      "votes": 129593,
+      "votes": 129605,
       "tmdb": 387,
       "tv": true,
       "kind": "TV season 18 (Nickelodeon)"
@@ -121505,7 +121589,7 @@
     "tt37267166": {
       "date": "2026-11-27",
       "title": "The Hunchback, Soul of Paris (2026)",
-      "votes": 5515,
+      "votes": 5614,
       "tmdb": 1480665,
       "tv": false,
       "kind": "Streaming"
@@ -121513,7 +121597,7 @@
     "tt50307351": {
       "date": "2026-11-27",
       "title": "Tyson Fury (2026)",
-      "votes": 762,
+      "votes": 780,
       "tmdb": 1811599,
       "tv": false,
       "kind": "Streaming (Netflix documentary)"
@@ -121521,7 +121605,7 @@
     "tt42940046": {
       "date": "2026-11-27",
       "title": "On the Last Day of Christmas (2026)",
-      "votes": 152,
+      "votes": 155,
       "tmdb": 1828828,
       "tv": false,
       "kind": "Streaming (Paramount+)"
@@ -121529,7 +121613,7 @@
     "tt27419420": {
       "date": "2026-11-26",
       "title": "Street Fighter (2026)",
-      "votes": 36936,
+      "votes": 37260,
       "tmdb": 1153576,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121537,7 +121621,7 @@
     "tt11218290": {
       "date": "2026-11-26",
       "title": "Sweetpea (Season 2)",
-      "votes": 24739,
+      "votes": 24771,
       "tmdb": 218347,
       "tv": true,
       "kind": "TV season 2 (Sky)"
@@ -121545,7 +121629,7 @@
     "tt31038430": {
       "date": "2026-11-26",
       "title": "The Hunting Wives (Season 2)",
-      "votes": 24644,
+      "votes": 24804,
       "tmdb": 244447,
       "tv": true,
       "kind": "TV season 2 (Netflix)"
@@ -121553,7 +121637,7 @@
     "tt42576213": {
       "date": "2026-11-26",
       "title": "Sidelined 3: End Game (2026)",
-      "votes": 316,
+      "votes": 328,
       "tmdb": 1690098,
       "tv": false,
       "kind": "Streaming (Tubi)"
@@ -121569,7 +121653,7 @@
     "tt36413910": {
       "date": "2026-11-25",
       "title": "The Mosquito Bowl (2026)",
-      "votes": 14546,
+      "votes": 14861,
       "tmdb": 1458300,
       "tv": false,
       "kind": "Limited cinema → Streaming (Netflix)"
@@ -121577,7 +121661,7 @@
     "tt45368240": {
       "date": "2026-11-24",
       "title": "You Can See Everything (2026)",
-      "votes": 89729,
+      "votes": 91158,
       "tmdb": 1765072,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121585,7 +121669,7 @@
     "tt37510326": {
       "date": "2026-11-24",
       "title": "The Social Reckoning (2026)",
-      "votes": 18766,
+      "votes": 18955,
       "tmdb": 1281331,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121593,7 +121677,7 @@
     "tt29611136": {
       "date": "2026-11-24",
       "title": "Wicker (2026)",
-      "votes": 18691,
+      "votes": 18963,
       "tmdb": 1195803,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121601,7 +121685,7 @@
     "tt35410859": {
       "date": "2026-11-24",
       "title": "Fjord (2026)",
-      "votes": 14376,
+      "votes": 14616,
       "tmdb": 1401459,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121609,7 +121693,7 @@
     "tt32213169": {
       "date": "2026-11-24",
       "title": "Way of the Warrior Kid (2026)",
-      "votes": 7345,
+      "votes": 7477,
       "tmdb": 1280115,
       "tv": false,
       "kind": "Streaming (Apple TV+)"
@@ -121617,7 +121701,7 @@
     "tt9213874": {
       "date": "2026-11-24",
       "title": "Breeder (2026)",
-      "votes": 6834,
+      "votes": 7048,
       "tmdb": 1496696,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121625,7 +121709,7 @@
     "tt40311603": {
       "date": "2026-11-24",
       "title": "Ghosts: The Possession of Button House (2026)",
-      "votes": 4133,
+      "votes": 4181,
       "tmdb": 1643567,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121633,7 +121717,7 @@
     "tt47597255": {
       "date": "2026-11-24",
       "title": "Rob Lowe: The Outsider (2026)",
-      "votes": 1290,
+      "votes": 1311,
       "tmdb": 1802703,
       "tv": false,
       "kind": "Streaming (Netflix documentary)"
@@ -121649,7 +121733,7 @@
     "tt35331003": {
       "date": "2026-11-23",
       "title": "The North (2025)",
-      "votes": 1569,
+      "votes": 1570,
       "tmdb": 1434113,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121665,7 +121749,7 @@
     "tt11041332": {
       "date": "2026-11-22",
       "title": "Yellowjackets (Season 4)",
-      "votes": 120514,
+      "votes": 120559,
       "tmdb": 117488,
       "tv": true,
       "kind": "TV season 4 (Paramount+)"
@@ -121681,7 +121765,7 @@
     "tt12324366": {
       "date": "2026-11-20",
       "title": "Percy Jackson and the Olympians (Season 3)",
-      "votes": 58990,
+      "votes": 59131,
       "tmdb": 103540,
       "tv": true,
       "kind": "TV season 3 (Disney+)"
@@ -121689,7 +121773,7 @@
     "tt14413964": {
       "date": "2026-11-20",
       "title": "Steps (2026)",
-      "votes": 7983,
+      "votes": 8080,
       "tmdb": 1595124,
       "tv": false,
       "kind": "Streaming (Netflix)"
@@ -121713,7 +121797,7 @@
     "tt6611324": {
       "date": "2026-11-18",
       "title": "Guarding Stars (2026)",
-      "votes": 18075,
+      "votes": 18379,
       "tmdb": 1551025,
       "tv": false,
       "kind": "Streaming (Netflix)"
@@ -121721,7 +121805,7 @@
     "tt24818230": {
       "date": "2026-11-18",
       "title": "Madden (2026)",
-      "votes": 10098,
+      "votes": 10188,
       "tmdb": 1131943,
       "tv": false,
       "kind": "Streaming (Prime Video)"
@@ -121729,7 +121813,7 @@
     "tt33764258": {
       "date": "2026-11-17",
       "title": "The Odyssey (2026)",
-      "votes": 624254,
+      "votes": 625739,
       "tmdb": 1368337,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121737,7 +121821,7 @@
     "tt14129116": {
       "date": "2026-11-17",
       "title": "A Talent for Murder (2026)",
-      "votes": 4000,
+      "votes": 4043,
       "tmdb": 1084409,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121745,7 +121829,7 @@
     "tt29256561": {
       "date": "2026-11-17",
       "title": "The Beast (2026)",
-      "votes": 3310,
+      "votes": 3430,
       "tmdb": 1185344,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121813,9 +121897,9 @@
     "1515392": "none|2026-12-22",
     "1158642": "none|2026-12-22",
     "1828828": "none|2026-12-22",
-    "1480665": "none|2026-12-16",
-    "1780021": "none|2026-12-16",
-    "1559982": "none|2026-12-16",
+    "1480665": "none|2026-12-23",
+    "1780021": "none|2026-12-23",
+    "1559982": "none|2026-12-23",
     "1866031": "none|2026-12-17",
     "1532787": "none|2026-12-17",
     "1841173": "none|2026-12-17",
@@ -121832,9 +121916,22 @@
     "1458099": "none|2026-12-22",
     "1241478": "none|2026-12-22",
     "1585239": "none|2026-12-22",
-    "1822888": "none|2026-12-22"
+    "1822888": "none|2026-12-22",
+    "1457866": "none|2026-12-23"
   },
   "__synced_vod__": [
+    {
+      "type": "show",
+      "imdb": "tt31812476"
+    },
+    {
+      "type": "movie",
+      "imdb": "tt38884617"
+    },
+    {
+      "type": "movie",
+      "imdb": "tt51547873"
+    },
     {
       "type": "movie",
       "imdb": "tt11995650"
@@ -122161,7 +122258,7 @@
     "checked": "2026-12-08",
     "date": "2026-06-19"
   },
-  "__last_full_read__": "2026-12-09",
+  "__last_full_read__": "2026-12-16",
   "[blu-ray.com BD] Trainspotting (1996)": {
     "v": 14,
     "unused": "already has a 4K release",
@@ -122178,14 +122275,14 @@
     "tt41974622": 31,
     "tt40699703": 16,
     "tt29621672": 7,
-    "tt38952225": 97,
+    "tt38952225": 101,
     "tt42047451": 33,
     "tt38973703": 420,
     "tt38583336": 0,
     "tt29817337": 2,
     "tt39396318": 124,
     "tt39196105": 56,
-    "tt39385923": 27,
+    "tt39385923": 41,
     "tt50986405": 187,
     "tt53110328": 13,
     "tt48343927": 208,
@@ -122195,7 +122292,7 @@
     "tt50135019": 93,
     "tt47021035": 1888,
     "tt0424601": 132,
-    "tt4903514": 580,
+    "tt4903514": 581,
     "tt50940908": 83,
     "tt37267166": 1307,
     "tt43682722": 192,
@@ -122212,9 +122309,9 @@
     "tt35675558": 63,
     "tt39379537": 22,
     "tt51325377": 4,
-    "tt51547873": 74,
-    "tt37957361": 103,
-    "tt14069222": 22,
+    "tt51547873": 80,
+    "tt37957361": 104,
+    "tt14069222": 25,
     "tt50931130": 96,
     "tt9149942": 16
   },
@@ -122843,7 +122940,26 @@
     "tt37971717": -1,
     "tt21663620": -1,
     "tt29704583": -1,
-    "tt42192423": 438
+    "tt42192423": 438,
+    "tt33305867": -1,
+    "tt27706593": -1,
+    "tt4357198": -1,
+    "tt32677155": -1,
+    "tt27897176": -1,
+    "tt51444878": -1,
+    "tt34886821": -1,
+    "tt29270150": -1,
+    "tt0055198": -1,
+    "tt21469794": -1,
+    "tt38884617": 0,
+    "tt51547873": 0,
+    "tt0066993": 28040,
+    "tt39075417": -1,
+    "tt29491627": -1,
+    "tt49997479": -1,
+    "tt44632295": 92,
+    "tt37501891": 2158,
+    "tt6738136": -1
   },
   "__vod_fame__": {
     "Q5637614": 11,
@@ -124394,30 +124510,6 @@
     "type": "movie",
     "date": "2026-12-15"
   },
-  "[physicalmedia BD] The Pride of the Clan (1917)": {
-    "v": 14,
-    "unused": "not popular (8 votes)",
-    "checked": "2026-12-14",
-    "votes": 8,
-    "year": "1917",
-    "type": "movie",
-    "imdb": "tt0008458",
-    "tmdb": 82597,
-    "matched": "The Pride of the Clan",
-    "date": "2026-12-15"
-  },
-  "[physicalmedia BD] Wing Man (2026)": {
-    "v": 14,
-    "unused": "not popular (3 votes)",
-    "checked": "2026-12-14",
-    "votes": 3,
-    "year": "2025",
-    "type": "movie",
-    "imdb": "tt1724996",
-    "tmdb": 1222518,
-    "matched": "Wingman",
-    "date": "2026-12-15"
-  },
   "[physicalmedia] Romper Stomper (1992)": {
     "type": "movie",
     "imdb": "tt0105275",
@@ -124428,30 +124520,6 @@
     "votes": 608,
     "anime": false,
     "lang": "en",
-    "date": "2026-12-15"
-  },
-  "[blu-ray.com BD] The Pride of the Clan (1917)": {
-    "v": 14,
-    "unused": "not popular (8 votes)",
-    "checked": "2026-12-14",
-    "votes": 8,
-    "year": "1917",
-    "type": "movie",
-    "imdb": "tt0008458",
-    "tmdb": 82597,
-    "matched": "The Pride of the Clan",
-    "date": "2026-12-15"
-  },
-  "[blu-ray.com BD] Wing Man (2026)": {
-    "v": 14,
-    "unused": "not popular (3 votes)",
-    "checked": "2026-12-14",
-    "votes": 3,
-    "year": "2025",
-    "type": "movie",
-    "imdb": "tt1724996",
-    "tmdb": 1222518,
-    "matched": "Wingman",
     "date": "2026-12-15"
   },
   "[blu-ray.com] Miami Vice (2006)": {
@@ -125585,5 +125653,13 @@
     "anime": false,
     "lang": "en",
     "date": "2026-12-03"
+  },
+  "[blu-ray.com BD] Necrologies (2018)": {
+    "v": 14,
+    "unused": "not English (fr)",
+    "checked": "2026-12-16",
+    "imdb": "tt8505360",
+    "type": "movie",
+    "date": "2026-07-31"
   }
 }
