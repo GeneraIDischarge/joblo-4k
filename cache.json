@@ -7220,6 +7220,7 @@
       "rescuefromgilligansisland1978",
       "reservoirdogs1992",
       "residentevil2002",
+      "residentevil2026",
       "residentevilafterlife2010",
       "residentevilapocalypse2004",
       "residentevildeathisland2023",
@@ -9565,6 +9566,7 @@
       "tt3544112",
       "tt35495073",
       "tt35522483",
+      "tt35538033",
       "tt35672862",
       "tt35892608",
       "tt36163614",
@@ -25256,7 +25258,7 @@
   "[blu-ray.com BD] Phil Collins: Face Value (1981)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-07",
+    "checked": "2026-12-17",
     "date": "2026-09-18"
   },
   "[blu-ray.com BD] Morsefest 2025 (2025)": {
@@ -91345,6 +91347,13 @@
       "date": "2026-12-14",
       "title": "[releases.com] Teenage Sex and Death at Camp Miasma",
       "votes": 458
+    },
+    "tt35538033": {
+      "type": "movie",
+      "imdb": "tt35538033",
+      "date": "2026-12-18",
+      "title": "Resident Evil (2026)",
+      "votes": 2962
     }
   },
   "__bd_history__": {
@@ -93049,15 +93058,19 @@
       "year": "2003"
     }
   },
-  "__last_run__": "2026-12-16T12:54:23+00:00",
+  "__last_run__": "2026-12-17T00:52:47+00:00",
   "__verified__": {
-    "__synced__": "2026-12-15",
+    "__synced__": "2026-12-17",
     "__synced_bd__": "2026-12-16",
     "__synced_archive__": "2026-12-15",
     "__synced_archive___order": "2026-12",
-    "__synced_vod__": "2026-12-16"
+    "__synced_vod__": "2026-12-17"
   },
   "__synced__": [
+    {
+      "type": "movie",
+      "imdb": "tt35538033"
+    },
     {
       "type": "movie",
       "imdb": "tt0363771"
@@ -108226,6 +108239,9 @@
     "abbottandcostellomeettheinvisibleman1951": [
       "2025-11-25|382817|Abbott-and-Costello-Meet-the-Invisible-Man-4K"
     ],
+    "abbottandcostellomeetthekillerboriskarloff1949": [
+      "2027-01-26|382816|Abbott-and-Costello-Meet-the-Killer-Boris-Karloff-4K"
+    ],
     "abbottandcostellomeetthemummy1955": [
       "2025-11-25|382819|Abbott-and-Costello-Meet-the-Mummy-4K"
     ],
@@ -108347,6 +108363,12 @@
     ],
     "addamsfamilyvalues1993": [
       "2024-10-29|367098|Addams-Family-Values-4K"
+    ],
+    "adpolice1990": [
+      "2027-01-12|205982|AD-Police-4K"
+    ],
+    "adpolicefiles1990": [
+      "2027-01-12|421651|AD-Police-Files-4K"
     ],
     "afewgoodmen1992": [
       "2018-04-24|188533|A-Few-Good-Men-4K"
@@ -108820,6 +108842,9 @@
       "2017-11-14|190976|Atomic-Blonde-4K",
       "2018-11-27|216510|Atomic-Blonde-4K"
     ],
+    "attackontitanthemoviethelastattack2024": [
+      "2027-01-26|422294|Attack-on-Titan-the-Movie-The-Last-Attack-4K"
+    ],
     "audition1999": [
       "2026-06-16|409470|Audition-4K"
     ],
@@ -109118,7 +109143,8 @@
       "2020-03-10|262361|Beauty-and-the-Beast-4K"
     ],
     "beavisandbuttheaddoamerica1996": [
-      "2026-11-27|424318|Beavis-and-Butt-Head-Do-America-4K"
+      "2026-11-27|424318|Beavis-and-Butt-Head-Do-America-4K",
+      "2027-01-26|424318|Beavis-and-Butt-Head-Do-America-4K"
     ],
     "becomingledzeppelin2025": [
       "2026-04-14|378371|Becoming-Led-Zeppelin-4K"
@@ -109192,6 +109218,9 @@
     "bighero62014": [
       "2019-11-05|251271|Big-Hero-6-4K",
       "2019-11-05|252428|Big-Hero-6-4K"
+    ],
+    "bigjake1971": [
+      "2027-01-19|414703|Big-Jake-4K"
     ],
     "billandtedfacethemusic2020": [
       "2024-08-06|362973|Bill-and-Ted-Face-the-Music-4K"
@@ -109778,6 +109807,9 @@
       "2020-12-01|276540|Chernobyl-4K",
       "2020-12-01|276768|Chernobyl-4K"
     ],
+    "cherryharryandraquel1969": [
+      "2027-01-26|419537|Cherry-Harry-and-Raquel-4K"
+    ],
     "chicagoandfriendsliveat552024": [
       "2024-11-22|372275|Chicago-and-Friends-Live-At-55-4K",
       "2024-11-22|373745|Chicago-and-Friends-Live-at-55-4K"
@@ -109894,9 +109926,16 @@
     "classetousrisques1960": [
       "2026-03-17|135117|Classe-tous-risques-4K"
     ],
+    "clayface2026": [
+      "2027-01-12|423773|Clayface-4K",
+      "2027-01-26|423751|Clayface-4K"
+    ],
     "clearandpresentdanger1994": [
       "2023-06-06|206101|Clear-and-Present-Danger-4K",
       "2026-08-11|414013|Clear-and-Present-Danger-4K"
+    ],
+    "clerksii2006": [
+      "2027-01-19|418505|Clerks-II-4K"
     ],
     "clerksiii2022": [
       "2022-12-06|324667|Clerks-III-4K"
@@ -109927,6 +109966,9 @@
       "2023-01-17|326730|Cloverfield-4K",
       "2024-05-21|357105|Cloverfield-4K",
       "2024-05-21|370316|Cloverfield-4K"
+    ],
+    "clown2014": [
+      "2027-01-19|427009|Clown-4K"
     ],
     "clowninacornfield2025": [
       "2025-09-09|388551|Clown-in-a-Cornfield-4K"
@@ -109998,6 +110040,9 @@
       "2020-12-01|277490|Coming-to-America-4K",
       "2020-12-01|277494|Coming-to-America-4K"
     ],
+    "commonlawcabin1967": [
+      "2027-01-26|424770|Common-Law-Cabin-4K"
+    ],
     "companion2025": [
       "2025-04-01|380738|Companion-4K"
     ],
@@ -110030,7 +110075,8 @@
       "2024-12-03|378488|Congo-4K"
     ],
     "conquest1983": [
-      "2026-04-28|401723|Conquest-4K"
+      "2026-04-28|401723|Conquest-4K",
+      "2027-01-05|422931|Conquest-4K"
     ],
     "constantine2005": [
       "2025-02-18|375870|Constantine-4K",
@@ -110066,12 +110112,18 @@
     "countdracula1970": [
       "2023-11-28|345923|Count-Dracula-4K"
     ],
+    "covergirl1944": [
+      "2027-01-19|425593|Cover-Girl-4K"
+    ],
     "cowboysandaliens2011": [
       "2024-10-15|339808|Cowboys-and-Aliens-4K"
     ],
     "coyotevsacme2026": [
       "2026-12-01|420785|Coyote-vs-Acme-4K",
       "2026-12-01|420786|Coyote-vs-Acme-4K"
+    ],
+    "cradle2thegrave2003": [
+      "2027-01-05|423765|Cradle-2-the-Grave-4K"
     ],
     "crank2006": [
       "2019-05-21|237401|Crank-4K",
@@ -110439,6 +110491,9 @@
     "deliriumphotoofgioia1987": [
       "2024-09-09|369631|Delirium-Photo-of-Gioia-4K"
     ],
+    "deliverance1972": [
+      "2027-01-26|423298|Deliverance-4K"
+    ],
     "demolitionman1993": [
       "2024-12-17|371706|Demolition-Man-4K",
       "2025-05-13|384436|Demolition-Man-4K"
@@ -110602,7 +110657,8 @@
       "2025-12-09|400911|Dogma-4K"
     ],
     "dogsoldiers2002": [
-      "2022-08-23|314666|Dog-Soldiers-4K"
+      "2022-08-23|314666|Dog-Soldiers-4K",
+      "2027-01-26|424352|Dog-Soldiers-4K"
     ],
     "dogtooth2009": [
       "2025-09-30|390485|Dogtooth-4K"
@@ -110886,6 +110942,9 @@
     ],
     "el1953": [
       "2025-11-18|321906|El-4K"
+    ],
+    "eldorado1966": [
+      "2027-01-26|410598|El-Dorado-4K"
     ],
     "election1999": [
       "2024-07-30|361232|Election-4K"
@@ -111356,6 +111415,9 @@
     ],
     "forallmankind1989": [
       "2022-04-26|309418|For-All-Mankind-4K"
+    ],
+    "forbiddenfruits2026": [
+      "2027-01-26|424692|Forbidden-Fruits-4K"
     ],
     "forbiddenplanet1956": [
       "2026-09-29|415507|Forbidden-Planet-4K"
@@ -112060,6 +112122,9 @@
     ],
     "hawkeye": [
       "2024-12-03|374176|Hawkeye-The-Complete-First-Season-4K"
+    ],
+    "heartofthebeast2026": [
+      "2027-01-26|421756|Heart-of-the-Beast-4K"
     ],
     "heartsofdarkness1991": [
       "2025-12-09|399450|Hearts-of-Darkness-4K",
@@ -113121,6 +113186,9 @@
       "2023-05-09|331763|Knock-at-the-Cabin-4K",
       "2023-05-09|332106|Knock-at-the-Cabin-4K"
     ],
+    "knockedup2007": [
+      "2027-01-26|425659|Knocked-Up-4K"
+    ],
     "knockknock2015": [
       "2025-10-14|397020|Knock-Knock-4K"
     ],
@@ -113545,6 +113613,9 @@
       "2021-11-16|300108|Mad-Max-The-Road-Warrior-4K",
       "2022-02-01|307518|Mad-Max-The-Road-Warrior-4K"
     ],
+    "mads2024": [
+      "2027-01-26|426818|MadS-4K"
+    ],
     "magic1978": [
       "2026-12-29|418271|Magic-4K"
     ],
@@ -113589,7 +113660,8 @@
       "2018-10-23|209990|Mamma-Mia-Here-We-Go-Again-4K"
     ],
     "manhunter1986": [
-      "2026-11-27|309338|Manhunter-4K"
+      "2026-11-27|309338|Manhunter-4K",
+      "2027-01-26|309338|Manhunter-4K"
     ],
     "maniac1980": [
       "2020-05-26|265463|Maniac-4K"
@@ -113699,6 +113771,9 @@
       "2017-12-26|191414|Mayhem-4K",
       "2024-03-05|350722|Mayhem-4K"
     ],
+    "mayhem2023": [
+      "2027-01-26|426372|Mayhem-4K"
+    ],
     "mazerunnerthedeathcure2018": [
       "2018-04-24|197847|Maze-Runner-The-Death-Cure-4K"
     ],
@@ -113784,11 +113859,17 @@
       "2025-05-13|380297|Mickey-17-4K",
       "2025-05-13|383608|Mickey-17-4K"
     ],
+    "midaqalley1995": [
+      "2027-01-26|426360|Midaq-Alley-4K"
+    ],
     "middleearth31discultimate2001": [
       "2021-11-16|297743|Middle-Earth-31-Disc-Ultimate-Collectors-Edition-4K"
     ],
     "middleearth6filmcollection2001": [
       "2025-03-18|380408|Middle-Earth-6-Film-Collection-4K"
+    ],
+    "midnightcowboy1969": [
+      "2027-01-12|423297|Midnight-Cowboy-4K"
     ],
     "midnightrun1988": [
       "2023-04-04|331733|Midnight-Run-4K"
@@ -113838,6 +113919,9 @@
     ],
     "mishimaalifeinfourchapters1985": [
       "2025-06-03|384155|Mishima-A-Life-in-Four-Chapters-4K"
+    ],
+    "missinginaction1984": [
+      "2027-01-19|418156|Missing-in-Action-4K"
     ],
     "missionimpossible1996": [
       "2018-06-26|202922|Mission-Impossible-4K",
@@ -114070,13 +114154,17 @@
     ],
     "mybloodyvalentine1981": [
       "2023-09-26|341269|My-Bloody-Valentine-4K",
-      "2023-09-26|344684|My-Bloody-Valentine-4K"
+      "2023-09-26|344684|My-Bloody-Valentine-4K",
+      "2027-01-26|424354|My-Bloody-Valentine-4K"
     ],
     "myfairlady1964": [
       "2021-05-25|284425|My-Fair-Lady-4K"
     ],
     "mygirl1991": [
       "2025-02-25|378072|My-Girl-4K"
+    ],
+    "mysassygirl2001": [
+      "2027-01-26|167921|My-Sassy-Girl-4K"
     ],
     "mysteriesofancientchina2016": [
       "2017-12-12|188615|Mysteries-of-Ancient-China-4K"
@@ -114520,7 +114608,8 @@
       "2022-12-13|324162|ParaNorman-4K"
     ],
     "parasite2019": [
-      "2020-06-02|265925|Parasite-4K"
+      "2020-06-02|265925|Parasite-4K",
+      "2027-01-05|423303|Parasite-4K"
     ],
     "parenthood1989": [
       "2026-05-26|409825|Parenthood-4K"
@@ -114834,8 +114923,14 @@
     "primarycolors1998": [
       "2025-07-01|387021|Primary-Colors-4K"
     ],
+    "primate2025": [
+      "2027-01-19|423492|Primate-4K"
+    ],
     "primecut1972": [
       "2024-08-20|341520|Prime-Cut-4K"
+    ],
+    "primetime2026": [
+      "2027-01-26|424417|Primetime-4K"
     ],
     "primitivewar2025": [
       "2025-11-25|399527|Primitive-War-4K"
@@ -115253,6 +115348,9 @@
     "riobravo1959": [
       "2023-08-01|332494|Rio-Bravo-4K"
     ],
+    "riolobo1970": [
+      "2027-01-26|411486|Rio-Lobo-4K"
+    ],
     "ripd2013": [
       "2022-12-06|324002|RIPD-4K"
     ],
@@ -115292,7 +115390,8 @@
       "2019-02-19|230926|Robin-Hood-4K"
     ],
     "robinhoodprinceofthieves1991": [
-      "2026-05-26|407434|Robin-Hood-Prince-of-Thieves-4K"
+      "2026-05-26|407434|Robin-Hood-Prince-of-Thieves-4K",
+      "2027-01-05|424209|Robin-Hood-Prince-of-Thieves-4K"
     ],
     "robocop1987": [
       "2022-04-12|307415|RoboCop-4K",
@@ -115365,8 +115464,12 @@
     "romanholiday1953": [
       "2023-08-15|339379|Roman-Holiday-4K"
     ],
+    "romeomustdie2000": [
+      "2027-01-05|423764|Romeo-Must-Die-4K"
+    ],
     "romperstomper1992": [
-      "2026-12-15|78454|Romper-Stomper-4K"
+      "2026-12-15|78454|Romper-Stomper-4K",
+      "2027-01-26|78454|Romper-Stomper-4K"
     ],
     "ronin1998": [
       "2023-06-20|316415|Ronin-4K"
@@ -115382,6 +115485,9 @@
     ],
     "rosemarysbaby1968": [
       "2023-10-10|341802|Rosemarys-Baby-4K"
+    ],
+    "roseofnevada2025": [
+      "2027-01-26|426309|Rose-of-Nevada-4K"
     ],
     "roughnight2017": [
       "2017-09-05|181747|Rough-Night-4K"
@@ -115411,6 +115517,9 @@
     ],
     "runlolarun1998": [
       "2024-07-30|365174|Run-Lola-Run-4K"
+    ],
+    "runningscared1986": [
+      "2027-01-19|420017|Running-Scared-4K"
     ],
     "runningthebases2022": [
       "2023-02-21|327433|Running-the-Bases-4K"
@@ -115524,7 +115633,8 @@
       "2022-04-26|313089|Scanner-Cop-II-4K"
     ],
     "scarecrow1973": [
-      "2026-11-27|425995|Scarecrow-4K"
+      "2026-11-27|425995|Scarecrow-4K",
+      "2027-01-26|425995|Scarecrow-4K"
     ],
     "scarface1932": [
       "2019-10-15|250249|Scarface-4K",
@@ -116660,6 +116770,9 @@
     "terrorattenkiller1986": [
       "2023-08-29|341169|Terror-at-Tenkiller-4K"
     ],
+    "terrorexpress1980": [
+      "2027-01-26|424133|Terror-Express-4K"
+    ],
     "terrorfirmer1999": [
       "2026-02-24|403841|Terror-Firmer-4K"
     ],
@@ -116806,6 +116919,9 @@
       "2022-11-01|324150|The-Batman-4K",
       "2024-03-04|370058|The-Batman-4K"
     ],
+    "thebeast2026": [
+      "2027-01-26|424845|The-Beast-4K"
+    ],
     "thebeastmaster1982": [
       "2020-11-27|73409|The-Beastmaster-4K",
       "2021-05-28|291933|The-Beastmaster-4K",
@@ -116911,6 +117027,9 @@
     "theboogeyman1980": [
       "2023-07-25|90154|The-Boogeyman-4K"
     ],
+    "thebookofeli2010": [
+      "2027-01-12|424208|The-Book-of-Eli-4K"
+    ],
     "thebossbaby2017": [
       "2017-07-25|176084|The-Boss-Baby-4K",
       "2017-07-25|185494|The-Boss-Baby-4K",
@@ -117006,6 +117125,9 @@
     "thecallofthewild2020": [
       "2020-05-12|264525|The-Call-of-the-Wild-4K"
     ],
+    "thecannonballruncollection1981": [
+      "2027-01-12|424206|The-Cannonball-Run-Collection-4K"
+    ],
     "thecardplayer2004": [
       "2025-08-26|391527|The-Card-Player-4K"
     ],
@@ -117017,6 +117139,9 @@
     ],
     "thecatandthecanary1927": [
       "2025-10-28|393786|The-Cat-and-the-Canary-4K"
+    ],
+    "thecatinthehat2026": [
+      "2027-01-26|425764|The-Cat-in-the-Hat-4K"
     ],
     "thecatoninetails1971": [
       "2021-08-24|290069|The-Cat-o-Nine-Tails-4K",
@@ -118764,6 +118889,9 @@
     "thetalkofthetown1942": [
       "2024-12-17|372194|The-Talk-of-the-Town-4K"
     ],
+    "thetaoofsteve2000": [
+      "2027-01-19|426116|The-Tao-of-Steve-4K"
+    ],
     "thetaxcollector2019": [
       "2020-10-06|274517|The-Tax-Collector-4K"
     ],
@@ -119020,6 +119148,9 @@
     ],
     "thirtytwoshortfilmsaboutglenngould1993": [
       "2025-06-24|384160|Thirty-Two-Short-Films-About-Glenn-Gould-4K"
+    ],
+    "thisis402012": [
+      "2027-01-26|426187|This-Is-40-4K"
     ],
     "thisisspinaltap1984": [
       "2025-09-16|390421|This-Is-Spinal-Tap-4K"
@@ -119471,6 +119602,9 @@
     "undersiege1992": [
       "2026-01-06|400065|Under-Siege-4K"
     ],
+    "undersiege2darkterritory1995": [
+      "2027-01-12|424207|Under-Siege-2-Dark-Territory-4K"
+    ],
     "underworld1985": [
       "2023-12-19|313692|Underworld-4K"
     ],
@@ -119674,6 +119808,9 @@
     "walkingtall2004": [
       "2025-12-16|391853|Walking-Tall-4K"
     ],
+    "walkingtalltrilogy1973": [
+      "2027-01-26|423381|Walking-Tall-Trilogy-4K"
+    ],
     "wallaceandgromitacloseshave1995": [
       "2024-12-10|378652|Wallace-and-Gromit-A-Close-Shave-4K"
     ],
@@ -119803,6 +119940,9 @@
     "weweresoldiers2002": [
       "2024-11-05|368605|We-Were-Soldiers-4K"
     ],
+    "whalefall2026": [
+      "2027-01-12|414423|Whalefall-4K"
+    ],
     "whatdreamsmaycome1998": [
       "2026-06-23|409681|What-Dreams-May-Come-4K"
     ],
@@ -119886,6 +120026,9 @@
       "2022-05-24|312188|Wild-Things-4K",
       "2022-05-24|312189|Wild-Things-4K",
       "2024-06-11|359165|Wild-Things-4K"
+    ],
+    "wildwood2026": [
+      "2027-01-12|423845|Wildwood-4K"
     ],
     "willow1988": [
       "2024-12-10|375753|Willow-4K"
@@ -120131,7 +120274,7 @@
   "[blu-ray.com BD] Wetiko (2022)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-07",
+    "checked": "2026-12-17",
     "date": "2026-11-01"
   },
   "__dolby_vision__": {
@@ -121206,9 +121349,30 @@
       false,
       "no announcement found",
       ""
+    ],
+    "gamer|2026-11-16": [
+      false,
+      "no announcement found",
+      ""
     ]
   },
   "__vod_history__": {
+    "tt36881756": {
+      "date": "2026-12-17",
+      "title": "ted: the animated series (2026)",
+      "votes": 0,
+      "tmdb": 291074,
+      "tv": true,
+      "kind": "TV series (Peacock)"
+    },
+    "tt36634761": {
+      "date": "2026-12-17",
+      "title": "Unaccustomed Earth (2026)",
+      "votes": 0,
+      "tmdb": 289729,
+      "tv": true,
+      "kind": "TV series (Netflix)"
+    },
     "tt31812476": {
       "date": "2026-12-16",
       "title": "Beast Games (Season 3)",
@@ -121816,30 +121980,6 @@
       "tmdb": 1131943,
       "tv": false,
       "kind": "Streaming (Prime Video)"
-    },
-    "tt33764258": {
-      "date": "2026-11-17",
-      "title": "The Odyssey (2026)",
-      "votes": 626304,
-      "tmdb": 1368337,
-      "tv": false,
-      "kind": "Cinema → VOD"
-    },
-    "tt14129116": {
-      "date": "2026-11-17",
-      "title": "A Talent for Murder (2026)",
-      "votes": 4059,
-      "tmdb": 1084409,
-      "tv": false,
-      "kind": "Cinema → VOD"
-    },
-    "tt29256561": {
-      "date": "2026-11-17",
-      "title": "The Beast (2026)",
-      "votes": 3456,
-      "tmdb": 1185344,
-      "tv": false,
-      "kind": "Cinema → VOD"
     }
   },
   "__vod_discs__": {
@@ -121908,8 +122048,8 @@
     "1780021": "none|2026-12-23",
     "1559982": "none|2026-12-23",
     "1866031": "none|2026-12-17",
-    "1532787": "none|2026-12-17",
-    "1841173": "none|2026-12-17",
+    "1532787": "none|2026-12-24",
+    "1841173": "none|2026-12-24",
     "940009": "none|2026-12-18",
     "1248832": "none|2026-12-18",
     "1003083": "none|2026-12-19",
@@ -121927,6 +122067,14 @@
     "1457866": "none|2026-12-23"
   },
   "__synced_vod__": [
+    {
+      "type": "show",
+      "imdb": "tt36881756"
+    },
+    {
+      "type": "show",
+      "imdb": "tt36634761"
+    },
     {
       "type": "show",
       "imdb": "tt31812476"
@@ -122230,18 +122378,6 @@
     {
       "type": "movie",
       "imdb": "tt24818230"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt33764258"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt14129116"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt29256561"
     }
   ],
   "__last_vod_run__": "2026-12-12T14:24:15+00:00",
@@ -122312,17 +122448,18 @@
     "tt53142050": 0,
     "tt51201267": 21,
     "tt52829160": 0,
-    "tt32637236": 23,
+    "tt32637236": 24,
     "tt35675558": 63,
-    "tt39379537": 22,
-    "tt51325377": 4,
-    "tt51547873": 83,
-    "tt37957361": 105,
+    "tt39379537": 23,
+    "tt51325377": 5,
+    "tt51547873": 103,
+    "tt37957361": 107,
     "tt14069222": 25,
     "tt50931130": 96,
     "tt9149942": 16,
     "tt52595848": 0,
-    "tt51000136": 3
+    "tt51000136": 3,
+    "tt53157639": 2
   },
   "__vod_release_votes__": {
     "tt48503221": 251,
@@ -122971,7 +123108,26 @@
     "tt39075417": -1,
     "tt36119435": -1,
     "tt29491627": -1,
-    "tt49997479": -1
+    "tt49997479": -1,
+    "tt34206385": -1,
+    "tt36583977": -1,
+    "tt9601292": -1,
+    "tt32890033": -1,
+    "tt31514146": -1,
+    "tt31176520": -1,
+    "tt3532686": -1,
+    "tt27337790": -1,
+    "tt28088049": -1,
+    "tt53157639": 0,
+    "tt38354266": 0,
+    "tt51547785": 0,
+    "tt0780516": 29044,
+    "tt32080771": 204,
+    "tt34515768": 14503,
+    "tt36270417": 113,
+    "tt1491044": 84761,
+    "tt31806773": 1856,
+    "tt21222462": -1
   },
   "__vod_fame__": {
     "Q5637614": 11,
@@ -125679,5 +125835,51 @@
     "unused": "no match",
     "checked": "2026-12-16",
     "date": "2026-12-15"
+  },
+  "[physicalmedia BD] Resident Evil (2026)": {
+    "v": 14,
+    "unused": "already has a 4K release",
+    "date": "2026-12-18"
+  },
+  "[physicalmedia] Resident Evil (2026)": {
+    "type": "movie",
+    "imdb": "tt35538033",
+    "tmdb": 1423191,
+    "matched": "Resident Evil",
+    "v": 14,
+    "year": "2026",
+    "votes": 2962,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-18"
+  },
+  "[blu-ray.com] Resident Evil (2026)": {
+    "type": "movie",
+    "imdb": "tt35538033",
+    "tmdb": 1423191,
+    "matched": "Resident Evil",
+    "v": 14,
+    "year": "2026",
+    "votes": 2962,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-18"
+  },
+  "[blu-ray.com BD] Resident Evil (2026)": {
+    "v": 14,
+    "unused": "already has a 4K release",
+    "date": "2026-12-18"
+  },
+  "Resident Evil (2026)": {
+    "type": "movie",
+    "imdb": "tt35538033",
+    "tmdb": 1423191,
+    "matched": "Resident Evil",
+    "v": 14,
+    "year": "2026",
+    "votes": 2962,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-18"
   }
 }
