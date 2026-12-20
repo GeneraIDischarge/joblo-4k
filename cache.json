@@ -728,7 +728,10 @@
   "__source_zero__": {
     "physicalmedia.news": {},
     "blu-ray.com": {},
-    "releases.com": {},
+    "releases.com": {
+      "runs": 1,
+      "since": "2026-12-20"
+    },
     "hd-report": {}
   },
   "__past_releases_seen__": {
@@ -3835,7 +3838,8 @@
       "[blu-ray.com] MadS (2024)": "2026-12-03",
       "[blu-ray.com BD] What Josiah Saw (2021)": "2026-12-03",
       "[blu-ray.com BD] Man to Man: Vol. 1": "2026-12-19",
-      "[blu-ray.com BD] Roadkill (1989)": "2026-12-03"
+      "[blu-ray.com BD] Roadkill (1989)": "2026-12-03",
+      "[blu-ray.com BD] Mega64 Presents Personal Best (2026)": "2026-11-27"
     },
     "releases.com": {
       "[releases.com] House of the Dragon Season 3": "2026-12-01",
@@ -93068,7 +93072,7 @@
       "year": "2003"
     }
   },
-  "__last_run__": "2026-12-20T00:40:12+00:00",
+  "__last_run__": "2026-12-20T12:11:23+00:00",
   "__verified__": {
     "__synced__": "2026-12-19",
     "__synced_bd__": "2026-12-16",
@@ -123229,7 +123233,10 @@
     "tt31314296": -1,
     "tt22866796": -1,
     "tt34610311": -1,
-    "tt1226236": -1
+    "tt1226236": -1,
+    "tt39316472": -1,
+    "tt31565533": -1,
+    "tt0111094": -1
   },
   "__vod_fame__": {
     "Q5637614": 11,
@@ -126051,5 +126058,11 @@
     "tmdb": 1337592,
     "matched": "Erupcja",
     "date": "2026-12-21"
+  },
+  "[blu-ray.com BD] Mega64 Presents Personal Best (2026)": {
+    "v": 14,
+    "unused": "no match",
+    "checked": "2026-12-20",
+    "date": "2026-11-27"
   }
 }
