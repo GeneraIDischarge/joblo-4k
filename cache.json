@@ -560,7 +560,7 @@
     "[physicalmedia] Black Sabbath: Back to the Beginning (2025)": "2026-12-11",
     "[physicalmedia BD] Ozzy Osbourne & Black Sabbath: Back to the Beginning (2025)": "2026-12-11",
     "[physicalmedia BD] Prince: 3121 (2006-2007)": "2026-12-11",
-    "[physicalmedia BD] Tex Avery Screwball Classics: Volume 4 (1942-1957)": "2026-12-11",
+    "[physicalmedia BD] Tex Avery Screwball Classics: Volume 4 (1942-1957)": "2027-01-05",
     "[physicalmedia BD] Tex Avery: The Definitive Screwball Classics Collection (1942-1957)": "2026-12-11",
     "[physicalmedia BD] The Alan Parsons Project: Tales of Mystery and Imagination Edgar Allan Poe (1976)": "2026-12-11",
     "[physicalmedia BD] Sigur Rós: Takk (2005)": "2026-12-11",
@@ -723,15 +723,32 @@
     "[physicalmedia BD] Who Killed Santa Claus? (1941)": "2026-12-29",
     "[physicalmedia BD] Erupcja (2025)": "2026-12-21",
     "[physicalmedia BD] The Nutty Professor (1996)": "2026-12-22",
-    "[physicalmedia] Soderbergh’s 7 (1991-2010)": "2026-12-29"
+    "[physicalmedia] Soderbergh’s 7 (1991-2010)": "2026-12-29",
+    "[physicalmedia BD] Alien on Stage: The Documentary (2020)": "2027-01-05",
+    "[physicalmedia BD] Amityverse: End Game (2026)": "2027-01-05",
+    "[physicalmedia BD] Back to the Past (2025)": "2027-01-05",
+    "[physicalmedia BD] Chained Soldier: Season 2 Complete Collection": "2027-01-05",
+    "[physicalmedia] Conquest (1983)": "2027-01-05",
+    "[physicalmedia] Cradle 2 the Grave (2003)": "2027-01-05",
+    "[physicalmedia BD] Final Victory (1987)": "2027-01-05",
+    "[physicalmedia BD] House on Haunted Hill (1959)": "2027-01-05",
+    "[physicalmedia BD] Nude in a White Car (1958)": "2027-01-05",
+    "[physicalmedia] Parasite (2019)": "2027-01-05",
+    "[physicalmedia BD] Pokémon 4Ever (2001)": "2027-01-05",
+    "[physicalmedia] Robin Hood: Prince of Thieves (1991)": "2027-01-05",
+    "[physicalmedia] Romeo Must Die (2000)": "2027-01-05",
+    "[physicalmedia BD] Solomon King (1974)": "2027-01-05",
+    "[physicalmedia BD] Star Spangled Rhythm (1942)": "2027-01-05",
+    "[physicalmedia BD] The Dragon Tamers (1975)": "2027-01-05",
+    "[physicalmedia BD] The Taste of Violence (1961)": "2027-01-05",
+    "[physicalmedia BD] The Wicked Go to Hell (1955)": "2027-01-05",
+    "[physicalmedia BD] The Young Dragons (1974)": "2027-01-05",
+    "[physicalmedia BD] Tony (2026)": "2027-01-05"
   },
   "__source_zero__": {
     "physicalmedia.news": {},
     "blu-ray.com": {},
-    "releases.com": {
-      "runs": 1,
-      "since": "2026-12-20"
-    },
+    "releases.com": {},
     "hd-report": {}
   },
   "__past_releases_seen__": {
@@ -773,7 +790,7 @@
       "[blu-ray.com] A Better Tomorrow III: Love and Death in Saigon (1989)": "2026-12-01",
       "[blu-ray.com BD] Room Temperature (2025)": "2026-12-01",
       "[blu-ray.com BD] Trigun Stampede (2023)": "2026-12-01",
-      "[blu-ray.com BD] Erupcja (2025)": "2026-12-01",
+      "[blu-ray.com BD] Erupcja (2025)": "2026-12-21",
       "[blu-ray.com BD] Kakuriyo: Bed & Breakfast for Spirits 2 - Season 2": "2026-12-01",
       "[blu-ray.com BD] Pass the Monster Meat, Milady! (2025)": "2026-12-01",
       "[blu-ray.com BD] Rate It X (1986)": "2026-12-01",
@@ -5279,6 +5296,8 @@
       "beetlejuice1988",
       "beetlejuicebeetlejuice2024",
       "beginners2011",
+      "begotten1990",
+      "begotten1991",
       "behindthegreendoor1972",
       "belladonnaofsadness1973",
       "belle2021",
@@ -5417,6 +5436,7 @@
       "bumblebeetransformers2007",
       "burdenofdreams1982",
       "burialground1981",
+      "busterkeatoncollectionvolume1",
       "butcherbakernightmaremaker1982",
       "butimacheerleader1999",
       "byanymeans2026",
@@ -6222,6 +6242,7 @@
       "hellraisertetralogy",
       "hellraisertetralogy1987",
       "hellsangels1930",
+      "henryportraitofaserialkiller1986",
       "herbluesky2019",
       "hereditary2018",
       "heretic2024",
@@ -7808,6 +7829,8 @@
       "theburmeseharp1956",
       "theburning1981",
       "theburningsea2021",
+      "thebusterkeatoncollectionvolume1",
+      "thebusterkeatoncollectionvolume11926",
       "thecabinetofdrcaligari1920",
       "thecabininthewoods2011",
       "thecableguy",
@@ -8238,7 +8261,10 @@
       "thenun2018",
       "thenunii2023",
       "thenutcrackerandthefourrealms2018",
+      "thenuttyprofessor",
       "thenuttyprofessor1963",
+      "thenuttyprofessor1996",
+      "thenuttyprofessor2000",
       "theoccupant1984",
       "theodyssey",
       "theodyssey2026",
@@ -9157,6 +9183,7 @@
       "tt0099426",
       "tt0099611",
       "tt0099674",
+      "tt0099763",
       "tt0099797",
       "tt0099800",
       "tt0099810",
@@ -9167,6 +9194,7 @@
       "tt0100881",
       "tt0100935",
       "tt0101020",
+      "tt0101420",
       "tt0101507",
       "tt0101669",
       "tt0101761",
@@ -9247,6 +9275,7 @@
       "tt0116695",
       "tt0116712",
       "tt0116996",
+      "tt0117218",
       "tt0117318",
       "tt0117331",
       "tt0117571",
@@ -38724,18 +38753,6 @@
     "type": "movie",
     "date": "2026-05-26"
   },
-  "[blu-ray.com] Robin Hood: Prince of Thieves (1991)": {
-    "type": "movie",
-    "imdb": "tt0102798",
-    "tmdb": 8367,
-    "matched": "Robin Hood: Prince of Thieves",
-    "v": 14,
-    "year": "1991",
-    "votes": 3767,
-    "anime": false,
-    "lang": "en",
-    "date": "2026-05-26"
-  },
   "[blu-ray.com] The Great Outdoors (1988)": {
     "type": "movie",
     "imdb": "tt0095253",
@@ -42288,14 +42305,6 @@
     "votes": 897,
     "anime": false,
     "lang": "en",
-    "date": "2026-04-28"
-  },
-  "[blu-ray.com] Conquest (1983)": {
-    "v": 14,
-    "unused": "not English (it)",
-    "checked": "2026-12-07",
-    "imdb": "tt0085356",
-    "type": "movie",
     "date": "2026-04-28"
   },
   "[blu-ray.com] Tiger on the Beat I & II (1988)": {
@@ -79980,7 +79989,7 @@
     "votes": 7115,
     "anime": false,
     "lang": "en",
-    "date": "2020-04-21"
+    "date": "2026-12-22"
   },
   "[blu-ray.com] Ip Man 4: The Finale (2019)": {
     "v": 14,
@@ -91368,6 +91377,20 @@
       "date": "2026-12-14",
       "title": "[releases.com] Teenage Sex and Death at Camp Miasma",
       "votes": 458
+    },
+    "tt0117218": {
+      "type": "movie",
+      "imdb": "tt0117218",
+      "date": "2026-12-22",
+      "title": "The Nutty Professor 4K",
+      "votes": 3292
+    },
+    "tt0099763": {
+      "type": "movie",
+      "imdb": "tt0099763",
+      "date": "2026-12-22",
+      "title": "[physicalmedia] Henry: Portrait of a Serial Killer (1986)",
+      "votes": 831
     }
   },
   "__bd_history__": {
@@ -93072,15 +93095,23 @@
       "year": "2003"
     }
   },
-  "__last_run__": "2026-12-20T12:11:23+00:00",
+  "__last_run__": "2026-12-21T00:57:57+00:00",
   "__verified__": {
-    "__synced__": "2026-12-19",
+    "__synced__": "2026-12-21",
     "__synced_bd__": "2026-12-16",
     "__synced_archive__": "2026-12-15",
     "__synced_archive___order": "2026-12",
-    "__synced_vod__": "2026-12-20"
+    "__synced_vod__": "2026-12-21"
   },
   "__synced__": [
+    {
+      "type": "movie",
+      "imdb": "tt0117218"
+    },
+    {
+      "type": "movie",
+      "imdb": "tt0099763"
+    },
     {
       "type": "movie",
       "imdb": "tt0363771"
@@ -111463,6 +111494,9 @@
     "focker4moviecollection2000": [
       "2027-01-26|425708|Focker-4-Movie-Collection-4K"
     ],
+    "fockerinlaw2026": [
+      "2027-01-26|410754|Focker-In-Law-4K"
+    ],
     "focus2015": [
       "2024-08-27|363212|Focus-4K"
     ],
@@ -121449,10 +121483,34 @@
     ]
   },
   "__vod_history__": {
+    "tt38058097": {
+      "date": "2026-12-22",
+      "title": "Club Kid (2026)",
+      "votes": 8075,
+      "tmdb": 1585239,
+      "tv": false,
+      "kind": "Cinema → VOD"
+    },
+    "tt2321555": {
+      "date": "2026-12-22",
+      "title": "The Cat in the Hat (2026)",
+      "votes": 3216,
+      "tmdb": 1117898,
+      "tv": false,
+      "kind": "Cinema → VOD"
+    },
+    "tt31179962": {
+      "date": "2026-12-22",
+      "title": "Jimmy (2026)",
+      "votes": 1355,
+      "tmdb": 1241478,
+      "tv": false,
+      "kind": "Cinema → VOD"
+    },
     "tt18270542": {
       "date": "2026-12-18",
       "title": "Ray Gunn (2026)",
-      "votes": 3679,
+      "votes": 5068,
       "tmdb": 940009,
       "tv": false,
       "kind": "Limited cinema → Streaming (Netflix)"
@@ -121492,7 +121550,7 @@
     "tt31812476": {
       "date": "2026-12-16",
       "title": "Beast Games (Season 3)",
-      "votes": 23693,
+      "votes": 23708,
       "tmdb": 249522,
       "tv": true,
       "kind": "TV season 3 (Prime Video)"
@@ -121500,7 +121558,7 @@
     "tt51547873": {
       "date": "2026-12-16",
       "title": "A Deadly Affair: The Pamela Smart Story (2026)",
-      "votes": 542,
+      "votes": 597,
       "tmdb": 1831555,
       "tv": false,
       "kind": "Streaming (Netflix documentary)"
@@ -121508,7 +121566,7 @@
     "tt38884617": {
       "date": "2026-12-16",
       "title": "Give Me Some Sugah (2026)",
-      "votes": 1224,
+      "votes": 1430,
       "tmdb": 1559982,
       "tv": false,
       "kind": "Streaming (Netflix)"
@@ -121516,7 +121574,7 @@
     "tt11995650": {
       "date": "2026-12-15",
       "title": "I Play Rocky (2026)",
-      "votes": 26762,
+      "votes": 27361,
       "tmdb": 1286656,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121524,7 +121582,7 @@
     "tt34385689": {
       "date": "2026-12-15",
       "title": "Paper Tiger (2026)",
-      "votes": 8512,
+      "votes": 8812,
       "tmdb": 1381273,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121532,7 +121590,7 @@
     "tt36482679": {
       "date": "2026-12-15",
       "title": "The Only Living Pickpocket in New York (2026)",
-      "votes": 7135,
+      "votes": 7488,
       "tmdb": 1458099,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121540,7 +121598,7 @@
     "tt8760666": {
       "date": "2026-12-15",
       "title": "Truly Naked (2026)",
-      "votes": 2303,
+      "votes": 2305,
       "tmdb": 1281195,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121548,7 +121606,7 @@
     "tt34374553": {
       "date": "2026-12-15",
       "title": "Victorian Psycho (2026)",
-      "votes": 3330,
+      "votes": 3476,
       "tmdb": 1379486,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121556,7 +121614,7 @@
     "tt17055444": {
       "date": "2026-12-15",
       "title": "Hershey (2026)",
-      "votes": 1852,
+      "votes": 1900,
       "tmdb": 1461490,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121572,7 +121630,7 @@
     "tt50289081": {
       "date": "2026-12-15",
       "title": "True to the Game: Quadir's Redemption (2026)",
-      "votes": 45,
+      "votes": 46,
       "tmdb": 1812061,
       "tv": false,
       "kind": "Streaming (Paramount+)"
@@ -121588,7 +121646,7 @@
     "tt38807532": {
       "date": "2026-12-14",
       "title": "Batman: Knightfall Part 2: Knightquest (2026)",
-      "votes": 1805,
+      "votes": 1939,
       "tmdb": 1389765,
       "tv": false,
       "kind": "Straight to VOD (Warner Bros.)"
@@ -121596,7 +121654,7 @@
     "tt39380754": {
       "date": "2026-12-13",
       "title": "A Grand Biltmore Christmas (2026)",
-      "votes": 894,
+      "votes": 905,
       "tmdb": 1602653,
       "tv": false,
       "kind": "Streaming (Sky)"
@@ -121604,7 +121662,7 @@
     "tt37593192": {
       "date": "2026-12-11",
       "title": "Bad Day (2026)",
-      "votes": 12268,
+      "votes": 12729,
       "tmdb": 1515392,
       "tv": false,
       "kind": "Streaming (Netflix)"
@@ -121612,7 +121670,7 @@
     "tt27541205": {
       "date": "2026-12-11",
       "title": "Queen at Sea (2026)",
-      "votes": 1717,
+      "votes": 1727,
       "tmdb": 1021848,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121644,7 +121702,7 @@
     "tt31450459": {
       "date": "2026-12-09",
       "title": "Digger (2026)",
-      "votes": 52115,
+      "votes": 52257,
       "tmdb": 1248832,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121652,7 +121710,7 @@
     "tt27792190": {
       "date": "2026-12-09",
       "title": "Maxton Hall – The World Between Us (Season 3)",
-      "votes": 28199,
+      "votes": 28206,
       "tmdb": 250670,
       "tv": true,
       "kind": "TV season 3 (Prime Video)"
@@ -121660,7 +121718,7 @@
     "tt11691774": {
       "date": "2026-12-08",
       "title": "Only Murders in the Building (Season 6)",
-      "votes": 210265,
+      "votes": 210315,
       "tmdb": 107113,
       "tv": true,
       "kind": "TV season 6 (Hulu)"
@@ -121668,7 +121726,7 @@
     "tt34890576": {
       "date": "2026-12-08",
       "title": "Clayface (2026)",
-      "votes": 84852,
+      "votes": 85434,
       "tmdb": 1400940,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121676,7 +121734,7 @@
     "tt2056785": {
       "date": "2026-12-08",
       "title": "Wildwood (2026)",
-      "votes": 46267,
+      "votes": 46579,
       "tmdb": 791523,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121684,7 +121742,7 @@
     "tt35866986": {
       "date": "2026-12-08",
       "title": "How to Rob a Bank (2026)",
-      "votes": 12644,
+      "votes": 12821,
       "tmdb": 1437511,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121692,7 +121750,7 @@
     "tt14371256": {
       "date": "2026-12-08",
       "title": "Klara and the Sun (2026)",
-      "votes": 6062,
+      "votes": 6129,
       "tmdb": 858035,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121700,7 +121758,7 @@
     "tt10098420": {
       "date": "2026-12-08",
       "title": "Drummer Boy (2026)",
-      "votes": 3904,
+      "votes": 3923,
       "tmdb": 1697911,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121708,7 +121766,7 @@
     "tt44766123": {
       "date": "2026-12-07",
       "title": "NAZA (2026)",
-      "votes": 11940,
+      "votes": 11996,
       "tmdb": 1755291,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121716,7 +121774,7 @@
     "tt4276618": {
       "date": "2026-12-06",
       "title": "Strike (Season 7)",
-      "votes": 34917,
+      "votes": 34955,
       "tmdb": 72748,
       "tv": true,
       "kind": "TV season 7 (BBC)"
@@ -121724,7 +121782,7 @@
     "tt14379784": {
       "date": "2026-12-04",
       "title": "The Devil's Hour (Season 3)",
-      "votes": 36050,
+      "votes": 36070,
       "tmdb": 157061,
       "tv": true,
       "kind": "TV season 3 (Prime Video)"
@@ -121732,7 +121790,7 @@
     "tt9340526": {
       "date": "2026-12-04",
       "title": "P-Valley (Season 3)",
-      "votes": 12697,
+      "votes": 12706,
       "tmdb": 87017,
       "tv": true,
       "kind": "TV season 3 (Starz)"
@@ -121740,7 +121798,7 @@
     "tt34382912": {
       "date": "2026-12-04",
       "title": "The Gallerist (2026)",
-      "votes": 6510,
+      "votes": 6587,
       "tmdb": 1379537,
       "tv": false,
       "kind": "Streaming (Netflix)"
@@ -121748,7 +121806,7 @@
     "tt43682722": {
       "date": "2026-12-04",
       "title": "14TH (2026)",
-      "votes": 1003,
+      "votes": 1018,
       "tmdb": 1732479,
       "tv": false,
       "kind": "Limited cinema → Streaming (Netflix documentary)"
@@ -121756,7 +121814,7 @@
     "tt48503221": {
       "date": "2026-12-04",
       "title": "Diary of a Wimpy Kid Christmas: The Getaway (2026)",
-      "votes": 502,
+      "votes": 508,
       "tmdb": 1519780,
       "tv": false,
       "kind": "Streaming (Disney+)"
@@ -121780,7 +121838,7 @@
     "tt35511966": {
       "date": "2026-12-02",
       "title": "LA BOLA NEGRA (2026)",
-      "votes": 24158,
+      "votes": 24312,
       "tmdb": 1422041,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121788,7 +121846,7 @@
     "tt16995302": {
       "date": "2026-12-02",
       "title": "The Man with the Bag (2026)",
-      "votes": 24201,
+      "votes": 24598,
       "tmdb": 1137888,
       "tv": false,
       "kind": "Streaming (Prime Video)"
@@ -121796,7 +121854,7 @@
     "tt34691287": {
       "date": "2026-12-02",
       "title": "In a Holidaze (2026)",
-      "votes": 9877,
+      "votes": 10018,
       "tmdb": 1588626,
       "tv": false,
       "kind": "Streaming (Netflix)"
@@ -121812,7 +121870,7 @@
     "tt15203646": {
       "date": "2026-12-01",
       "title": "Bad Monkey (Season 2)",
-      "votes": 32692,
+      "votes": 32711,
       "tmdb": 130853,
       "tv": true,
       "kind": "TV season 2 (Apple TV+)"
@@ -121820,7 +121878,7 @@
     "tt28535715": {
       "date": "2026-12-01",
       "title": "Whalefall (2026)",
-      "votes": 22073,
+      "votes": 22185,
       "tmdb": 1255833,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121828,7 +121886,7 @@
     "tt31259038": {
       "date": "2026-12-01",
       "title": "I, Jack Wright (Season 2)",
-      "votes": 4467,
+      "votes": 4469,
       "tmdb": 262899,
       "tv": true,
       "kind": "TV season 2 (BBC)"
@@ -121860,7 +121918,7 @@
     "tt39126701": {
       "date": "2026-11-29",
       "title": "Holiday Ever After: A Disney World Wish Come True (2026)",
-      "votes": 2960,
+      "votes": 2990,
       "tmdb": 1594516,
       "tv": false,
       "kind": "Streaming (Disney+)"
@@ -121868,7 +121926,7 @@
     "tt0206512": {
       "date": "2026-11-27",
       "title": "SpongeBob SquarePants (Season 18)",
-      "votes": 129660,
+      "votes": 129671,
       "tmdb": 387,
       "tv": true,
       "kind": "TV season 18 (Nickelodeon)"
@@ -121876,7 +121934,7 @@
     "tt37267166": {
       "date": "2026-11-27",
       "title": "The Hunchback, Soul of Paris (2026)",
-      "votes": 5842,
+      "votes": 5875,
       "tmdb": 1480665,
       "tv": false,
       "kind": "Streaming"
@@ -121884,7 +121942,7 @@
     "tt50307351": {
       "date": "2026-11-27",
       "title": "Tyson Fury (2026)",
-      "votes": 840,
+      "votes": 845,
       "tmdb": 1811599,
       "tv": false,
       "kind": "Streaming (Netflix documentary)"
@@ -121892,7 +121950,7 @@
     "tt42940046": {
       "date": "2026-11-27",
       "title": "On the Last Day of Christmas (2026)",
-      "votes": 169,
+      "votes": 171,
       "tmdb": 1828828,
       "tv": false,
       "kind": "Streaming (Paramount+)"
@@ -121900,7 +121958,7 @@
     "tt27419420": {
       "date": "2026-11-26",
       "title": "Street Fighter (2026)",
-      "votes": 38393,
+      "votes": 38551,
       "tmdb": 1153576,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121908,7 +121966,7 @@
     "tt11218290": {
       "date": "2026-11-26",
       "title": "Sweetpea (Season 2)",
-      "votes": 24888,
+      "votes": 24902,
       "tmdb": 218347,
       "tv": true,
       "kind": "TV season 2 (Sky)"
@@ -121916,7 +121974,7 @@
     "tt31038430": {
       "date": "2026-11-26",
       "title": "The Hunting Wives (Season 2)",
-      "votes": 25239,
+      "votes": 25301,
       "tmdb": 244447,
       "tv": true,
       "kind": "TV season 2 (Netflix)"
@@ -121924,7 +121982,7 @@
     "tt42576213": {
       "date": "2026-11-26",
       "title": "Sidelined 3: End Game (2026)",
-      "votes": 356,
+      "votes": 360,
       "tmdb": 1690098,
       "tv": false,
       "kind": "Streaming (Tubi)"
@@ -121940,7 +121998,7 @@
     "tt36413910": {
       "date": "2026-11-25",
       "title": "The Mosquito Bowl (2026)",
-      "votes": 15734,
+      "votes": 15818,
       "tmdb": 1458300,
       "tv": false,
       "kind": "Limited cinema → Streaming (Netflix)"
@@ -121948,7 +122006,7 @@
     "tt45368240": {
       "date": "2026-11-24",
       "title": "You Can See Everything (2026)",
-      "votes": 95433,
+      "votes": 95916,
       "tmdb": 1765072,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121956,7 +122014,7 @@
     "tt37510326": {
       "date": "2026-11-24",
       "title": "The Social Reckoning (2026)",
-      "votes": 19501,
+      "votes": 19583,
       "tmdb": 1281331,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121964,7 +122022,7 @@
     "tt29611136": {
       "date": "2026-11-24",
       "title": "Wicker (2026)",
-      "votes": 19736,
+      "votes": 19842,
       "tmdb": 1195803,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121972,7 +122030,7 @@
     "tt35410859": {
       "date": "2026-11-24",
       "title": "Fjord (2026)",
-      "votes": 15392,
+      "votes": 15491,
       "tmdb": 1401459,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121980,7 +122038,7 @@
     "tt32213169": {
       "date": "2026-11-24",
       "title": "Way of the Warrior Kid (2026)",
-      "votes": 7842,
+      "votes": 7882,
       "tmdb": 1280115,
       "tv": false,
       "kind": "Streaming (Apple TV+)"
@@ -121988,7 +122046,7 @@
     "tt9213874": {
       "date": "2026-11-24",
       "title": "Breeder (2026)",
-      "votes": 7659,
+      "votes": 7715,
       "tmdb": 1496696,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -121996,7 +122054,7 @@
     "tt40311603": {
       "date": "2026-11-24",
       "title": "Ghosts: The Possession of Button House (2026)",
-      "votes": 4340,
+      "votes": 4354,
       "tmdb": 1643567,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -122004,7 +122062,7 @@
     "tt47597255": {
       "date": "2026-11-24",
       "title": "Rob Lowe: The Outsider (2026)",
-      "votes": 1366,
+      "votes": 1377,
       "tmdb": 1802703,
       "tv": false,
       "kind": "Streaming (Netflix documentary)"
@@ -122020,7 +122078,7 @@
     "tt35331003": {
       "date": "2026-11-23",
       "title": "The North (2025)",
-      "votes": 1572,
+      "votes": 1573,
       "tmdb": 1434113,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -122036,7 +122094,7 @@
     "tt11041332": {
       "date": "2026-11-22",
       "title": "Yellowjackets (Season 4)",
-      "votes": 120721,
+      "votes": 120753,
       "tmdb": 117488,
       "tv": true,
       "kind": "TV season 4 (Paramount+)"
@@ -122123,9 +122181,9 @@
     "1003083": "none|2026-12-19",
     "1021848": "none|2026-12-26",
     "1852796": "none|2026-12-21",
-    "1831555": "none|2026-12-21",
-    "1281195": "none|2026-12-21",
-    "1812061": "none|2026-12-21",
+    "1831555": "none|2026-12-28",
+    "1281195": "none|2026-12-28",
+    "1812061": "none|2026-12-28",
     "1117898": "none|2026-12-22",
     "1602653": "none|2026-12-22",
     "1458099": "none|2026-12-22",
@@ -122137,6 +122195,18 @@
     "1562642": "none|2026-12-26"
   },
   "__synced_vod__": [
+    {
+      "type": "movie",
+      "imdb": "tt38058097"
+    },
+    {
+      "type": "movie",
+      "imdb": "tt2321555"
+    },
+    {
+      "type": "movie",
+      "imdb": "tt31179962"
+    },
     {
       "type": "movie",
       "imdb": "tt18270542"
@@ -122514,14 +122584,22 @@
     "tt37957361": 115,
     "tt14069222": 25,
     "tt50931130": 96,
-    "tt9149942": 16,
+    "tt9149942": 17,
     "tt52595848": 0,
     "tt51000136": 3,
     "tt53157639": 4,
     "tt52718300": 8,
     "tt51547785": 0,
-    "tt38958590": 30,
-    "tt37543981": 2
+    "tt38958590": 31,
+    "tt37543981": 2,
+    "tt2178993": 3,
+    "tt35939341": 70,
+    "tt30886719": 0,
+    "tt52569868": 0,
+    "tt42040029": 34,
+    "tt37042061": 11,
+    "tt46076940": 255,
+    "tt32810392": 1134
   },
   "__vod_release_votes__": {
     "tt48503221": 251,
@@ -123236,7 +123314,14 @@
     "tt1226236": -1,
     "tt39316472": -1,
     "tt31565533": -1,
-    "tt0111094": -1
+    "tt0111094": -1,
+    "tt7160372": -1,
+    "tt0092099": -1,
+    "tt49733588": -1,
+    "tt3733774": -1,
+    "tt6499694": -1,
+    "tt46076940": 0,
+    "tt4428398": -1
   },
   "__vod_fame__": {
     "Q5637614": 11,
@@ -123308,12 +123393,6 @@
     "checked": "2026-12-20",
     "date": "2026-12-11"
   },
-  "[physicalmedia BD] Tex Avery Screwball Classics: Volume 4 (1942-1957)": {
-    "v": 14,
-    "unused": "no match",
-    "checked": "2026-12-20",
-    "date": "2026-12-11"
-  },
   "[physicalmedia BD] Tex Avery: The Definitive Screwball Classics Collection (1942-1957)": {
     "v": 14,
     "checked": "2026-12-10",
@@ -123330,12 +123409,6 @@
     "v": 14,
     "checked": "2026-12-10",
     "unused": "box set on regular Blu-ray",
-    "date": "2026-12-11"
-  },
-  "[blu-ray.com BD] Tex Avery Screwball Classics: Volume 4 (1942)": {
-    "v": 14,
-    "unused": "no match",
-    "checked": "2026-12-20",
     "date": "2026-12-11"
   },
   "[blu-ray.com] Black Sabbath: Back to the Beginning (2025)": {
@@ -123511,13 +123584,13 @@
   "[blu-ray.com BD] Wind Up Dead: Celluloid Discoveries from the Pittsburghers Behind Night of the Living Dead (1968)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-11",
+    "checked": "2026-12-21",
     "date": "2026-12-08"
   },
   "[blu-ray.com BD] The Missouri Traveler (1958)": {
     "v": 14,
     "unused": "not popular (8 votes)",
-    "checked": "2026-12-11",
+    "checked": "2026-12-21",
     "votes": 8,
     "year": "1958",
     "type": "movie",
@@ -126064,5 +126137,371 @@
     "unused": "no match",
     "checked": "2026-12-20",
     "date": "2026-11-27"
+  },
+  "[physicalmedia] A Quiet Place in the Country (1968)": {
+    "v": 14,
+    "unused": "not English (it)",
+    "checked": "2026-12-21",
+    "imdb": "tt0065119",
+    "type": "movie",
+    "date": "2026-12-22"
+  },
+  "[physicalmedia] Begotten (1990)": {
+    "v": 14,
+    "unused": "not popular (386 votes)",
+    "checked": "2026-12-21",
+    "votes": 386,
+    "year": "1991",
+    "type": "movie",
+    "imdb": "tt0101420",
+    "tmdb": 1483,
+    "matched": "Begotten",
+    "date": "2026-12-22"
+  },
+  "[physicalmedia BD] CITY: The Animation (2025)": {
+    "v": 14,
+    "unused": "not English (ja)",
+    "checked": "2026-12-21",
+    "imdb": "tt33472011",
+    "type": "show",
+    "date": "2026-12-22"
+  },
+  "[physicalmedia] Henry: Portrait of a Serial Killer (1986)": {
+    "type": "movie",
+    "imdb": "tt0099763",
+    "tmdb": 10692,
+    "matched": "Henry: Portrait of a Serial Killer",
+    "v": 14,
+    "year": "1986",
+    "votes": 831,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-22"
+  },
+  "[physicalmedia BD] Kaguya-sama: Love Is War – Stairway to Adulthood – Complete Set (2025)": {
+    "v": 14,
+    "unused": "not English (ja)",
+    "checked": "2026-12-21",
+    "imdb": "tt39287518",
+    "type": "show",
+    "date": "2026-12-22"
+  },
+  "[physicalmedia BD] Nirvanna the Band the Show the Movie the Box Set (2017-2025)": {
+    "v": 14,
+    "checked": "2026-12-21",
+    "unused": "box set on regular Blu-ray",
+    "date": "2026-12-22"
+  },
+  "[physicalmedia BD] Pokemon: 24-Movie Collection (1998-2020)": {
+    "v": 14,
+    "checked": "2026-12-21",
+    "unused": "box set on regular Blu-ray",
+    "date": "2026-12-22"
+  },
+  "[physicalmedia] The Buster Keaton Collection: Volume 1 (1926-1928)": {
+    "v": 14,
+    "checked": "2026-12-21",
+    "unused": "box set whose films couldn't be worked out",
+    "date": "2026-12-22"
+  },
+  "[physicalmedia BD] The Charge at Feather River 3D (1953)": {
+    "v": 14,
+    "unused": "not popular (8 votes)",
+    "checked": "2026-12-21",
+    "votes": 8,
+    "year": "1953",
+    "type": "movie",
+    "imdb": "tt0045621",
+    "tmdb": 169925,
+    "matched": "The Charge at Feather River",
+    "date": "2026-12-22"
+  },
+  "[physicalmedia BD] The Crowd (1928)": {
+    "v": 14,
+    "unused": "not popular (207 votes)",
+    "checked": "2026-12-21",
+    "votes": 207,
+    "year": "1928",
+    "type": "movie",
+    "imdb": "tt0018806",
+    "tmdb": 3061,
+    "matched": "The Crowd",
+    "date": "2026-12-22"
+  },
+  "[physicalmedia] The Gentlemen (2019)": {
+    "type": "movie",
+    "imdb": "tt8367814",
+    "tmdb": 522627,
+    "matched": "The Gentlemen",
+    "v": 14,
+    "year": "2020",
+    "votes": 7175,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-22"
+  },
+  "[physicalmedia BD] The Nutty Professor (1996)": {
+    "type": "movie",
+    "imdb": "tt0117218",
+    "tmdb": 9327,
+    "matched": "The Nutty Professor",
+    "v": 14,
+    "year": "1996",
+    "votes": 3292,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-22"
+  },
+  "[physicalmedia] The Nutty Professor (1996)": {
+    "type": "movie",
+    "imdb": "tt0117218",
+    "tmdb": 9327,
+    "matched": "The Nutty Professor",
+    "v": 14,
+    "year": "1996",
+    "votes": 3292,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-22"
+  },
+  "[physicalmedia BD] The Teacher from Vigevano (1963)": {
+    "v": 14,
+    "unused": "not English (it)",
+    "checked": "2026-12-21",
+    "imdb": "tt0057274",
+    "type": "movie",
+    "date": "2026-12-22"
+  },
+  "[physicalmedia BD] Vinland Saga: Season One Collection": {
+    "v": 14,
+    "checked": "2026-12-21",
+    "unused": "box set on regular Blu-ray",
+    "date": "2026-12-22"
+  },
+  "[physicalmedia BD] Underland (2025)": {
+    "v": 14,
+    "unused": "not popular (3 votes)",
+    "checked": "2026-12-21",
+    "votes": 3,
+    "year": "2026",
+    "type": "movie",
+    "imdb": "tt36590141",
+    "tmdb": 1465717,
+    "matched": "Underland",
+    "date": "2026-12-22"
+  },
+  "[blu-ray.com] The Nutty Professor (1996)": {
+    "type": "movie",
+    "imdb": "tt0117218",
+    "tmdb": 9327,
+    "matched": "The Nutty Professor",
+    "v": 14,
+    "year": "1996",
+    "votes": 3292,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-22"
+  },
+  "[blu-ray.com] Begotten (1990)": {
+    "v": 14,
+    "unused": "not popular (386 votes)",
+    "checked": "2026-12-21",
+    "votes": 386,
+    "year": "1991",
+    "type": "movie",
+    "imdb": "tt0101420",
+    "tmdb": 1483,
+    "matched": "Begotten",
+    "date": "2026-12-22"
+  },
+  "[blu-ray.com BD] Nirvanna the Band the Show the Movie the Box Set (2017)": {
+    "v": 14,
+    "checked": "2026-12-21",
+    "unused": "box set on regular Blu-ray",
+    "date": "2026-12-22"
+  },
+  "[blu-ray.com] The Buster Keaton Collection: Volume 1 (1926)": {
+    "v": 14,
+    "checked": "2026-12-21",
+    "unused": "box set whose films couldn't be worked out",
+    "date": "2026-12-22"
+  },
+  "[blu-ray.com BD] The Crowd (1928)": {
+    "v": 14,
+    "unused": "not popular (207 votes)",
+    "checked": "2026-12-21",
+    "votes": 207,
+    "year": "1928",
+    "type": "movie",
+    "imdb": "tt0018806",
+    "tmdb": 3061,
+    "matched": "The Crowd",
+    "date": "2026-12-22"
+  },
+  "[blu-ray.com BD] The Charge at Feather River 3D (1953)": {
+    "v": 14,
+    "unused": "not popular (8 votes)",
+    "checked": "2026-12-21",
+    "votes": 8,
+    "year": "1953",
+    "type": "movie",
+    "imdb": "tt0045621",
+    "tmdb": 169925,
+    "matched": "The Charge at Feather River",
+    "date": "2026-12-22"
+  },
+  "[blu-ray.com] Henry: Portrait of a Serial Killer (1986)": {
+    "type": "movie",
+    "imdb": "tt0099763",
+    "tmdb": 10692,
+    "matched": "Henry: Portrait of a Serial Killer",
+    "v": 14,
+    "year": "1986",
+    "votes": 831,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-22"
+  },
+  "[blu-ray.com] A Quiet Place in the Country (1968)": {
+    "v": 14,
+    "unused": "not English (it)",
+    "checked": "2026-12-21",
+    "imdb": "tt0065119",
+    "type": "movie",
+    "date": "2026-12-22"
+  },
+  "[blu-ray.com BD] The Teacher from Vigevano (1963)": {
+    "v": 14,
+    "unused": "not English (it)",
+    "checked": "2026-12-21",
+    "imdb": "tt0057274",
+    "type": "movie",
+    "date": "2026-12-22"
+  },
+  "[blu-ray.com BD] Pokemon: 24-Movie Collection (1998)": {
+    "v": 14,
+    "checked": "2026-12-21",
+    "unused": "box set on regular Blu-ray",
+    "date": "2026-12-22"
+  },
+  "[blu-ray.com BD] CITY: The Animation (2025)": {
+    "v": 14,
+    "unused": "not English (ja)",
+    "checked": "2026-12-21",
+    "imdb": "tt33472011",
+    "type": "show",
+    "date": "2026-12-22"
+  },
+  "[blu-ray.com BD] Kaguya-sama: Love Is War - Stairway to Adulthood - Complete Set (2025)": {
+    "v": 14,
+    "unused": "not English (ja)",
+    "checked": "2026-12-21",
+    "imdb": "tt39287518",
+    "type": "show",
+    "date": "2026-12-22"
+  },
+  "[blu-ray.com BD] Vinland Saga: Season One Collection": {
+    "v": 14,
+    "checked": "2026-12-21",
+    "unused": "box set on regular Blu-ray",
+    "date": "2026-12-22"
+  },
+  "[blu-ray.com BD] The Nutty Professor (1996)": {
+    "type": "movie",
+    "imdb": "tt0117218",
+    "tmdb": 9327,
+    "matched": "The Nutty Professor",
+    "v": 14,
+    "year": "1996",
+    "votes": 3292,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-22"
+  },
+  "[hd-report] A Quiet Place in the Country (1968)": {
+    "v": 14,
+    "unused": "not English (it)",
+    "checked": "2026-12-21",
+    "imdb": "tt0065119",
+    "type": "movie",
+    "date": "2026-12-22"
+  },
+  "[hd-report] Begotten (1990)": {
+    "v": 14,
+    "unused": "not popular (386 votes)",
+    "checked": "2026-12-21",
+    "votes": 386,
+    "year": "1991",
+    "type": "movie",
+    "imdb": "tt0101420",
+    "tmdb": 1483,
+    "matched": "Begotten",
+    "date": "2026-12-22"
+  },
+  "[hd-report] Buster Keaton Collection Volume 1": {
+    "v": 14,
+    "checked": "2026-12-21",
+    "unused": "box set whose films couldn't be worked out",
+    "date": "2026-12-22"
+  },
+  "[hd-report] Henry: Portrait of a Serial Killer (1986)": {
+    "type": "movie",
+    "imdb": "tt0099763",
+    "tmdb": 10692,
+    "matched": "Henry: Portrait of a Serial Killer",
+    "v": 14,
+    "year": "1986",
+    "votes": 831,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-22"
+  },
+  "[hd-report] The Gentlemen (2019)": {
+    "type": "movie",
+    "imdb": "tt8367814",
+    "tmdb": 522627,
+    "matched": "The Gentlemen",
+    "v": 14,
+    "year": "2020",
+    "votes": 7175,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-22"
+  },
+  "The Gentlemen 4K": {
+    "type": "movie",
+    "imdb": "tt8367814",
+    "tmdb": 522627,
+    "matched": "The Gentlemen",
+    "v": 14,
+    "year": "2020",
+    "votes": 7173,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-22"
+  },
+  "The Nutty Professor 4K": {
+    "type": "movie",
+    "imdb": "tt0117218",
+    "tmdb": 9327,
+    "matched": "The Nutty Professor",
+    "v": 14,
+    "year": "1996",
+    "votes": 3292,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-22"
+  },
+  "The Gentlemen (2019)": {
+    "type": "movie",
+    "imdb": "tt8367814",
+    "tmdb": 522627,
+    "matched": "The Gentlemen",
+    "v": 14,
+    "year": "2020",
+    "votes": 7175,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-22"
   }
 }
