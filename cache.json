@@ -745,13 +745,14 @@
     "[physicalmedia BD] The Young Dragons (1974)": "2027-01-05",
     "[physicalmedia BD] Tony (2026)": "2027-01-05",
     "[physicalmedia BD] There Are No More Closets: The Films and Videos of Wakefield Poole – Volume 2 (1974-2013)": "2026-12-29",
-    "[physicalmedia BD] Wetiko (2022)": "2026-12-29"
+    "[physicalmedia BD] Wetiko (2022)": "2026-12-29",
+    "[physicalmedia BD] Björk Orkestral with the Hamrahlíð Choir (2021)": "2027-01-08"
   },
   "__source_zero__": {
     "physicalmedia.news": {},
     "blu-ray.com": {},
     "releases.com": {
-      "runs": 2,
+      "runs": 3,
       "since": "2026-12-23"
     },
     "hd-report": {}
@@ -93120,13 +93121,13 @@
       "year": "2003"
     }
   },
-  "__last_run__": "2026-12-23T13:01:45+00:00",
+  "__last_run__": "2026-12-24T00:38:16+00:00",
   "__verified__": {
     "__synced__": "2026-12-23",
     "__synced_bd__": "2026-12-23",
     "__synced_archive__": "2026-12-23",
     "__synced_archive___order": "2026-12",
-    "__synced_vod__": "2026-12-23"
+    "__synced_vod__": "2026-12-24"
   },
   "__synced__": [
     {
@@ -121510,6 +121511,22 @@
     ]
   },
   "__vod_history__": {
+    "tt37304295": {
+      "date": "2026-12-25",
+      "title": "Fatherland (2026)",
+      "votes": 7909,
+      "tmdb": 1437696,
+      "tv": false,
+      "kind": "Cinema → VOD"
+    },
+    "tt8962124": {
+      "date": "2026-12-24",
+      "title": "Emily in Paris (Season 6)",
+      "votes": 146634,
+      "tmdb": 82596,
+      "tv": true,
+      "kind": "TV season 6 (Netflix)"
+    },
     "tt36408401": {
       "date": "2026-12-23",
       "title": "THE FURTHER MIS-ADVENTURES OF CLIFF BOOTH (2026)",
@@ -122045,78 +122062,6 @@
       "tmdb": 1458300,
       "tv": false,
       "kind": "Limited cinema → Streaming (Netflix)"
-    },
-    "tt45368240": {
-      "date": "2026-11-24",
-      "title": "You Can See Everything (2026)",
-      "votes": 99334,
-      "tmdb": 1765072,
-      "tv": false,
-      "kind": "Cinema → VOD"
-    },
-    "tt37510326": {
-      "date": "2026-11-24",
-      "title": "The Social Reckoning (2026)",
-      "votes": 20117,
-      "tmdb": 1281331,
-      "tv": false,
-      "kind": "Cinema → VOD"
-    },
-    "tt29611136": {
-      "date": "2026-11-24",
-      "title": "Wicker (2026)",
-      "votes": 20610,
-      "tmdb": 1195803,
-      "tv": false,
-      "kind": "Cinema → VOD"
-    },
-    "tt35410859": {
-      "date": "2026-11-24",
-      "title": "Fjord (2026)",
-      "votes": 16211,
-      "tmdb": 1401459,
-      "tv": false,
-      "kind": "Cinema → VOD"
-    },
-    "tt32213169": {
-      "date": "2026-11-24",
-      "title": "Way of the Warrior Kid (2026)",
-      "votes": 8178,
-      "tmdb": 1280115,
-      "tv": false,
-      "kind": "Streaming (Apple TV+)"
-    },
-    "tt9213874": {
-      "date": "2026-11-24",
-      "title": "Breeder (2026)",
-      "votes": 8228,
-      "tmdb": 1496696,
-      "tv": false,
-      "kind": "Cinema → VOD"
-    },
-    "tt40311603": {
-      "date": "2026-11-24",
-      "title": "Ghosts: The Possession of Button House (2026)",
-      "votes": 4474,
-      "tmdb": 1643567,
-      "tv": false,
-      "kind": "Cinema → VOD"
-    },
-    "tt47597255": {
-      "date": "2026-11-24",
-      "title": "Rob Lowe: The Outsider (2026)",
-      "votes": 1433,
-      "tmdb": 1802703,
-      "tv": false,
-      "kind": "Streaming (Netflix documentary)"
-    },
-    "tt18224594": {
-      "date": "2026-11-24",
-      "title": "Blade Runner 2099 (2026)",
-      "votes": 0,
-      "tmdb": 171802,
-      "tv": true,
-      "kind": "TV series (Prime Video)"
     }
   },
   "__vod_discs__": {
@@ -122185,8 +122130,8 @@
     "1780021": "none|2026-12-23",
     "1559982": "none|2026-12-30",
     "1866031": "none|2026-12-17",
-    "1532787": "none|2026-12-24",
-    "1841173": "none|2026-12-24",
+    "1532787": "none|2026-12-31",
+    "1841173": "none|2026-12-31",
     "940009": "none|2026-12-25",
     "1248832": "none|2026-12-25",
     "1003083": "none|2026-12-19",
@@ -122209,6 +122154,14 @@
     "1300968": "none|2026-12-29"
   },
   "__synced_vod__": [
+    {
+      "type": "movie",
+      "imdb": "tt37304295"
+    },
+    {
+      "type": "show",
+      "imdb": "tt8962124"
+    },
     {
       "type": "movie",
       "imdb": "tt36408401"
@@ -122476,42 +122429,6 @@
     {
       "type": "movie",
       "imdb": "tt36413910"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt45368240"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt37510326"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt29611136"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt35410859"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt32213169"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt9213874"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt40311603"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt47597255"
-    },
-    {
-      "type": "show",
-      "imdb": "tt18224594"
     }
   ],
   "__last_vod_run__": "2026-12-12T14:24:15+00:00",
@@ -122596,16 +122513,16 @@
     "tt53157639": 4,
     "tt52718300": 8,
     "tt51547785": 0,
-    "tt38958590": 31,
+    "tt38958590": 32,
     "tt37543981": 2,
     "tt2178993": 3,
-    "tt35939341": 81,
+    "tt35939341": 87,
     "tt30886719": 0,
-    "tt52569868": 0,
+    "tt52569868": 4,
     "tt42040029": 36,
     "tt37042061": 25,
     "tt46076940": 259,
-    "tt32810392": 1137,
+    "tt32810392": 1138,
     "tt53511236": 0,
     "tt33295254": 11,
     "tt34580578": 1,
@@ -123357,7 +123274,30 @@
     "tt0253700": 848,
     "tt42003594": 0,
     "tt2513074": -1,
-    "tt49895197": -1
+    "tt49895197": -1,
+    "tt34385184": -1,
+    "tt36948232": -1,
+    "tt36893729": -1,
+    "tt33320124": -1,
+    "tt31974129": -1,
+    "tt27819388": -1,
+    "tt9466114": -1,
+    "tt16970906": -1,
+    "tt26082308": -1,
+    "tt31689648": 321,
+    "tt36934612": -1,
+    "tt12357400": -1,
+    "tt36955518": 2298,
+    "tt6725014": -1,
+    "tt0050976": -1,
+    "tt0046345": -1,
+    "tt26733325": -1,
+    "tt52569868": 0,
+    "tt34580578": 57,
+    "tt38866383": 0,
+    "tt35233952": 66,
+    "tt39139918": 177,
+    "tt42903440": 45
   },
   "__vod_fame__": {
     "Q5637614": 11,
@@ -124225,7 +124165,7 @@
   "[physicalmedia BD] African Kung-Fu Nazis (2019)": {
     "v": 14,
     "unused": "not popular (22 votes)",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "votes": 22,
     "year": "2019",
     "type": "movie",
@@ -124254,9 +124194,9 @@
   },
   "[physicalmedia BD] Angel and the Badman (2026)": {
     "v": 14,
-    "unused": "not popular (36 votes)",
-    "checked": "2026-12-14",
-    "votes": 36,
+    "unused": "not popular (37 votes)",
+    "checked": "2026-12-24",
+    "votes": 37,
     "year": "2026",
     "type": "movie",
     "imdb": "tt39850240",
@@ -124267,7 +124207,7 @@
   "[physicalmedia BD] Astrid’s Saints (2024)": {
     "v": 14,
     "unused": "not popular (0 votes)",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "votes": 0,
     "year": "2024",
     "type": "movie",
@@ -124278,9 +124218,9 @@
   },
   "[physicalmedia BD] Beware Boiúna (2026)": {
     "v": 14,
-    "unused": "not popular (84 votes)",
-    "checked": "2026-12-14",
-    "votes": 84,
+    "unused": "not popular (92 votes)",
+    "checked": "2026-12-24",
+    "votes": 92,
     "year": "2026",
     "type": "movie",
     "imdb": "tt10377864",
@@ -124298,9 +124238,9 @@
   },
   "[physicalmedia] Bride of Re-Animator (1990)": {
     "v": 14,
-    "unused": "not popular (532 votes)",
-    "checked": "2026-12-14",
-    "votes": 532,
+    "unused": "not popular (533 votes)",
+    "checked": "2026-12-24",
+    "votes": 533,
     "year": "1990",
     "type": "movie",
     "imdb": "tt0099180",
@@ -124339,7 +124279,7 @@
   "[physicalmedia BD] Curse of the Slimoids (2026)": {
     "v": 14,
     "unused": "not popular (3 votes)",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "votes": 3,
     "year": "2026",
     "type": "movie",
@@ -124350,9 +124290,9 @@
   },
   "[physicalmedia] Dark Waters (1993)": {
     "v": 14,
-    "unused": "not popular (91 votes)",
-    "checked": "2026-12-14",
-    "votes": 91,
+    "unused": "not popular (92 votes)",
+    "checked": "2026-12-24",
+    "votes": 92,
     "year": "1993",
     "type": "movie",
     "imdb": "tt0109550",
@@ -124371,7 +124311,7 @@
   "[physicalmedia BD] Desperate Carnal Housewives (2005)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "date": "2026-12-15"
   },
   "[physicalmedia] Doctor Zhivago (1965)": {
@@ -124389,7 +124329,7 @@
   "[physicalmedia BD] Don’t Move (2026)": {
     "v": 14,
     "unused": "not popular (43 votes)",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "votes": 43,
     "year": "2026",
     "type": "movie",
@@ -124409,7 +124349,7 @@
   "[physicalmedia BD] Eclipse Series 50: Sara Gómez’s Revolutionary Cuba (1964-1977)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "date": "2026-12-15"
   },
   "[physicalmedia BD] Ex-Arm: Complete Series": {
@@ -124449,7 +124389,7 @@
   "[physicalmedia BD] It (1927)": {
     "v": 14,
     "unused": "not popular (79 votes)",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "votes": 79,
     "year": "1927",
     "type": "movie",
@@ -124461,25 +124401,25 @@
   "[physicalmedia BD] J-Girl Yummy: Ichika Hoshimiya (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "date": "2026-12-15"
   },
   "[physicalmedia BD] J-Girl Yummy: Misa Suzumi (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "date": "2026-12-15"
   },
   "[physicalmedia BD] J-Girl Yummy: Saki Hatsumi (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "date": "2026-12-15"
   },
   "[physicalmedia BD] J-Girl Yummy: Sari Kosaka (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "date": "2026-12-15"
   },
   "[physicalmedia BD] John Wayne: Birth of a Legend (1933-1935)": {
@@ -124506,9 +124446,9 @@
   },
   "[physicalmedia] Machine Gun Kelly (1958)": {
     "v": 14,
-    "unused": "not popular (51 votes)",
-    "checked": "2026-12-14",
-    "votes": 51,
+    "unused": "not popular (52 votes)",
+    "checked": "2026-12-24",
+    "votes": 52,
     "year": "1958",
     "type": "movie",
     "imdb": "tt0051887",
@@ -124567,7 +124507,7 @@
   "[physicalmedia BD] Our Gods are Real (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "date": "2026-12-15"
   },
   "[physicalmedia] Raw Deal (1986)": {
@@ -124667,7 +124607,7 @@
   "[physicalmedia BD] The Big Combo (1949-1955)": {
     "v": 14,
     "unused": "not popular (186 votes)",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "votes": 186,
     "year": "1955",
     "type": "movie",
@@ -124679,7 +124619,7 @@
   "[physicalmedia] The Big Combo (1949-1955)": {
     "v": 14,
     "unused": "not popular (186 votes)",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "votes": 186,
     "year": "1955",
     "type": "movie",
@@ -124706,20 +124646,20 @@
   },
   "[physicalmedia] The Chow Yun-Fat Collection: Volume Two (1989-1995)": {
     "v": 14,
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "unused": "box set whose films couldn't be worked out",
     "date": "2026-12-15"
   },
   "[physicalmedia BD] The Gods Are Rapists (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "date": "2026-12-15"
   },
   "[physicalmedia BD] The Last Lullaby (2008)": {
     "v": 14,
     "unused": "not popular (14 votes)",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "votes": 14,
     "year": "2008",
     "type": "movie",
@@ -124730,9 +124670,9 @@
   },
   "[physicalmedia BD] The Last Temptation of Becky (2026)": {
     "v": 14,
-    "unused": "not popular (32 votes)",
-    "checked": "2026-12-14",
-    "votes": 32,
+    "unused": "not popular (40 votes)",
+    "checked": "2026-12-24",
+    "votes": 40,
     "year": "2026",
     "type": "movie",
     "imdb": "tt40210362",
@@ -124798,9 +124738,9 @@
   },
   "[physicalmedia BD] The Westies: Season One": {
     "v": 14,
-    "unused": "not popular (52 votes)",
-    "checked": "2026-12-14",
-    "votes": 52,
+    "unused": "not popular (53 votes)",
+    "checked": "2026-12-24",
+    "votes": 53,
     "year": "2026",
     "type": "show",
     "imdb": "tt31849235",
@@ -124838,9 +124778,9 @@
   },
   "[physicalmedia BD] Troll (1986)": {
     "v": 14,
-    "unused": "not popular (281 votes)",
-    "checked": "2026-12-14",
-    "votes": 281,
+    "unused": "not popular (282 votes)",
+    "checked": "2026-12-24",
+    "votes": 282,
     "year": "1986",
     "type": "movie",
     "imdb": "tt0092115",
@@ -124851,7 +124791,7 @@
   "[physicalmedia] Urban Cowboy (1980)": {
     "v": 14,
     "unused": "not popular (280 votes)",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "votes": 280,
     "year": "1980",
     "type": "movie",
@@ -124942,9 +124882,9 @@
   },
   "[blu-ray.com] Bride of Re-Animator (1990)": {
     "v": 14,
-    "unused": "not popular (532 votes)",
-    "checked": "2026-12-14",
-    "votes": 532,
+    "unused": "not popular (533 votes)",
+    "checked": "2026-12-24",
+    "votes": 533,
     "year": "1990",
     "type": "movie",
     "imdb": "tt0099180",
@@ -124986,9 +124926,9 @@
   },
   "[blu-ray.com BD] Troll (1986)": {
     "v": 14,
-    "unused": "not popular (281 votes)",
-    "checked": "2026-12-14",
-    "votes": 281,
+    "unused": "not popular (282 votes)",
+    "checked": "2026-12-24",
+    "votes": 282,
     "year": "1986",
     "type": "movie",
     "imdb": "tt0092115",
@@ -124999,7 +124939,7 @@
   "[blu-ray.com] Urban Cowboy (1980)": {
     "v": 14,
     "unused": "not popular (280 votes)",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "votes": 280,
     "year": "1980",
     "type": "movie",
@@ -125023,7 +124963,7 @@
   "[blu-ray.com BD] John Wayne: Birth of a Legend (1933)": {
     "v": 14,
     "unused": "not popular (45 votes)",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "votes": 45,
     "year": "1933",
     "type": "movie",
@@ -125034,7 +124974,7 @@
   },
   "[blu-ray.com] The Chow Yun-Fat Collection: Volume Two (1989)": {
     "v": 14,
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "unused": "box set whose films couldn't be worked out",
     "date": "2026-12-15"
   },
@@ -125052,9 +124992,9 @@
   },
   "[blu-ray.com] Machine Gun Kelly (1958)": {
     "v": 14,
-    "unused": "not popular (51 votes)",
-    "checked": "2026-12-14",
-    "votes": 51,
+    "unused": "not popular (52 votes)",
+    "checked": "2026-12-24",
+    "votes": 52,
     "year": "1958",
     "type": "movie",
     "imdb": "tt0051887",
@@ -125077,13 +125017,13 @@
   "[blu-ray.com] The Big Combo (1949)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "date": "2026-12-15"
   },
   "[blu-ray.com BD] Astrid's Saints (2024)": {
     "v": 14,
     "unused": "not popular (0 votes)",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "votes": 0,
     "year": "2024",
     "type": "movie",
@@ -125095,7 +125035,7 @@
   "[blu-ray.com BD] It (1927)": {
     "v": 14,
     "unused": "not popular (79 votes)",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "votes": 79,
     "year": "1927",
     "type": "movie",
@@ -125151,7 +125091,7 @@
   "[blu-ray.com BD] Eclipse Series 50: Sara Gómez's Revolutionary Cuba (1964)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "date": "2026-12-15"
   },
   "[blu-ray.com] Beyond the Darkness (1979)": {
@@ -125180,9 +125120,9 @@
   },
   "[blu-ray.com BD] Beware Boiúna (2026)": {
     "v": 14,
-    "unused": "not popular (84 votes)",
-    "checked": "2026-12-14",
-    "votes": 84,
+    "unused": "not popular (92 votes)",
+    "checked": "2026-12-24",
+    "votes": 92,
     "year": "2026",
     "type": "movie",
     "imdb": "tt10377864",
@@ -125212,9 +125152,9 @@
   },
   "[blu-ray.com BD] The Last Temptation of Becky (2026)": {
     "v": 14,
-    "unused": "not popular (32 votes)",
-    "checked": "2026-12-14",
-    "votes": 32,
+    "unused": "not popular (40 votes)",
+    "checked": "2026-12-24",
+    "votes": 40,
     "year": "2026",
     "type": "movie",
     "imdb": "tt40210362",
@@ -125248,9 +125188,9 @@
   },
   "[blu-ray.com BD] Angel and the Badman (2026)": {
     "v": 14,
-    "unused": "not popular (36 votes)",
-    "checked": "2026-12-14",
-    "votes": 36,
+    "unused": "not popular (37 votes)",
+    "checked": "2026-12-24",
+    "votes": 37,
     "year": "2026",
     "type": "movie",
     "imdb": "tt39850240",
@@ -125277,7 +125217,7 @@
   "[blu-ray.com BD] Don't Move (2026)": {
     "v": 14,
     "unused": "not popular (43 votes)",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "votes": 43,
     "year": "2026",
     "type": "movie",
@@ -125289,7 +125229,7 @@
   "[blu-ray.com BD] The Last Lullaby (2008)": {
     "v": 14,
     "unused": "not popular (14 votes)",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "votes": 14,
     "year": "2008",
     "type": "movie",
@@ -125301,7 +125241,7 @@
   "[blu-ray.com BD] African Kung-Fu Nazis (2019)": {
     "v": 14,
     "unused": "not popular (22 votes)",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "votes": 22,
     "year": "2019",
     "type": "movie",
@@ -125312,9 +125252,9 @@
   },
   "[blu-ray.com] Dark Waters (1993)": {
     "v": 14,
-    "unused": "not popular (91 votes)",
-    "checked": "2026-12-14",
-    "votes": 91,
+    "unused": "not popular (92 votes)",
+    "checked": "2026-12-24",
+    "votes": 92,
     "year": "1993",
     "type": "movie",
     "imdb": "tt0109550",
@@ -125348,9 +125288,9 @@
   },
   "[blu-ray.com BD] The Westies: Season One": {
     "v": 14,
-    "unused": "not popular (52 votes)",
-    "checked": "2026-12-14",
-    "votes": 52,
+    "unused": "not popular (53 votes)",
+    "checked": "2026-12-24",
+    "votes": 53,
     "year": "2026",
     "type": "show",
     "imdb": "tt31849235",
@@ -125361,7 +125301,7 @@
   "[blu-ray.com BD] The Big Combo (1949)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "date": "2026-12-15"
   },
   "[blu-ray.com BD] Sense and Sensibility (2026)": {
@@ -125372,7 +125312,7 @@
   "[blu-ray.com BD] J-Girl Yummy: Saki Hatsumi (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "date": "2026-12-15"
   },
   "[blu-ray.com BD] Just Jaeckin Collection (1977)": {
@@ -125402,13 +125342,13 @@
   "[blu-ray.com BD] J-Girl Yummy: Sari Kosaka (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "date": "2026-12-15"
   },
   "[blu-ray.com BD] J-Girl Yummy: Misa Suzumi (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "date": "2026-12-15"
   },
   "[blu-ray.com] Her Blue Sky (2019)": {
@@ -125422,19 +125362,19 @@
   "[blu-ray.com BD] Desperate Carnal Housewives (2005)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "date": "2026-12-15"
   },
   "[blu-ray.com BD] J-Girl Yummy: Ichika Hoshimiya (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "date": "2026-12-15"
   },
   "[blu-ray.com BD] Curse of the Slimoids (2026)": {
     "v": 14,
     "unused": "not popular (3 votes)",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "votes": 3,
     "year": "2026",
     "type": "movie",
@@ -125446,7 +125386,7 @@
   "[blu-ray.com BD] Spa of Love (2005)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "date": "2026-12-15"
   },
   "[blu-ray.com BD] After... The Animation / After Class Lesson (2005)": {
@@ -125458,13 +125398,13 @@
   "[blu-ray.com BD] Our Gods are Real (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "date": "2026-12-15"
   },
   "[blu-ray.com BD] The Gods Are Rapists (2026)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "date": "2026-12-15"
   },
   "[blu-ray.com BD] Trauma (2017)": {
@@ -125517,9 +125457,9 @@
   },
   "[hd-report] Bride of Re-Animator (1990)": {
     "v": 14,
-    "unused": "not popular (532 votes)",
-    "checked": "2026-12-14",
-    "votes": 532,
+    "unused": "not popular (533 votes)",
+    "checked": "2026-12-24",
+    "votes": 533,
     "year": "1990",
     "type": "movie",
     "imdb": "tt0099180",
@@ -125549,9 +125489,9 @@
   },
   "[hd-report] Dark Waters (1993)": {
     "v": 14,
-    "unused": "not popular (91 votes)",
-    "checked": "2026-12-14",
-    "votes": 91,
+    "unused": "not popular (92 votes)",
+    "checked": "2026-12-24",
+    "votes": 92,
     "year": "1993",
     "type": "movie",
     "imdb": "tt0109550",
@@ -125593,9 +125533,9 @@
   },
   "[hd-report] Machine Gun Kelly (1958)": {
     "v": 14,
-    "unused": "not popular (51 votes)",
-    "checked": "2026-12-14",
-    "votes": 51,
+    "unused": "not popular (52 votes)",
+    "checked": "2026-12-24",
+    "votes": 52,
     "year": "1958",
     "type": "movie",
     "imdb": "tt0051887",
@@ -125666,7 +125606,7 @@
   "[hd-report] The Big Combo (1955)": {
     "v": 14,
     "unused": "not popular (186 votes)",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "votes": 186,
     "year": "1955",
     "type": "movie",
@@ -125689,7 +125629,7 @@
   },
   "[hd-report] The Chow Yun-fat Collection Vol. 2": {
     "v": 14,
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "unused": "box set whose films couldn't be worked out",
     "date": "2026-12-15"
   },
@@ -125740,7 +125680,7 @@
   "[hd-report] Urban Cowboy (1980)": {
     "v": 14,
     "unused": "not popular (280 votes)",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "votes": 280,
     "year": "1980",
     "type": "movie",
@@ -125896,7 +125836,7 @@
   "[blu-ray.com BD] I Was a Teenage Strangler (1997)": {
     "v": 14,
     "unused": "not popular (6 votes)",
-    "checked": "2026-12-14",
+    "checked": "2026-12-24",
     "votes": 6,
     "year": "1997",
     "type": "movie",
