@@ -752,7 +752,7 @@
     "physicalmedia.news": {},
     "blu-ray.com": {},
     "releases.com": {
-      "runs": 8,
+      "runs": 9,
       "since": "2026-12-23"
     },
     "hd-report": {}
@@ -25352,7 +25352,7 @@
   "[blu-ray.com BD] Phil Collins: Face Value (1981)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-17",
+    "checked": "2026-12-27",
     "date": "2026-09-18"
   },
   "[blu-ray.com BD] Morsefest 2025 (2025)": {
@@ -91432,6 +91432,13 @@
       "date": "2026-08-04",
       "title": "Safe (The Criterion Collection) (4K)",
       "votes": 376
+    },
+    "tt35538033": {
+      "type": "movie",
+      "imdb": "tt35538033",
+      "date": "2026-12-28",
+      "title": "Resident Evil (2026)",
+      "votes": 3133
     }
   },
   "__bd_history__": {
@@ -93136,15 +93143,19 @@
       "year": "2003"
     }
   },
-  "__last_run__": "2026-12-26T12:43:13+00:00",
+  "__last_run__": "2026-12-27T00:14:27+00:00",
   "__verified__": {
-    "__synced__": "2026-12-26",
+    "__synced__": "2026-12-27",
     "__synced_bd__": "2026-12-23",
     "__synced_archive__": "2026-12-23",
     "__synced_archive___order": "2026-12",
-    "__synced_vod__": "2026-12-26"
+    "__synced_vod__": "2026-12-27"
   },
   "__synced__": [
+    {
+      "type": "movie",
+      "imdb": "tt35538033"
+    },
     {
       "type": "movie",
       "imdb": "tt0117218"
@@ -121540,6 +121551,22 @@
     ]
   },
   "__vod_history__": {
+    "tt32558705": {
+      "date": "2026-12-28",
+      "title": "The Hunger Games: Sunrise on the Reaping (2026)",
+      "votes": 75718,
+      "tmdb": 1300968,
+      "tv": false,
+      "kind": "Cinema → VOD"
+    },
+    "tt23664162": {
+      "date": "2026-12-27",
+      "title": "The Åre Murders (Season 2)",
+      "votes": 16304,
+      "tmdb": 224021,
+      "tv": true,
+      "kind": "TV season 2 (Netflix)"
+    },
     "tt38686316": {
       "date": "2026-12-26",
       "title": "Ghost Soldier (2026)",
@@ -122051,46 +122078,6 @@
       "tmdb": 1594516,
       "tv": false,
       "kind": "Streaming (Disney+)"
-    },
-    "tt0206512": {
-      "date": "2026-11-27",
-      "title": "SpongeBob SquarePants (Season 18)",
-      "votes": 129778,
-      "tmdb": 387,
-      "tv": true,
-      "kind": "TV season 18 (Nickelodeon)"
-    },
-    "tt37267166": {
-      "date": "2026-11-27",
-      "title": "The Hunchback, Soul of Paris (2026)",
-      "votes": 6318,
-      "tmdb": 1480665,
-      "tv": false,
-      "kind": "Streaming"
-    },
-    "tt40311603": {
-      "date": "2026-11-27",
-      "title": "Ghosts: The Possession of Button House (2026)",
-      "votes": 4612,
-      "tmdb": 1643567,
-      "tv": false,
-      "kind": "Cinema → VOD"
-    },
-    "tt50307351": {
-      "date": "2026-11-27",
-      "title": "Tyson Fury (2026)",
-      "votes": 890,
-      "tmdb": 1811599,
-      "tv": false,
-      "kind": "Streaming (Netflix documentary)"
-    },
-    "tt42940046": {
-      "date": "2026-11-27",
-      "title": "On the Last Day of Christmas (2026)",
-      "votes": 212,
-      "tmdb": 1828828,
-      "tv": false,
-      "kind": "Streaming (Paramount+)"
     }
   },
   "__vod_discs__": {
@@ -122184,6 +122171,14 @@
     "947502": "none|2026-12-31"
   },
   "__synced_vod__": [
+    {
+      "type": "movie",
+      "imdb": "tt32558705"
+    },
+    {
+      "type": "show",
+      "imdb": "tt23664162"
+    },
     {
       "type": "movie",
       "imdb": "tt38686316"
@@ -122439,26 +122434,6 @@
     {
       "type": "movie",
       "imdb": "tt39126701"
-    },
-    {
-      "type": "show",
-      "imdb": "tt0206512"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt37267166"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt40311603"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt50307351"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt42940046"
     }
   ],
   "__last_vod_run__": "2026-12-12T14:24:15+00:00",
@@ -122552,7 +122527,7 @@
     "tt42040029": 36,
     "tt37042061": 25,
     "tt46076940": 259,
-    "tt32810392": 1141,
+    "tt32810392": 1144,
     "tt53511236": 0,
     "tt33295254": 11,
     "tt34580578": 1,
@@ -123396,7 +123371,14 @@
     "tt49856419": 0,
     "tt2205948": -1,
     "tt2194724": -1,
-    "tt2457282": -1
+    "tt2457282": -1,
+    "tt2948372": -1,
+    "tt33056525": -1,
+    "tt33044571": 2478,
+    "tt27811608": -1,
+    "tt44925955": -1,
+    "tt43643815": -1,
+    "tt39089152": 136
   },
   "__vod_fame__": {
     "Q5637614": 11,
@@ -126088,7 +126070,7 @@
   "[blu-ray.com BD] The Irrefutable Truth About Demons (2000)": {
     "v": 14,
     "unused": "not popular (46 votes)",
-    "checked": "2026-12-17",
+    "checked": "2026-12-27",
     "votes": 46,
     "year": "2000",
     "type": "movie",
@@ -126100,7 +126082,7 @@
   "[blu-ray.com BD] Cannibal! The Musical (1993)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-17",
+    "checked": "2026-12-27",
     "date": "2026-11-27"
   },
   "[blu-ray.com] The Eighth Happiness (1988)": {
@@ -126632,5 +126614,63 @@
     "unused": "no match",
     "checked": "2026-12-23",
     "date": "2026-12-01"
+  },
+  "[physicalmedia BD] Resident Evil (2026)": {
+    "v": 14,
+    "unused": "already has a 4K release",
+    "date": "2026-12-28"
+  },
+  "[physicalmedia] Resident Evil (2026)": {
+    "type": "movie",
+    "imdb": "tt35538033",
+    "tmdb": 1423191,
+    "matched": "Resident Evil",
+    "v": 14,
+    "year": "2026",
+    "votes": 3133,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-28"
+  },
+  "[blu-ray.com] Resident Evil (2026)": {
+    "type": "movie",
+    "imdb": "tt35538033",
+    "tmdb": 1423191,
+    "matched": "Resident Evil",
+    "v": 14,
+    "year": "2026",
+    "votes": 3133,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-28"
+  },
+  "[blu-ray.com BD] Resident Evil (2026)": {
+    "v": 14,
+    "unused": "already has a 4K release",
+    "date": "2026-12-28"
+  },
+  "[hd-report] Resident Evil (2026)": {
+    "type": "movie",
+    "imdb": "tt35538033",
+    "tmdb": 1423191,
+    "matched": "Resident Evil",
+    "v": 14,
+    "year": "2026",
+    "votes": 3133,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-28"
+  },
+  "Resident Evil (2026)": {
+    "type": "movie",
+    "imdb": "tt35538033",
+    "tmdb": 1423191,
+    "matched": "Resident Evil",
+    "v": 14,
+    "year": "2026",
+    "votes": 3133,
+    "anime": false,
+    "lang": "en",
+    "date": "2026-12-28"
   }
 }
