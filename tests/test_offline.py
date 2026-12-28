@@ -712,6 +712,25 @@ def test_joblo_titles_must_be_english_and_have_300_votes(w):
     assert "JoBlo title not popular" in w.summary and "JoBlo title not English" in w.summary
 
 
+def test_manual_add_of_a_re_release_stays_when_joblo_lists_it_too(w):
+    w.have = {"1", "2", "3"}
+    w.calendar = [("The Gentlemen 4K", "2019", "2020-04-21"), ("Heat 4K", "1995", "2019-05-14")]
+    w.joblo["2026-12"] = [(d(2), "The Gentlemen 4K"), (d(1), "Heat (4K) (Steelbook)"), (d(1), "Alien (4K)")]
+    w.fixes["manual_adds"] = [{"date": "2026-12-02", "title": "The Gentlemen (2019)"}]
+    w.tmdb_db = {"The Gentlemen": movie("ttG", year=2019), "Heat": movie("ttH", year=1995), "Alien": movie("ttA", year=1979)}
+    w.run()
+    assert w.ids("1") == ["ttG", "ttA"]              # your add is kept once, at its date; the other re-release is not
+    assert "ttG" not in w.ids("3") and "ttH" in w.ids("3")
+
+
+def test_summary_never_says_a_kept_blu_ray_is_leaving():
+    import scrape_to_mdblist as s
+    want = [{"date": "2026-01-06", "title": "Old Disc"}]
+    args = (want, dt.date(2026, 12, 28), dt.date(2026, 1, 1), dt.date(2027, 1, 3))
+    assert "Old Disc" in "\n".join(s.soon_lines("4K", *args))
+    assert "Old Disc" not in "\n".join(s.soon_lines("Blu-ray (no 4K)", *args))
+
+
 def test_every_source_empty_leaves_lists_alone(w):
     w.lists["1"] = [("movie", "ttKEEP")]
     w.run()

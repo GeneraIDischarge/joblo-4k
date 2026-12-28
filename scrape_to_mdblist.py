@@ -3067,6 +3067,10 @@ def main():
                 seen.add(f["imdb"])
                 desired.append({"type": f["type"], "imdb": f["imdb"], "title": title, "date": entry["date"],
                                 "votes": f.get("votes")})
+            elif raw in manual_titles:                  # JoBlo lists it too: your own add wins (its date, and it is
+                for e in desired:                       # never left out as a re-release: The Gentlemen)
+                    if e["imdb"] == f["imdb"]:
+                        e["title"], e["date"] = title, entry["date"]
     held.sort(key=lambda h: next((i for i, t in enumerate(EXTRA_TAGS) if h[0].startswith(t)), 0))   # source priority
     desired_bd, seen_bd, low, had4k = [], set(), {}, {}
     for raw, entry in held:                            # backup-source titles JoBlo doesn't have
@@ -3659,6 +3663,8 @@ def soon_lines(label, want, today, start, cutoff):
         nxt = start_date(week)                                       # the window drops a whole month on the 1st
         on = dt.date(week.year, week.month, 1)                       # the day it happens
         leaving = [(on, e) for e in want if e.get("date") and e["date"] < nxt.isoformat()] if nxt > start else []
+        if BD_KEEP and label.startswith("Blu-ray"):
+            leaving = []                                             # these stay past 12 months, until a 4K comes out
     out += [f"**Leaving in the next 7 days ({len(leaving)}):**", ""]
     out += [f"- leaves {d} — {e['date']} — {e['title']}" for d, e in sorted(leaving, key=lambda x: (x[0], x[1]["date"]))] or ["- none"]
     return out + [""]
