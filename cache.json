@@ -782,7 +782,7 @@
     "physicalmedia.news": {},
     "blu-ray.com": {},
     "releases.com": {
-      "runs": 12,
+      "runs": 13,
       "since": "2026-12-23"
     },
     "hd-report": {}
@@ -91472,6 +91472,13 @@
       "date": "2026-12-29",
       "title": "[physicalmedia] The Holiday (2006)",
       "votes": 5987
+    },
+    "tt8367814": {
+      "type": "movie",
+      "imdb": "tt8367814",
+      "date": "2026-12-22",
+      "title": "The Gentlemen (2019)",
+      "votes": 7173
     }
   },
   "__bd_history__": {
@@ -93206,7 +93213,7 @@
       "year": "2026"
     }
   },
-  "__last_run__": "2026-12-28T12:21:48+00:00",
+  "__last_run__": "2026-12-28T13:40:13+00:00",
   "__verified__": {
     "__synced__": "2026-12-28",
     "__synced_bd__": "2026-12-28",
@@ -93226,6 +93233,10 @@
     {
       "type": "movie",
       "imdb": "tt35538033"
+    },
+    {
+      "type": "movie",
+      "imdb": "tt8367814"
     },
     {
       "type": "movie",
@@ -123525,7 +123536,8 @@
     "tt7589524": -1,
     "tt1637688": -1,
     "tt5500794": -1,
-    "tt8185182": -1
+    "tt8185182": -1,
+    "tt40646612": -1
   },
   "__vod_fame__": {
     "Q5637614": 11,
