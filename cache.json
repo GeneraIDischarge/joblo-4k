@@ -782,7 +782,7 @@
     "physicalmedia.news": {},
     "blu-ray.com": {},
     "releases.com": {
-      "runs": 13,
+      "runs": 14,
       "since": "2026-12-23"
     },
     "hd-report": {}
@@ -3737,7 +3737,7 @@
       "[blu-ray.com BD] The Most Precious of Cargoes (2024)": "2026-12-03",
       "[blu-ray.com BD] Planet of the Vampire Women (2011)": "2026-12-03",
       "[blu-ray.com BD] Roman Porno Classic Collection (1972)": "2026-12-03",
-      "[blu-ray.com BD] Wetiko (2022)": "2026-11-01",
+      "[blu-ray.com BD] Wetiko (2022)": "2026-12-29",
       "[blu-ray.com] Bullitt (1968)": "2026-12-08",
       "[blu-ray.com] No Other Choice (2025)": "2026-12-08",
       "[blu-ray.com] The English Patient (1996)": "2026-12-08",
@@ -3890,7 +3890,7 @@
       "[blu-ray.com] The Eighth Happiness (1988)": "2026-11-17",
       "[blu-ray.com] MadS (2024)": "2026-12-03",
       "[blu-ray.com BD] What Josiah Saw (2021)": "2026-12-03",
-      "[blu-ray.com BD] Man to Man: Vol. 1": "2026-12-19",
+      "[blu-ray.com BD] Man to Man: Vol. 1": "2026-12-29",
       "[blu-ray.com BD] Roadkill (1989)": "2026-12-03",
       "[blu-ray.com BD] Mega64 Presents Personal Best (2026)": "2026-11-27",
       "[blu-ray.com] The Nutty Professor (1996)": "2026-12-22",
@@ -3916,7 +3916,57 @@
       "[blu-ray.com] City War (1988)": "2026-11-17",
       "[blu-ray.com BD] The Betrayal (1966)": "2026-07-21",
       "[blu-ray.com BD] Mega64 Seasonal Menu": "2026-07-02",
-      "[blu-ray.com BD] Three Films by Axelle Ropert (2009)": "2026-12-01"
+      "[blu-ray.com BD] Three Films by Axelle Ropert (2009)": "2026-12-01",
+      "[blu-ray.com] Resident Evil (2026)": "2026-12-29",
+      "[blu-ray.com] Blood Feast (1963)": "2026-12-29",
+      "[blu-ray.com] Magic (1978)": "2026-12-29",
+      "[blu-ray.com BD] Phantom of the Rue Morgue 3D (1954)": "2026-12-29",
+      "[blu-ray.com] The Holiday (2006)": "2026-12-29",
+      "[blu-ray.com] Get Away (2024)": "2026-12-29",
+      "[blu-ray.com] 'Gator Bait Collection (1973)": "2026-12-29",
+      "[blu-ray.com BD] Capone Cries a Lot (1985)": "2026-12-29",
+      "[blu-ray.com BD] The Big Store (1941)": "2026-12-29",
+      "[blu-ray.com BD] Cut (2000)": "2026-12-29",
+      "[blu-ray.com BD] The Bounty Hunter 3D (1954)": "2026-12-29",
+      "[blu-ray.com BD] The Informer (1935)": "2026-12-29",
+      "[blu-ray.com BD] Decoy (1946)": "2026-12-29",
+      "[blu-ray.com BD] Sex & Violence (1978)": "2026-12-29",
+      "[blu-ray.com BD] The Mask of Dimitrios (1944)": "2026-12-29",
+      "[blu-ray.com BD] Who Killed Santa Claus? (1941)": "2026-12-29",
+      "[blu-ray.com BD] Resident Evil (2026)": "2026-12-29",
+      "[blu-ray.com BD] In Search of All American Massacre: The Lost Texas Chainsaw Film (2022)": "2026-12-29",
+      "[blu-ray.com BD] The Abbott and Costello Cartoons: The Complete Collection (1967)": "2026-12-29",
+      "[blu-ray.com BD] Test Pilot (1938)": "2026-12-29",
+      "[blu-ray.com BD] The Baltimorons (2025)": "2026-12-29",
+      "[blu-ray.com] Other Mommy (2026)": "2026-12-29",
+      "[blu-ray.com BD] The Wild Goose Lake (2019)": "2026-12-29",
+      "[blu-ray.com BD] Assassin (2025)": "2026-12-29",
+      "[blu-ray.com BD] Two Seasons, Two Strangers (2025)": "2026-12-29",
+      "[blu-ray.com BD] There Are No More Closets: The Films and Videos of Wakefield Poole - Volume 2 (1974)": "2026-12-29",
+      "[blu-ray.com BD] Morbid Pleasures: A Compendium of Grand Guignol & The Grand Guignolesque": "2026-12-29",
+      "[blu-ray.com BD] Her Will Be Done (2025)": "2026-12-29",
+      "[blu-ray.com BD] Barricade (2007)": "2026-12-29",
+      "[blu-ray.com BD] Feels Good Man (2020)": "2026-12-29",
+      "[blu-ray.com BD] Queen Kelly (1929)": "2026-12-29",
+      "[blu-ray.com BD] Tea for Two (1950)": "2026-12-29",
+      "[blu-ray.com BD] Till the Clouds Roll By (1946)": "2026-12-29",
+      "[blu-ray.com BD] Passage (1997)": "2026-12-29",
+      "[blu-ray.com BD] Champagne Rose is Dead (1970)": "2026-12-29",
+      "[blu-ray.com BD] A Man Called Blade (1977)": "2026-12-29",
+      "[blu-ray.com BD] Little Nellie Kelly (1940)": "2026-12-29",
+      "[blu-ray.com BD] Designated Survivor: The Complete Series": "2026-12-29",
+      "[blu-ray.com BD] French Noir Collection III (1941)": "2026-12-29",
+      "[blu-ray.com BD] Living the Land (2025)": "2026-12-29",
+      "[blu-ray.com] Star Trek: The Original Motion Picture Collection Library Case (1979)": "2026-12-29",
+      "[blu-ray.com BD] Musk (2026)": "2026-12-29",
+      "[blu-ray.com BD] Manas (2024)": "2026-12-29",
+      "[blu-ray.com BD] By Design (2026)": "2026-12-29",
+      "[blu-ray.com BD] The Hobby: Tales from the Tabletop (2024)": "2026-12-29",
+      "[blu-ray.com BD] The Pride of the Clan (1917)": "2026-12-29",
+      "[blu-ray.com BD] Other Mommy (2026)": "2026-12-29",
+      "[blu-ray.com BD] A Talent for Murder (2026)": "2026-12-29",
+      "[blu-ray.com BD] Northville Cemetery Massacre (1976)": "2026-12-29",
+      "[blu-ray.com BD] Wing Man (2026)": "2026-12-29"
     },
     "releases.com": {
       "[releases.com] House of the Dragon Season 3": "2026-12-01",
@@ -4868,7 +4918,13 @@
       "[hd-report] Buster Keaton Collection Volume 1": "2026-12-22",
       "[hd-report] Henry: Portrait of a Serial Killer (1986)": "2026-12-22",
       "[hd-report] The Gentlemen (2019)": "2026-12-22",
-      "[hd-report] The Nutty Professor (2000)": "2026-12-22"
+      "[hd-report] The Nutty Professor (2000)": "2026-12-22",
+      "[hd-report] Blood Feast (1963)": "2026-12-29",
+      "[hd-report] Get Away (2024)": "2026-12-29",
+      "[hd-report] Magic (1978)": "2026-12-29",
+      "[hd-report] Other Mommy (2026)": "2026-12-29",
+      "[hd-report] Resident Evil (2026)": "2026-12-29",
+      "[hd-report] The Holiday (2006)": "2026-12-29"
     }
   },
   "__packaged__": [
@@ -91455,7 +91511,7 @@
     "tt35538033": {
       "type": "movie",
       "imdb": "tt35538033",
-      "date": "2026-12-28",
+      "date": "2026-12-29",
       "title": "Resident Evil (2026)",
       "votes": 3133
     },
@@ -93213,13 +93269,13 @@
       "year": "2026"
     }
   },
-  "__last_run__": "2026-12-28T13:40:13+00:00",
+  "__last_run__": "2026-12-29T00:07:20+00:00",
   "__verified__": {
     "__synced__": "2026-12-28",
     "__synced_bd__": "2026-12-28",
     "__synced_archive__": "2026-12-23",
     "__synced_archive___order": "2026-12",
-    "__synced_vod__": "2026-12-28"
+    "__synced_vod__": "2026-12-29"
   },
   "__synced__": [
     {
@@ -121693,14 +121749,6 @@
       "tv": false,
       "kind": "Cinema → VOD"
     },
-    "tt37304295": {
-      "date": "2026-12-25",
-      "title": "Fatherland (2026)",
-      "votes": 8869,
-      "tmdb": 1437696,
-      "tv": false,
-      "kind": "Cinema → VOD"
-    },
     "tt13918446": {
       "date": "2026-12-25",
       "title": "Harry Potter (2026)",
@@ -121708,6 +121756,14 @@
       "tmdb": 224377,
       "tv": true,
       "kind": "TV series (Max)"
+    },
+    "tt37304295": {
+      "date": "2026-12-24",
+      "title": "Fatherland (2026)",
+      "votes": 8869,
+      "tmdb": 1437696,
+      "tv": false,
+      "kind": "Cinema → VOD"
     },
     "tt8962124": {
       "date": "2026-12-24",
@@ -122196,20 +122252,12 @@
       "tmdb": 340862,
       "tv": true,
       "kind": "TV series (Netflix)"
-    },
-    "tt39126701": {
-      "date": "2026-11-29",
-      "title": "Holiday Ever After: A Disney World Wish Come True (2026)",
-      "votes": 3598,
-      "tmdb": 1594516,
-      "tv": false,
-      "kind": "Streaming (Disney+)"
     }
   },
   "__vod_discs__": {
-    "1379537": "none|2026-12-29",
-    "1588626": "none|2026-12-29",
-    "1137888": "none|2026-12-29",
+    "1379537": "none|2027-01-05",
+    "1588626": "none|2027-01-05",
+    "1137888": "none|2027-01-05",
     "1594516": "none|2026-12-29",
     "1802703": "none|2026-12-29",
     "1280115": "none|2026-12-29",
@@ -122222,33 +122270,33 @@
     "1518204": "none|2026-12-15",
     "1611767": "none|2026-12-15",
     "1559980": "none|2026-12-15",
-    "1437511": "none|2026-12-29",
+    "1437511": "none|2027-01-05",
     "1666787": "none|2026-12-15",
-    "1286656": "none|2026-12-29",
+    "1286656": "none|2027-01-05",
     "1050981": "none|2026-12-15",
-    "1697911": "none|2026-12-29",
+    "1697911": "none|2027-01-05",
     "1458300": "none|2026-12-29",
     "1496696": "none|2026-12-29",
     "1643567": "2026-12-16",
     "1084409": "none|2026-12-22",
-    "791523": "none|2026-12-29",
+    "791523": "none|2027-01-05",
     "1195803": "none|2026-12-29",
-    "858035": "none|2026-12-29",
-    "1400940": "none|2026-12-29",
+    "858035": "none|2027-01-05",
+    "1400940": "none|2027-01-05",
     "1765072": "none|2026-12-29",
-    "1255833": "none|2026-12-29",
+    "1255833": "none|2027-01-05",
     "1153576": "none|2026-12-29",
     "1185344": "none|2026-12-22",
     "1400837": "none|2026-12-15",
     "1281331": "none|2026-12-29",
-    "1755291": "none|2026-12-29",
+    "1755291": "none|2027-01-05",
     "1376400": "2026-10-23",
     "1263337": "none|2026-12-15",
     "1368337": "2026-11-17",
     "1811599": "none|2026-12-29",
-    "1732479": "none|2026-12-29",
+    "1732479": "none|2027-01-05",
     "1443151": "none|2026-12-22",
-    "1519780": "none|2026-12-29",
+    "1519780": "none|2027-01-05",
     "1596314": "none|2026-12-15",
     "1822873": "none|2026-12-15",
     "1756286": "none|2026-12-15",
@@ -122256,17 +122304,17 @@
     "1847797": "none|2026-12-15",
     "1690098": "none|2026-12-29",
     "1389765": "2026-12-14",
-    "1422041": "none|2026-12-29",
+    "1422041": "none|2027-01-05",
     "1401459": "2026-12-17",
     "1669915": "2026-12-15",
     "1798903": "none|2026-12-15",
     "1434113": "none|2026-12-29",
     "1193550": "2026-07-06",
-    "1461490": "none|2026-12-29",
-    "1381273": "none|2026-12-29",
-    "1379486": "none|2026-12-29",
-    "1515392": "none|2026-12-29",
-    "1158642": "none|2026-12-29",
+    "1461490": "none|2027-01-05",
+    "1381273": "none|2027-01-05",
+    "1379486": "none|2027-01-05",
+    "1515392": "none|2027-01-05",
+    "1158642": "none|2027-01-05",
     "1828828": "none|2026-12-29",
     "1480665": "none|2026-12-30",
     "1780021": "none|2026-12-23",
@@ -122283,18 +122331,19 @@
     "1281195": "none|2027-01-04",
     "1812061": "none|2027-01-04",
     "1117898": "2017-12-31",
-    "1602653": "none|2026-12-29",
-    "1458099": "none|2026-12-29",
-    "1241478": "none|2026-12-29",
-    "1585239": "none|2026-12-29",
+    "1602653": "none|2027-01-05",
+    "1458099": "none|2027-01-05",
+    "1241478": "none|2027-01-05",
+    "1585239": "none|2027-01-05",
     "1822888": "none|2026-12-22",
     "1457866": "none|2026-12-30",
     "1437696": "none|2027-01-01",
     "1562642": "none|2027-01-02",
-    "1400336": "none|2026-12-29",
-    "1567605": "none|2026-12-29",
-    "1300968": "none|2026-12-29",
-    "947502": "none|2026-12-31"
+    "1400336": "none|2027-01-05",
+    "1567605": "none|2027-01-05",
+    "1300968": "none|2027-01-05",
+    "947502": "none|2026-12-31",
+    "1078446": "none|2027-01-05"
   },
   "__synced_vod__": [
     {
@@ -122322,12 +122371,12 @@
       "imdb": "tt38686316"
     },
     {
-      "type": "movie",
-      "imdb": "tt37304295"
-    },
-    {
       "type": "show",
       "imdb": "tt13918446"
+    },
+    {
+      "type": "movie",
+      "imdb": "tt37304295"
     },
     {
       "type": "show",
@@ -122572,10 +122621,6 @@
     {
       "type": "show",
       "imdb": "tt43728785"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt39126701"
     }
   ],
   "__last_vod_run__": "2026-12-12T14:24:15+00:00",
@@ -122677,7 +122722,8 @@
     "tt47656916": 0,
     "tt34720912": 33,
     "tt52718868": 4,
-    "tt43704183": 134
+    "tt43704183": 134,
+    "tt43595992": 0
   },
   "__vod_release_votes__": {
     "tt48503221": 251,
@@ -123537,7 +123583,15 @@
     "tt1637688": -1,
     "tt5500794": -1,
     "tt8185182": -1,
-    "tt40646612": -1
+    "tt40646612": -1,
+    "tt34966140": 12466,
+    "tt34508974": -1,
+    "tt1745960": -1,
+    "tt37838802": 1150,
+    "tt29902854": 927,
+    "tt38786801": -1,
+    "tt33295254": 22,
+    "tt7979142": -1
   },
   "__vod_fame__": {
     "Q5637614": 11,
@@ -126275,7 +126329,7 @@
   "[blu-ray.com BD] Roadkill (1989)": {
     "v": 14,
     "unused": "not popular (18 votes)",
-    "checked": "2026-12-19",
+    "checked": "2026-12-29",
     "votes": 18,
     "year": "1989",
     "type": "movie",
@@ -126777,7 +126831,7 @@
   "[physicalmedia BD] Resident Evil (2026)": {
     "v": 14,
     "unused": "already has a 4K release",
-    "date": "2026-12-28"
+    "date": "2026-12-29"
   },
   "[physicalmedia] Resident Evil (2026)": {
     "type": "movie",
@@ -126789,7 +126843,7 @@
     "votes": 3133,
     "anime": false,
     "lang": "en",
-    "date": "2026-12-28"
+    "date": "2026-12-29"
   },
   "[blu-ray.com] Resident Evil (2026)": {
     "type": "movie",
@@ -126801,12 +126855,12 @@
     "votes": 3133,
     "anime": false,
     "lang": "en",
-    "date": "2026-12-28"
+    "date": "2026-12-29"
   },
   "[blu-ray.com BD] Resident Evil (2026)": {
     "v": 14,
     "unused": "already has a 4K release",
-    "date": "2026-12-28"
+    "date": "2026-12-29"
   },
   "[hd-report] Resident Evil (2026)": {
     "type": "movie",
@@ -126818,7 +126872,7 @@
     "votes": 3133,
     "anime": false,
     "lang": "en",
-    "date": "2026-12-28"
+    "date": "2026-12-29"
   },
   "Resident Evil (2026)": {
     "type": "movie",
@@ -126830,7 +126884,7 @@
     "votes": 3133,
     "anime": false,
     "lang": "en",
-    "date": "2026-12-28"
+    "date": "2026-12-29"
   },
   "[physicalmedia] ‘Gator Bait Collection (1973-1988)": {
     "v": 14,
