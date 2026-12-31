@@ -783,10 +783,13 @@
     "physicalmedia.news": {},
     "blu-ray.com": {},
     "releases.com": {
-      "runs": 2,
+      "runs": 3,
       "since": "2026-12-30"
     },
-    "hd-report": {}
+    "hd-report": {
+      "runs": 1,
+      "since": "2026-12-31"
+    }
   },
   "__past_releases_seen__": {
     "blu-ray.com": {
@@ -93281,13 +93284,13 @@
       "year": "2026"
     }
   },
-  "__last_run__": "2026-12-30T12:58:33+00:00",
+  "__last_run__": "2026-12-31T00:07:44+00:00",
   "__verified__": {
     "__synced__": "2026-12-30",
     "__synced_bd__": "2026-12-30",
-    "__synced_archive__": "2026-12-23",
+    "__synced_archive__": "2026-12-31",
     "__synced_archive___order": "2026-12",
-    "__synced_vod__": "2026-12-30"
+    "__synced_vod__": "2026-12-31"
   },
   "__synced__": [
     {
@@ -121721,6 +121724,14 @@
     ]
   },
   "__vod_history__": {
+    "tt43630561": {
+      "date": "2026-12-31",
+      "title": "The Day (2026)",
+      "votes": 0,
+      "tmdb": 339650,
+      "tv": true,
+      "kind": "TV series (Paramount+)"
+    },
     "tt15428778": {
       "date": "2026-12-30",
       "title": "Mayfair Witches (Season 3)",
@@ -122232,54 +122243,6 @@
       "tmdb": 343798,
       "tv": true,
       "kind": "TV series (Netflix documentary)"
-    },
-    "tt15203646": {
-      "date": "2026-12-01",
-      "title": "Bad Monkey (Season 2)",
-      "votes": 33435,
-      "tmdb": 130853,
-      "tv": true,
-      "kind": "TV season 2 (Apple TV+)"
-    },
-    "tt28535715": {
-      "date": "2026-12-01",
-      "title": "Whalefall (2026)",
-      "votes": 24403,
-      "tmdb": 1255833,
-      "tv": false,
-      "kind": "Cinema → VOD"
-    },
-    "tt31259038": {
-      "date": "2026-12-01",
-      "title": "I, Jack Wright (Season 2)",
-      "votes": 4538,
-      "tmdb": 262899,
-      "tv": true,
-      "kind": "TV season 2 (BBC)"
-    },
-    "tt35995947": {
-      "date": "2026-12-01",
-      "title": "Double Trouble (2026)",
-      "votes": 244,
-      "tmdb": 1443151,
-      "tv": false,
-      "kind": "Limited cinema → Streaming (Prime Video)"
-    },
-    "tt37433759": {
-      "date": "2026-12-01",
-      "title": "Trinity (2026)",
-      "votes": 0,
-      "tmdb": 294607,
-      "tv": true,
-      "kind": "TV series (Netflix)"
-    },
-    "tt43728785": {
-      "date": "2026-12-01",
-      "title": "Collect & Praise (2026)",
-      "votes": 0,
-      "tmdb": 340862,
-      "tv": true,
-      "kind": "TV series (Netflix)"
     }
   },
   "__vod_discs__": {
@@ -122348,8 +122311,8 @@
     "1780021": "none|2026-12-23",
     "1559982": "none|2027-01-06",
     "1866031": "none|2026-12-17",
-    "1532787": "none|2026-12-31",
-    "1841173": "none|2026-12-31",
+    "1532787": "none|2027-01-07",
+    "1841173": "none|2027-01-07",
     "940009": "none|2027-01-01",
     "1248832": "none|2027-01-01",
     "1003083": "none|2026-12-19",
@@ -122370,11 +122333,15 @@
     "1400336": "none|2027-01-05",
     "1567605": "none|2027-01-05",
     "1300968": "none|2027-01-05",
-    "947502": "none|2026-12-31",
+    "947502": "none|2027-01-07",
     "1078446": "none|2027-01-05",
     "891621": "none|2027-01-05"
   },
   "__synced_vod__": [
+    {
+      "type": "show",
+      "imdb": "tt43630561"
+    },
     {
       "type": "show",
       "imdb": "tt15428778"
@@ -122630,30 +122597,6 @@
     {
       "type": "show",
       "imdb": "tt50986405"
-    },
-    {
-      "type": "show",
-      "imdb": "tt15203646"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt28535715"
-    },
-    {
-      "type": "show",
-      "imdb": "tt31259038"
-    },
-    {
-      "type": "movie",
-      "imdb": "tt35995947"
-    },
-    {
-      "type": "show",
-      "imdb": "tt37433759"
-    },
-    {
-      "type": "show",
-      "imdb": "tt43728785"
     }
   ],
   "__last_vod_run__": "2026-12-12T14:24:15+00:00",
@@ -122758,7 +122701,7 @@
     "tt43704183": 150,
     "tt43595992": 0,
     "tt28584045": 0,
-    "tt53251926": 54,
+    "tt53251926": 56,
     "tt53627502": 0
   },
   "__vod_release_votes__": {
@@ -123642,7 +123585,15 @@
     "tt31777964": -1,
     "tt33030403": -1,
     "tt12362158": -1,
-    "tt43675250": -1
+    "tt43675250": -1,
+    "tt26740887": -1,
+    "tt13020386": 1815,
+    "tt10344986": 2589,
+    "tt0050986": 126904,
+    "tt53974306": -1,
+    "tt53251956": 0,
+    "tt16294738": -1,
+    "tt0457430": -1
   },
   "__vod_fame__": {
     "Q5637614": 11,
@@ -123905,14 +123856,14 @@
   "[blu-ray.com BD] Wind Up Dead: Celluloid Discoveries from the Pittsburghers Behind Night of the Living Dead (1968)": {
     "v": 14,
     "unused": "no match",
-    "checked": "2026-12-21",
+    "checked": "2026-12-31",
     "date": "2026-12-08"
   },
   "[blu-ray.com BD] The Missouri Traveler (1958)": {
     "v": 14,
-    "unused": "not popular (8 votes)",
-    "checked": "2026-12-21",
-    "votes": 8,
+    "unused": "not popular (9 votes)",
+    "checked": "2026-12-31",
+    "votes": 9,
     "year": "1958",
     "type": "movie",
     "imdb": "tt0051936",
@@ -126445,9 +126396,9 @@
   },
   "[physicalmedia] Begotten (1990)": {
     "v": 14,
-    "unused": "not popular (386 votes)",
-    "checked": "2026-12-21",
-    "votes": 386,
+    "unused": "not popular (387 votes)",
+    "checked": "2026-12-31",
+    "votes": 387,
     "year": "1991",
     "type": "movie",
     "imdb": "tt0101420",
@@ -126497,14 +126448,14 @@
   },
   "[physicalmedia] The Buster Keaton Collection: Volume 1 (1926-1928)": {
     "v": 14,
-    "checked": "2026-12-21",
+    "checked": "2026-12-31",
     "unused": "box set whose films couldn't be worked out",
     "date": "2026-12-22"
   },
   "[physicalmedia BD] The Charge at Feather River 3D (1953)": {
     "v": 14,
     "unused": "not popular (8 votes)",
-    "checked": "2026-12-21",
+    "checked": "2026-12-31",
     "votes": 8,
     "year": "1953",
     "type": "movie",
@@ -126515,9 +126466,9 @@
   },
   "[physicalmedia BD] The Crowd (1928)": {
     "v": 14,
-    "unused": "not popular (207 votes)",
-    "checked": "2026-12-21",
-    "votes": 207,
+    "unused": "not popular (209 votes)",
+    "checked": "2026-12-31",
+    "votes": 209,
     "year": "1928",
     "type": "movie",
     "imdb": "tt0018806",
@@ -126577,9 +126528,9 @@
   },
   "[physicalmedia BD] Underland (2025)": {
     "v": 14,
-    "unused": "not popular (3 votes)",
-    "checked": "2026-12-21",
-    "votes": 3,
+    "unused": "not popular (4 votes)",
+    "checked": "2026-12-31",
+    "votes": 4,
     "year": "2026",
     "type": "movie",
     "imdb": "tt36590141",
@@ -126601,9 +126552,9 @@
   },
   "[blu-ray.com] Begotten (1990)": {
     "v": 14,
-    "unused": "not popular (386 votes)",
-    "checked": "2026-12-21",
-    "votes": 386,
+    "unused": "not popular (387 votes)",
+    "checked": "2026-12-31",
+    "votes": 387,
     "year": "1991",
     "type": "movie",
     "imdb": "tt0101420",
@@ -126619,15 +126570,15 @@
   },
   "[blu-ray.com] The Buster Keaton Collection: Volume 1 (1926)": {
     "v": 14,
-    "checked": "2026-12-21",
+    "checked": "2026-12-31",
     "unused": "box set whose films couldn't be worked out",
     "date": "2026-12-22"
   },
   "[blu-ray.com BD] The Crowd (1928)": {
     "v": 14,
-    "unused": "not popular (207 votes)",
-    "checked": "2026-12-21",
-    "votes": 207,
+    "unused": "not popular (209 votes)",
+    "checked": "2026-12-31",
+    "votes": 209,
     "year": "1928",
     "type": "movie",
     "imdb": "tt0018806",
@@ -126638,7 +126589,7 @@
   "[blu-ray.com BD] The Charge at Feather River 3D (1953)": {
     "v": 14,
     "unused": "not popular (8 votes)",
-    "checked": "2026-12-21",
+    "checked": "2026-12-31",
     "votes": 8,
     "year": "1953",
     "type": "movie",
@@ -126725,9 +126676,9 @@
   },
   "[hd-report] Begotten (1990)": {
     "v": 14,
-    "unused": "not popular (386 votes)",
-    "checked": "2026-12-21",
-    "votes": 386,
+    "unused": "not popular (387 votes)",
+    "checked": "2026-12-31",
+    "votes": 387,
     "year": "1991",
     "type": "movie",
     "imdb": "tt0101420",
@@ -126737,7 +126688,7 @@
   },
   "[hd-report] Buster Keaton Collection Volume 1": {
     "v": 14,
-    "checked": "2026-12-21",
+    "checked": "2026-12-31",
     "unused": "box set whose films couldn't be worked out",
     "date": "2026-12-22"
   },
