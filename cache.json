@@ -783,7 +783,7 @@
     "physicalmedia.news": {},
     "blu-ray.com": {},
     "releases.com": {
-      "runs": 7,
+      "runs": 8,
       "since": "2026-12-30"
     },
     "hd-report": {}
@@ -3772,7 +3772,8 @@
       "[blu-ray.com BD] Take Off (2025)": "2026-12-15",
       "[blu-ray.com BD] I Know Who You Are (2026)": "2026-12-15",
       "[blu-ray.com BD] Saurian Attack (1987)": "2026-11-10",
-      "[blu-ray.com] Serpent's Path (2024)": "2027-01-01"
+      "[blu-ray.com] Serpent's Path (2024)": "2027-01-01",
+      "[blu-ray.com] It's Alive (1974)": "2027-01-01"
     },
     "releases.com": {
       "[releases.com] House of the Dragon Season 3": "2026-12-01",
@@ -6257,6 +6258,7 @@
       "itchaptertwo2019",
       "itfollows2014",
       "ithejury1953",
+      "itsalive1974",
       "itsawonderfullife1946",
       "itsthegreatpumpkincharliebrown1966",
       "itwasjustanaccident",
@@ -8788,6 +8790,7 @@
       "tt0071532",
       "tt0071562",
       "tt0071627",
+      "tt0071675",
       "tt0071746",
       "tt0071782",
       "tt0072081",
@@ -90152,7 +90155,7 @@
       "year": "2026"
     }
   },
-  "__last_run__": "2027-01-02T00:34:56+00:00",
+  "__last_run__": "2027-01-02T12:36:12+00:00",
   "__verified__": {
     "__synced__": "2027-01-02",
     "__synced_bd__": "2027-01-02",
@@ -107389,6 +107392,9 @@
     "cutthroatisland1995": [
       "2024-04-02|354942|Cutthroat-Island-4K"
     ],
+    "cutthroatsnine1972": [
+      "2027-01-26|428015|Cut-Throats-Nine-4K"
+    ],
     "cuttingclass1989": [
       "2024-01-30|347063|Cutting-Class-4K"
     ],
@@ -109038,6 +109044,9 @@
     "greggarakisteenapocalypsetrilogy1993": [
       "2024-09-24|364184|Gregg-Arakis-Teen-Apocalypse-Trilogy-4K"
     ],
+    "gregorysgirl1981": [
+      "2027-01-26|428010|Gregorys-Girl-4K"
+    ],
     "gremlins1984": [
       "2019-10-01|244785|Gremlins-4K",
       "2019-10-01|244786|Gremlins-4K"
@@ -109220,6 +109229,9 @@
     ],
     "hardboiled1992": [
       "2025-11-04|379668|Hard-Boiled-4K"
+    ],
+    "hardrain1998": [
+      "2027-01-26|428013|Hard-Rain-4K"
     ],
     "hardtarget1993": [
       "2021-12-07|291589|Hard-Target-4K",
@@ -109862,6 +109874,9 @@
     ],
     "ithejury1953": [
       "2022-11-08|315680|I-the-Jury-4K-and-3D"
+    ],
+    "itsalive1974": [
+      "2027-01-01|428018|Its-Alive-4K"
     ],
     "itsawonderfullife1946": [
       "2019-10-29|249570|Its-a-Wonderful-Life-4K",
@@ -116643,6 +116658,9 @@
       "2020-07-07|267036|Trolls-World-Tour-4K",
       "2020-07-07|267394|Trolls-World-Tour-4K"
     ],
+    "tromaswar1988": [
+      "2027-01-26|428017|Tromas-War-4K"
+    ],
     "tromeoandjuliet1996": [
       "2025-11-25|398185|Tromeo-and-Juliet-4K"
     ],
@@ -118609,7 +118627,7 @@
     "tt4602768": {
       "date": "2027-01-01",
       "title": "Doctor Foster (Season 3)",
-      "votes": 24618,
+      "votes": 24637,
       "tmdb": 63913,
       "tv": true,
       "kind": "TV season 3 (BBC)"
@@ -118617,7 +118635,7 @@
     "tt21263178": {
       "date": "2027-01-01",
       "title": "Black Snow (Season 3)",
-      "votes": 12949,
+      "votes": 12968,
       "tmdb": 210178,
       "tv": true,
       "kind": "TV season 3 (Stan)"
@@ -118625,7 +118643,7 @@
     "tt0088512": {
       "date": "2027-01-01",
       "title": "EastEnders (Season 43)",
-      "votes": 10292,
+      "votes": 10293,
       "tmdb": 1871,
       "tv": true,
       "kind": "TV season 43 (BBC)"
@@ -118633,7 +118651,7 @@
     "tt0053494": {
       "date": "2027-01-01",
       "title": "Coronation Street (Season 68)",
-      "votes": 6785,
+      "votes": 6786,
       "tmdb": 291,
       "tv": true,
       "kind": "TV season 68 (ITV)"
@@ -118641,7 +118659,7 @@
     "tt0068069": {
       "date": "2027-01-01",
       "title": "Emmerdale (Season 56)",
-      "votes": 4027,
+      "votes": 4029,
       "tmdb": 2527,
       "tv": true,
       "kind": "TV season 56 (ITV)"
@@ -118673,7 +118691,7 @@
     "tt15428778": {
       "date": "2026-12-30",
       "title": "Mayfair Witches (Season 3)",
-      "votes": 20821,
+      "votes": 20837,
       "tmdb": 207863,
       "tv": true,
       "kind": "TV season 3 (AMC)"
@@ -118681,7 +118699,7 @@
     "tt34966140": {
       "date": "2026-12-29",
       "title": "Focker In-Law (2026)",
-      "votes": 15286,
+      "votes": 16350,
       "tmdb": 1400336,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -118689,7 +118707,7 @@
     "tt32558705": {
       "date": "2026-12-28",
       "title": "The Hunger Games: Sunrise on the Reaping (2026)",
-      "votes": 84474,
+      "votes": 86088,
       "tmdb": 1300968,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -118697,7 +118715,7 @@
     "tt38773219": {
       "date": "2026-12-28",
       "title": "Ebenezer (2026)",
-      "votes": 34394,
+      "votes": 35456,
       "tmdb": 1567605,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -118713,7 +118731,7 @@
     "tt23664162": {
       "date": "2026-12-27",
       "title": "The Åre Murders (Season 2)",
-      "votes": 16844,
+      "votes": 16923,
       "tmdb": 224021,
       "tv": true,
       "kind": "TV season 2 (Netflix)"
@@ -118721,7 +118739,7 @@
     "tt38686316": {
       "date": "2026-12-25",
       "title": "Ghost Soldier (2026)",
-      "votes": 7374,
+      "votes": 7860,
       "tmdb": 1562642,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -118737,7 +118755,7 @@
     "tt37304295": {
       "date": "2026-12-24",
       "title": "Fatherland (2026)",
-      "votes": 10105,
+      "votes": 10346,
       "tmdb": 1437696,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -118745,7 +118763,7 @@
     "tt8962124": {
       "date": "2026-12-24",
       "title": "Emily in Paris (Season 6)",
-      "votes": 148275,
+      "votes": 148448,
       "tmdb": 82596,
       "tv": true,
       "kind": "TV season 6 (Netflix)"
@@ -118753,7 +118771,7 @@
     "tt36408401": {
       "date": "2026-12-23",
       "title": "THE FURTHER MIS-ADVENTURES OF CLIFF BOOTH (2026)",
-      "votes": 63811,
+      "votes": 66947,
       "tmdb": 1457866,
       "tv": false,
       "kind": "Limited cinema → Streaming (Netflix)"
@@ -118761,7 +118779,7 @@
     "tt38058097": {
       "date": "2026-12-22",
       "title": "Club Kid (2026)",
-      "votes": 13791,
+      "votes": 14125,
       "tmdb": 1585239,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -118777,7 +118795,7 @@
     "tt31179962": {
       "date": "2026-12-22",
       "title": "Jimmy (2026)",
-      "votes": 1993,
+      "votes": 2035,
       "tmdb": 1241478,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -118785,7 +118803,7 @@
     "tt18270542": {
       "date": "2026-12-18",
       "title": "Ray Gunn (2026)",
-      "votes": 38986,
+      "votes": 40660,
       "tmdb": 940009,
       "tv": false,
       "kind": "Limited cinema → Streaming (Netflix)"
@@ -118825,7 +118843,7 @@
     "tt31812476": {
       "date": "2026-12-16",
       "title": "Beast Games (Season 3)",
-      "votes": 24407,
+      "votes": 24440,
       "tmdb": 249522,
       "tv": true,
       "kind": "TV season 3 (Prime Video)"
@@ -118833,7 +118851,7 @@
     "tt38884617": {
       "date": "2026-12-16",
       "title": "Give Me Some Sugah (2026)",
-      "votes": 7126,
+      "votes": 7459,
       "tmdb": 1559982,
       "tv": false,
       "kind": "Streaming (Netflix)"
@@ -118841,7 +118859,7 @@
     "tt51547873": {
       "date": "2026-12-16",
       "title": "A Deadly Affair: The Pamela Smart Story (2026)",
-      "votes": 1569,
+      "votes": 1599,
       "tmdb": 1831555,
       "tv": false,
       "kind": "Streaming (Netflix documentary)"
@@ -118857,7 +118875,7 @@
     "tt11995650": {
       "date": "2026-12-15",
       "title": "I Play Rocky (2026)",
-      "votes": 40584,
+      "votes": 41568,
       "tmdb": 1286656,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -118865,7 +118883,7 @@
     "tt34385689": {
       "date": "2026-12-15",
       "title": "Paper Tiger (2026)",
-      "votes": 14086,
+      "votes": 14406,
       "tmdb": 1381273,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -118873,7 +118891,7 @@
     "tt36482679": {
       "date": "2026-12-15",
       "title": "The Only Living Pickpocket in New York (2026)",
-      "votes": 14530,
+      "votes": 14894,
       "tmdb": 1458099,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -118881,7 +118899,7 @@
     "tt8760666": {
       "date": "2026-12-15",
       "title": "Truly Naked (2026)",
-      "votes": 2378,
+      "votes": 2383,
       "tmdb": 1281195,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -118889,7 +118907,7 @@
     "tt34374553": {
       "date": "2026-12-15",
       "title": "Victorian Psycho (2026)",
-      "votes": 5755,
+      "votes": 5851,
       "tmdb": 1379486,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -118897,7 +118915,7 @@
     "tt17055444": {
       "date": "2026-12-15",
       "title": "Hershey (2026)",
-      "votes": 2875,
+      "votes": 2931,
       "tmdb": 1461490,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -118913,7 +118931,7 @@
     "tt50289081": {
       "date": "2026-12-15",
       "title": "True to the Game: Quadir's Redemption (2026)",
-      "votes": 67,
+      "votes": 68,
       "tmdb": 1812061,
       "tv": false,
       "kind": "Streaming (Paramount+)"
@@ -118929,7 +118947,7 @@
     "tt38807532": {
       "date": "2026-12-14",
       "title": "Batman: Knightfall Part 2: Knightquest (2026)",
-      "votes": 4025,
+      "votes": 4135,
       "tmdb": 1389765,
       "tv": false,
       "kind": "Straight to VOD (Warner Bros.)"
@@ -118937,7 +118955,7 @@
     "tt39380754": {
       "date": "2026-12-13",
       "title": "A Grand Biltmore Christmas (2026)",
-      "votes": 1237,
+      "votes": 1243,
       "tmdb": 1602653,
       "tv": false,
       "kind": "Streaming (Sky)"
@@ -118945,7 +118963,7 @@
     "tt37593192": {
       "date": "2026-12-11",
       "title": "Bad Day (2026)",
-      "votes": 20675,
+      "votes": 21182,
       "tmdb": 1515392,
       "tv": false,
       "kind": "Streaming (Netflix)"
@@ -118953,7 +118971,7 @@
     "tt27541205": {
       "date": "2026-12-11",
       "title": "Queen at Sea (2026)",
-      "votes": 1932,
+      "votes": 1941,
       "tmdb": 1021848,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -118961,7 +118979,7 @@
     "tt27672817": {
       "date": "2026-12-11",
       "title": "In Waves (2026)",
-      "votes": 1180,
+      "votes": 1195,
       "tmdb": 947502,
       "tv": false,
       "kind": "Limited cinema → Streaming (Netflix)"
@@ -118993,7 +119011,7 @@
     "tt31450459": {
       "date": "2026-12-09",
       "title": "Digger (2026)",
-      "votes": 60866,
+      "votes": 62703,
       "tmdb": 1248832,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -119001,7 +119019,7 @@
     "tt27792190": {
       "date": "2026-12-09",
       "title": "Maxton Hall – The World Between Us (Season 3)",
-      "votes": 28784,
+      "votes": 28816,
       "tmdb": 250670,
       "tv": true,
       "kind": "TV season 3 (Prime Video)"
@@ -119009,7 +119027,7 @@
     "tt11691774": {
       "date": "2026-12-08",
       "title": "Only Murders in the Building (Season 6)",
-      "votes": 211386,
+      "votes": 211460,
       "tmdb": 107113,
       "tv": true,
       "kind": "TV season 6 (Hulu)"
@@ -119017,7 +119035,7 @@
     "tt34890576": {
       "date": "2026-12-08",
       "title": "Clayface (2026)",
-      "votes": 97291,
+      "votes": 98032,
       "tmdb": 1400940,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -119025,7 +119043,7 @@
     "tt2056785": {
       "date": "2026-12-08",
       "title": "Wildwood (2026)",
-      "votes": 54226,
+      "votes": 54919,
       "tmdb": 791523,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -119033,7 +119051,7 @@
     "tt35866986": {
       "date": "2026-12-08",
       "title": "How to Rob a Bank (2026)",
-      "votes": 16047,
+      "votes": 16249,
       "tmdb": 1437511,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -119041,7 +119059,7 @@
     "tt14371256": {
       "date": "2026-12-08",
       "title": "Klara and the Sun (2026)",
-      "votes": 7467,
+      "votes": 7542,
       "tmdb": 858035,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -119049,7 +119067,7 @@
     "tt10098420": {
       "date": "2026-12-08",
       "title": "Drummer Boy (2026)",
-      "votes": 4564,
+      "votes": 4600,
       "tmdb": 1697911,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -119065,7 +119083,7 @@
     "tt44766123": {
       "date": "2026-12-07",
       "title": "NAZA (2026)",
-      "votes": 13272,
+      "votes": 13331,
       "tmdb": 1755291,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -119073,7 +119091,7 @@
     "tt40311603": {
       "date": "2026-12-07",
       "title": "Ghosts: The Possession of Button House (2026)",
-      "votes": 4973,
+      "votes": 5033,
       "tmdb": 1643567,
       "tv": false,
       "kind": "Cinema → VOD"
@@ -119081,7 +119099,7 @@
     "tt4276618": {
       "date": "2026-12-06",
       "title": "Strike (Season 7)",
-      "votes": 35808,
+      "votes": 35853,
       "tmdb": 72748,
       "tv": true,
       "kind": "TV season 7 (BBC)"
@@ -119097,7 +119115,7 @@
     "tt14379784": {
       "date": "2026-12-04",
       "title": "The Devil's Hour (Season 3)",
-      "votes": 36630,
+      "votes": 36665,
       "tmdb": 157061,
       "tv": true,
       "kind": "TV season 3 (Prime Video)"
@@ -119105,7 +119123,7 @@
     "tt9340526": {
       "date": "2026-12-04",
       "title": "P-Valley (Season 3)",
-      "votes": 12807,
+      "votes": 12812,
       "tmdb": 87017,
       "tv": true,
       "kind": "TV season 3 (Starz)"
@@ -119113,7 +119131,7 @@
     "tt34382912": {
       "date": "2026-12-04",
       "title": "The Gallerist (2026)",
-      "votes": 8089,
+      "votes": 8170,
       "tmdb": 1379537,
       "tv": false,
       "kind": "Streaming (Netflix)"
@@ -119121,7 +119139,7 @@
     "tt43682722": {
       "date": "2026-12-04",
       "title": "14TH (2026)",
-      "votes": 1268,
+      "votes": 1280,
       "tmdb": 1732479,
       "tv": false,
       "kind": "Limited cinema → Streaming (Netflix documentary)"
@@ -119129,7 +119147,7 @@
     "tt48503221": {
       "date": "2026-12-04",
       "title": "Diary of a Wimpy Kid Christmas: The Getaway (2026)",
-      "votes": 714,
+      "votes": 718,
       "tmdb": 1519780,
       "tv": false,
       "kind": "Streaming (Disney+)"
@@ -119609,12 +119627,12 @@
     "tt43704183": 150,
     "tt43595992": 0,
     "tt28584045": 0,
-    "tt53251926": 71,
-    "tt53627502": 4,
+    "tt53251926": 74,
+    "tt53627502": 7,
     "tt53251956": 0,
     "tt37547195": 33,
-    "tt49932124": 489,
-    "tt38494117": 0
+    "tt49932124": 497,
+    "tt38494117": 1
   },
   "__vod_release_votes__": {
     "tt48503221": 251,
@@ -125148,6 +125166,18 @@
     "checked": "2027-01-02",
     "imdb": "tt29301380",
     "type": "movie",
+    "date": "2027-01-01"
+  },
+  "[blu-ray.com] It's Alive (1974)": {
+    "v": 14,
+    "unused": "not popular (242 votes)",
+    "checked": "2027-01-02",
+    "votes": 242,
+    "year": "1974",
+    "type": "movie",
+    "imdb": "tt0071675",
+    "tmdb": 28153,
+    "matched": "It's Alive",
     "date": "2027-01-01"
   }
 }
